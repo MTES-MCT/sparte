@@ -18,6 +18,8 @@ interface PeriodSelectorProps {
   datePrefix?: string;
   /** Intitulé affiché en tête des listes d'années, par ex. « Au 1er janvier ». */
   dropdownCaption?: React.ReactNode;
+  // Bord du sélecteur sur lequel le menu déroulant s'aligne (à droite par défaut)
+  dropdownAlign?: "left" | "right";
 }
 
 const Wrapper = styled.div`
@@ -113,10 +115,12 @@ const PeriodSelector: React.FC<PeriodSelectorProps> = ({
   endYearOffset = 0,
   datePrefix,
   dropdownCaption,
+  dropdownAlign = "right",
 }) => {
   const formatButton = (year: number) => (datePrefix ? `${datePrefix} ${year}` : String(year));
   const [open, setOpen] = useState<OpenDropdown>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const dropdownStyle = dropdownAlign === "left" ? { left: 0 } : { right: 0 };
 
   const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i);
 
@@ -145,7 +149,7 @@ const PeriodSelector: React.FC<PeriodSelectorProps> = ({
       </YearButton>
 
       {open === "start" && (
-        <Dropdown style={{ right: 0 }}>
+        <Dropdown style={dropdownStyle}>
           {dropdownCaption && <DropdownCaption>{dropdownCaption}</DropdownCaption>}
           {years.map((year) => {
             const disabled = year >= endYear;
@@ -170,7 +174,7 @@ const PeriodSelector: React.FC<PeriodSelectorProps> = ({
       )}
 
       {open === "end" && (
-        <Dropdown style={{ right: 0 }}>
+        <Dropdown style={dropdownStyle}>
           {dropdownCaption && <DropdownCaption>{dropdownCaption}</DropdownCaption>}
           {years.map((year) => {
             const disabled = year <= startYear;
