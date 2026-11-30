@@ -10,6 +10,7 @@ from airflow.sdk import Param, dag, task
 
 URL = "https://www.statistiques.developpement-durable.gouv.fr/media/8938/download?inline"
 
+
 @dag(
     start_date=datetime(2024, 1, 1),
     schedule="@once",

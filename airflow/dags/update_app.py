@@ -7,7 +7,6 @@ import subprocess
 from logging import getLogger
 
 from gdaltools import PgConnectionString
-
 from include.container import InfraContainer as Container
 from pendulum import datetime
 from psycopg2.extensions import connection
