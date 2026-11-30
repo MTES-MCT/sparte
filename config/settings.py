@@ -611,7 +611,7 @@ LOGGING = {
         },
         "django.template": {
             "handlers": ["console"],
-            "level": "WARNING", # Fixé pour éviter d'avoir trop de messages
+            "level": "WARNING",
             "propagate": False,
         },
         "django.request": {
