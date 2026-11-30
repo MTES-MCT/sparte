@@ -609,6 +609,11 @@ LOGGING = {
             "level": DJANGO_LOGGING_LEVEL,
             "propagate": False,
         },
+        "django.template": {
+            "handlers": ["console"],
+            "level": "WARNING", # Fixé pour éviter d'avoir trop de messages
+            "propagate": False,
+        },
         "django.request": {
             "handlers": ["console"],
             "level": DJANGO_LOGGING_LEVEL,
