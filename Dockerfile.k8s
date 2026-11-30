@@ -10,7 +10,7 @@ COPY frontend/ frontend/
 
 RUN npm run build
 
-FROM python:3.11-slim AS runtime
+FROM python:3.14-slim AS runtime
 
 # Pas de .pyc, logs temps réel, pas de cache pip
 ENV PYTHONDONTWRITEBYTECODE=1 \
