@@ -4,7 +4,6 @@ import sqlalchemy
 from dependency_injector import containers, providers
 from gdaltools import PgConnectionString
 from psycopg2 import connect
-from psycopg2.extensions import connection
 from s3fs import S3FileSystem
 
 from airflow.sdk import BaseHook

@@ -10,4 +10,3 @@ sparte:
       type: "postgres"
       user: "{{ env_var('DBT_DB_USER') }}"
   target: dev
-  
