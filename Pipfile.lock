@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "c3640c75474c70132d6615d161c532a2662d462cc2c93a387ed7151a0d02b24d"
+            "sha256": "2b7224db9233c321bd0ef165cc7bfa1181482e6fccfbe728b9815ab346293dc7"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -784,6 +784,15 @@
             "index": "pypi",
             "markers": "python_version >= '3.10'",
             "version": "==5.2.18"
+        },
+        "django-anymail": {
+            "hashes": [
+                "sha256:37b8731308a5f181d359a896ea8981d787936c37d1b95f473f514b0e648fbf8b",
+                "sha256:b2a27c5129a3cedaebe93348839aa4776e238ddcd040ca4e0ae5f5bb15fb10a7"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.10'",
+            "version": "==15.3"
         },
         "django-app-parameter": {
             "hashes": [

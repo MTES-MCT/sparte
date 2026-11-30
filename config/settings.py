@@ -84,6 +84,7 @@ RESTFRAMEWORK_APPS = [
 ]
 
 THIRD_APPS = [
+    "anymail",
     "import_export",
     "crispy_forms",
     "crispy_bootstrap5",
@@ -452,35 +453,21 @@ EXPORT_BASE_URL = env.str("EXPORT_BASE_URL", default="http://django:8080")
 # EMAIL
 """Configuration of e-mails
 
-Several configuration are authorized, see available_engines variable below.
-
-Local = will store email to a file (not sending)
-mailjet = will use mailjet provider to send emails, it uses anymail lib, see
-https://anymail.readthedocs.io/en/stable/esps/mailjet/
-
-To set local configuration, please add to .env file following variables:
-- EMAIL_ENGINE=local
-- EMAIL_FILE_PATH where to store a file for each sent email
-
-To set MailJet configuration, please add environment variables:
-- EMAIL_ENGINE=mailjet
-- MAILJET_ID & MAILJET_SECRET, see https://app.mailjet.com/account/api_keys
+local stores emails in files, smtp uses an SMTP server, and sendinblue uses
+the Brevo API with API_KEY_SENDINBLUE.
 """
 
 EMAIL_ENGINE = env.str("EMAIL_ENGINE", default="local")
 if EMAIL_ENGINE not in ["local", "smtp", "sendinblue"]:
     raise ImproperlyConfigured("E-mail backend needs to be correctly set")
-elif EMAIL_ENGINE == "local":
+elif EMAIL_ENGINE == "local":  # Fichier
     EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
     EMAIL_FILE_PATH = env.str("EMAIL_FILE_PATH", default=BASE_DIR / "emails")
-elif EMAIL_ENGINE == "sendinblue":
-    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_HOST = env.str("MAIL_SERVER", default="smtp-relay.brevo.com")
-    EMAIL_PORT = env.int("MAIL_PORT", default=587)
-    EMAIL_HOST_USER = env.str("EMAIL_HOST_USER")
-    EMAIL_HOST_PASSWORD = env.str("EMAIL_SMTP_KEY", default="")
+elif EMAIL_ENGINE == "sendinblue":  # API Brevo
+    EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
     SENDINBLUE_API_KEY = env.str("API_KEY_SENDINBLUE")
-else:
+    ANYMAIL = {"BREVO_API_KEY": SENDINBLUE_API_KEY}
+else:  # SMTP simple
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST = env.str("MAIL_SERVER", default="smtp-relay.brevo.com")
     EMAIL_PORT = env.int("MAIL_PORT", default=587)

@@ -90,12 +90,18 @@ En local, un S3 compatible (versitygw) tourne dans Docker sur le port 7070.
 
 | Variable | Description | Valeur par défaut |
 |----------|-------------|-------------------|
-| `EMAIL_ENGINE` | Backend d'envoi : `local` (fichiers) ou `sendinblue` | `local` |
-| `API_KEY_SENDINBLUE` | Clé API Sendinblue (Brevo) | `ASK_A_MAINTAINER` |
-| `EMAIL_SMTP_KEY` | Clé SMTP Sendinblue | `ASK_A_MAINTAINER` |
-| `EMAIL_HOST_USER` | Adresse email de l'expéditeur SMTP | `YOUR_EMAIL` |
-| `DEFAULT_FROM_EMAIL` | Adresse email par défaut pour les envois | `YOUR_EMAIL` |
+| `EMAIL_ENGINE` | Backend d'envoi : `local` (fichiers), `smtp` ou `sendinblue` (API Brevo en HTTPS sur le port 443) | `local` |
+| `API_KEY_SENDINBLUE` | Clé API Brevo v3 (et non clé SMTP), requise pour `sendinblue` | Aucune |
+| `MAIL_SERVER` | Serveur SMTP utilisé par `smtp` | `smtp-relay.brevo.com` |
+| `MAIL_PORT` | Port du serveur SMTP utilisé par `smtp` | `587` |
+| `EMAIL_SMTP_KEY` | Mot de passe SMTP utilisé par `smtp` | _(vide)_ |
+| `EMAIL_HOST_USER` | Identifiant SMTP utilisé par `smtp` | Aucun |
+| `DEFAULT_FROM_EMAIL` | Adresse email par défaut pour les envois (expéditeur vérifié dans Brevo) | `johndoe@email.com` |
 | `EMAIL_FILE_PATH` | Répertoire de stockage des emails en mode `local` | `emails/` |
+
+Avec `sendinblue`, les emails Django et les messages utilisant des modèles Brevo
+utilisent la même clé API. La réponse de l'API confirme la mise en file d'attente ;
+la livraison doit être vérifiée dans les journaux Brevo.
 
 ## Crisp (chat support)
 
