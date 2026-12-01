@@ -13,7 +13,7 @@ const SectionTitle = styled.h3`
 `;
 
 export const TrajectoiresProjection: React.FC = () => {
-  const { landId, landType, hasCustomTarget, targetCustom } =
+  const { landId, landType, hasCustomTarget, targetCustom, objectifReduction } =
     useTrajectoiresContext();
 
   return (
@@ -45,7 +45,7 @@ export const TrajectoiresProjection: React.FC = () => {
             </p>
             <p>
               Les <strong>barres grises</strong> montrent la consommation annuelle d’ENAF selon les Fichiers Fonciers.
-              Les <strong>barres vertes</strong> symbolisent le rythme annuel moyen de consommation d’ENAF pour atteindre l’objectif de réduction de 50%.
+              Les <strong>barres vertes</strong> symbolisent le rythme annuel moyen de consommation d’ENAF pour atteindre l’objectif de réduction de {objectifReduction}%.
             </p>
             <p>
               Les lignes montrent le cumul : si la{" "}
