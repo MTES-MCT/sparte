@@ -4,7 +4,7 @@ from functools import cached_property
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import HIGHLIGHT_COLOR, INSEE_CREDITS
 from project.charts.mixins.ComparisonChartMixin import ComparisonChartMixin
-from project.charts.periods import conso_period_short, first_january
+from project.charts.periods import chart_subtitle, conso_period_short, first_january
 from public_data.domain.containers import PublicDataContainer
 
 logger = logging.getLogger(__name__)
@@ -116,13 +116,11 @@ class PopulationConsoComparisonChart(ComparisonChartMixin, DiagnosticChart):
                 },
             },
             "credits": {"enabled": False},
-            "title": {
-                "text": (
-                    f"Consommation d'ENAF au regard de l'évolution de la population de {self.land.name} "
-                    "et des territoires de comparaison "
-                    f"({conso_period_short(self.params['start_date'], self.params['end_date'])})"
-                )
-            },
+            "title": {"text": "Consommation d'ENAF au regard de l'évolution de la population"},
+            "subtitle": chart_subtitle(
+                f"{self.land.name} et territoires de comparaison",
+                conso_period_short(self.params["start_date"], self.params["end_date"]),
+            ),
             "xAxis": {
                 "gridLineWidth": 1,
                 "title": {"text": "Évolution démographique (%)"},
@@ -194,4 +192,12 @@ class PopulationConsoComparisonChartExport(PopulationConsoComparisonChart):
         return super().param | {
             "credits": INSEE_CREDITS,
             "chart": {"type": "bubble", "height": 500},
+            "title": {
+                "text": (
+                    f"Consommation d'ENAF au regard de l'évolution de la population de {self.land.name} "
+                    "et des territoires de comparaison "
+                    f"({conso_period_short(self.params['start_date'], self.params['end_date'])})"
+                )
+            },
+            "subtitle": {"text": ""},
         }

@@ -3,7 +3,7 @@ from functools import cached_property
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import CEREMA_CREDITS, HIGHLIGHT_COLOR
 from project.charts.mixins.ComparisonChartMixin import ComparisonChartMixin
-from project.charts.periods import conso_period_long, conso_period_short
+from project.charts.periods import chart_subtitle, conso_period_long, conso_period_short
 from public_data.domain.containers import PublicDataContainer
 
 
@@ -81,14 +81,12 @@ class AnnualConsoComparisonChart(ComparisonChartMixin, DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "column", "height": 500},
-            "title": {
-                "text": (
-                    f"Consommation d'ENAF de {self.land.name} "
-                    "et des territoires de comparaison "
-                    f"({conso_period_short(self.params['start_date'], self.params['end_date'])})"
-                )
-            },
-            "subtitle": {"text": "Cliquez sur un territoire pour voir le détail de sa consommation d'espaces."},
+            "title": {"text": "Consommation d'ENAF"},
+            "subtitle": chart_subtitle(
+                f"{self.land.name} et territoires de comparaison",
+                conso_period_short(self.params["start_date"], self.params["end_date"]),
+                note="Cliquez sur un territoire pour voir le détail de sa consommation d'espaces.",
+            ),
             "yAxis": {"title": {"text": "Consommation d'espaces (ha)"}},
             "xAxis": {
                 "type": "category",

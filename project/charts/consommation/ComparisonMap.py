@@ -10,7 +10,7 @@ from project.charts.constants import (
     MAP_NORTH_INDICATOR,
 )
 from project.charts.mixins.ComparisonChartMixin import ComparisonChartMixin
-from project.charts.periods import conso_period_short
+from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.models import AdminRef, LandConsoStats
 
 
@@ -176,12 +176,10 @@ class ComparisonMap(ComparisonChartMixin, DiagnosticChart):
             "chart": {
                 "map": geojson,
             },
-            "title": {
-                "text": (
-                    f"Consommation d'ENAF de {self.land.name} et des territoires de comparaison "
-                    f"({conso_period_short(self.start_year, self.end_year)})"
-                )
-            },
+            "title": {"text": "Consommation d'ENAF"},
+            "subtitle": chart_subtitle(
+                f"{self.land.name} et territoires de comparaison", conso_period_short(self.start_year, self.end_year)
+            ),
             "mapNavigation": {"enabled": len(self.lands) > 20},
             "legend": {
                 "title": {"text": "Consommation relative à la surface (%)"},
@@ -288,6 +286,12 @@ class ComparisonMapExport(ComparisonMap):
             "legend": {
                 **super().param.get("legend", {}),
                 "navigation": LEGEND_NAVIGATION_EXPORT,
+            },
+            "title": {
+                "text": (
+                    f"Consommation d'ENAF de {self.land.name} et des territoires de comparaison "
+                    f"({conso_period_short(self.start_year, self.end_year)})"
+                )
             },
             "subtitle": MAP_NORTH_INDICATOR,
         }
