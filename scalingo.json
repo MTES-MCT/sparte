@@ -24,7 +24,7 @@
         {
             "plan": "postgresql:postgresql-starter-4096",
             "options": {
-                "version": "17"
+                "version": "18"
             }
         },
         {
