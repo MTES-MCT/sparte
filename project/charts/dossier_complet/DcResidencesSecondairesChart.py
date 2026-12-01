@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import INSEE_CREDITS
+from project.charts.periods import chart_subtitle
 from public_data.models import LandDcLogement
 
 
@@ -24,7 +25,8 @@ class DcResidencesSecondairesChart(DiagnosticChart):
 
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": f"Résidences secondaires - {self.land.name}"},
+            "title": {"text": "Résidences secondaires"},
+            "subtitle": chart_subtitle(self.land.name),
             "credits": INSEE_CREDITS,
             "xAxis": {"categories": years},
             "yAxis": {"title": {"text": "Nombre de résidences secondaires"}},

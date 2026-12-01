@@ -11,7 +11,11 @@ from functools import cached_property
 
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import INSEE_CREDITS
-from project.charts.periods import conso_period_short, with_definite_article
+from project.charts.periods import (
+    chart_subtitle,
+    conso_period_short,
+    with_definite_article,
+)
 from public_data.models import AdminRef, LandModel
 from public_data.models.administration import LandGeoJSON
 from public_data.models.bivariate import (
@@ -319,18 +323,14 @@ class DcBivariateConsoMap(DiagnosticChart):
 
     def get_chart_title(self):
         child_label = self.formatted_child_land_type
+        return f"Rythmes annuels de consommation et {self.indicator_name.lower()} des {child_label}s"
+
+    def get_chart_territory(self):
+        """Territoire affiché en sous-titre : pour une commune, la carte montre son territoire parent."""
         container = self._container_land
         if self.land.land_type == AdminRef.COMMUNE:
-            return (
-                f"Rythmes annuels de consommation et {self.indicator_name.lower()}"
-                f" des {child_label}s"
-                f" - {self.land.name} ({container.name}, {conso_period_short(self.start_date, self.end_date)})"
-            )
-        return (
-            f"Rythmes annuels de consommation et {self.indicator_name.lower()}"
-            f" des {child_label}s"
-            f" - {container.name} ({conso_period_short(self.start_date, self.end_date)})"
-        )
+            return f"{self.land.name} ({container.name})"
+        return container.name
 
     def get_chart_subtitle(self):
         label = self.conso_label
@@ -398,7 +398,11 @@ class DcBivariateConsoMap(DiagnosticChart):
         return super().param | {
             "chart": {"map": geojson},
             "title": {"text": self.get_chart_title()},
-            "subtitle": {"text": self.get_chart_subtitle()},
+            "subtitle": chart_subtitle(
+                self.get_chart_territory(),
+                conso_period_short(self.start_date, self.end_date),
+                note=self.get_chart_subtitle(),
+            ),
             "credits": INSEE_CREDITS,
             "custom": {
                 "conso_t1": round(conso_t1, 4),
