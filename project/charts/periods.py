@@ -19,6 +19,16 @@ def first_january(year) -> str:
     return f"1er janv. {int(year)}"
 
 
+def chart_subtitle(*parts, note: str | None = None) -> dict:
+    """Sous-titre commun des graphiques : le territoire puis la période, séparés par une virgule
+    (« Lyon, 1er janv. 2011 – 1er janv. 2025 »). Le titre ne garde ainsi que le sujet du graphique
+    et sa longueur ne dépend plus du nom du territoire. Une note éventuelle passe à la ligne."""
+    text = ", ".join(str(part) for part in parts if part)
+    if note:
+        text = f"{text}<br/>{note}"
+    return {"text": text}
+
+
 def with_definite_article(label: str) -> str:
     """« Évolution de la population » -> « l'évolution de la population »,
     « Taux de résidences secondaires » -> « le taux de résidences secondaires »."""

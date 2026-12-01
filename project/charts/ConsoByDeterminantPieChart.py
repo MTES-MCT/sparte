@@ -1,6 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import CEREMA_CREDITS
-from project.charts.periods import conso_period_short
+from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.domain.containers import PublicDataContainer
 
 
@@ -49,9 +49,10 @@ class ConsoByDeterminantPieChart(DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "pie"},
-            "title": {
-                "text": f"Consommation d'espaces par destination à {self.land.name} ({conso_period_short(self.params['start_date'], self.params['end_date'])})",  # noqa: E501
-            },
+            "title": {"text": "Consommation d'espaces par destination"},
+            "subtitle": chart_subtitle(
+                self.land.name, conso_period_short(self.params["start_date"], self.params["end_date"])
+            ),
             "tooltip": {"enabled": False},
             "plotOptions": {
                 "pie": {
@@ -122,6 +123,7 @@ class ConsoByDeterminantPieChartExport(ConsoByDeterminantPieChart):
                     f" ({conso_period_short(self.params['start_date'], self.params['end_date'])}, en ha)"
                 )
             },
+            "subtitle": {"text": ""},
             "plotOptions": {
                 "pie": {
                     "allowPointSelect": False,

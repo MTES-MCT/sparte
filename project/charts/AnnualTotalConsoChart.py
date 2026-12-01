@@ -5,7 +5,7 @@ from project.charts.constants import (
     DEFAULT_POINT_FORMAT,
     DEFAULT_VALUE_DECIMALS,
 )
-from project.charts.periods import conso_period_short
+from project.charts.periods import chart_subtitle, conso_period_short
 from project.utils import add_total_line_column
 from public_data.domain.containers import PublicDataContainer
 from public_data.models import AdminRef, LandModel
@@ -49,9 +49,10 @@ class AnnualTotalConsoChart(DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "column", "height": 280},
-            "title": {
-                "text": f"Consommation annuelle d'ENAF - {self.land.name} ({conso_period_short(self.params['start_date'], self.params['end_date'])})"  # noqa: E501
-            },
+            "title": {"text": "Consommation annuelle d'ENAF"},
+            "subtitle": chart_subtitle(
+                self.land.name, conso_period_short(self.params["start_date"], self.params["end_date"])
+            ),
             "yAxis": {"title": {"text": "Consommation d'ENAF (ha)"}},
             "xAxis": {"type": "category"},
             "tooltip": {
@@ -353,6 +354,7 @@ class AnnualTotalConsoChartExport(AnnualTotalConsoChart):
                     f"({conso_period_short(self.params['start_date'], self.params['end_date'])}, en ha)"
                 )
             },
+            "subtitle": {"text": ""},
             "credits": CEREMA_CREDITS,
             "plotOptions": {
                 "column": {

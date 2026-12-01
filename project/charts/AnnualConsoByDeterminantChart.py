@@ -4,7 +4,7 @@ from project.charts.constants import (
     DEFAULT_VALUE_DECIMALS,
     LEGEND_NAVIGATION_EXPORT,
 )
-from project.charts.periods import conso_period_short
+from project.charts.periods import chart_subtitle, conso_period_short
 from project.utils import add_total_line_column
 from public_data.domain.containers import PublicDataContainer
 
@@ -67,9 +67,10 @@ class AnnualConsoByDeterminantChart(DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "column"},
-            "title": {
-                "text": f"Évolution annuelle de la consommation d'espaces par destination à {self.land.name} ({conso_period_short(self.params['start_date'], self.params['end_date'])})"  # noqa: E501
-            },
+            "title": {"text": "Évolution annuelle de la consommation d'espaces par destination"},
+            "subtitle": chart_subtitle(
+                self.land.name, conso_period_short(self.params["start_date"], self.params["end_date"])
+            ),
             "yAxis": {
                 "title": {"text": "Consommation d'espaces (en ha)"},
                 "stackLabels": {"enabled": True, "format": "{total:,.2f}"},
@@ -168,4 +169,5 @@ class AnnualConsoByDeterminantChartExport(AnnualConsoByDeterminantChart):
                     f" ({conso_period_short(self.params['start_date'], self.params['end_date'])}, en ha)"
                 )
             },
+            "subtitle": {"text": ""},
         }

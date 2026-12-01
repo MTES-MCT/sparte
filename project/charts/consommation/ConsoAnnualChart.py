@@ -1,6 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import DEFAULT_VALUE_DECIMALS
-from project.charts.periods import conso_period_short
+from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.models import LandConso
 
 
@@ -55,13 +55,13 @@ class ConsoAnnualChart(DiagnosticChart):
     def param(self):
         return super().param | {
             "title": {
-                "text": (
-                    f"Consommation annuelle d'ENAF "
-                    f"de {self.land.name} ({conso_period_short(self.data.first().year, self.data.last().year)})"
-                ),
+                "text": "Consommation annuelle d'ENAF",
                 "style": {"fontSize": "14px", "fontWeight": "600"},
                 "margin": 25,
             },
+            "subtitle": chart_subtitle(
+                self.land.name, conso_period_short(self.data.first().year, self.data.last().year)
+            ),
             "series": self.series,
             "chart": {"type": "column", "height": 280},
             "yAxis": {"title": {"text": ""}},

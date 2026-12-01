@@ -1,5 +1,5 @@
 from project.charts.base_project_chart import DiagnosticChart
-from project.charts.periods import conso_period_short
+from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.domain.containers import PublicDataContainer
 
 CENSUS_YEARS = {2011, 2016, 2022}
@@ -88,9 +88,10 @@ class PopulationConsoProgressionChart(DiagnosticChart):
     @property
     def param(self):
         return super().param | {
-            "title": {
-                "text": f"Évolution de la consommation d'ENAF et de la population - {self.land.name} ({conso_period_short(self.params['start_date'], self.params['end_date'])})"  # noqa: E501
-            },
+            "title": {"text": "Évolution de la consommation d'ENAF et de la population"},
+            "subtitle": chart_subtitle(
+                self.land.name, conso_period_short(self.params["start_date"], self.params["end_date"])
+            ),
             "credits": {"enabled": False},
             "plotOptions": {"series": {"grouping": False, "borderWidth": 0}},
             "xAxis": [
