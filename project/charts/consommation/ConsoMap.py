@@ -5,7 +5,7 @@ from project.charts.constants import (
     MAP_NAVIGATION_EXPORT,
     MAP_NORTH_INDICATOR,
 )
-from project.charts.periods import conso_period_short
+from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.models import AdminRef, LandConsoStats, LandModel
 from public_data.models.administration import LandGeoJSON
 
@@ -166,6 +166,25 @@ class ConsoMap(DiagnosticChart):
             return AdminRef.get_label(self.params.get("child_land_type"))
         return AdminRef.get_label(self.params.get("child_land_type")).lower()
 
+    title_label = "Consommation d'ENAF"
+
+    @property
+    def title_subject(self):
+        return f"{self.title_label} des {self.formatted_child_land_type}s"
+
+    @property
+    def title_period(self):
+        return conso_period_short(self.start_year, self.end_year)
+
+    @property
+    def title_territory(self):
+        return self.land.name
+
+    @property
+    def export_base_title(self):
+        """Titre complet (sujet et période), sur lequel les exports ajoutent le territoire."""
+        return f"{self.title_subject} ({self.title_period})"
+
     @property
     def param(self):
         geojson = LandGeoJSON.for_parent(self.land.land_id, self.land.land_type, self.params.get("child_land_type"))
@@ -177,12 +196,8 @@ class ConsoMap(DiagnosticChart):
             "chart": {
                 "map": geojson,
             },
-            "title": {
-                "text": (
-                    f"Consommation d'ENAF des {self.formatted_child_land_type}s "
-                    f"({conso_period_short(self.start_year, self.end_year)})"
-                )
-            },
+            "title": {"text": self.title_subject},
+            "subtitle": chart_subtitle(self.title_territory, self.title_period),
             "mapNavigation": {"enabled": True},
             "legend": {
                 "title": {"text": "Consommation relative à la surface (%)"},
@@ -300,7 +315,7 @@ class ConsoMapExport(ConsoMap):
                 "navigation": LEGEND_NAVIGATION_EXPORT,
             },
             "title": {
-                "text": _export_title(base_param["title"]["text"], self.land.name),
+                "text": _export_title(self.export_base_title, self.land.name),
             },
             "subtitle": {"text": ""},
             "series": series,
@@ -385,6 +400,21 @@ class ConsoMapRelative(ConsoMap):
 
         return [main_series, highlight_series]
 
+    title_label = "Consommation relative à la surface"
+
+    @property
+    def title_territory(self):
+        """Pour une commune, la carte montre son territoire parent."""
+        if self.land.land_type == AdminRef.COMMUNE:
+            return f"{self.land.name} ({self._container_land.name})"
+        return self.land.name
+
+    @property
+    def export_base_title(self):
+        if self.land.land_type == AdminRef.COMMUNE:
+            return f"{self.title_subject} - {self.land.name} ({self._container_land.name}, {self.title_period})"
+        return super().export_base_title
+
     @property
     def param(self):
         container = self._container_land
@@ -392,22 +422,13 @@ class ConsoMapRelative(ConsoMap):
 
         # Filter out territories with no data
         data_with_values = [d for d in self.data if d["total_conso_ha"] > 0]
-        if self.land.land_type == AdminRef.COMMUNE:
-            title_text = (
-                f"Consommation relative à la surface des {self.formatted_child_land_type}s "
-                f"- {self.land.name} ({container.name}, {conso_period_short(self.start_year, self.end_year)})"
-            )
-        else:
-            title_text = (
-                f"Consommation relative à la surface des {self.formatted_child_land_type}s "
-                f"({conso_period_short(self.start_year, self.end_year)})"
-            )
 
         base_param = {
             "chart": {
                 "map": geojson,
             },
-            "title": {"text": title_text},
+            "title": {"text": self.title_subject},
+            "subtitle": chart_subtitle(self.title_territory, self.title_period),
             "mapNavigation": {"enabled": True},
             "legend": {
                 "title": {"text": "Consommation relative à la surface (%)"},
@@ -460,7 +481,7 @@ class ConsoMapRelativeExport(ConsoMapRelative):
                 "verticalAlign": "bottom",
             },
             "title": {
-                "text": _export_title(base_param["title"]["text"], self.land.name, "en %"),
+                "text": _export_title(self.export_base_title, self.land.name, "en %"),
             },
             "subtitle": MAP_NORTH_INDICATOR,
             "series": series,
@@ -504,6 +525,8 @@ class ConsoMapBubble(ConsoMap):
             ],
         }
 
+    title_label = "Flux de consommation d'ENAF"
+
     @property
     def param(self):
         geojson = LandGeoJSON.for_parent(self.land.land_id, self.land.land_type, self.params.get("child_land_type"))
@@ -512,12 +535,8 @@ class ConsoMapBubble(ConsoMap):
             "chart": {
                 "map": geojson,
             },
-            "title": {
-                "text": (
-                    f"Flux de consommation d'ENAF des {self.formatted_child_land_type}s "
-                    f"({conso_period_short(self.start_year, self.end_year)})"
-                )
-            },
+            "title": {"text": self.title_subject},
+            "subtitle": chart_subtitle(self.title_territory, self.title_period),
             "mapNavigation": {"enabled": True},
             "legend": {
                 "title": {"text": "Consommation totale (ha)"},
@@ -621,7 +640,7 @@ class ConsoMapBubbleExport(ConsoMapBubble):
                 "layout": "horizontal",
             },
             "title": {
-                "text": _export_title(base_param["title"]["text"], self.land.name, "en ha"),
+                "text": _export_title(self.export_base_title, self.land.name, "en ha"),
             },
             "subtitle": MAP_NORTH_INDICATOR,
             "series": series,
