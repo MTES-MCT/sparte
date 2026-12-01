@@ -47,5 +47,18 @@ echo "Dump and restore at once"
 # --if-exists: Use conditional statements to drop objects if they exist
 # --clean: Clean (drop) database objects before recreating them
 pg_dump -x -O --if-exists --clean "$staging_database_url" | psql "$DATABASE_URL"
+copy_status=("${PIPESTATUS[@]}")
+
+# Sans ce contrôle, un pg_dump en échec laissait le script continuer : les migrations
+# créaient alors les tables dans une base vide et le déploiement passait pour réussi.
+# Seuls sont détectés l'échec de pg_dump et l'échec de connexion de psql. Une erreur
+# SQL isolée pendant le rechargement n'arrête pas psql : ON_ERROR_STOP n'est pas
+# activé, car rien ne garantit qu'un rechargement complet passe sans aucune erreur.
+if [[ ${copy_status[0]} -ne 0 || ${copy_status[1]} -ne 0 ]]; then
+    echo "ERREUR : la copie de la base de staging a échoué (code de sortie de pg_dump : ${copy_status[0]}, de psql : ${copy_status[1]})" >&2
+    echo "La base de la review app est vide ou incomplète : arrêt avant les migrations" >&2
+    exit 1
+fi
+
 echo "Trigger classical post deployment script"
 source bin/post_deploy_hook.sh
