@@ -82,7 +82,7 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
                 land_id__in=land_ids,
                 land_type__in=[land.land_type for land in comparison_lands],
                 year__gte=start_date,
-                year__lt=end_date,
+                year__lte=end_date,
             )
             .values("land_id")
             .annotate(total_conso=Sum(self.conso_field))
