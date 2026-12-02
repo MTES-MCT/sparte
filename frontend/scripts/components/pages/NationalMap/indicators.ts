@@ -41,6 +41,10 @@ type MenuChoice = {
 export type Indicator = {
     id: string;
     label: string;
+    // Libellé court de la ligne du menu, qui se lit sous le titre de sa rubrique et tient sur une
+    // ligne ; sans lui, le libellé de la carte. Le libellé complet reste celui de la légende, du
+    // volet d'information et de l'infobulle de la ligne.
+    menuLabel?: string;
     description: string;
     type: IndicatorType;
     unit?: IndicatorUnit;
@@ -157,6 +161,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     {
         id: 'conso_pct_surface',
         label: "Consommation d'ENAF (en pourcentage de la surface communale)",
+        menuLabel: 'En pourcentage de la surface',
         description: 'Nouvelles surfaces urbanisées sur la période sélectionnée, rapportées à la superficie du territoire.',
         type: 'map',
         unit: '%',
@@ -167,6 +172,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     {
         id: 'conso_ha_gridded',
         label: "Consommation d'ENAF (en hectares), données carroyées",
+        menuLabel: 'En hectares, données carroyées',
         description: 'Nouvelles surfaces urbanisées sur la période sélectionnée, en carreaux de 1 km × 1 km (Hexagone et Corse).',
         type: 'map',
         unit: 'ha',
@@ -180,6 +186,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     {
         id: 'conso_evolution_between_periods',
         label: "Évolution de la consommation d'ENAF (en pourcentage) entre 2011-2021 et 2021-{{end}}",
+        menuLabel: 'Évolution entre 2011-2021 et 2021-{{end}}',
         description:
             '(Rythme annuel de la période 2 − rythme annuel de la période 1) / rythme annuel de la période 1, les deux périodes n’ayant pas la même durée.',
         type: 'map',
@@ -191,6 +198,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     {
         id: 'bivariate_activite_emplois',
         label: "Rythme annuel de consommation pour l'activité et évolution des emplois",
+        menuLabel: 'Activité et emplois',
         description:
             "Croise, pour chaque territoire, le rythme annuel de consommation d'ENAF à destination de l'activité et l'évolution du nombre d'emplois sur la période sélectionnée, classés chacun en trois niveaux.",
         type: 'bivariate_map',
@@ -201,6 +209,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     {
         id: 'bivariate_habitat_menages',
         label: "Rythme annuel de consommation pour l'habitat et évolution des ménages",
+        menuLabel: 'Habitat et ménages',
         description:
             "Croise, pour chaque territoire, le rythme annuel de consommation d'ENAF à destination de l'habitat et l'évolution du nombre de ménages sur la période sélectionnée, classés chacun en trois niveaux.",
         type: 'bivariate_map',
@@ -211,6 +220,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     {
         id: 'bivariate_habitat_population',
         label: "Rythme annuel de consommation pour l'habitat et évolution de la population",
+        menuLabel: 'Habitat et population',
         description:
             "Croise, pour chaque territoire, le rythme annuel de consommation d'ENAF à destination de l'habitat et l'évolution de la population sur la période sélectionnée, classés chacun en trois niveaux.",
         type: 'bivariate_map',
@@ -222,6 +232,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     {
         id: 'conso_ha',
         label: "Consommation d'ENAF (en hectares)",
+        menuLabel: 'En hectares',
         description: 'Nouvelles surfaces urbanisées sur la période sélectionnée.',
         type: 'map',
         unit: 'ha',
@@ -238,6 +249,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     {
         id: 'conso_habitat_ha',
         label: "Consommation d'ENAF à destination de l'habitat (en hectares)",
+        menuLabel: "En hectares, pour l'habitat",
         description: 'Nouvelles surfaces urbanisées pour la destination « habitat », sur la période sélectionnée.',
         type: 'map',
         unit: 'ha',
@@ -255,6 +267,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     {
         id: 'conso_activite_ha',
         label: "Consommation d'ENAF à destination de l'activité (en hectares)",
+        menuLabel: "En hectares, pour l'activité",
         description: 'Nouvelles surfaces urbanisées pour la destination « activité », sur la période sélectionnée.',
         type: 'map',
         unit: 'ha',
@@ -269,7 +282,7 @@ export const CONSO_INDICATORS: Indicator[] = [
         usesPeriod: true,
         charts: ACTIVITY_CHARTS,
     },
-    // Graphiques complémentaires, dans l'ordre où le menu les propose
+    // Graphiques complémentaires, dans l'ordre où le volet d'information les décrit
     {
         id: CROSSED_RATES_SCATTER,
         label: 'Territoires affichés selon les deux taux que la carte croise (nuage de points)',
@@ -375,6 +388,8 @@ export const withEndYear = (indicators: Indicator[], lastYear?: number): Indicat
     return indicators.map((indicator) => {
         const label = resolve(indicator.label);
         const description = resolve(indicator.description);
-        return label === indicator.label && description === indicator.description ? indicator : { ...indicator, label, description };
+        const menuLabel = indicator.menuLabel && resolve(indicator.menuLabel);
+        const unchanged = label === indicator.label && description === indicator.description && menuLabel === indicator.menuLabel;
+        return unchanged ? indicator : { ...indicator, label, description, ...(menuLabel ? { menuLabel } : {}) };
     });
 };

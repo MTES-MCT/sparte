@@ -4,10 +4,11 @@ import { CONSO_INDICATORS, GRID_DESTINATIONS, MAP_INDICATORS, menuLinesOf, rende
 const byId = (indicators: typeof CONSO_INDICATORS, id: string) => indicators.find((indicator) => indicator.id === id);
 
 describe('withEndYear', () => {
-    it('remplace le jeton par l’année qui suit le dernier millésime, dans le libellé et la description', () => {
+    it('remplace le jeton par l’année qui suit le dernier millésime, dans le libellé, le libellé court du menu et la description', () => {
         const resolved = withEndYear(CONSO_INDICATORS, 2024);
 
         expect(byId(resolved, 'conso_evolution_between_periods').label).toBe("Évolution de la consommation d'ENAF (en pourcentage) entre 2011-2021 et 2021-2025");
+        expect(byId(resolved, 'conso_evolution_between_periods').menuLabel).toBe('Évolution entre 2011-2021 et 2021-2025');
         expect(byId(resolved, 'conso_by_year_and_destination').description).toBe(
             'Nouvelles surfaces urbanisées par destination, année par année, entre le 1er janvier 2011 et le 1er janvier 2025 (diagramme en barres).',
         );
@@ -24,6 +25,10 @@ describe('withEndYear', () => {
 
         expect(byId(withEndYear(CONSO_INDICATORS), 'conso_ha')).toBe(original);
         expect(byId(withEndYear(CONSO_INDICATORS, 2024), 'conso_ha')).toBe(original);
+    });
+
+    it('n’ajoute pas de libellé court à un indicateur qui n’en a pas', () => {
+        expect(byId(withEndYear(CONSO_INDICATORS, 2024), 'conso_by_year_and_destination')).not.toHaveProperty('menuLabel');
     });
 
     it('ne modifie pas le catalogue', () => {
@@ -64,7 +69,7 @@ describe('cartes carroyées par destination', () => {
 
     it('leur donne le rendu, l’unité, la précision, la période et les graphiques de la carte de toutes les destinations', () => {
         // Tout ce qu'une carte déclare, hors ce qui la désigne et la range dans le menu
-        const profile = ({ id, label, description, destination, menuChoice, ...declared }: (typeof gridded)[number]) => declared;
+        const profile = ({ id, label, menuLabel, description, destination, menuChoice, ...declared }: (typeof gridded)[number]) => declared;
         const [total] = gridded;
 
         byDestination.forEach((indicator) => {
@@ -132,5 +137,14 @@ describe('menuLinesOf', () => {
         const resolved = menuLinesOf(withEndYear(CONSO_INDICATORS, 2024).filter((indicator) => indicator.type !== 'chart'));
 
         expect(resolved.map((line) => [line.head.id, line.choices.length])).toEqual(lines.map((line) => [line.head.id, line.choices.length]));
+    });
+
+    it('donne à chaque ligne de la consommation un libellé court, plus bref que le libellé complet de sa carte', () => {
+        lines.forEach(({ head }) => {
+            expect(head.menuLabel).toBeTruthy();
+            expect(head.menuLabel.length).toBeLessThan(head.label.length);
+        });
+        // Seule la première carte d'une famille porte le libellé de leur ligne
+        expect(MAP_INDICATORS.filter((map) => map.menuChoice && map.menuChoice.line !== map.id).every((map) => map.menuLabel === undefined)).toBe(true);
     });
 });

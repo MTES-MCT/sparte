@@ -76,21 +76,19 @@ describe('useViewState', () => {
         const { result } = openAt('');
 
         act(() => result.current.actions.changeZone('FRANCE'));
-        act(() => result.current.actions.toggleChart('destination_share'));
         act(() => result.current.actions.rememberNames({ REGION_53: 'Bretagne' }));
         act(() => result.current.actions.toggleRubrique("Visualiser la consommation d'ENAF"));
 
         expect(writtenUrls()).toHaveLength(1);
         expect(result.current.state).toMatchObject({ names: { REGION_53: 'Bretagne' }, openRubrique: null });
-        expect(result.current.state.activeCharts).not.toContain('destination_share');
     });
 
     it("conserve les paramètres de l'adresse qui ne décrivent pas la vue", () => {
-        const { result } = openAt('?showinfo');
+        const { result } = openAt('?apercu');
 
         act(() => result.current.actions.changeZone('HEXAGONE'));
 
-        expect(window.location.search).toBe('?showinfo=&zone=HEXAGONE&scale=EPCI&start=2011&end=2024&indicator=conso_pct_surface');
+        expect(window.location.search).toBe('?apercu=&zone=HEXAGONE&scale=EPCI&start=2011&end=2024&indicator=conso_pct_surface');
     });
 
     it("garde l'identité de chaque action d'un rendu à l'autre", () => {

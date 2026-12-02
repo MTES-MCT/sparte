@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import { DESTINATION_COLORS } from './domain/grid/consoColors';
 import { indicatorOf } from './__fixtures__/frames';
-import { ARTIF_FLUX_INDICATORS } from './artifIndicators';
+import { ARTIF_FLUX_INDICATORS, ARTIF_STOCK_CHARTS, ARTIF_STOCK_INDICATORS } from './artifIndicators';
 import IndicatorList from './IndicatorList';
 import { CONSO_INDICATORS } from './indicators';
 
@@ -21,18 +21,53 @@ const BY_EPCI = { zone: 'FRANCE', scale: 'EPCI' };
 const BY_COMMUNE = { zone: 'FRANCE', scale: 'COMM' };
 
 const list = (selected: string, view = BY_EPCI, indicators = CONSO_INDICATORS) => (
-    <IndicatorList
-        name="conso"
-        indicators={indicators}
-        selected={selected}
-        view={view}
-        onLineChange={jest.fn()}
-        onChange={jest.fn()}
-        activeCharts={[]}
-        onToggleChart={jest.fn()}
-    />
+    <IndicatorList name="conso" indicators={indicators} selected={selected} view={view} onLineChange={jest.fn()} onChange={jest.fn()} />
 );
-const lineOf = (id: string): HTMLElement => screen.getAllByRole('radio').find((radio) => (radio as HTMLInputElement).value === id).closest('li');
+const radioOf = (id: string): HTMLInputElement => (screen.getAllByRole('radio') as HTMLInputElement[]).find((radio) => radio.value === id);
+const lineOf = (id: string): HTMLElement => radioOf(id).closest('li');
+
+describe('lignes du menu', () => {
+    it('donne une ligne à chaque carte ou famille de cartes de la rubrique, sous son libellé court', () => {
+        render(list('conso_pct_surface'));
+
+        expect(screen.getAllByRole('radio').map((radio) => radio.closest('label').textContent)).toEqual([
+            'En pourcentage de la surface',
+            'En hectares, données carroyées',
+            'Évolution entre 2011-2021 et 2021-{{end}}',
+            'Activité et emplois',
+            'Habitat et ménages',
+            'Habitat et population',
+            'En hectares',
+            "En hectares, pour l'habitat",
+            "En hectares, pour l'activité",
+        ]);
+    });
+
+    it('nomme chaque carte par son libellé court, et donne son libellé complet au survol et en description', () => {
+        render(list('conso_pct_surface'));
+        const radio = screen.getByRole('radio', { name: 'En hectares' });
+
+        expect(radio).toBe(radioOf('conso_ha'));
+        expect(radio).toHaveAccessibleDescription("Consommation d'ENAF (en hectares)");
+        expect(radio.closest('label')).toHaveAttribute('title', "Consommation d'ENAF (en hectares)");
+    });
+
+    it('n’ajoute rien à une carte dont le libellé est déjà court', () => {
+        render(list('artif_soils', BY_EPCI, ARTIF_STOCK_INDICATORS));
+        const radio = screen.getByRole('radio', { name: 'Sols artificialisés' });
+
+        expect(radio).not.toHaveAttribute('title');
+        expect(radio.closest('label')).not.toHaveAttribute('title');
+    });
+
+    it('ne propose pas les graphiques complémentaires : ils accompagnent toujours la carte', () => {
+        render(list('artif_soils', BY_EPCI, [...ARTIF_STOCK_INDICATORS, ...ARTIF_STOCK_CHARTS]));
+
+        expect(screen.getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value)).toEqual(ARTIF_STOCK_INDICATORS.map(({ id }) => id));
+        expect(screen.queryAllByRole('checkbox')).toEqual([]);
+        expect(screen.queryByText(/Graphiques complémentaires/)).not.toBeInTheDocument();
+    });
+});
 
 describe('ligne choisie dans le menu', () => {
     it('laisse le menu se lire depuis le haut à l’ouverture', () => {
@@ -56,14 +91,14 @@ describe('ligne choisie dans le menu', () => {
 
 describe('ce que la ligne choisie dit de la carte dessinée', () => {
     const RINGS = 'artif_desartif_ha';
-    const RINGS_LABEL = 'Artificialisation et désartificialisation entre les deux derniers millésimes (en hectares)';
+    const RINGS_LABEL = 'Artificialisation et désartificialisation';
     const NET_SHARE_LABEL = 'Artificialisation nette entre les deux derniers millésimes (en pourcentage de la surface du territoire)';
     const textOf = (id: string): string => lineOf(id).textContent;
 
-    it('décrit les anneaux là où la carte les dessine', () => {
+    it('ne dit rien de plus que son libellé là où la carte dessine les anneaux', () => {
         render(list(RINGS, BY_EPCI, ARTIF_FLUX_INDICATORS));
 
-        expect(textOf(RINGS)).toBe(`${RINGS_LABEL}${indicatorOf(RINGS).description}`);
+        expect(textOf(RINGS)).toBe(RINGS_LABEL);
     });
 
     it('nomme l’aplat de l’artificialisation nette, et non des anneaux en hectares, pour toutes les communes du pays', () => {
@@ -74,8 +109,6 @@ describe('ce que la ligne choisie dit de la carte dessinée', () => {
                 "À l'échelle du pays, des anneaux par commune ne seraient pas lisibles : la carte représente l'artificialisation nette " +
                 'rapportée à la surface de chaque commune, et ses hectares sont donnés au survol.',
         );
-        // La description des anneaux ne reste pas sous une carte qui n'en dessine pas
-        expect(textOf(RINGS)).not.toContain('ses deux arcs');
     });
 
     it('en fait autant pour une carte en cercles proportionnels', () => {
@@ -83,15 +116,26 @@ describe('ce que la ligne choisie dit de la carte dessinée', () => {
 
         expect(textOf('conso_ha')).toContain("À cette maille, la carte dessine : Consommation d'ENAF (en pourcentage de la surface communale)");
         expect(textOf('conso_ha')).toContain('des cercles proportionnels par commune ne seraient pas lisibles');
-        expect(textOf('conso_ha')).not.toContain(indicatorOf('conso_ha').description);
     });
 
-    it('garde sa description à une carte que la vue dessine telle quelle, et aux communes d’une région', () => {
+    it('ne le dit que sous la ligne choisie', () => {
+        render(list('conso_pct_surface', BY_COMMUNE));
+
+        expect(textOf('conso_ha')).toBe('En hectares');
+    });
+
+    it('ne dit rien de plus sous une carte que la vue dessine telle quelle, ni aux communes d’une région', () => {
         const { rerender } = render(list('conso_pct_surface', BY_COMMUNE));
-        expect(textOf('conso_pct_surface')).toBe(`${indicatorOf('conso_pct_surface').label}${indicatorOf('conso_pct_surface').description}`);
+        expect(textOf('conso_pct_surface')).toBe('En pourcentage de la surface');
 
         rerender(list(RINGS, { zone: 'REGION_84', scale: 'COMM' }, ARTIF_FLUX_INDICATORS));
-        expect(textOf(RINGS)).toBe(`${RINGS_LABEL}${indicatorOf(RINGS).description}`);
+        expect(textOf(RINGS)).toBe(RINGS_LABEL);
+    });
+
+    it('laisse la description des cartes au volet d’information de la rubrique', () => {
+        render(list('conso_pct_surface'));
+
+        expect(screen.queryByText(indicatorOf('conso_pct_surface').description)).not.toBeInTheDocument();
     });
 });
 

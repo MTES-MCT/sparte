@@ -10,8 +10,6 @@ import Breadcrumb from './Breadcrumb';
 import Controls from './Controls';
 import ConsoCharts, { usePrefetchConsoCharts } from './ConsoCharts';
 import LayerMenu from './LayerMenu';
-import { ChartsDockContext } from './IndicatorList';
-import Tip from './Tip';
 import { CONSO_INDICATORS, DEFAULT_INDICATOR, withEndYear } from './indicators';
 import { findArtifIndicator } from './artifIndicators';
 import { availableScales, diagnosticUrl, landToZone, zoneLabel, zoneToLand } from './zones';
@@ -30,12 +28,17 @@ import {
     PANEL_BORDER_COLOR,
     STACKED_TITLE_BAR_HEIGHT,
     STACK_BREAKPOINT,
+    STACK_BREAKPOINT_PX,
     TITLE_BAR_HEIGHT,
+    WIDE_LAYOUT,
+    WIDE_MENU_MAX_HEIGHT,
+    WIDE_PANEL_WIDTH,
 } from './layoutStyles';
 import { theme } from '@theme';
 
 const MOBILE_TABS_HEIGHT = '48px';
-// Largeur du menu latéral des diagnostics, un peu élargie pour les libellés des indicateurs
+// Largeur du menu latéral des diagnostics, un peu élargie : le bouton du diagnostic, en pied de
+// menu, y tient sur une ligne
 const PANEL_WIDTH = '320px';
 
 const EXPORT_TITLE = 'Télécharger la carte affichée en PNG';
@@ -67,6 +70,10 @@ const SidePanel = styled.aside<{ $mobileVisible: boolean }>`
     background: ${theme.colors.background};
     border-right: 1px solid ${PANEL_BORDER_COLOR};
 
+    @media ${WIDE_LAYOUT} {
+        width: ${WIDE_PANEL_WIDTH};
+    }
+
     @media (max-width: ${MOBILE_BREAKPOINT}) {
         display: ${({ $mobileVisible }) => ($mobileVisible ? 'flex' : 'none')};
         width: 100%;
@@ -88,25 +95,35 @@ const PanelScroll = styled.div`
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-`;
 
-// Pied du menu réservé aux graphiques complémentaires de la carte choisie, au-dessus des boutons :
-// il ne défile pas avec la liste des cartes. Sa hauteur est plafonnée ; au-delà, il défile lui-même.
-const ChartsDock = styled.div`
-    flex-shrink: 0;
-    max-height: min(35vh, 13rem);
-    overflow-y: auto;
-    border-top: 1px solid ${PANEL_BORDER_COLOR};
-
-    &:empty {
-        display: none;
+    /* Grand écran : la liste des cartes tient dans une petite zone qui défile, et laisse le reste
+       du menu à ce qui accompagne la carte */
+    @media ${WIDE_LAYOUT} {
+        flex: none;
+        max-height: ${WIDE_MENU_MAX_HEIGHT};
+        /* Ombres de défilement : elles n'apparaissent que du côté où il reste des lignes à voir */
+        background:
+            linear-gradient(${theme.colors.background} 30%, transparent) top / 100% 1.5rem no-repeat local,
+            linear-gradient(transparent, ${theme.colors.background} 70%) bottom / 100% 1.5rem no-repeat local,
+            radial-gradient(farthest-side at 50% 0, rgba(22, 22, 22, 0.16), transparent) top / 100% 0.5rem no-repeat scroll,
+            radial-gradient(farthest-side at 50% 100%, rgba(22, 22, 22, 0.16), transparent) bottom / 100% 0.5rem no-repeat scroll;
     }
 `;
 
-const PanelBlock = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: ${theme.spacing.md};
+// Emplacement, sous la liste des cartes, des chiffres clés, de la note et des graphiques de la
+// carte affichée (grand écran). Fond de la page : leurs cartes blanches s'y détachent comme avant.
+const PanelAside = styled.div`
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: ${theme.spacing.md};
+    background: ${PAGE_BACKGROUND};
+    border-top: 1px solid ${PANEL_BORDER_COLOR};
+`;
+
+// Commandes de la carte en haut du panneau d'informations, sur mobile seulement : sur grand écran
+// elles sont dans la barre de titre, et le menu commence sous la marque
+const PanelControls = styled.div`
     padding: ${theme.spacing.md} ${theme.spacing.md} ${theme.spacing.sm};
 `;
 
@@ -300,6 +317,9 @@ const MobileTab = styled.button<{ $active: boolean }>`
     cursor: pointer;
 `;
 
+// Graphiques d'une carte qui n'en déclare pas : toujours la même liste, pour ne rien recharger
+const NO_CHARTS: string[] = [];
+
 const NationalMap: React.FC = () => {
     const { state, actions } = useViewState();
     const { zone, scale, startYear, endYear, indicatorId } = state.request;
@@ -307,10 +327,12 @@ const NationalMap: React.FC = () => {
     // Le hook tient pour mobile une fenêtre strictement plus étroite que la largeur reçue ; les
     // règles CSS de la page valent jusqu'à MOBILE_BREAKPOINT compris
     const { isMobile } = useWindowSize(MOBILE_BREAKPOINT_PX + 1);
+    // Grand écran : ce qui accompagne la carte est logé dans le menu, sous la liste des cartes
+    const { isMobile: isStacked } = useWindowSize(STACK_BREAKPOINT_PX + 1);
+    const asideInMenu = !isStacked;
+    const [asideHost, setAsideHost] = useState<HTMLDivElement | null>(null);
     const [mobileView, setMobileView] = useState<'map' | 'infos'>('map');
     const mapRef = useRef<NationalMapChartHandle>(null);
-    // Élément du pied du menu, donné à la liste des cartes qui y range ses graphiques
-    const [chartsDock, setChartsDock] = useState<HTMLDivElement | null>(null);
     // La carte et le nuage de points d'une carte bivariée se désignent le territoire survolé
     const [highlight] = useState(createLandHighlight);
 
@@ -348,10 +370,9 @@ const NationalMap: React.FC = () => {
     useExplainedFrame(frame);
     const heading = frame?.base ?? zoneHeading(zone, null, state.names);
     const requestedName = zoneLabel(zone, requestedParent, state.names);
-    const shownCharts = (frame?.indicator.charts ?? []).filter((id) => state.activeCharts.includes(id));
-    // Les graphiques de la vue demandée sont chargés en même temps que sa carte
-    const requestedCharts = useMemo(() => (indicator.charts ?? []).filter((id) => state.activeCharts.includes(id)), [indicator, state.activeCharts]);
-    usePrefetchConsoCharts(zone, startYear, endYear, requestedCharts);
+    // Les graphiques complémentaires que le catalogue déclare pour une carte l'accompagnent toujours.
+    // Ceux de la vue demandée sont chargés en même temps que sa carte.
+    usePrefetchConsoCharts(zone, startYear, endYear, indicator.charts ?? NO_CHARTS);
     const scales = availableScales(zone);
     const exportable = frame !== null;
 
@@ -402,36 +423,19 @@ const NationalMap: React.FC = () => {
                         </PanelBrand>
                     )}
                     <PanelScroll>
-                        <PanelBlock>
-                            {isMobile && controls}
-                            <Tip id="getting-started" title="Pour commencer">
-                                <p>Sélectionnez votre territoire avec les filtres ou cliquez sur la carte interactive.</p>
-                            </Tip>
-                            <Tip id="visualizing" title="Pour visualiser les données">
-                                <p>Cliquez sur les rubriques pour faire apparaître les données sur la carte et afficher les chiffres clés et la légende.</p>
-                                <p>
-                                    Cliquez sur l'icône{' '}
-                                    <i className="bi bi-info-circle" aria-label="information" />
-                                    {' '}pour afficher les détails de la donnée.
-                                </p>
-                            </Tip>
-                        </PanelBlock>
-                        <ChartsDockContext.Provider value={chartsDock}>
-                            <LayerMenu
-                                openLayer={state.openRubrique}
-                                onToggleLayer={actions.toggleRubrique}
-                                indicators={indicatorsWithYears}
-                                layerIndicators={ARTIF_LAYERS}
-                                selected={indicatorId}
-                                view={state.request}
-                                onSelectLine={actions.selectLine}
-                                onSelect={actions.selectIndicator}
-                                activeCharts={state.activeCharts}
-                                onToggleChart={actions.toggleChart}
-                            />
-                        </ChartsDockContext.Provider>
+                        {isMobile && <PanelControls>{controls}</PanelControls>}
+                        <LayerMenu
+                            openLayer={state.openRubrique}
+                            onToggleLayer={actions.toggleRubrique}
+                            indicators={indicatorsWithYears}
+                            layerIndicators={ARTIF_LAYERS}
+                            selected={indicatorId}
+                            view={state.request}
+                            onSelectLine={actions.selectLine}
+                            onSelect={actions.selectIndicator}
+                        />
                     </PanelScroll>
-                    <ChartsDock ref={setChartsDock} />
+                    {asideInMenu && <PanelAside ref={setAsideHost} />}
                     <PanelFooter>
                         <Button
                             type="button"
@@ -482,6 +486,7 @@ const NationalMap: React.FC = () => {
                             onZoneChange={changeZone}
                             onStagedPainted={confirmPainted}
                             highlight={highlight}
+                            asideHost={asideInMenu ? asideHost : undefined}
                         >
                             {frame && (
                                 <ConsoCharts
@@ -491,7 +496,7 @@ const NationalMap: React.FC = () => {
                                     shownOcsge={frame.shownOcsge}
                                     scatter={frame.scatter}
                                     highlight={highlight}
-                                    charts={shownCharts}
+                                    charts={frame.indicator.charts ?? NO_CHARTS}
                                 />
                             )}
                         </NationalMapChart>

@@ -10,8 +10,8 @@ import type { NationalMapArtifLand, NationalMapYearSet } from '@services/api';
 import { MillesimeKind, countWithoutFlux, landsMillesimeReading } from './domain/millesimes';
 import type { Indicator } from './indicators';
 
-// Graphiques complémentaires des cartes de chaque rubrique, dans l'ordre où le menu les propose
-// et où la colonne les affiche. Ils décrivent la zone affichée, à ses propres millésimes.
+// Graphiques complémentaires des cartes de chaque rubrique, dans l'ordre où la colonne les
+// affiche et où le volet d'information les décrit. Ils décrivent la zone affichée, à ses propres millésimes.
 export const ARTIF_STOCK_CHARTS: Indicator[] = [
     {
         id: 'artif_share_by_millesime',
@@ -73,6 +73,7 @@ export const ARTIF_STOCK_INDICATORS: Indicator[] = [
     {
         id: 'artif_pct',
         label: 'Part du territoire artificialisée (en pourcentage)',
+        menuLabel: 'Part du territoire artificialisée',
         description: 'Surface artificialisée au dernier millésime OCS GE du territoire, rapportée à sa superficie.',
         type: 'map',
         unit: '%',
@@ -92,6 +93,7 @@ export const ARTIF_FLUX_INDICATORS: Indicator[] = [
     {
         id: 'artif_net_annual_pct_surface',
         label: 'Rythme annuel d’artificialisation nette (en pourcentage de la surface du territoire par an)',
+        menuLabel: 'Rythme annuel d’artificialisation nette',
         description:
             'Artificialisation nette entre les deux derniers millésimes OCS GE, divisée par le nombre d’années qui les séparent (de 2 à 5 ans selon les départements) et rapportée à la superficie du territoire.',
         type: 'map',
@@ -104,6 +106,7 @@ export const ARTIF_FLUX_INDICATORS: Indicator[] = [
     {
         id: 'artif_desartif_ha',
         label: 'Artificialisation et désartificialisation entre les deux derniers millésimes (en hectares)',
+        menuLabel: 'Artificialisation et désartificialisation',
         description:
             'Surfaces artificialisées et surfaces désartificialisées entre les deux derniers millésimes OCS GE du territoire. La taille de chaque anneau porte leur somme, ses deux arcs leur partage ; leur différence est l’artificialisation nette.',
         type: 'map',
