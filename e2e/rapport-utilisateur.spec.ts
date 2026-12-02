@@ -40,7 +40,7 @@ const DELAI_GENERATION_PDF_MS = 240 * 1000;
 
 const barreDeRecherche = (page: Page, conteneur?: string) => {
     const racine = conteneur ? page.locator(conteneur) : page;
-    return racine.getByRole('textbox', { name: 'Rechercher un territoire' });
+    return racine.getByRole('combobox', { name: 'Rechercher un territoire' });
 };
 
 const resultatDeRecherche = (page: Page, conteneur?: string) => {
