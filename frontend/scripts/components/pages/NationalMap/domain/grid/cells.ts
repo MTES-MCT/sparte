@@ -2,7 +2,7 @@
 // colorées selon la classe de leur valeur, et, pour certaines cartes, les objets réels qui les
 // remplacent aux grands zooms. Le moteur ne connaît ni la grandeur ni les fichiers : la
 // consommation carroyée et les sols artificialisés sont deux descriptions qu'il reçoit.
-import type { ExpressionSpecification } from 'maplibre-gl';
+import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 import type { Millesime } from '@services/types/land';
 import type { ValueClass } from '../../values';
 import type { LandRef } from '../../zones';
@@ -83,6 +83,19 @@ export type GridDetail = {
     caption: string;
     // Des objets manquent dans la vue : les mailles y restent dessinées
     partialNotice: string;
+    // Les objets ne couvrent pas le territoire : entre eux, la carte n'a rien à dire de la maille
+    // qu'ils ont remplacée. Non défini : ils le couvrent en entier (sols artificialisés).
+    sparse?: boolean;
+    // Fond de carte dessiné sous les objets, à partir de leur zoom : des objets épars n'ont sinon
+    // aucun repère. Non défini : la carte n'en a pas.
+    basemap?: GridBasemap;
+};
+
+// Fond de carte : un style MapLibre complet, dont la carte reprend les sources et les couches
+export type GridBasemap = {
+    // Identité du fond : la carte ne le redessine pas tant qu'elle ne change pas
+    key: string;
+    style: StyleSpecification;
 };
 
 // Ce que la carte de mailles dessine à un instant : ses mailles, l'image qui les remplace dès

@@ -11,6 +11,7 @@ import type { GridPointer, LiveGrid, TouchedReading } from './components/stage/g
 import { MapContainer, StageMapStatus, createStageMap, useTilesAvailability } from './components/stage/mapLibre';
 import { exportMapPng } from './components/stage/exportPng';
 import OverviewButton, { ZoomControlsCorner } from './components/stage/OverviewButton';
+import { useGridBasemap } from './components/stage/useGridBasemap';
 import { useGridDetail } from './components/stage/useGridDetail';
 import type { GridDetailView } from './components/stage/useGridDetail';
 import { useCellsLayer, useCellsMemory, useImageLayers, useImageMask, useImageRange, useInsetImages, useLandsLayers, useLandsOnImage, useZoneMarks } from './components/stage/useGridLayers';
@@ -345,7 +346,11 @@ const GriddedMap = forwardRef<GriddedMapHandle, GriddedMapProps>((props, ref) =>
     // Première couche posée au-dessus de l'image, sous laquelle elle se glisse : son masque, sinon
     // les mailles, sinon les objets, sinon les limites
     const layerAboveImage = useCallback(
-        (map: maplibregl.Map): string | undefined => [IMAGE_MASK_FILL, GRID_FILL, ...live.current.detailView.layerIds(), LANDS_HALO].find((id) => map.getLayer(id)),
+        (map: maplibregl.Map): string | undefined => {
+            // Dans l'ordre réel de la carte : les objets peuvent avoir été posés avant les mailles
+            const above = new Set([IMAGE_MASK_FILL, GRID_FILL, ...live.current.detailView.layerIds(), LANDS_HALO]);
+            return map.getLayersOrder().find((id) => above.has(id));
+        },
         [],
     );
 
@@ -359,6 +364,25 @@ const GriddedMap = forwardRef<GriddedMapHandle, GriddedMapProps>((props, ref) =>
     useZoneMarks(mapRef, ready, { separation, parentBoundary, insets, numberedInsets });
     const shownCells = { lands, tilesUrl: tiles.shownUrl, cells, highlightedClass, pictured: imageShown, hidden: detailView.replacesCells, image, detail };
     useCellsLayer(mapRef, ready, drawnCells, shownCells, setTilesLoading);
+    // Fond de plan des objets, sous les mailles et sous eux. Les territoires d'outre-mer des
+    // cartouches sont déplacés : le fond y montrerait un autre endroit, ils gardent leur fond uni.
+    const movedZones = useMemo(() => new Set(insets.map(({ zone }) => zone)), [insets]);
+    const featuresInPlace = useMemo(() => (movedZones.size > 0 ? features.filter((feature) => !movedZones.has(feature.properties.zone)) : features), [features, movedZones]);
+    const movedLands = useMemo(
+        () =>
+            movedZones.size > 0
+                ? ({ type: 'FeatureCollection', features: lands.collection.features.filter((feature) => movedZones.has(feature.properties.zone)) } as unknown as GeoJSON.FeatureCollection)
+                : null,
+        [lands, movedZones],
+    );
+    useGridBasemap(mapRef, ready, {
+        basemap: detail?.basemap ?? null,
+        fromZoom: detail?.minZoom ?? null,
+        features: featuresInPlace,
+        movedLands,
+        landColor: cells.landColor,
+        layerAbove: layerAboveImage,
+    });
 
     const stage = stageOf(imageShown, detailView.shown);
     // L'identité annoncée est celle de l'image de la carte, même abandonnée : c'est pour elle que

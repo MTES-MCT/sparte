@@ -49,6 +49,8 @@ const insetLayerId = (zone: string, pass: number): string => `national-map-inset
 
 // Sous une image, les mailles ne sont plus dessinées : leurs tuiles ne sont demandées qu'un niveau
 // de zoom avant les objets, à qui leurs attributs disent les départements en vue
+// Les couches des objets portent toutes ce préfixe (voir useGridDetail)
+export const DETAIL_LAYER_PREFIX = 'national-map-detail-';
 const CELLS_ZOOMS_BEFORE_OBJECTS = 1;
 export const LAST_ZOOM = 24;
 // Largeur que le liseré ajoute au trait, en pixels
@@ -328,8 +330,9 @@ export const drawCells = (map: maplibregl.Map, drawn: DrawnCells, { tilesUrl, ce
             filter: cells.filter as maplibregl.FilterSpecification,
             paint: { 'fill-color': color, 'fill-opacity': opacity, 'fill-antialias': cells.antialias },
         },
-        // Sous les limites administratives et leur liseré
-        LANDS_HALO,
+        // Sous les objets, s'ils sont déjà posés (retour d'une autre carte au zoom des objets) ;
+        // sinon sous les limites administratives et leur liseré
+        map.getLayersOrder().find((id) => id.startsWith(DETAIL_LAYER_PREFIX)) ?? LANDS_HALO,
     );
     drawn.fromZoom = 0;
     drawn.sourceKey = sourceKey;
