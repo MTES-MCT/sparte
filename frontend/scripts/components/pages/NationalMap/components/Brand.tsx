@@ -8,8 +8,16 @@ import { buildHeader } from '@utils/projectUrls';
 
 // Mêmes logos que l'en-tête des autres pages ; l'état de connexion n'y change rien
 const LOGOS = buildHeader(false).logos;
-// Réduction par rapport à l'en-tête, pour tenir dans la hauteur de la barre de titre ou des onglets
-const SCALE = { full: 0.75, compact: 0.5 };
+// Le logo du site a la taille qu'il a dans l'en-tête des autres pages. Le bloc République Française
+// est réduit, pour tenir dans la hauteur de la barre de titre ; dans la barre d'onglets mobile, le
+// logo du site, seul, l'est aussi.
+const STATE_BLOCK_SCALE = 0.75;
+const COMPACT_SCALE = 0.5;
+
+const scaleOf = (logo: { url?: string }, compact: boolean): number => {
+    if (compact) return COMPACT_SCALE;
+    return logo.url ? 1 : STATE_BLOCK_SCALE;
+};
 
 const Wrapper = styled.div<{ $compact: boolean }>`
     display: flex;
@@ -37,7 +45,7 @@ interface BrandProps {
 const Brand: React.FC<BrandProps> = ({ compact = false }) => (
     <Wrapper $compact={compact}>
         {LOGOS.filter((logo) => !compact || logo.url).map((logo) => {
-            const image = <Logo src={logo.src} alt={logo.alt} style={{ height: `calc(${logo.height} * ${compact ? SCALE.compact : SCALE.full})` }} />;
+            const image = <Logo src={logo.src} alt={logo.alt} style={{ height: `calc(${logo.height} * ${scaleOf(logo, compact)})` }} />;
             return logo.url ? (
                 <HomeLink key={logo.src} href={logo.url}>
                     {image}
