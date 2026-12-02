@@ -1,0 +1,121 @@
+models:
+  - name: for_vector_tiles_carroyage_artif_national_drom
+    description: >
+      Carroyage de l'artificialisation des DROM pour les tuiles de la carte nationale :
+      complément de `for_vector_tiles_carroyage_artif_national`, écrit dans le même fichier
+      (`carroyage_artif_national.pmtiles`), avec les mêmes colonnes, les mêmes grandeurs et les
+      mêmes résolutions. La grille est tracée dans la projection d'origine de chaque territoire.
+      Chaque carreau ou bloc figure deux fois : à sa position réelle et déplacé dans le
+      cartouche de sa région, près de l'Hexagone. La règle qui compare ce modèle aux carreaux
+      de `artif_flux_carroyage_drom_commune` est dans le test singulier
+      carroyage_artif_national_drom_blocks_match_cells.
+    data_tests:
+      # Un carreau ou un bloc sans aucune valeur ne dessinerait rien et alourdirait les tuiles
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "artif IS NOT NULL OR desartif IS NOT NULL"
+    columns:
+      - name: idcarreau
+        description: >
+          Identifiant du carreau ou du bloc, unique toutes résolutions et tous placements
+          confondus : « <côté>km<projection>E<est>N<nord> », coordonnées en km du coin sud-ouest
+          dans la projection du territoire, suivi de « -cartouche » pour la copie déplacée. Il
+          ne sert pas à la carte : le DAG ne l'écrit pas dans les tuiles.
+        data_type: character varying
+        data_tests:
+          - not_null
+          - unique
+      - name: resolution_km
+        description: Côté du carreau ou du bloc, en km (1 pour les carreaux de la grille).
+        data_type: integer
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: "{{ carroyage_national_resolutions_km() }}"
+                quote: false
+      - name: artif
+        description: >
+          Surface artificialisée entre les deux millésimes, ramenée à la surface entière du
+          carreau ou du bloc : m² par km², entier strictement positif, NULL en dessous de
+          0,5 m² par km².
+        data_type: integer
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: desartif
+        description: >
+          Surface désartificialisée entre les deux millésimes, ramenée à la surface entière du
+          carreau ou du bloc : m² par km², entier strictement positif, NULL en dessous de
+          0,5 m² par km².
+        data_type: integer
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: artif_annuel
+        description: >
+          Rythme annuel d'artificialisation : le flux de chaque commune divisé par le nombre
+          d'années entre ses deux millésimes, additionné puis ramené à la surface entière du
+          carreau ou du bloc. En m² par km² et par an, entier strictement positif, NULL en
+          dessous de 0,5.
+        data_type: integer
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: desartif_annuel
+        description: >
+          Rythme annuel de désartificialisation, calculé comme `artif_annuel` : m² par km² et
+          par an, entier strictement positif, NULL en dessous de 0,5.
+        data_type: integer
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "> 0"
+      - name: artif_net_annuel
+        description: >
+          Rythme annuel d'artificialisation nette : le rythme d'artificialisation moins celui de
+          désartificialisation, calculé sur les flux non arrondis puis ramené à la surface
+          entière du carreau ou du bloc. En m² par km² et par an, entier non nul, négatif là où
+          la désartificialisation l'emporte, NULL quand il s'arrondit à zéro. C'est la grandeur
+          que la carte dessine.
+        data_type: integer
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<> 0"
+      - name: placement
+        description: >
+          `reel` : le carreau est à sa position réelle ; `cartouche` : il est déplacé près de
+          l'Hexagone, là où le fond de la France entière place sa région.
+        data_type: character varying
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["reel", "cartouche"]
+      - name: geom
+        description: >
+          Carré de la grille, calculé à partir de ses quatre coins, en EPSG:4326 ; déplacé pour
+          le placement `cartouche`.
+        data_type: user-defined
+        data_tests:
+          - not_null
+          - is_srid_4326
+      - name: REGION
+        description: Codes des régions des communes du carreau ou du bloc.
+        quote: true
+        data_tests:
+          - not_null
+      - name: DEPART
+        description: Codes des départements des communes du carreau ou du bloc.
+        quote: true
+        data_tests:
+          - not_null
+      - name: EPCI
+        description: >
+          Codes des EPCI des communes du carreau ou du bloc ; NULL s'il ne recoupe que des
+          communes sans EPCI.
+        quote: true
