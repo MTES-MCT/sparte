@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import INSEE_CREDITS
+from project.charts.periods import chart_subtitle
 from public_data.models import LandDcLogement
 
 
@@ -30,7 +31,8 @@ class DcLogementConstructionChart(DiagnosticChart):
 
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": f"Résidences principales par époque de construction - {self.land.name} (2022)"},
+            "title": {"text": "Résidences principales par époque de construction"},
+            "subtitle": chart_subtitle(self.land.name, "2022"),
             "credits": INSEE_CREDITS,
             "xAxis": {"categories": categories},
             "yAxis": {"title": {"text": "Nombre de résidences principales"}},

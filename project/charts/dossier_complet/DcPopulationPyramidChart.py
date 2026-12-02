@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import INSEE_CREDITS
+from project.charts.periods import chart_subtitle
 from public_data.models import LandDcPopulation
 
 
@@ -23,7 +24,8 @@ class DcPopulationPyramidChart(DiagnosticChart):
 
         return super().param | {
             "chart": {"type": "bar"},
-            "title": {"text": f"Pyramide des âges - {self.land.name} (2022)"},
+            "title": {"text": "Pyramide des âges"},
+            "subtitle": chart_subtitle(self.land.name, "2022"),
             "credits": INSEE_CREDITS,
             "xAxis": {"categories": categories},
             "yAxis": {"title": {"text": "Population"}},

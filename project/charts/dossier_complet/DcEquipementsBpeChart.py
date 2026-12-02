@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import INSEE_CREDITS
+from project.charts.periods import chart_subtitle
 from public_data.models import LandDcEquipementsBpe
 
 EQUIPEMENTS_CONFIG = [
@@ -46,7 +47,8 @@ class DcEquipementsBpeChart(DiagnosticChart):
 
         return super().param | {
             "chart": {"type": "bar"},
-            "title": {"text": f"Équipements et services - {self.land.name}"},
+            "title": {"text": "Équipements et services"},
+            "subtitle": chart_subtitle(self.land.name),
             "credits": INSEE_CREDITS,
             "xAxis": {"categories": categories},
             "yAxis": {"title": {"text": "Nombre"}},
