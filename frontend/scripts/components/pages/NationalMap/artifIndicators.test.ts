@@ -55,14 +55,16 @@ const rings = ARTIF_FLUX_INDICATORS.find((i) => i.id === 'artif_desartif_ha')!;
 describe('déclaration des indicateurs', () => {
     it('réserve les aplats, par territoire ou par maille, aux valeurs relatives, et les cercles ou les anneaux aux hectares', () => {
         ARTIF_INDICATORS.forEach((indicator) => {
-            const absolute = indicator.unit === 'ha' || indicator.unit === 'ha/an';
+            // Les carreaux ont tous la même surface : leurs hectares sont une densité, dessinée en aplat
+            const absolute = !indicator.gridded && (indicator.unit === 'ha' || indicator.unit === 'ha/an');
             expect(['choropleth', 'grid'].includes(renderModeOf(indicator))).toBe(!absolute);
         });
     });
 
-    it('ne dessine en mailles que la carte des sols artificialisés, rangée avant les cartes par territoire', () => {
-        expect(ARTIF_INDICATORS.filter((indicator) => renderModeOf(indicator) === 'grid').map(({ id }) => id)).toEqual(['artif_soils']);
+    it('dessine en mailles les sols artificialisés, rangés avant les cartes par territoire, et l’artificialisation carroyée, rangée avant les anneaux', () => {
+        expect(ARTIF_INDICATORS.filter((indicator) => renderModeOf(indicator) === 'grid').map(({ id }) => id)).toEqual(['artif_soils', 'artif_net_annual_ha_gridded']);
         expect(ARTIF_STOCK_INDICATORS.map(({ id }) => id)).toEqual(['artif_soils', 'artif_pct']);
+        expect(ARTIF_FLUX_INDICATORS.map(({ id }) => id)).toEqual(['artif_net_annual_pct_surface', 'artif_net_annual_ha_gridded', 'artif_desartif_ha']);
     });
 
     it('ne partage en anneaux que la carte des deux flux, que des cercles ne dessinent pas', () => {
@@ -72,7 +74,10 @@ describe('déclaration des indicateurs', () => {
 
     it('utilise des classes de part et d’autre de zéro pour les flux relatifs, et des symboles signés pour les flux en hectares', () => {
         ARTIF_FLUX_INDICATORS.forEach((indicator) => {
-            if (renderModeOf(indicator) === 'choropleth') expect(indicator.palette).toBe('diverging');
+            const mode = renderModeOf(indicator);
+            if (mode === 'choropleth') expect(indicator.palette).toBe('diverging');
+            // Les carreaux ne dessinent qu'un flux brut, l'artificialisation : rien n'y est signé
+            else if (mode === 'grid') expect(indicator.signed).toBeUndefined();
             else expect(indicator.signed).toBe(true);
         });
         ARTIF_STOCK_INDICATORS.forEach((indicator) => {

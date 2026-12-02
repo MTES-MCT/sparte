@@ -7,7 +7,16 @@ import { isRegionInZone, regionLabel } from '../../zones';
 import { artifLandsOf } from './shownLands';
 import type { FrameBase, FrameContext } from './types';
 
-export type FootnoteId = 'conso_missing' | 'grid' | 'ocsge_stock' | 'ocsge_flux' | 'ocsge_rings' | 'ocsge_soil_grid' | 'communes_conso' | 'communes_ocsge';
+export type FootnoteId =
+    | 'conso_missing'
+    | 'grid'
+    | 'ocsge_stock'
+    | 'ocsge_flux'
+    | 'ocsge_rings'
+    | 'ocsge_soil_grid'
+    | 'ocsge_flux_grid'
+    | 'communes_conso'
+    | 'communes_ocsge';
 
 // Collectivités françaises absentes des données de consommation d'espaces (et donc de la carte)
 const COLLECTIVITIES_OFF_MAP =
@@ -133,6 +142,17 @@ const soilGridFootnote = (ctx: FrameContext): string => {
     return `${note} Les chiffres clés ne comptent pas ${uncounted} : l’OCS GE ne les couvre pas entièrement, la carte n’en dessine que les mailles couvertes.`;
 };
 
+// Artificialisation carroyée : la note des cartes de flux pour les chiffres clés, sans leur phrase
+// sur les territoires hachurés (la carte n'en hachure aucun), puis ce qu'il faut savoir de la grille
+const ARTIF_GRID_FOOTNOTE =
+    ' Carroyage de 1 km × 1 km : celui de la consommation d’espaces carroyée pour l’Hexagone et la Corse, un carroyage propre à chaque territoire dans les DROM. ' +
+    'Un objet à cheval sur plusieurs carreaux y est réparti selon sa surface dans chacun ; un carreau à cheval sur plusieurs territoires est affiché en entier.';
+
+const artifFluxGridFootnote = (ctx: FrameContext): string => {
+    const { lands } = artifLandsOf(ctx);
+    return `${artifFootnote(lands, { id: ctx.indicator.id, unit: ctx.indicator.unit }, [], 'Chiffres')}${ARTIF_GRID_FOOTNOTE}`;
+};
+
 export const FOOTNOTES: Record<FootnoteId, (ctx: FrameContext) => string | null> = {
     conso_missing: ({ base }) => missingDataSentence(landsWithoutConso(base), base.wholeFrance),
     grid: ({ base }) => `${GRID_FOOTNOTE}${base.wholeFrance ? GRID_FOOTNOTE_FRANCE : ''}`,
@@ -144,6 +164,7 @@ export const FOOTNOTES: Record<FootnoteId, (ctx: FrameContext) => string | null>
         return artifFootnote(lands, { id: ctx.indicator.id, unit: ctx.indicator.unit }, missing);
     },
     ocsge_soil_grid: soilGridFootnote,
+    ocsge_flux_grid: artifFluxGridFootnote,
     communes_conso: communesConsoFootnote,
     // Les millésimes sont ceux des départements de la zone, à qui l'OCS GE les doit ; la note
     // ne parle pas des cercles d'une valeur signée, que cette vue ne dessine pas

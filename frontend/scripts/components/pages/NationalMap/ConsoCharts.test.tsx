@@ -746,6 +746,7 @@ describe('graphiques de chaque carte de l’OCS GE', () => {
             ['artif_soils', STOCK_CHARTS],
             ['artif_pct', STOCK_CHARTS],
             ['artif_net_annual_pct_surface', FLUX_CHARTS],
+            ['artif_net_annual_ha_gridded', FLUX_CHARTS],
             ['artif_desartif_ha', FLUX_CHARTS],
         ]);
     });

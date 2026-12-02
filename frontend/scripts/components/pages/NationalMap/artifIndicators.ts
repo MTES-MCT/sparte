@@ -4,8 +4,9 @@
 // dates différentes : il n'y a pas de période à choisir, et les valeurs de deux territoires ne
 // portent pas forcément sur les mêmes années. Les identifiants des cartes sont les clés de la
 // réponse de l'endpoint des indicateurs d'artificialisation, sauf celui de la carte en anneaux,
-// qui en lit deux (les surfaces artificialisées et les surfaces désartificialisées), et celui de
-// la carte des sols par maille, qui lit ses valeurs dans des tuiles (voir domain/grid/soilCells.ts).
+// qui en lit deux (les surfaces artificialisées et les surfaces désartificialisées), et ceux de
+// la carte des sols par maille et de l'artificialisation carroyée, qui lisent leurs valeurs dans
+// des tuiles (voir domain/grid/soilCells.ts et domain/grid/artifFluxCells.ts).
 import type { NationalMapArtifLand, NationalMapYearSet } from '@services/api';
 import { MillesimeKind, countWithoutFlux, landsMillesimeReading } from './domain/millesimes';
 import type { Indicator } from './indicators';
@@ -85,7 +86,8 @@ export const ARTIF_STOCK_INDICATORS: Indicator[] = [
 
 // La rubrique s'ouvre sur le rythme annuel en pourcentage : la durée entre deux millésimes va de 2 à
 // 5 ans selon les départements, et seule une valeur ramenée à l'année et à la surface se compare
-// d'un territoire à l'autre. Les anneaux montrent ensuite les deux flux bruts, en hectares.
+// d'un territoire à l'autre. L'artificialisation carroyée la montre ensuite là où elle est, sur la
+// grille de la consommation carroyée, puis les anneaux donnent les deux flux bruts, en hectares.
 // L'artificialisation nette sur toute la durée, en pourcentage ou en hectares, et son rythme annuel
 // en hectares n'ont pas de carte : la première reste la version relative des anneaux sur la vue de
 // toutes les communes du pays, les autres sont données par les chiffres clés et l'infobulle.
@@ -100,6 +102,21 @@ export const ARTIF_FLUX_INDICATORS: Indicator[] = [
         unit: '%/an',
         decimals: 3,
         palette: 'diverging',
+        source: 'ocsge',
+        charts: FLUX_CHARTS,
+    },
+    // Même grille que la consommation d'ENAF carroyée, en rythme annuel pour que les départements se
+    // comparent malgré des millésimes espacés de deux à cinq ans (voir domain/grid/artifFluxCells.ts)
+    {
+        id: 'artif_net_annual_ha_gridded',
+        label: 'Rythme annuel d’artificialisation nette (en hectares par an), données carroyées',
+        menuLabel: 'Artificialisation nette, données carroyées',
+        description:
+            'Artificialisation nette (surfaces artificialisées moins surfaces désartificialisées) entre les deux derniers millésimes OCS GE de chaque département, divisée par le nombre d’années qui les séparent, en carreaux de 1 km × 1 km, les mêmes que ceux de la consommation d’ENAF carroyée dans l’Hexagone et en Corse, et des carreaux de même taille propres à chaque territoire dans les DROM.',
+        type: 'map',
+        unit: 'ha/an',
+        decimals: 2,
+        gridded: true,
         source: 'ocsge',
         charts: FLUX_CHARTS,
     },

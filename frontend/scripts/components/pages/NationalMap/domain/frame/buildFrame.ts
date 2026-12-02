@@ -67,11 +67,16 @@ const communesOf = ({ request, indicator, values }: FrameInput): NationalMapValu
 const keyFiguresIdOf = (indicator: Indicator): KeyFiguresId => {
     if (!usesOcsge(indicator)) return 'conso_period';
     if (indicator.rings) return 'artif_gross_flux';
-    return isArtifFluxIndicator(indicator) ? 'artif_flux' : 'artif_stock';
+    if (!isArtifFluxIndicator(indicator)) return 'artif_stock';
+    // L'artificialisation carroyée dessine le flux brut : ses chiffres clés sont ceux des anneaux
+    return indicator.gridded ? 'artif_gross_flux' : 'artif_flux';
 };
 
 const footnoteIdOf = (indicator: Indicator, { renderer }: ViewProfile): FootnoteId => {
-    if (renderer === 'grid') return usesOcsge(indicator) ? 'ocsge_soil_grid' : 'grid';
+    if (renderer === 'grid') {
+        if (!usesOcsge(indicator)) return 'grid';
+        return isArtifFluxIndicator(indicator) ? 'ocsge_flux_grid' : 'ocsge_soil_grid';
+    }
     if (renderer === 'communes') return usesOcsge(indicator) ? 'communes_ocsge' : 'communes_conso';
     if (!usesOcsge(indicator)) return 'conso_missing';
     if (indicator.rings) return 'ocsge_rings';
