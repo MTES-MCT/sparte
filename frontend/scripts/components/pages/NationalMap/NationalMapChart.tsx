@@ -1,4 +1,5 @@
 import React, { ForwardedRef, ReactNode, RefObject, forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import styled from 'styled-components';
 import * as Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
@@ -197,16 +198,17 @@ const ChartLayer = styled.div<{ $stale: boolean }>`
 
 // Colonne à droite de la carte : chiffres clés, note puis graphiques complémentaires (la légende
 // est posée sur la carte)
-const Aside = styled.aside`
-    width: ${ASIDE_WIDTH};
+const Aside = styled.aside<{ $hosted: boolean }>`
+    width: ${({ $hosted }) => ($hosted ? 'auto' : ASIDE_WIDTH)};
     flex-shrink: 0;
     min-height: 0;
-    overflow-y: auto;
+    /* Logée dans le menu, c'est son emplacement qui défile */
+    overflow-y: ${({ $hosted }) => ($hosted ? 'visible' : 'auto')};
     display: flex;
     flex-direction: column;
     gap: ${theme.spacing.md};
     /* Laisse l'ombre de la dernière carte visible */
-    padding-bottom: ${theme.spacing.md};
+    padding-bottom: ${({ $hosted }) => ($hosted ? '0' : theme.spacing.md)};
 
     @media (max-width: ${STACK_BREAKPOINT}) {
         width: auto;
@@ -623,8 +625,12 @@ interface NationalMapChartProps {
     onStagedPainted?: (frameKey: string) => void;
     // Canal par lequel la carte par territoire et le nuage de points se désignent le territoire survolé
     highlight?: LandHighlight;
-    // Graphiques complémentaires, sous les chiffres clés de la colonne de droite
+    // Graphiques complémentaires, sous les chiffres clés
     children?: ReactNode;
+    // Emplacement de la page où loger les chiffres clés, la note et les graphiques (le menu de
+    // gauche sur grand écran). Non défini : ils forment une colonne à côté de la carte, ou sous
+    // elle. `null` : l'emplacement n'est pas encore monté, rien n'est affiché en attendant.
+    asideHost?: HTMLElement | null;
 }
 
 // Actions offertes au composant parent
@@ -657,7 +663,7 @@ const useExportHandle = (ref: ForwardedRef<NationalMapChartHandle>, renderer: Fr
     );
 };
 
-const NationalMapChart = forwardRef<NationalMapChartHandle, NationalMapChartProps>(({ frame, staged, pending, error, targetName, onZoneChange, onStagedPainted, highlight, children }, ref) => {
+const NationalMapChart = forwardRef<NationalMapChartHandle, NationalMapChartProps>(({ frame, staged, pending, error, targetName, onZoneChange, onStagedPainted, highlight, children, asideHost }, ref) => {
     const chartRef = useRef<HighchartsReact.RefObject>(null);
     const gridRef = useRef<GriddedMapHandle>(null);
     const communesRef = useRef<CommunesCanvasHandle>(null);
@@ -715,6 +721,14 @@ const NationalMapChart = forwardRef<NationalMapChartHandle, NationalMapChartProp
 
     const scene: MapLibreScene = { pending, dimKey: focus.dimKey, compact: stage.compact, legendHasItsPlace, touching, sheetSlot, onHover: setHoveredLand, onZoneChange };
 
+    const hosted = asideHost !== undefined;
+    const aside = (
+        <Aside as={hosted ? 'section' : 'aside'} aria-label="Chiffres clés et graphiques" $hosted={hosted}>
+            <FrameSummary frame={frame} stale={pending} busy={viewLoading} />
+            {children}
+        </Aside>
+    );
+
     return (
         <Row>
             <MapCard>
@@ -753,10 +767,7 @@ const NationalMapChart = forwardRef<NationalMapChartHandle, NationalMapChartProp
                 <SheetSlot ref={setSheetSlot} aria-live="polite" aria-atomic="true" />
                 <LandSheet slot={sheetSlot} reading={touched.reading} onOpen={touched.open} onClose={touched.close} />
             </MapCard>
-            <Aside aria-label="Chiffres clés et graphiques">
-                <FrameSummary frame={frame} stale={pending} busy={viewLoading} />
-                {children}
-            </Aside>
+            {asideHost === undefined ? aside : asideHost && createPortal(aside, asideHost)}
         </Row>
     );
 });

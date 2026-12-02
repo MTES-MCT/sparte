@@ -366,7 +366,7 @@ describe('changement de vue', () => {
         expect(shownCharts()).toEqual(['chart_determinant_national_map NATION/NATION 2015-2024', 'pie_determinant_national_map NATION/NATION 2015-2024']);
     });
 
-    it('laisse en place le graphique conservé quand l’autre est décoché', () => {
+    it('laisse en place le graphique que deux cartes ont en commun quand l’autre n’accompagne pas la suivante', () => {
         answer({ land: NATION });
         const { rerender } = render(chartsElement({ land: NATION }));
         rerender(chartsElement({ land: NATION, charts: ['destination_share'] }));
@@ -1082,7 +1082,7 @@ describe('nuage de points des cartes bivariées', () => {
         expect(mockDispatch).not.toHaveBeenCalled();
     });
 
-    it('n’est pas affiché quand il est décoché', () => {
+    it('n’est pas affiché pour une carte dont le catalogue ne le déclare pas', () => {
         answer(households());
         render(chartsElement(households({ charts: ['conso_and_households_by_year'] })));
 
@@ -1090,7 +1090,7 @@ describe('nuage de points des cartes bivariées', () => {
         expect(screen.getByRole('heading', { name: 'Graphiques complémentaires' })).toBeInTheDocument();
     });
 
-    it('n’est pas affiché pour une carte qui n’en a pas, même si son identifiant est coché', () => {
+    it('n’est pas affiché pour une carte qui n’en a pas, même si le catalogue le déclare', () => {
         answer(households());
         render(chartsElement(households({ scatter: null })));
 
@@ -1107,7 +1107,7 @@ describe('nuage de points des cartes bivariées', () => {
         expect(screen.getByRole('heading', { name: 'Graphiques complémentaires' })).toBeInTheDocument();
     });
 
-    it('ne dit rien de tel quand il est décoché', () => {
+    it('ne dit rien de tel pour une carte dont le catalogue ne le déclare pas', () => {
         answer(households());
         render(chartsElement(households({ scatter: TOO_FEW, charts: ['conso_and_households_by_year'] })));
 

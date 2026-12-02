@@ -24,7 +24,6 @@ export const useViewState = () => {
             selectIndicator: (id: string) => dispatch({ type: 'indicatorSelected', id }),
             selectLine: (id: string) => dispatch({ type: 'lineSelected', id }),
             toggleRubrique: (id: string) => dispatch({ type: 'rubriqueToggled', id }),
-            toggleChart: (id: string) => dispatch({ type: 'chartToggled', id }),
             rememberNames: (names: ZoneNames) => dispatch({ type: 'namesLearned', names }),
         }),
         [],

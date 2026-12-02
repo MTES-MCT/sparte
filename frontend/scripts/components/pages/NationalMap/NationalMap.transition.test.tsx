@@ -220,20 +220,17 @@ describe('nuage de points des cartes bivariées', () => {
         openPage(BY_REGION_HOUSEHOLDS);
     };
 
-    it('est proposé en premier parmi les graphiques d’une carte bivariée, coché à l’ouverture', () => {
-        openFranceByRegion();
-        fireEvent.click(screen.getByRole('radio', { name: /évolution des ménages/ }));
+    it('accompagne toujours une carte bivariée : le menu ne propose aucun graphique à cocher', () => {
+        openTwelveRegions();
 
-        expect((screen.getAllByRole('checkbox') as HTMLInputElement[]).map((box) => [box.value, box.checked])).toEqual([
-            ['crossed_rates_scatter', true],
-            ['conso_and_households_by_year', true],
-        ]);
+        expect(screen.queryAllByRole('checkbox')).toEqual([]);
+        expect(within(screen.getByRole('complementary', { name: 'Menu de la carte nationale' })).queryByText(/graphiques/i)).toBeNull();
+        expect(scatter()).toBe('Un point par région - France entière (2011 - 2024), 12 points');
     });
 
-    it('n’est pas proposé pour une autre carte', () => {
+    it('n’accompagne pas une autre carte', () => {
         openFranceByRegion();
 
-        expect((screen.getAllByRole('checkbox') as HTMLInputElement[]).map((box) => box.value)).not.toContain('crossed_rates_scatter');
         expect(scatter()).toBeNull();
     });
 
@@ -252,17 +249,6 @@ describe('nuage de points des cartes bivariées', () => {
 
         expect(scatter()).toBeNull();
         expect(screen.getByText("Le nuage de points n'est pas dessiné pour moins de dix territoires.")).toBeInTheDocument();
-    });
-
-    it('disparaît quand il est décoché, et revient quand il est coché de nouveau', () => {
-        openTwelveRegions();
-        fireEvent.click(screen.getByRole('checkbox', { name: /nuage de points/ }));
-
-        expect(scatter()).toBeNull();
-
-        fireEvent.click(screen.getByRole('checkbox', { name: /nuage de points/ }));
-
-        expect(scatter()).toBe('Un point par région - France entière (2011 - 2024), 12 points');
     });
 
     it('apprend de la carte le territoire survolé, et lui désigne le sien', () => {
@@ -474,7 +460,7 @@ describe('vue chargée', () => {
 });
 
 describe('rubriques du menu', () => {
-    it('liste les cartes de la consommation en neuf lignes, dont une seule pour les données carroyées, les relatives avant les hectares, avec l’année qui suit le dernier millésime dans leurs libellés', () => {
+    it('liste les cartes de la consommation en neuf lignes, dont une seule pour les données carroyées, les relatives avant les hectares, avec l’année qui suit le dernier millésime dans leurs libellés, et affiche leurs graphiques sans les proposer', () => {
         openFranceByRegion();
 
         expect(mapChoices()).toEqual([
@@ -488,11 +474,11 @@ describe('rubriques du menu', () => {
             'conso_habitat_ha',
             'conso_activite_ha',
         ]);
-        expect(screen.getByRole('radio', { name: "Évolution de la consommation d'ENAF (en pourcentage) entre 2011-2021 et 2021-2025" })).toBeInTheDocument();
-        expect((screen.getAllByRole('checkbox') as HTMLInputElement[]).map((box) => [box.value, box.checked])).toEqual([
-            ['conso_by_year_and_destination', true],
-            ['destination_share', true],
-        ]);
+        expect(screen.getByRole('radio', { name: 'Évolution entre 2011-2021 et 2021-2025' })).toHaveAccessibleDescription(
+            "Évolution de la consommation d'ENAF (en pourcentage) entre 2011-2021 et 2021-2025",
+        );
+        expect(screen.queryAllByRole('checkbox')).toEqual([]);
+        expect(charts()).toHaveLength(2);
     });
 
     it('ouvre la rubrique des espaces artificialisés sur sa première carte', () => {
@@ -530,7 +516,7 @@ describe('rubriques du menu', () => {
 
     it('retrouve la dernière carte d’une rubrique quand on la rouvre, et laisse la carte quand on la referme', () => {
         openFranceByRegion();
-        fireEvent.click(screen.getByRole('radio', { name: /à destination de l'habitat \(en hectares\)/ }));
+        fireEvent.click(screen.getByRole('radio', { name: "En hectares, pour l'habitat" }));
         fireEvent.click(screen.getByRole('button', { name: 'Visualiser les espaces artificialisés' }));
         fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'ENAF" }));
 
@@ -877,7 +863,7 @@ describe('carte des sols artificialisés par maille', () => {
     it('ne redemande rien au serveur en venant d’une autre carte de la rubrique : même réponse, même maille', () => {
         openFranceByRegion();
         fireEvent.click(screen.getByRole('button', { name: 'Visualiser les espaces artificialisés' }));
-        fireEvent.click(screen.getByRole('radio', { name: 'Part du territoire artificialisée (en pourcentage)' }));
+        fireEvent.click(screen.getByRole('radio', { name: 'Part du territoire artificialisée' }));
         deliverArtif(FRANCE_BY_REGION, ARTIF_FRANCE_BY_REGION);
         const before = keyFigures().textContent;
         fireEvent.click(screen.getByRole('radio', { name: SOILS_LABEL }));
@@ -968,7 +954,7 @@ describe('vers les données carroyées et retour', () => {
         openFranceByRegion();
         chooseGrid();
         paintGridLands();
-        fireEvent.click(screen.getByRole('radio', { name: "Consommation d'ENAF (en hectares)" }));
+        fireEvent.click(screen.getByRole('radio', { name: 'En hectares' }));
 
         expect(territoryMap()).not.toBeNull();
         expect(chartStub.creations).toHaveLength(2);
@@ -980,7 +966,7 @@ describe('vers les données carroyées et retour', () => {
         openFranceByRegion();
         chooseGrid();
         paintGridLands();
-        fireEvent.click(screen.getByRole('radio', { name: "Consommation d'ENAF (en hectares)" }));
+        fireEvent.click(screen.getByRole('radio', { name: 'En hectares' }));
         chooseGrid();
 
         expect(territoryMap()).not.toBeNull();
@@ -1044,7 +1030,7 @@ describe('destinations des données carroyées', () => {
         // Toujours une seule ligne pour le carroyage dans la liste des cartes
         expect(mapChoices()).toHaveLength(9);
 
-        fireEvent.click(screen.getByRole('radio', { name: "Consommation d'ENAF (en hectares)" }));
+        fireEvent.click(screen.getByRole('radio', { name: 'En hectares' }));
 
         expect(destinations()).toBeNull();
     });
@@ -1079,19 +1065,20 @@ describe('destinations des données carroyées', () => {
         expect(window.location.search).toBe('?zone=FRANCE&scale=REGION&start=2011&end=2024&indicator=conso_ha_gridded');
     });
 
-    it('garde, sur la ligne, le libellé du carroyage et décrit la destination affichée', () => {
+    it('garde, sur la ligne, le libellé du carroyage : le bouton enfoncé et le titre de la légende disent la destination affichée', () => {
         openGrid();
         fireEvent.click(destinationButton('Routes'));
 
         expect(gridLine()).toBeChecked();
-        expect(gridLine().closest('label')).toHaveTextContent(/^Consommation d'ENAF \(en hectares\), données carroyées/);
-        expect(gridLine().closest('label')).toHaveTextContent('Nouvelles surfaces urbanisées à destination des routes');
+        expect(gridLine().closest('label')).toHaveTextContent(/^En hectares, données carroyées$/);
+        expect(pressedDestinations()).toEqual(['Routes']);
+        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF à destination des routes (en hectares), données carroyées");
     });
 
     it('retrouve la dernière destination choisie en revenant sur la ligne du carroyage', () => {
         openGrid();
         fireEvent.click(destinationButton('Activité'));
-        fireEvent.click(screen.getByRole('radio', { name: "Consommation d'ENAF (en hectares)" }));
+        fireEvent.click(screen.getByRole('radio', { name: 'En hectares' }));
 
         expect(selectedMap()).toBe('conso_ha');
 
@@ -1281,7 +1268,7 @@ describe('toutes les communes d’une zone nationale', () => {
         deliverValues(COMMUNES_CONSO_SHARE);
         openPage(BY_COMMUNE);
         paintCommunes();
-        fireEvent.click(screen.getByRole('radio', { name: "Consommation d'ENAF (en hectares)" }));
+        fireEvent.click(screen.getByRole('radio', { name: 'En hectares' }));
 
         // La colonne de la carte en hectares charge : la carte et la légende affichées restent
         expect(communesStub.props.busy).toBe(true);
@@ -1382,7 +1369,7 @@ describe('créations du graphique', () => {
 
     it('crée une carte par changement d’indicateur sur des données déjà chargées', () => {
         openFranceByRegion();
-        fireEvent.click(screen.getByRole('radio', { name: /en pourcentage de la surface communale/ }));
+        fireEvent.click(screen.getByRole('radio', { name: 'En pourcentage de la surface' }));
 
         expect(chartStub.creations).toHaveLength(2);
     });
@@ -1412,13 +1399,12 @@ describe('créations du graphique', () => {
         expect(screen.getByRole('button', { name: /Exporter la carte/ })).toBeEnabled();
     });
 
-    it('ne recrée rien quand on referme puis rouvre la rubrique de la carte affichée, ni quand on décoche un graphique', () => {
+    it('ne recrée rien quand on referme puis rouvre la rubrique de la carte affichée, dont les graphiques restent en place', () => {
         openFranceByRegion();
         fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'ENAF" }));
         fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'ENAF" }));
-        fireEvent.click(screen.getAllByRole('checkbox')[0]);
 
-        expect(charts()).toHaveLength(1);
+        expect(charts()).toHaveLength(2);
         expect(chartStub.creations).toHaveLength(1);
     });
 });

@@ -2,7 +2,7 @@
 // que les portent les commandes, le menu et l'URL. Chaque changement passe par `viewReducer`, qui
 // rend le même objet quand rien ne change : un choix sans effet ne redessine rien.
 import { ARTIF_FLUX_CHARTS, ARTIF_FLUX_INDICATORS, ARTIF_INDICATORS, ARTIF_STOCK_CHARTS, ARTIF_STOCK_INDICATORS } from '../artifIndicators';
-import { CONSO_INDICATORS, DEFAULT_INDICATOR, Indicator, MAP_INDICATORS } from '../indicators';
+import { DEFAULT_INDICATOR, Indicator, MAP_INDICATORS } from '../indicators';
 import { ZONE_FRANCE, ZoneNames, availableScales, defaultScale, isValidZone, ownOpeningScale } from '../zones';
 
 // Rubriques du menu, dans l'ordre d'affichage ; une rubrique est désignée par son libellé
@@ -13,14 +13,11 @@ export const LAYERS = [
 ];
 
 // Indicateurs des rubriques d'artificialisation (OCS GE), par libellé de rubrique : leurs cartes,
-// puis leurs graphiques complémentaires
+// que le menu propose, puis leurs graphiques complémentaires, que le volet d'information décrit
 export const ARTIF_LAYERS: Record<string, Indicator[]> = {
     [LAYERS[1]]: [...ARTIF_STOCK_INDICATORS, ...ARTIF_STOCK_CHARTS],
     [LAYERS[2]]: [...ARTIF_FLUX_INDICATORS, ...ARTIF_FLUX_CHARTS],
 };
-
-// Graphiques complémentaires des trois rubriques
-const CHARTS = [...CONSO_INDICATORS.filter((i) => i.type === 'chart'), ...ARTIF_STOCK_CHARTS, ...ARTIF_FLUX_CHARTS];
 
 // Rubrique d'un indicateur cartographique : la consommation par défaut
 const layerOf = (indicatorId: string): string =>
@@ -56,8 +53,6 @@ export type ViewState = {
     // Dernière carte choisie sur chaque ligne du menu qui en regroupe plusieurs (les destinations
     // du carroyage), retrouvée quand on revient sur la ligne
     lastIndicatorByLine: Record<string, string>;
-    // Graphiques affichés en complément de la carte
-    activeCharts: string[];
     // Noms des territoires rencontrés (cliqués sur la carte, parents chargés) : le titre et le fil
     // d'Ariane nomment ainsi la zone tout de suite, sans attendre son fond de carte
     names: ZoneNames;
@@ -71,7 +66,6 @@ export type ViewAction =
     | { type: 'periodClamped'; years: { min: number; max: number } }
     | { type: 'indicatorSelected' | 'lineSelected'; id: string }
     | { type: 'rubriqueToggled'; id: string }
-    | { type: 'chartToggled'; id: string }
     | { type: 'namesLearned'; names: ZoneNames };
 
 // Vue décrite par les paramètres d'une URL, avec des valeurs sûres si l'un d'eux est absent ou invalide
@@ -97,7 +91,7 @@ export const parseView = (search: string): ViewRequest => {
 // portent pas encore l'année du dernier millésime, connue par la première réponse.
 export const requestedIndicator = ({ indicatorId }: ViewRequest): Indicator => MAPS.find((i) => i.id === indicatorId) ?? DEFAULT_INDICATOR;
 
-// Paramètres d'URL de la vue ; ceux qui ne la décrivent pas (comme `showinfo`) sont conservés
+// Paramètres d'URL de la vue ; ceux qui ne la décrivent pas (un paramètre de suivi, par exemple) sont conservés
 export const serializeView = (search: string, request: ViewRequest): string => {
     const params = new URLSearchParams(search);
     params.set(URL_PARAMS.zone, request.zone);
@@ -108,7 +102,7 @@ export const serializeView = (search: string, request: ViewRequest): string => {
     return `?${params}`;
 };
 
-// État d'ouverture de la page : la rubrique de l'indicateur demandé est dépliée, tous les graphiques sont cochés
+// État d'ouverture de la page : la rubrique de l'indicateur demandé est dépliée
 export const initialViewState = (search: string): ViewState => {
     const request = parseView(search);
     const rubrique = layerOf(request.indicatorId);
@@ -118,7 +112,6 @@ export const initialViewState = (search: string): ViewState => {
         openRubrique: rubrique,
         lastIndicatorByRubrique: { [rubrique]: request.indicatorId },
         lastIndicatorByLine: line ? { [line]: request.indicatorId } : {},
-        activeCharts: CHARTS.map((i) => i.id),
         names: {},
     };
 };
@@ -180,10 +173,6 @@ export const viewReducer = (state: ViewState, action: ViewAction): ViewState => 
             const opened = { ...state, openRubrique: action.id };
             if (layerOf(state.request.indicatorId) === action.id) return opened;
             return withIndicator(opened, state.lastIndicatorByRubrique[action.id] ?? defaultIndicatorOf(action.id));
-        }
-        case 'chartToggled': {
-            const { activeCharts } = state;
-            return { ...state, activeCharts: activeCharts.includes(action.id) ? activeCharts.filter((id) => id !== action.id) : [...activeCharts, action.id] };
         }
         case 'namesLearned':
             return withNames(state, action.names);

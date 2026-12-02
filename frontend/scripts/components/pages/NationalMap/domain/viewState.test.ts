@@ -117,40 +117,25 @@ describe('serializeView', () => {
     });
 
     it('[URL] conserve les paramètres qui ne décrivent pas la vue et remplace les autres', () => {
-        expect(serializeView('?showinfo&zone=HEXAGONE&utm_source=lettre', { ...DEFAULT_VIEW, zone: 'REGION_53', scale: 'DEPART' })).toBe(
-            '?showinfo=&zone=REGION_53&utm_source=lettre&scale=DEPART&start=2011&end=2024&indicator=conso_pct_surface',
+        expect(serializeView('?apercu&zone=HEXAGONE&utm_source=lettre', { ...DEFAULT_VIEW, zone: 'REGION_53', scale: 'DEPART' })).toBe(
+            '?apercu=&zone=REGION_53&utm_source=lettre&scale=DEPART&start=2011&end=2024&indicator=conso_pct_surface',
         );
     });
 
     it("[URL] donne une adresse qui rouvre la même vue", () => {
         const request: ViewRequest = { zone: 'DEPART_35', scale: 'COMM', startYear: 2013, endYear: 2019, indicatorId: 'artif_pct' };
 
-        expect(parseView(serializeView('?showinfo', request))).toEqual(request);
+        expect(parseView(serializeView('?apercu', request))).toEqual(request);
     });
 });
 
 describe('initialViewState', () => {
-    it('[URL] déplie la rubrique de la consommation, coche tous les graphiques et ne connaît encore aucun nom', () => {
+    it('[URL] déplie la rubrique de la consommation et ne connaît encore aucun nom', () => {
         expect(initialViewState('')).toEqual({
             request: DEFAULT_VIEW,
             openRubrique: CONSO,
             lastIndicatorByRubrique: { [CONSO]: 'conso_pct_surface' },
             lastIndicatorByLine: {},
-            activeCharts: [
-                'crossed_rates_scatter',
-                'conso_by_year_and_destination',
-                'conso_habitat_by_year',
-                'conso_activite_by_year',
-                'conso_by_year',
-                'destination_share',
-                'conso_and_population_by_year',
-                'conso_and_households_by_year',
-                'employment_by_census',
-                'artif_share_by_millesime',
-                'artif_by_cover',
-                'artif_and_desartif',
-                'artif_flux_by_cover',
-            ],
             names: {},
         });
     });
@@ -374,17 +359,6 @@ describe('viewReducer', () => {
         expect(state.lastIndicatorByRubrique).toEqual({ [CONSO]: 'conso_ha' });
     });
 
-    it('décoche un graphique, puis le recoche à la suite des autres', () => {
-        const others = initialViewState('').activeCharts.filter((id) => id !== 'conso_by_year_and_destination');
-        const unchecked = stateAfter('', { type: 'chartToggled', id: 'conso_by_year_and_destination' });
-
-        expect(unchecked.activeCharts).toEqual(others);
-        expect(viewReducer(unchecked, { type: 'chartToggled', id: 'conso_by_year_and_destination' }).activeCharts).toEqual([
-            ...others,
-            'conso_by_year_and_destination',
-        ]);
-    });
-
     it.each<[string, ViewAction]>([
         ['la zone affichée', { type: 'zoneChanged', zone: 'REGION_53', name: 'Bretagne' }],
         ['la maille affichée', { type: 'scaleChanged', scale: 'DEPART' }],
@@ -408,7 +382,6 @@ describe('viewReducer', () => {
         const state = initialViewState('');
 
         expect(viewReducer(state, { type: 'rubriqueToggled', id: CONSO }).request).toBe(state.request);
-        expect(viewReducer(state, { type: 'chartToggled', id: 'destination_share' }).request).toBe(state.request);
         expect(viewReducer(state, { type: 'namesLearned', names: { REGION_53: 'Bretagne' } }).request).toBe(state.request);
     });
 });

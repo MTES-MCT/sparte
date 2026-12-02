@@ -12,8 +12,23 @@ export const PAGE_BACKGROUND = '#f8f9ff';
 // Sous cette largeur, un seul des deux volets (menu ou carte) est affiché, avec des onglets pour basculer
 export const MOBILE_BREAKPOINT_PX = 980;
 export const MOBILE_BREAKPOINT = `${MOBILE_BREAKPOINT_PX}px`;
+// Écrans où le menu se manie au doigt : sous les onglets mobiles, et tout écran tactile. Ses lignes
+// y gardent la hauteur d'une cible tactile ; ailleurs elles sont resserrées, pour la souris.
+export const TOUCH_MENU = `(max-width: ${MOBILE_BREAKPOINT}), (pointer: coarse)`;
+export const TOUCH_TARGET_HEIGHT = '2.5rem';
 // Sous cette largeur, la colonne de droite passe sous la carte et le contenu défile
-export const STACK_BREAKPOINT = '1279px';
+export const STACK_BREAKPOINT_PX = 1279;
+export const STACK_BREAKPOINT = `${STACK_BREAKPOINT_PX}px`;
+// Au-dessus : le menu de gauche loge, sous la liste des cartes, ce qui accompagne la carte
+// (chiffres clés, note, graphiques). La carte dispose alors de toute la largeur restante.
+export const WIDE_LAYOUT = `(min-width: ${STACK_BREAKPOINT_PX + 1}px)`;
+// Largeur du menu dans cette disposition. Sur un grand écran c'est la hauteur qui limite la carte :
+// le menu peut s'élargir sans rien lui prendre. Au plancher, ses marges déduites, les deux chiffres
+// clés tiennent encore côte à côte.
+export const WIDE_PANEL_WIDTH = 'clamp(352px, 26vw, 420px)';
+// Hauteur laissée à la liste des cartes, qui défile au-delà : un titre de rubrique et six lignes
+// et demie. La ligne coupée annonce la suite.
+export const WIDE_MENU_MAX_HEIGHT = '14.5rem';
 // Hauteur de la barre de titre quand le titre et les commandes partagent une ligne ; le bloc de
 // marque du menu la reprend
 export const TITLE_BAR_HEIGHT = '4.6rem';

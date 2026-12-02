@@ -203,7 +203,7 @@ const Slot = styled.div<{ $stale: boolean }>`
 `;
 
 // Ce que la colonne montre d'une vue de la carte : la zone, le territoire que ses graphiques
-// décrivent, ce qu'ils en lisent, et les graphiques cochés. `land`, `period` et `millesimes`
+// décrivent, ce qu'ils en lisent, et les graphiques de la carte. `land`, `period` et `millesimes`
 // gardent leur identité tant qu'ils ne changent pas.
 type ChartsView = ChartTarget &
     ChartContext & {
@@ -212,7 +212,7 @@ type ChartsView = ChartTarget &
         charts: Chart[];
         // La fiche du territoire, où se lisent ses millésimes, n'a pas pu être chargée
         landUnread: boolean;
-        // Nuage de points de la carte, s'il est coché, ou ce qui empêche de le dessiner ; null sans lui
+        // Nuage de points de la carte, si elle en déclare un, ou ce qui empêche de le dessiner ; null sans lui
         scatter: CrossedScatter | null;
     };
 
@@ -283,7 +283,7 @@ interface ConsoChartsProps {
     scatter: CrossedScatter | null;
     // Canal par lequel le nuage et la carte se désignent le territoire survolé
     highlight: LandHighlight;
-    // Identifiants des graphiques à afficher, dans l'ordre
+    // Identifiants des graphiques que le catalogue déclare pour la carte affichée, dans l'ordre
     charts: string[];
 }
 
@@ -309,9 +309,9 @@ const nationwideNote = (allHidden: boolean): string =>
 const singleYearNote = (allHidden: boolean): string => `${chartsNamed(allHidden)} ne sont disponibles que pour une période d'au moins deux années.`;
 
 // Graphiques complémentaires de la carte, pour la zone affichée. L'Hexagone n'est pas un
-// territoire en base : on affiche la France entière en le signalant. Quand des graphiques cochés
-// n'existent pas pour la zone, pour ses millésimes ou pour la période, une note le dit à leur
-// place : le menu continue de les proposer.
+// territoire en base : on affiche la France entière en le signalant. Quand des graphiques de la
+// carte n'existent pas pour la zone, pour ses millésimes ou pour la période, une note le dit à
+// leur place.
 // La colonne passe d'une vue à la suivante d'un bloc, quand le serveur a répondu pour tous les
 // graphiques de la suivante : en attendant, ceux de la vue précédente restent en place, atténués,
 // même s'ils sont ceux d'une autre carte, et la colonne garde sa hauteur. Au premier affichage,
@@ -321,24 +321,24 @@ const singleYearNote = (allHidden: boolean): string => `${chartsNamed(allHidden)
 // carte affichée quand elle en a un.
 const ConsoCharts: React.FC<ConsoChartsProps> = ({ zone, land, period, shownOcsge, scatter, highlight, charts }) => {
     const { land_type: landType, land_id: landId } = land;
-    // Mêmes objets tant que le territoire, la période et les graphiques cochés ne changent pas : un
+    // Mêmes objets tant que le territoire, la période et les graphiques de la carte ne changent pas : un
     // rendu de la page (rubrique ouverte, onglet mobile) ne rend pas les graphiques de nouveau
     const shownLand = useMemo<LandRef>(() => ({ land_type: landType, land_id: landId }), [landType, landId]);
     const startYear = period?.startYear ?? null;
     const endYear = period?.endYear ?? null;
     const shownPeriod = useMemo<ChartPeriod | null>(() => (startYear === null || endYear === null ? null : { startYear, endYear }), [startYear, endYear]);
     const chartIds = charts.join(' ');
-    const checked = useMemo(() => knownCharts(chartIds.split(' ')), [chartIds]);
-    const checkedScatter = charts.includes(CROSSED_RATES_SCATTER) ? scatter : null;
+    const declared = useMemo(() => knownCharts(chartIds.split(' ')), [chartIds]);
+    const declaredScatter = charts.includes(CROSSED_RATES_SCATTER) ? scatter : null;
 
-    const { needed, detail, failed } = useLandDetail(shownLand, checked);
+    const { needed, detail, failed } = useLandDetail(shownLand, declared);
     const millesimes = useMemo(() => (detail ? millesimesOf(detail) : null), [detail]);
     const scope = detail && shownOcsge ? chartScopeOf(detail, shownOcsge) : null;
     // Vue de la carte ; null tant que les millésimes dont ses graphiques dépendent ne sont pas connus
     const landRead = !needed || detail !== undefined || failed;
     const wanted = useMemo<ChartsView | null>(
-        () => (landRead ? { zone, land: shownLand, period: shownPeriod, millesimes, scope, charts: checked, landUnread: failed, scatter: checkedScatter } : null),
-        [landRead, zone, shownLand, shownPeriod, millesimes, scope, checked, failed, checkedScatter],
+        () => (landRead ? { zone, land: shownLand, period: shownPeriod, millesimes, scope, charts: declared, landUnread: failed, scatter: declaredScatter } : null),
+        [landRead, zone, shownLand, shownPeriod, millesimes, scope, declared, failed, declaredScatter],
     );
     const queries = useMemo(() => (wanted ? chartsOfTarget(wanted.charts, wanted).map((chart) => chartQuery(chart, wanted)) : []), [wanted]);
     const answered = useChartsAnswered(queries);
