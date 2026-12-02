@@ -128,6 +128,7 @@ const MAPS: [string, Drawing, Drawing][] = [
         drawing('territory', 'choropleth', 'artif_net_annual_pct_surface', '%/an', 'jenks'),
         drawing('communes', 'choropleth', 'artif_net_annual_pct_surface', '%/an', 'jenks'),
     ],
+    gridded('artif_net_annual_ha_gridded', 'ha/an'),
     [
         'artif_desartif_ha',
         drawing('territory', 'rings', 'artif_desartif_ha', 'ha', null),
@@ -178,7 +179,7 @@ const denseFrame = (indicator: Indicator, expected: Drawing): MapFrame =>
     });
 
 describe('profil des cartes selon la vue', () => {
-    it('couvre les dix-neuf cartes du catalogue, dans son ordre', () => {
+    it('couvre les vingt cartes du catalogue, dans son ordre', () => {
         expect(MAPS.map(([id]) => id)).toEqual(CATALOG.map((indicator) => indicator.id));
     });
 

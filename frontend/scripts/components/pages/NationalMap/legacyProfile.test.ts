@@ -78,6 +78,7 @@ const MAPS: MapProfile[] = [
     mapProfile('artif_soils',                     'artif_stock', 'grid',       null,    null, null,        false,  'ocsge', false, STOCK,  'Sols artificialisés'),
     mapProfile('artif_pct',                       'artif_stock', 'choropleth', '%',     1,    null,        false,  'ocsge', false, STOCK,  'Part du territoire artificialisée (en pourcentage)'),
     mapProfile('artif_net_annual_pct_surface',    'artif_flux',  'choropleth', '%/an',  3,    'diverging', false,  'ocsge', false, FLUX,   'Rythme annuel d’artificialisation nette (en pourcentage de la surface du territoire par an)'),
+    mapProfile('artif_net_annual_ha_gridded',     'artif_flux',  'grid',       'ha/an', 2,    null,        false,  'ocsge', false, FLUX,   'Rythme annuel d’artificialisation nette (en hectares par an), données carroyées'),
     mapProfile('artif_desartif_ha',               'artif_flux',  'rings',      'ha',    1,    null,        false,  'ocsge', true,  FLUX,   'Artificialisation et désartificialisation entre les deux derniers millésimes (en hectares)'),
 ];
 
@@ -117,7 +118,7 @@ const catalogMaps = (): MapProfile[] =>
     );
 
 describe('profil du catalogue des indicateurs', () => {
-    it('décrit les dix-neuf cartes, dans l’ordre du catalogue', () => {
+    it('décrit les vingt cartes, dans l’ordre du catalogue', () => {
         expect(catalogMaps()).toEqual(MAPS);
     });
 
@@ -128,7 +129,7 @@ describe('profil du catalogue des indicateurs', () => {
         expect(charts).toEqual(CHARTS);
     });
 
-    it('répartit les cartes en trois cartes en cercles, une en anneaux, quatre aplats, trois bivariées et huit cartes de mailles', () => {
+    it('répartit les cartes en trois cartes en cercles, une en anneaux, quatre aplats, trois bivariées et neuf cartes de mailles', () => {
         const maps = catalogMaps();
         const count = (mode: RenderMode) => maps.filter((map) => map.mode === mode).length;
         expect({ symbols: count('symbols'), rings: count('rings'), choropleth: count('choropleth'), bivariate: count('bivariate'), grid: count('grid') }).toEqual({
@@ -136,7 +137,7 @@ describe('profil du catalogue des indicateurs', () => {
             rings: 1,
             choropleth: 4,
             bivariate: 3,
-            grid: 8,
+            grid: 9,
         });
         expect(maps.filter((map) => map.signed).map((map) => [map.id, map.mode])).toEqual([
             ['artif_desartif_ha', 'rings'],

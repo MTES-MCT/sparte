@@ -495,7 +495,7 @@ describe('rubriques du menu', () => {
         fireEvent.click(screen.getByRole('button', { name: "Visualiser l'artificialisation" }));
         deliverArtif(FRANCE_BY_REGION, ARTIF_FRANCE_BY_REGION);
 
-        expect(mapChoices()).toEqual(['artif_net_annual_pct_surface', 'artif_desartif_ha']);
+        expect(mapChoices()).toEqual(['artif_net_annual_pct_surface', 'artif_net_annual_ha_gridded', 'artif_desartif_ha']);
         expect(selectedMap()).toBe('artif_net_annual_pct_surface');
         expect(mapLegend()).toHaveTextContent('Rythme annuel d’artificialisation nette (en pourcentage de la surface du territoire par an)');
         expect(keyFigures()).toHaveTextContent('+22 429 haArtificialisation nette');
