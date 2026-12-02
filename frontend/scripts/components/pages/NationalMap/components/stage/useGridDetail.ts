@@ -10,10 +10,12 @@ import { useGetLandQuery } from '@services/api';
 import type { Millesime } from '@services/types/land';
 import type { DetailTiles, GridDetail } from '../../domain/grid/cells';
 import { useLast } from '../../hooks/useLast';
+import { DETAIL_LAYER_PREFIX } from './gridLayers';
 import { useTilesAvailabilities } from './mapLibre';
 
-const LAYER_PREFIX = 'national-map-detail-';
-const layerIdOf = ({ department }: DetailTiles): string => `${LAYER_PREFIX}${department}`;
+// Une couche par fichier, et non par département : deux cartes ont chacune leurs objets pour un même
+// département (sols, différences), et la couche de l'une ne doit pas passer pour celle de l'autre
+const layerIdOf = ({ file }: DetailTiles): string => `${DETAIL_LAYER_PREFIX}${file.replace(/\.pmtiles$/, '')}`;
 
 const NO_DEPARTMENTS: string[] = [];
 const NO_MILLESIMES: Millesime[] = [];
@@ -101,11 +103,14 @@ export const useGridDetail = (mapRef: RefObject<maplibregl.Map | null>, options:
         const drawnIn = (layer: string) => map.queryRenderedFeatures({ layers: [layer] }).map((feature) => feature.properties ?? {});
         // Au repos, les mailles de la vue sont chargées : leurs attributs disent ses départements
         const read = () => {
-            let seen: string[];
-            if (map.getLayer(cellsLayer)) seen = detail.departmentsOf(drawnIn(cellsLayer));
-            else if (cellsMissing && map.getLayer(landsLayer)) seen = detail.departmentsWithoutCells(millesimes, drawnIn(landsLayer));
+            const fromCells = map.getLayer(cellsLayer) ? detail.departmentsOf(drawnIn(cellsLayer)) : null;
+            const landsDrawn = Boolean(map.getLayer(landsLayer));
             // Mailles pas encore posées : elles diront les départements à leur arrivée
-            else return;
+            if (fromCells === null && !(cellsMissing && landsDrawn)) return;
+            // Des mailles éparses ne disent pas tout : une vue sans maille dessinée (campagne, secteur
+            // seulement désartificialisé) a pourtant ses objets. Les territoires en vue complètent.
+            const fromLands = (fromCells === null || detail.sparse) && landsDrawn ? detail.departmentsWithoutCells(millesimes, drawnIn(landsLayer)) : [];
+            const seen = [...new Set([...(fromCells ?? []), ...fromLands])].sort((a, b) => a.localeCompare(b));
             setDepartments((current) => (current.join() === seen.join() ? current : seen));
         };
         map.on('idle', read);

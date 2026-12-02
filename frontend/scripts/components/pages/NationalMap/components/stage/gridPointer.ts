@@ -65,13 +65,15 @@ type Hit = {
     cells: Drawn[];
 };
 
-const hitAt = (map: maplibregl.Map, point: Point, objectLayers: string[], pictured: boolean): Hit => {
+// `cellsDrawn` : les mailles sont dessinées. Sous l'image ou sous les objets qui les ont
+// remplacées, elles restent chargées, à opacité nulle, et la carte les rendrait quand même.
+const hitAt = (map: maplibregl.Map, point: Point, objectLayers: string[], cellsDrawn: boolean): Hit => {
     const layers = [...objectLayers, GRID_FILL, LANDS_FILL].filter((id) => map.getLayer(id));
     const found = layers.length > 0 ? map.queryRenderedFeatures(point, { layers }) : [];
     return {
         land: found.find((feature) => feature.layer.id === LANDS_FILL),
         object: found.find((feature) => objectLayers.includes(feature.layer.id)),
-        cells: pictured ? [] : found.filter((feature) => feature.layer.id === GRID_FILL),
+        cells: cellsDrawn ? found.filter((feature) => feature.layer.id === GRID_FILL) : [],
     };
 };
 
@@ -80,15 +82,18 @@ const attributesOf = (feature: Drawn | undefined): Record<string, unknown> | nul
 // Contour de ce qui est lu : l'objet, sinon la maille, sinon le territoire. Un objet ou un
 // territoire à cheval sur plusieurs tuiles est cerné en entier, d'après ses morceaux voisins ;
 // une maille n'a rien qui la distingue de ses voisines : elle est cernée par ce que les tuiles en
-// dessinent sous le pointeur.
-const outlineHit = ({ map, outline }: Pointer, point: Point, { land, object, cells }: Hit): void => {
-    const whole = object ?? (cells.length > 0 ? undefined : land);
+// dessinent sous le pointeur. Aux grands zooms, où la carte dessine ses objets, le territoire
+// n'est plus une cible : entre deux objets, rien n'est cerné.
+const outlineHit = ({ map, outline }: Pointer, point: Point, { land, object, cells }: Hit, objectsShown: boolean): void => {
+    const whole = object ?? (cells.length > 0 || objectsShown ? undefined : land);
     if (whole) {
         const attributes = whole.properties ?? {};
         outline.show(`${whole.layer.id}|${JSON.stringify(attributes)}`, () => piecesAround(map, point, [whole.layer.id], sameFeatureFilter(attributes)));
     } else if (cells.length > 0) {
         const pieces = cells.map((feature) => feature.geometry);
         outline.show(`${GRID_FILL}|${JSON.stringify(pieces[0])}`, () => pieces);
+    } else {
+        outline.hide();
     }
 };
 
@@ -102,7 +107,9 @@ const leave = (pointer: Pointer): void => {
 const hover = (pointer: Pointer, event: maplibregl.MapMouseEvent): void => {
     const { map, live, tooltip } = pointer;
     const { render, clickable, onHover, touching, detailView: objects, cellsMissing, imageShown: pictured } = live.current;
-    const hit = hitAt(map, event.point, objects.shown ? objects.layerIds() : [], pictured);
+    // Des objets épars laissent voir le fond entre eux : les mailles qu'ils ont remplacées ne sont plus dessinées
+    const cellsHidden = objects.replacesCells && Boolean(render.detail?.sparse);
+    const hit = hitAt(map, event.point, objects.shown ? objects.layerIds() : [], !pictured && !cellsHidden);
     // Aux grands zooms, l'appui lit un objet : le territoire n'est plus une cible
     map.getCanvas().style.cursor = hit.land && clickable && !objects.shown ? 'pointer' : '';
     if (!hit.land && hit.cells.length === 0 && !hit.object) {
@@ -111,14 +118,14 @@ const hover = (pointer: Pointer, event: maplibregl.MapMouseEvent): void => {
     }
     const { name, valueText, classIndex, swatch } = pointerReading(
         { landName: hit.land?.properties?.name as string | undefined, cell: attributesOf(hit.cells[0]), object: attributesOf(hit.object) },
-        { cells: render.cells, detail: render.detail, objectsShown: objects.shown, cellsMissing, pictured },
+        { cells: render.cells, detail: render.detail, objectsShown: objects.shown, cellsHidden, cellsMissing, pictured },
     );
     onHover({ name, valueText, classIndex });
     pointer.read = { name, valueText, swatch };
     // Au doigt, rien n'est survolé : la fiche de lecture tient lieu d'infobulle (voir press)
     if (touching?.()) tooltip.hide();
     else tooltip.show(event.lngLat, pointer.read);
-    outlineHit(pointer, event.point, hit);
+    outlineHit(pointer, event.point, hit, objects.shown);
 };
 
 // Territoire qu'un clic à cet endroit ouvre ; null : aucun

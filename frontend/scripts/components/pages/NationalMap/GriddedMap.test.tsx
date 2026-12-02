@@ -60,8 +60,8 @@ const WIDE_IMAGE_LAYERS = ['national-map-image-0-0'];
 const IMAGE_LAYERS = ['national-map-image-1-0'];
 const IMAGE_MASK_SOURCE = 'national-map-image-mask';
 const IMAGE_MASK_FILL = 'national-map-image-mask-fill';
-const OBJECTS_35 = 'national-map-detail-35';
-const OBJECTS_22 = 'national-map-detail-22';
+const OBJECTS_35 = 'national-map-detail-occupation_du_sol_2_35';
+const OBJECTS_22 = 'national-map-detail-occupation_du_sol_2_22';
 
 const france = (indicatorId: string, conso = CONSO_FRANCE_BY_REGION): MapFrame => consoFrame(ZONE_FRANCE, FRANCE_BY_REGION, indicatorId, conso);
 const bretagne = (indicatorId: string): MapFrame => consoFrame('REGION_53', BRETAGNE_BY_DEPARTEMENT, indicatorId, CONSO_BRETAGNE_BY_DEPARTEMENT);

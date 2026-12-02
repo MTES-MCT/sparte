@@ -95,6 +95,26 @@ export class StubMap {
         return this.layers.find((layer) => layer.id === id);
     }
 
+    // Ordre d'empilement réel, du dessous vers le dessus : `layers` garde l'ordre des appels, pas
+    // celui que leur donne la couche sous laquelle chacune est glissée
+    getLayersOrder(): string[] {
+        const order: string[] = [];
+        this.calls.forEach(({ method, args }) => {
+            if (method === 'addLayer') {
+                const [{ id }, beforeId] = args as [{ id: string }, string | undefined];
+                const rank = beforeId === undefined ? -1 : order.indexOf(beforeId);
+                order.splice(rank < 0 ? order.length : rank, 0, id);
+            }
+            if (method === 'removeLayer' && order.includes(args[0] as string)) order.splice(order.indexOf(args[0] as string), 1);
+        });
+        return order;
+    }
+
+    // La carte d'essai n'a pas de polices : elle consigne celle qu'un fond de carte lui donne
+    setGlyphs(url: string): void {
+        this.record('setGlyphs', url);
+    }
+
     setFeatureState(target: FeatureTarget, state: Record<string, unknown>): void {
         this.record('setFeatureState', target, state);
         const states = this.states.get(target.source) ?? new Map<string, Record<string, unknown>>();

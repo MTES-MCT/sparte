@@ -18,6 +18,8 @@ export type PointerContext = {
     detail: GridDetail | null;
     // Les objets sont dessinés : la légende affichée est la leur
     objectsShown: boolean;
+    // Les mailles ne sont plus dessinées sous les objets, qui les ont toutes remplacées dans la vue
+    cellsHidden: boolean;
     // Le fichier des mailles manque
     cellsMissing: boolean;
     // L'image est dessinée à la place des mailles
@@ -35,8 +37,11 @@ export type PointerReading = {
 
 // Un objet dessiné est lu à la place de la maille qu'il recouvre ; là où il n'est pas encore
 // chargé, la maille l'est toujours
-const tileReading = ({ cell, object }: PointerTarget, { cells, detail }: PointerContext): TileReading | null => {
+const tileReading = ({ cell, object }: PointerTarget, { cells, detail, cellsHidden }: PointerContext): TileReading | null => {
     if (object && detail) return detail.read(object);
+    // Entre des objets épars, la maille qu'ils ont remplacée n'est plus dessinée : rien n'y est lu.
+    // Là où les objets manquent ou chargent encore, les mailles restent dessinées, et lues.
+    if (cellsHidden && detail?.sparse) return null;
     return cell ? cells.read(cell) : null;
 };
 

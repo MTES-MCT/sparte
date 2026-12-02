@@ -20,7 +20,7 @@ const DETAIL = {
 const CELL = { part: 23 };
 const OBJECT = { couverture: 'zones bâties' };
 
-const context = (changes: Partial<PointerContext> = {}): PointerContext => ({ cells: CELLS, detail: DETAIL, objectsShown: false, cellsMissing: false, pictured: false, ...changes });
+const context = (changes: Partial<PointerContext> = {}): PointerContext => ({ cells: CELLS, detail: DETAIL, objectsShown: false, cellsHidden: false, cellsMissing: false, pictured: false, ...changes });
 
 describe('lecture sous le pointeur', () => {
     it('lit la maille sous le nom du territoire qu’un clic ouvrirait, avec la pastille de sa classe', () => {
@@ -68,5 +68,59 @@ describe('lecture sous le pointeur', () => {
             classIndex: null,
             swatch: null,
         });
+    });
+});
+
+// Objets épars (artificialisation carroyée) : ils ne couvrent pas le territoire, et la maille qu'ils
+// ont remplacée n'est plus dessinée entre eux
+describe('lecture entre des objets épars', () => {
+    const SPARSE = { ...DETAIL, sparse: true } as unknown as GridDetail;
+    // Les objets de la vue sont tous chargés : ils ont remplacé les mailles
+    const sparse = (changes: Partial<PointerContext> = {}): PointerContext => context({ detail: SPARSE, objectsShown: true, cellsHidden: true, ...changes });
+
+    it('ne lit pas la maille masquée entre deux objets : elle dit ce que signifie un endroit sans objet', () => {
+        expect(pointerReading({ landName: 'Ille-et-Vilaine', cell: CELL, object: null }, sparse())).toEqual({
+            name: 'Ille-et-Vilaine',
+            valueText: 'Aucune maille ici',
+            classIndex: null,
+            swatch: null,
+        });
+    });
+
+    it('lit toujours l’objet sous le pointeur, avec sa classe et sa pastille', () => {
+        expect(pointerReading({ landName: 'Ille-et-Vilaine', cell: CELL, object: OBJECT }, sparse())).toEqual({
+            name: 'Objet OCS GE',
+            valueText: 'Couverture : zones bâties',
+            classIndex: 0,
+            swatch: '#111111',
+        });
+    });
+
+    it('lit la maille, avec sa classe, tant que les objets ne sont pas dessinés : sous leur zoom, ou avant leur arrivée', () => {
+        expect(pointerReading({ landName: 'Ille-et-Vilaine', cell: CELL, object: null }, sparse({ objectsShown: false, cellsHidden: false }))).toEqual({
+            name: 'Ille-et-Vilaine',
+            valueText: '23 % de sols artificialisés',
+            classIndex: 1,
+            swatch: '#bbbbbb',
+        });
+    });
+
+    it('ne dit rien d’un endroit sans objet quand le fichier des mailles manque', () => {
+        expect(pointerReading({ landName: 'Ille-et-Vilaine', cell: null, object: null }, sparse({ cellsMissing: true })).valueText).toBe('');
+    });
+
+    it('ne change rien à des objets qui couvrent le territoire (sols artificialisés) : la maille se lit là où l’objet manque', () => {
+        const covering = context({ objectsShown: true });
+
+        expect(covering.detail.sparse).toBeUndefined();
+        expect(pointerReading({ landName: 'Ille-et-Vilaine', cell: CELL, object: null }, covering).valueText).toBe('23 % de sols artificialisés');
+    });
+
+    // Tant qu'un département de la vue charge, ou que son fichier n'est pas publié (message « la
+    // carte y garde ses carreaux »), les carreaux restent dessinés et colorés : ils se lisent
+    it('lit la maille encore dessinée là où les objets épars manquent ou chargent', () => {
+        const cellsStillDrawn = sparse({ cellsHidden: false });
+
+        expect(pointerReading({ landName: 'Ille-et-Vilaine', cell: CELL, object: null }, cellsStillDrawn).valueText).toBe('23 % de sols artificialisés');
     });
 });
