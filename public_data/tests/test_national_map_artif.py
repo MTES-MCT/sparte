@@ -191,6 +191,22 @@ class BuildArtifIndicatorsTest(TestCase):
         self.assertEqual(result["lands"]["A"]["artif_net_ha"], 30)
         self.assertIsNone(result["lands"]["B"]["artif_ha"])
 
+    def test_without_nation(self):
+        result = build_artif_indicators("DEPART", [land_row("A")], {"A": [flux_row("A")]})
+        self.assertIsNone(result["nation"])
+
+    def test_nation_counts_what_ocsge_covers_of_a_land_left_without_value(self):
+        lands = [land_row("A"), land_row("B", has_ocsge=False)]
+        partial = {"departement": "B", "artif": 7.0, "desartif": 2.0}
+        flux = {"A": [flux_row("A")], "B": [flux_row("B", **partial)]}
+        nation_flux = [flux_row("NATION", departement="A"), flux_row("NATION", **partial)]
+        result = build_artif_indicators("DEPART", lands, flux, land_row("NATION"), nation_flux)
+        self.assertIsNone(result["lands"]["B"]["artif_net_ha"])
+        self.assertEqual(set(result["nation"]), LAND_KEYS)
+        self.assertEqual(result["nation"]["artif_net_ha"], 35)
+        self.assertEqual(result["nation"]["artif_gross_ha"], 47)
+        self.assertEqual(result["nation"]["desartif_gross_ha"], 12)
+
 
 class NationalMapArtifIndicatorsViewTest(SimpleTestCase):
     URL = "/public/national-map/artif-indicators"

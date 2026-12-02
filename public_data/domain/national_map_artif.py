@@ -27,7 +27,7 @@ from typing import Any, Iterable, Mapping
 
 # Version du format de la réponse : à incrémenter à chaque changement de structure
 # pour invalider les caches serveur.
-ARTIF_FORMAT_VERSION = 2
+ARTIF_FORMAT_VERSION = 3
 
 FluxRow = Mapping[str, Any]
 
@@ -149,13 +149,20 @@ def build_artif_indicators(
     scale: str,
     lands: Iterable[Mapping[str, Any]],
     flux: Mapping[str, Iterable[FluxRow]],
+    nation: Mapping[str, Any] | None = None,
+    nation_flux: Iterable[FluxRow] = (),
 ) -> dict[str, Any]:
     """Réponse de l'endpoint « indicateurs d'artificialisation » pour tous les territoires d'une maille.
 
     * ``lands`` : lignes ``LandModel`` de la maille (avec ``land_id``) ;
-    * ``flux`` : territoire -> lignes ``LandArtifFlux``.
+    * ``flux`` : territoire -> lignes ``LandArtifFlux`` ;
+    * ``nation``, ``nation_flux`` : ligne ``LandModel`` de la France entière et ses lignes
+      ``LandArtifFlux``, pour une demande sans parent. Les chiffres clés de la France entière
+      les lisent plutôt que de sommer les territoires : le total national compte ce que l'OCS GE
+      couvre d'un territoire laissé sans valeur (la Guyane), comme les graphiques de la carte.
     """
     return {
         "scale": scale,
         "lands": {land["land_id"]: land_artif(land, flux.get(land["land_id"], [])) for land in lands},
+        "nation": None if nation is None else land_artif(nation, nation_flux),
     }

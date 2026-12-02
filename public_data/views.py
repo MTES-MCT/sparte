@@ -525,7 +525,13 @@ class NationalMapArtifIndicatorsView(APIView):
         if parent is not None:
             # Sous-requête plutôt que liste d'identifiants, comme pour les indicateurs de consommation
             flux_rows = flux_rows.filter(land_id__in=_lands(scale, parent).values("land_id"))
-        return build_artif_indicators(scale, lands, group_flux_by_land(flux_rows.values(*self.FLUX_FIELDS)))
+        flux = group_flux_by_land(flux_rows.values(*self.FLUX_FIELDS))
+        if parent is not None:
+            return build_artif_indicators(scale, lands, flux)
+        # France entière : le total national accompagne les territoires
+        nation = LandModel.objects.filter(land_type=AdminRef.NATION).values(*self.LAND_FIELDS).first()
+        nation_flux = LandArtifFlux.objects.filter(land_type=AdminRef.NATION).values(*self.FLUX_FIELDS)
+        return build_artif_indicators(scale, lands, flux, nation, list(nation_flux))
 
 
 class NationalMapValuesView(APIView):
