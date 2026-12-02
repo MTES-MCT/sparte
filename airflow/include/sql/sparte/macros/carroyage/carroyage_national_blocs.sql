@@ -92,7 +92,7 @@ regions AS (
 SELECT
     -- Même convention que la grille d'origine : « 5kmN2030E4250 » est le bloc de 5 km dont
     -- le coin sud-ouest est à 2 030 km nord et 4 250 km est
-    (blocs.resolution_km || 'kmN' || blocs.bloc_north_km || 'E' || blocs.bloc_east_km)::varchar AS idcarreau,
+    {{ carroyage_national_block_id('blocs.resolution_km', 'blocs.bloc_north_km', 'blocs.bloc_east_km') }} AS idcarreau,
     blocs.resolution_km,
     {% for year in years %}
     blocs.conso_{{ year }},
@@ -100,13 +100,7 @@ SELECT
     -- Les quatre coins suffisent, sans union des géométries des carreaux du bloc : entre deux
     -- coins, le bord tracé s'écarte de moins d'un mètre du bord exact de la grille
     ST_Transform(
-        ST_MakeEnvelope(
-            blocs.bloc_east_km * 1000,
-            blocs.bloc_north_km * 1000,
-            (blocs.bloc_east_km + blocs.resolution_km) * 1000,
-            (blocs.bloc_north_km + blocs.resolution_km) * 1000,
-            3035
-        ),
+        {{ carroyage_national_block_envelope('blocs.bloc_north_km', 'blocs.bloc_east_km', 'blocs.resolution_km') }},
         4326
     ) AS geom,
     regions.region_codes AS "{{ var('REGION') }}"

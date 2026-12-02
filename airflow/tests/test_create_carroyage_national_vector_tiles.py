@@ -22,20 +22,22 @@ import pytest
 import yaml
 from dags.create_carroyage_national_vector_tiles import (
     DESTINATIONS,
-    RESOLUTION_ATTRIBUTE,
     TIPPECANOE_OPTIONS,
     TOTAL_TILESET_NAME,
-    ZOOMS_BY_RESOLUTION_KM,
     create_carroyage_national_vector_tiles,
     get_dbt_model_name,
     get_destination_tileset_name,
     get_geojson_key,
     get_pmtiles_key,
-    get_resolution_by_zoom_filter,
     get_tileset_names,
-    get_zoom_bounds,
+)
+from include.carroyage_national import (
+    RESOLUTION_ATTRIBUTE,
+    ZOOMS_BY_RESOLUTION_KM,
+    get_resolution_by_zoom_filter,
 )
 from include.dbt import DBT_PROJECT_DIR
+from include.vector_tiles import get_zoom_bounds
 
 CARROYAGE_MACROS_DIR = DBT_PROJECT_DIR / "macros" / "carroyage"
 MODELS_DIR = DBT_PROJECT_DIR / "models" / "for_vector_tiles"
