@@ -443,8 +443,9 @@ interface GridLayerProps {
 const GridLayer: React.FC<GridLayerProps> = ({ mapRef, engine, shown, view, reserved, scene }) => {
     const { frame, render } = engine;
     if (!render) return null;
-    // Une image remplit toute la scène, sous la légende
-    const covered = render.image ? reserved : undefined;
+    // Une carte de mailles remplit toute la scène : sa légende est posée par-dessus, et non à côté
+    // d'elle. Ses territoires sont cadrés dans la place que la légende laisse.
+    const covered = reserved;
     // La classe mise en avant est celle de la légende affichée : des mailles, ou des objets
     const dimKey = shown ? scene.dimKey : null;
     const exported = gridExportOf(frame, view);
