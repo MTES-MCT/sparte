@@ -129,7 +129,7 @@ const surfaceText = (surfaceM2: number): string =>
 
 // Usage d'un objet à la suite de « usage : » : le libellé de la nomenclature, sans le mot qu'il répète
 // (« Usage résidentiel », « Sans usage »)
-const usageText = (code: unknown): string => {
+export const usageText = (code: unknown): string => {
     if (typeof code !== 'string') return 'inconnu';
     const label = getUsageLabel(code).toLowerCase();
     return label === 'sans usage' ? 'aucun' : label.replace(/^usage /, '');
