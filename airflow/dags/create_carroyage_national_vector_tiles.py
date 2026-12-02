@@ -10,7 +10,9 @@ inutilisable pour afficher la France entière. Ce DAG en produit une version all
 Le fichier est multi-résolution. À l'échelle du pays un carreau de 1 km fait moins d'un
 pixel : les petits zooms reçoivent donc des blocs de 5 km puis 2 km de côté, calculés par le
 modèle dbt `for_vector_tiles_carroyage_national`, qui portent la même densité (m² par km²)
-sous les mêmes attributs que les carreaux de 1 km. Voir `ZOOMS_BY_RESOLUTION_KM`.
+sous les mêmes attributs que les carreaux de 1 km. Voir `ZOOMS_BY_RESOLUTION_KM`, dans
+`include/carroyage_national.py` : ce découpage et les options tippecanoe sont partagés avec
+le carroyage de l'artificialisation (`create_carroyage_artif_national_vector_tiles`).
 
 Le DAG produit aussi un fichier par destination de la consommation (`DESTINATIONS`), pour que
 la carte ne charge que celle qui est affichée : `carroyage_national_<destination>.pmtiles`,
@@ -26,12 +28,11 @@ Prérequis : le DAG `ingest_carroyage_lea` a déjà tourné (le modèle
 `for_vector_tiles_carroyage_lea` existe).
 """
 
-from include import vector_tiles
+from include.carroyage_national import ZOOMS_BY_RESOLUTION_KM, get_tippecanoe_options
 from include.container import DomainContainer
 from include.container import InfraContainer as Container
 from include.dbt import DbtBuild
 from include.utils import multiline_string_to_single_line
-from include.vector_tiles import get_zoom_bounds
 from pendulum import datetime
 
 from airflow.sdk import TaskGroup, dag, task
@@ -45,36 +46,6 @@ DBT_MODEL_PREFIX = "for_vector_tiles_"
 # pytest compare les deux listes.
 TOTAL_TILESET_NAME = "carroyage_national"
 DESTINATIONS = ["habitat", "activite", "mixte", "route", "ferroviaire", "inconnu"]
-
-RESOLUTION_ATTRIBUTE = "resolution_km"
-
-# Plage de zooms de tuiles (premier, dernier) servie par chaque résolution du modèle dbt
-# (côté du bloc en km). Les résolutions doivent être celles de la macro dbt
-# `carroyage_national_resolutions_km` : un test pytest compare les deux listes.
-#
-# MapLibre affiche les tuiles du zoom z entre les zooms de carte z et z + 1, où un pixel
-# couvre, à la latitude de la France (46,5° N), de 53 880 / 2^z mètres à la moitié. Côté
-# d'une maille à l'écran selon le zoom de tuile :
-#
-#   zoom   1 km partout      résolution retenue
-#   3      0,15 à 0,3 px     5 km : 0,7 à 1,5 px
-#   4      0,3 à 0,6 px      5 km : 1,5 à 3 px
-#   5      0,6 à 1,2 px      5 km : 3 à 6 px
-#   6      1,2 à 2,4 px      2 km : 2,4 à 4,8 px
-#   7      2,4 à 4,8 px      1 km : 2,4 à 4,8 px
-#   8      4,8 à 9,5 px      1 km : 4,8 à 9,5 px (et davantage au-delà, en surzoom)
-#
-# À partir du zoom 5, chaque zoom reçoit la résolution la plus fine dont la maille fait au
-# moins 2,4 px : en dessous, le détail ne se voit pas et ne fait qu'alourdir les tuiles. Aux
-# zooms 3 et 4 les blocs de 5 km suffisent : tout le pays tient en 21 775 blocs (255 233
-# carreaux de 1 km), qu'une vue France entière charge tous.
-# Le zoom 8 est le dernier : au-delà, la carte nationale affiche un territoire et lit le
-# fichier complet des diagnostics.
-ZOOMS_BY_RESOLUTION_KM: dict[int, tuple[int, int]] = {
-    5: (3, 5),
-    2: (6, 6),
-    1: (7, 8),
-}
 
 
 def get_destination_tileset_name(destination: str) -> str:
@@ -103,32 +74,6 @@ def get_geojson_key(tileset_name: str) -> str:
 
 def get_pmtiles_key(tileset_name: str) -> str:
     return f"{VECTOR_TILES_DIR}/{tileset_name}.pmtiles"
-
-
-def get_resolution_by_zoom_filter(zooms_by_resolution_km: dict[int, tuple[int, int]]) -> str:
-    """Filtre tippecanoe qui ne garde, dans les tuiles de chaque zoom, que les entités de la résolution prévue."""
-    return vector_tiles.get_resolution_by_zoom_filter(RESOLUTION_ATTRIBUTE, zooms_by_resolution_km)
-
-
-def get_tippecanoe_options(zooms_by_resolution_km: dict[int, tuple[int, int]]) -> list[str]:
-    first_zoom, last_zoom = get_zoom_bounds(zooms_by_resolution_km)
-    return [
-        "--read-parallel",
-        "--force",
-        # Des carrés jointifs, d'un pixel ou moins aux plus petits zooms : on ne veut ni les
-        # simplifier ni les supprimer
-        "--no-simplification-of-shared-nodes",
-        "--no-tiny-polygon-reduction",
-        "--no-line-simplification",
-        "--no-feature-limit",
-        "--no-tile-size-limit",
-        f"-Z{first_zoom}",
-        f"-z{last_zoom}",
-        f"--feature-filter={get_resolution_by_zoom_filter(zooms_by_resolution_km)}",
-        # L'identifiant ne sert pas à la carte, et une chaîne unique par entité se compresse
-        # mal : sans lui les tuiles pèsent 14 à 27 % de moins selon le zoom
-        "--exclude=idcarreau",
-    ]
 
 
 TIPPECANOE_OPTIONS = get_tippecanoe_options(ZOOMS_BY_RESOLUTION_KM)
