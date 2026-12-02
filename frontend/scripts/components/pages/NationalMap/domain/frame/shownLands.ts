@@ -24,6 +24,15 @@ export const artifLandsOf = ({ base, data }: FrameContext): { lands: NationalMap
     };
 };
 
+// Total national d'une carte de l'OCS GE sur la France entière, sur lequel portent alors ses
+// chiffres clés, comme ses graphiques complémentaires ; null ailleurs : les chiffres clés somment
+// les territoires affichés
+export const nationOf = ({ base, data }: FrameContext): NationalMapArtifLand | null => {
+    if (!base.wholeFrance || data.source !== 'artif') return null;
+    const nation = data.response.nation ?? null;
+    return nation && nation.artif_ha !== null ? nation : null;
+};
+
 // Millésimes des territoires affichés d'une carte de l'OCS GE, pour un stock ou pour un flux selon
 // la carte ; null pour une carte de la consommation, ou quand aucun territoire n'en a
 export const millesimeReadingOf = (ctx: FrameContext): MillesimeReading | null => {
@@ -35,5 +44,7 @@ export const millesimeReadingOf = (ctx: FrameContext): MillesimeReading | null =
 export const shownOcsgeOf = (ctx: FrameContext): ShownOcsge | null => {
     if (ctx.data.source !== 'artif') return null;
     const { lands, missing } = artifLandsOf(ctx);
-    return { surfaceHa: lands.reduce((total, land) => total + land.surface_ha, 0), hasMissing: missing.length > 0 };
+    // Sur la France entière, les chiffres clés comptent déjà ce que l'OCS GE couvre des territoires hachurés
+    const uncounted = missing.length > 0 && nationOf(ctx) === null;
+    return { surfaceHa: lands.reduce((total, land) => total + land.surface_ha, 0), hasMissing: uncounted };
 };

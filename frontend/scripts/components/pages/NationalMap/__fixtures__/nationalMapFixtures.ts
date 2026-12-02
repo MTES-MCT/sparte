@@ -650,6 +650,29 @@ export const ARTIF_FRANCE_BY_REGION: NationalMapArtifIndicators = {
     },
 };
 
+// La même réponse, telle que le serveur l'envoie depuis la version 3 du format : avec le total
+// national, qui compte ce que l'OCS GE couvre de la Guyane
+export const ARTIF_FRANCE_BY_REGION_WITH_NATION: NationalMapArtifIndicators = {
+    ...ARTIF_FRANCE_BY_REGION,
+    nation: {
+        surface_ha: 63764822.1,
+        artif_ha: 1936680.33,
+        artif_pct: 7.94,
+        artif_years: [2020, 2021, 2022, 2023],
+        artif_index: 2,
+        artif_net_ha: 22893.71,
+        artif_net_pct_surface: 0.0944,
+        artif_net_annual_ha: 7286.9,
+        artif_net_annual_pct_surface: 0.0305,
+        artif_gross_ha: 29383.44,
+        desartif_gross_ha: 6489.73,
+        artif_net_years_old: [2017, 2018, 2019, 2020],
+        artif_net_years_new: [2020, 2021, 2022, 2023],
+        artif_net_index_old: 1,
+        artif_net_index_new: 2,
+    },
+};
+
 // France entière par département : les quatre départements du fond, chacun à ses millésimes
 export const ARTIF_FRANCE_BY_DEPARTEMENT: NationalMapArtifIndicators = {
     scale: 'DEPART',

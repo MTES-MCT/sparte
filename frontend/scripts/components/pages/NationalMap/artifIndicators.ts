@@ -239,9 +239,23 @@ const sum = (values: (number | null)[]): number | null => {
 };
 
 // Totaux des territoires affichés. La part artificialisée rapporte la surface artificialisée
-// à la superficie des seuls territoires renseignés.
-export const artifTotals = (lands: NationalMapArtifLand[]): ArtifTotals => {
+// à la superficie des seuls territoires renseignés. `whole` : le territoire que les territoires
+// affichés composent, quand ses propres valeurs sont connues (la France entière) ; les totaux
+// sont alors les siens, qui comptent ce que l'OCS GE couvre des territoires laissés sans valeur.
+export const artifTotals = (lands: NationalMapArtifLand[], whole: NationalMapArtifLand | null = null): ArtifTotals => {
     const known = lands.filter((land) => land.artif_ha !== null);
+    if (whole && whole.artif_ha !== null) {
+        return {
+            withData: known.length,
+            withoutData: lands.length - known.length,
+            artifHa: whole.artif_ha,
+            artifPct: whole.artif_pct,
+            netHa: whole.artif_net_ha,
+            annualNetHa: whole.artif_net_annual_ha,
+            grossArtifHa: whole.artif_gross_ha,
+            grossDesartifHa: whole.desartif_gross_ha,
+        };
+    }
     const artifHa = sum(known.map((land) => land.artif_ha));
     const surfaceHa = sum(known.map((land) => land.surface_ha));
     return {
