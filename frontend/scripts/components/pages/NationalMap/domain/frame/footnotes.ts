@@ -4,7 +4,7 @@ import { formatNumber } from '@utils/formatUtils';
 import { artifFootnote } from '../../artifIndicators';
 import { dominantGeneration } from '../grid/soilImage';
 import { isRegionInZone, regionLabel } from '../../zones';
-import { artifLandsOf } from './shownLands';
+import { artifLandsOf, nationOf } from './shownLands';
 import type { FrameBase, FrameContext } from './types';
 
 export type FootnoteId =
@@ -54,10 +54,15 @@ const landsWithoutConso = ({ features, baseMap }: FrameBase): string[] => {
     return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'fr'));
 };
 
+// France entière : les chiffres clés sont le total national, qui compte ce que l'OCS GE couvre des
+// territoires hachurés que la phrase précédente vient de nommer
+const nationFiguresSentence = (ctx: FrameContext, missing: string[]): string =>
+    missing.length > 0 && nationOf(ctx) ? ' Les chiffres clés, ceux de la France entière, en comptent la partie couverte.' : '';
+
 // Source, étendue des millésimes des territoires affichés et territoires sans donnée
-const ocsgeFootnote = (ctx: FrameContext): string => {
+const ocsgeFootnote = (ctx: FrameContext, indicator: Parameters<typeof artifFootnote>[1] = ctx.indicator): string => {
     const { lands, missing } = artifLandsOf(ctx);
-    return artifFootnote(lands, ctx.indicator, missing);
+    return `${artifFootnote(lands, indicator, missing)}${nationFiguresSentence(ctx, missing)}`;
 };
 
 // Communes sans donnée de la zone affichée, sur la vue de toutes les communes du pays. Une région
@@ -124,6 +129,7 @@ const communesConsoFootnote = (ctx: FrameContext): string | null => {
 
 // Au-delà de ce nombre, les territoires hors des chiffres clés sont comptés plutôt que nommés
 const MAX_NAMED_UNCOUNTED = 6;
+const uncountedNames = (missing: string[]): string => (missing.length > MAX_NAMED_UNCOUNTED ? `${missing.length} territoires` : missing.join(', '));
 
 // Carte des sols artificialisés par maille : la note des cartes de stock, sans leur phrase sur les
 // territoires hachurés. Un territoire que l'OCS GE ne couvre qu'en partie ne l'est pas : ses
@@ -138,7 +144,8 @@ const soilGridFootnote = (ctx: FrameContext): string => {
     const image = generation ? ` L’image de la carte est celle que publie l’IGN (génération ${generation}) : son année peut différer de celle des chiffres.` : '';
     const note = `${artifFootnote(lands, ctx.indicator, [], 'Chiffres')}${image}`;
     if (missing.length === 0) return note;
-    const uncounted = missing.length > MAX_NAMED_UNCOUNTED ? `${missing.length} territoires` : missing.join(', ');
+    const uncounted = uncountedNames(missing);
+    if (nationOf(ctx)) return `${note} L’OCS GE ne couvre pas entièrement ${uncounted} : la carte n’en dessine que les mailles couvertes, et les chiffres clés n’en comptent que cette partie.`;
     return `${note} Les chiffres clés ne comptent pas ${uncounted} : l’OCS GE ne les couvre pas entièrement, la carte n’en dessine que les mailles couvertes.`;
 };
 
@@ -148,9 +155,12 @@ const ARTIF_GRID_FOOTNOTE =
     ' Carroyage de 1 km × 1 km : celui de la consommation d’espaces carroyée pour l’Hexagone et la Corse, un carroyage propre à chaque territoire dans les DROM. ' +
     'Un objet à cheval sur plusieurs carreaux y est réparti selon sa surface dans chacun ; un carreau à cheval sur plusieurs territoires est affiché en entier.';
 
+// Sur la France entière, les chiffres clés sont le total national : la note dit ce qu'il compte
+// des territoires que l'OCS GE ne couvre pas entièrement, dont la carte dessine les carreaux
 const artifFluxGridFootnote = (ctx: FrameContext): string => {
-    const { lands } = artifLandsOf(ctx);
-    return `${artifFootnote(lands, { id: ctx.indicator.id, unit: ctx.indicator.unit }, [], 'Chiffres')}${ARTIF_GRID_FOOTNOTE}`;
+    const { lands, missing } = artifLandsOf(ctx);
+    const partly = missing.length > 0 && nationOf(ctx) ? ` L’OCS GE ne couvre pas entièrement ${uncountedNames(missing)} : la carte et les chiffres clés n’en comptent que la partie couverte.` : '';
+    return `${artifFootnote(lands, { id: ctx.indicator.id, unit: ctx.indicator.unit }, [], 'Chiffres')}${partly}${ARTIF_GRID_FOOTNOTE}`;
 };
 
 export const FOOTNOTES: Record<FootnoteId, (ctx: FrameContext) => string | null> = {
@@ -159,14 +169,14 @@ export const FOOTNOTES: Record<FootnoteId, (ctx: FrameContext) => string | null>
     ocsge_stock: ocsgeFootnote,
     ocsge_flux: ocsgeFootnote,
     // La légende des anneaux nomme leurs deux couleurs : la note ne parle pas des cercles d'une valeur signée
-    ocsge_rings: (ctx) => {
-        const { lands, missing } = artifLandsOf(ctx);
-        return artifFootnote(lands, { id: ctx.indicator.id, unit: ctx.indicator.unit }, missing);
-    },
+    ocsge_rings: (ctx) => ocsgeFootnote(ctx, { id: ctx.indicator.id, unit: ctx.indicator.unit }),
     ocsge_soil_grid: soilGridFootnote,
     ocsge_flux_grid: artifFluxGridFootnote,
     communes_conso: communesConsoFootnote,
     // Les millésimes sont ceux des départements de la zone, à qui l'OCS GE les doit ; la note
     // ne parle pas des cercles d'une valeur signée, que cette vue ne dessine pas
-    communes_ocsge: (ctx) => artifFootnote(artifLandsOf(ctx).lands, { id: ctx.indicator.id, unit: ctx.indicator.unit }, communesWithoutData(ctx)),
+    communes_ocsge: (ctx) => {
+        const missing = communesWithoutData(ctx);
+        return `${artifFootnote(artifLandsOf(ctx).lands, { id: ctx.indicator.id, unit: ctx.indicator.unit }, missing)}${nationFiguresSentence(ctx, missing)}`;
+    },
 };

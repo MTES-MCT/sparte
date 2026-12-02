@@ -1,8 +1,9 @@
-// Chiffres clés de la zone affichée, sommés sur les territoires visibles
+// Chiffres clés de la zone affichée, sommés sur les territoires visibles ; ceux de l'OCS GE sur la
+// France entière sont le total national
 import { formatNumber } from '@utils/formatUtils';
 import { ArtifTotals, artifTotals } from '../../artifIndicators';
 import type { MillesimeReading } from '../millesimes';
-import { artifLandsOf, consoLandsOf, millesimeReadingOf } from './shownLands';
+import { artifLandsOf, consoLandsOf, millesimeReadingOf, nationOf } from './shownLands';
 import type { FrameContext, KeyFigure, KeyFiguresModel } from './types';
 
 export type KeyFiguresId = 'conso_period' | 'artif_stock' | 'artif_flux' | 'artif_gross_flux';
@@ -18,6 +19,8 @@ const signed = (value: number, decimals: number): string => `${value > 0 ? '+' :
 // Rappel sous chaque chiffre : la désignation du ou des millésimes, sans leurs années, que la
 // barre de titre et la note de la carte donnent une fois pour tous les chiffres
 const ocsgeFooter = (reading: MillesimeReading | null): KeyFigure['footer'] => ({ type: 'period', from: reading?.title ?? 'Millésimes de l’OCS GE' });
+
+const totalsOf = (ctx: FrameContext): ArtifTotals => artifTotals(artifLandsOf(ctx).lands, nationOf(ctx));
 
 const NO_OCSGE: KeyFiguresModel = { kind: 'empty', message: 'Aucune donnée OCS GE pour cette zone.' };
 
@@ -50,7 +53,7 @@ export const KEY_FIGURES: Record<KeyFiguresId, (ctx: FrameContext) => KeyFigures
     },
     // Surface et part artificialisées des territoires renseignés, à leur dernier millésime
     artif_stock: (ctx) => {
-        const totals = artifTotals(artifLandsOf(ctx).lands);
+        const totals = totalsOf(ctx);
         if (totals.withData === 0) return NO_OCSGE;
         const footer = ocsgeFooter(millesimeReadingOf(ctx));
         return {
@@ -62,13 +65,13 @@ export const KEY_FIGURES: Record<KeyFiguresId, (ctx: FrameContext) => KeyFigures
         };
     },
     artif_flux: (ctx) => {
-        const totals = artifTotals(artifLandsOf(ctx).lands);
+        const totals = totalsOf(ctx);
         return totals.withData === 0 ? NO_OCSGE : { kind: 'figures', figures: netFluxFigures(totals, ocsgeFooter(millesimeReadingOf(ctx))) };
     },
     // Les mêmes, puis les deux flux bruts dont l'artificialisation nette est la différence : ce
     // que somment les anneaux de la carte
     artif_gross_flux: (ctx) => {
-        const totals = artifTotals(artifLandsOf(ctx).lands);
+        const totals = totalsOf(ctx);
         if (totals.withData === 0) return NO_OCSGE;
         const footer = ocsgeFooter(millesimeReadingOf(ctx));
         return {

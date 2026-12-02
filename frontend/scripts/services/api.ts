@@ -125,6 +125,9 @@ export type NationalMapArtifLand = {
 export type NationalMapArtifIndicators = {
 	scale: string;
 	lands: Record<string, NationalMapArtifLand>;
+	// Total national, pour une demande sans parent : il compte ce que l'OCS GE couvre d'un
+	// territoire laissé sans valeur. Absent d'une réponse d'avant la version 3 du format.
+	nation?: NationalMapArtifLand | null;
 };
 
 // Millésimes OCS GE communs à plusieurs communes : ceux du stock ou ceux du flux, selon la clé demandée

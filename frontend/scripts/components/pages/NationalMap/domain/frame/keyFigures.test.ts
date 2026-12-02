@@ -2,6 +2,7 @@ import type { NationalMapIndicators, NationalMapLandIndicators } from '@services
 import { artifFrame, consoFrame } from '../../__fixtures__/frames';
 import {
     ARTIF_FRANCE_BY_REGION,
+    ARTIF_FRANCE_BY_REGION_WITH_NATION,
     BRETAGNE_BY_DEPARTEMENT,
     CONSO_BRETAGNE_BY_DEPARTEMENT,
     CONSO_FRANCE_BY_REGION,
@@ -127,6 +128,31 @@ describe('chiffres clés de l’artificialisation', () => {
         const ringed = artifFrame('FRANCE', FRANCE_BY_REGION, 'artif_desartif_ha', ARTIF_FRANCE_BY_REGION).keyFigures;
 
         expect(figuresOf(ringed).slice(0, 2)).toEqual(figuresOf(net));
+    });
+
+    it('lit, sur la France entière, le total national : il compte ce que l’OCS GE couvre du territoire hachuré, comme les graphiques', () => {
+        expect(read(artifFrame('FRANCE', FRANCE_BY_REGION, 'artif_pct', ARTIF_FRANCE_BY_REGION_WITH_NATION).keyFigures)).toEqual([
+            ['Surface artificialisée', '1 936 680', 'ha'],
+            ['Part du territoire artificialisée', '7,9', '%'],
+        ]);
+        expect(read(artifFrame('FRANCE', FRANCE_BY_REGION, 'artif_desartif_ha', ARTIF_FRANCE_BY_REGION_WITH_NATION).keyFigures)).toEqual([
+            ['Artificialisation nette', '+22 894', 'ha'],
+            ['Rythme annuel moyen', '+7 287', 'ha/an'],
+            ['Surfaces artificialisées', '29 383', 'ha'],
+            ['Surfaces désartificialisées', '6 490', 'ha'],
+        ]);
+    });
+
+    it('continue, sur une autre zone, de sommer les territoires affichés', () => {
+        const hexagon = (indicatorId: string, response = ARTIF_FRANCE_BY_REGION) => artifFrame('HEXAGONE', FRANCE_BY_REGION, indicatorId, response).keyFigures;
+
+        expect(hexagon('artif_pct', ARTIF_FRANCE_BY_REGION_WITH_NATION)).toEqual(hexagon('artif_pct'));
+        expect(hexagon('artif_desartif_ha', ARTIF_FRANCE_BY_REGION_WITH_NATION)).toEqual(hexagon('artif_desartif_ha'));
+    });
+
+    it('ne dit plus aux graphiques que les chiffres clés laissent de côté les territoires hachurés', () => {
+        expect(artifFrame('FRANCE', FRANCE_BY_REGION, 'artif_pct', ARTIF_FRANCE_BY_REGION).shownOcsge?.hasMissing).toBe(true);
+        expect(artifFrame('FRANCE', FRANCE_BY_REGION, 'artif_pct', ARTIF_FRANCE_BY_REGION_WITH_NATION).shownOcsge?.hasMissing).toBe(false);
     });
 
     it('écrit une désartificialisation nette avec le signe moins du clavier', () => {

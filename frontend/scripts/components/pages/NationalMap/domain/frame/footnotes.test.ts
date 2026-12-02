@@ -3,6 +3,7 @@ import { artifFrame, communesFrame, consoFrame } from '../../__fixtures__/frames
 import {
     ARTIF_FRANCE_BY_DEPARTEMENT,
     ARTIF_FRANCE_BY_REGION,
+    ARTIF_FRANCE_BY_REGION_WITH_NATION,
     BRETAGNE_BY_DEPARTEMENT,
     CONSO_BRETAGNE_BY_DEPARTEMENT,
     CONSO_FRANCE_BY_DEPARTEMENT,
@@ -123,6 +124,34 @@ describe('note de la carte des sols artificialisés par maille', () => {
         expect(footnote).toMatch(/^Source : OCS GE \(IGN\)\. Chiffres au millésime n°2 \(2020 à 2023\)\./);
         expect(footnote).toMatch(/\(génération 2021-2023\) : son année peut différer de celle des chiffres\.$/);
         expect(footnote).not.toMatch(/chiffres clés/);
+    });
+});
+
+describe('note d’une carte OCS GE dont les chiffres clés sont le total national', () => {
+    const footnoteOf = (indicatorId: string, zone = 'FRANCE') => artifFrame(zone, FRANCE_BY_REGION, indicatorId, ARTIF_FRANCE_BY_REGION_WITH_NATION).footnote;
+
+    it('dit, après le territoire hachuré, que les chiffres clés en comptent la partie couverte', () => {
+        const sentence = 'Donnée non disponible pour Guyane (hachurés) : la couverture OCS GE y est incomplète. Les chiffres clés, ceux de la France entière, en comptent la partie couverte.';
+
+        ['artif_pct', 'artif_net_annual_pct_surface', 'artif_desartif_ha'].forEach((indicatorId) => expect(footnoteOf(indicatorId)?.endsWith(sentence)).toBe(true));
+    });
+
+    it('le dit aussi de la carte des sols par maille, qui dessine les mailles couvertes', () => {
+        expect(footnoteOf('artif_soils')).toMatch(
+            /L’OCS GE ne couvre pas entièrement Guyane : la carte n’en dessine que les mailles couvertes, et les chiffres clés n’en comptent que cette partie\.$/,
+        );
+    });
+
+    it('le dit de l’artificialisation carroyée, avant ce qu’il faut savoir de son carroyage', () => {
+        expect(footnoteOf('artif_net_annual_ha_gridded')).toContain(
+            'L’OCS GE ne couvre pas entièrement Guyane : la carte et les chiffres clés n’en comptent que la partie couverte. Carroyage de 1 km × 1 km',
+        );
+    });
+
+    it('ne change rien à la note d’une autre zone, dont les chiffres clés somment les territoires affichés', () => {
+        ['artif_pct', 'artif_soils', 'artif_net_annual_ha_gridded'].forEach((indicatorId) =>
+            expect(footnoteOf(indicatorId, 'HEXAGONE')).toBe(artifFrame('HEXAGONE', FRANCE_BY_REGION, indicatorId, ARTIF_FRANCE_BY_REGION).footnote),
+        );
     });
 });
 
