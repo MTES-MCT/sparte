@@ -96,7 +96,7 @@ describe('aplat de couleur', () => {
         expect(legend.classes.map((valueClass) => valueClass.color)).toEqual(['#b5d5e8', '#ffffbf', '#fdc086', '#ef8a62', '#b2182b']);
         expect(legend.counts).toEqual([1, 1, 2, 1, 1]);
         expect(legend.noDataCount).toBe(1);
-        expect(legend.method).toContain('de part et d’autre de zéro sur les territoires affichés');
+        expect(legend.method).toContain('séparément pour les baisses et pour les hausses sur les territoires affichés');
         expect(legend.method).toContain('les valeurs nulles forment une classe à part');
     });
 
@@ -509,7 +509,7 @@ describe('données carroyées', () => {
             expect(legend.classes.map(({ color }) => color)).toEqual(destinationPalette('route'));
             expect(legend.basis).toBe('Par km², de 2011 à 2024');
             expect(legend.method).toBe(
-                `${legendOf(GRID, 'grid').method}. Seule la consommation à destination des routes est représentée, dans la couleur de cette destination, avec les bornes de la carte de toutes les destinations, pour que les cartes se comparent`,
+                `${legendOf(GRID, 'grid').method}. Seule la consommation à destination des routes est représentée, avec les bornes de la carte de toutes les destinations`,
             );
         });
 
@@ -562,7 +562,7 @@ describe('sols artificialisés par maille', () => {
         expect(legend.classes.map(({ color }) => color)).toEqual(['#BFE6B0', '#DCD487', '#EDB062', '#E67A42', '#CF2A1B']);
         expect(legend.basis).toBe('Par maille. Zoomez pour voir les objets OCS GE.');
         expect(legend.noData).toEqual({ label: 'Pas de donnée OCS GE', color: '#dcdcdc' });
-        expect(legend.method).toMatch(/^Part de la surface de chaque maille occupée par des sols artificialisés.*Mailles de 5 km à 250 m de côté selon le zoom/);
+        expect(legend.method).toMatch(/^Part de chaque maille occupée par des sols artificialisés.*Mailles de 5 km à 250 m de côté selon le zoom/);
     });
 
     it('donne à la légende ce qu’elle dit des objets quand la carte les dessine', () => {

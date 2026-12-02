@@ -214,7 +214,7 @@ describe('évolution sur la vue dense', () => {
             '+96,0 % et plus',
         ]);
         expect(legend.counts).toEqual([1, 3, 1, 2, 1, 1]);
-        expect(legend.method).toContain('de part et d’autre de zéro');
+        expect(legend.method).toContain('séparément pour les baisses et pour les hausses');
         // Sans période dans la colonne : le texte ne rappelle pas la période choisie
         expect(valueText(frame, '22278')).toBe('-78,1 %');
     });
@@ -229,7 +229,7 @@ describe('carte en anneaux sur la vue dense', () => {
     it('dessine en aplat l’artificialisation nette rapportée à la surface', () => {
         expect(communes(RINGS).mode).toBe('choropleth');
         expect(legendOf(RINGS, 'classes').title).toBe('Artificialisation nette entre les deux derniers millésimes (en pourcentage de la surface du territoire)');
-        expect(legendOf(RINGS, 'classes').method).toContain('de part et d’autre de zéro');
+        expect(legendOf(RINGS, 'classes').method).toContain('séparément pour les baisses et pour les hausses');
     });
 
     it('réserve une classe aux communes dont l’artificialisation nette est nulle', () => {

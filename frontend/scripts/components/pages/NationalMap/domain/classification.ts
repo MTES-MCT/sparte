@@ -194,8 +194,8 @@ export const valueClassIndex = (value: number, classes: ValueClass[]): number =>
 // Ce que le volet « Méthode » de la légende dit du classement ; `lands` nomme ce qui est classé
 export const classificationMethod = (lands: 'territoires' | 'communes', signed: boolean): string =>
     signed
-        ? `Classes par seuils naturels (méthode de Jenks), calculées de part et d’autre de zéro sur les ${lands} ${lands === 'communes' ? 'affichées' : 'affichés'} : ` +
-          'les baisses et les hausses sont découpées séparément, et les valeurs nulles forment une classe à part. ' +
+        ? `Classes par seuils naturels (méthode de Jenks), calculées séparément pour les baisses et pour les hausses sur les ${lands} ${lands === 'communes' ? 'affichées' : 'affichés'} ; ` +
+          'les valeurs nulles forment une classe à part. ' +
           'Une valeur égale à une borne appartient à la classe supérieure'
         : `Classes par seuils naturels (méthode de Jenks), calculées sur les ${lands} ${lands === 'communes' ? 'affichées' : 'affichés'}. ` +
           'Une valeur égale à une borne appartient à la classe supérieure';

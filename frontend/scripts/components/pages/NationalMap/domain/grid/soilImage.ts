@@ -123,7 +123,7 @@ export const SOIL_IMAGE_CLASSES: ValueClass[] = [
 export const SOIL_IMAGE_BASIS = "Image de l'OCS GE (IGN). Zoomez pour lire les objets.";
 
 export const soilImageMethod = ({ generation }: Pick<GridImage, 'generation'>): string =>
-    `Image de l'OCS GE publiée par l'IGN (flux WMTS de la Géoplateforme, génération ${generation}) : chaque objet y est dessiné, artificialisé ou non. ` +
+    `Image de l'OCS GE publiée par l'IGN (génération ${generation}). ` +
     'Elle peut être plus récente que les chiffres, qui portent sur le dernier millésime intégré à Mon Diagnostic Artificialisation';
 
 // Image des sols artificialisés d'une zone, telle que le moteur des carreaux la dessine, dans la

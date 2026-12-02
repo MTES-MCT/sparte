@@ -13,10 +13,9 @@ import { SYMBOL_BASE_COLOR } from './symbols';
 
 // `between` : les deux millésimes entre lesquels les flux sont mesurés, dans les mots de la note de la carte
 const ringsMethod = (between: string): string =>
-    'La surface de chaque anneau est proportionnelle au flux brut du territoire : la somme de ses surfaces artificialisées et de ses ' +
+    'La surface de chaque anneau est proportionnelle au flux brut du territoire : ses surfaces artificialisées plus ses ' +
     `surfaces désartificialisées ${between}. ` +
-    "L'anneau se partage entre les deux flux, l'artificialisation à partir de midi dans le sens horaire. Leur différence, " +
-    "l'artificialisation nette, est écrite au centre des plus grands anneaux et donnée au survol de chaque territoire.";
+    "L'anneau se partage entre les deux ; l'artificialisation nette est écrite au centre des plus grands anneaux et donnée au survol.";
 
 const RINGS_NOTE = `Sous ${RING_MIN_DIAMETER} px, un disque plein de la couleur du flux le plus fort`;
 

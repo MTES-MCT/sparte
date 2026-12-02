@@ -81,7 +81,7 @@ const buildConsoGrid = ({ base, indicator }: FrameContext, period: Period): { re
             // Par km² : la grandeur d'un carreau de 1 km comme d'un bloc de carreaux regroupés à petite échelle
             basis: `Par km², ${periodText}`,
             method: destination
-                ? `${GRID_METHOD_LABEL}. Seule la consommation${ofDestination} est représentée, dans la couleur de cette destination, avec les bornes de la carte de toutes les destinations, pour que les cartes se comparent`
+                ? `${GRID_METHOD_LABEL}. Seule la consommation${ofDestination} est représentée, avec les bornes de la carte de toutes les destinations`
                 : GRID_METHOD_LABEL,
             noData: null,
             detail: null,

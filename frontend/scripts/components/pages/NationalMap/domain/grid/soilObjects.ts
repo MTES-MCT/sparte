@@ -40,8 +40,7 @@ export const SOIL_OBJECTS_HINT = 'Objets interactifs';
 
 export const SOIL_OBJECTS_METHOD_LABEL =
     "Objets de l'OCS GE (IGN) au dernier millésime de leur département, artificialisés ou non d'après leur couverture et leur usage, " +
-    "dans les couleurs de l'image de l'IGN. Survolez ou touchez un objet pour lire sa couverture, son usage et sa surface. " +
-    "En dézoomant, la carte revient à l'image d'ensemble";
+    "dans les couleurs de l'image de l'IGN";
 
 const IS_ARTIFICIAL: ExpressionSpecification = ['==', ['get', 'is_artificial'], true];
 

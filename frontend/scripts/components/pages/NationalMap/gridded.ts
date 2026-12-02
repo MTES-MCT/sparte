@@ -53,8 +53,8 @@ const CLASSES_BY_DESTINATION = Object.fromEntries(
 export const gridClasses = (destination: GridDestination | null): ValueClass[] => CLASSES_BY_DESTINATION[destination ?? ALL_DESTINATIONS];
 
 export const GRID_METHOD_LABEL =
-    'Classes à bornes fixes, identiques pour tous les territoires et toutes les périodes. Chaque carreau couvre 100 ha : 1 ha consommé représente 1 % du carreau. ' +
-    "À l'échelle du pays, les carreaux sont regroupés en blocs de 2 km ou 5 km de côté, colorés selon leur consommation moyenne par km²";
+    'Classes à bornes fixes, identiques pour tous les territoires et toutes les périodes. Un carreau couvre 100 ha. ' +
+    "À l'échelle du pays, blocs de 2 ou 5 km de côté, colorés selon leur moyenne par km²";
 
 // Classe d'une valeur en hectares
 export const gridClassIndex = (valueHa: number): number => cellClassIndex(GRID_BOUNDS_HA, valueHa);
