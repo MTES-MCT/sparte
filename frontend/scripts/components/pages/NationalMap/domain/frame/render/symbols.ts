@@ -10,8 +10,8 @@ export const SYMBOL_BASE_COLOR = '#eeeef8';
 const SYMBOL_COLOR = '#000091';
 
 const SYMBOL_METHOD =
-    "La surface de chaque cercle est proportionnelle à la valeur du territoire. Une valeur absolue ne se compare pas d'un " +
-    "territoire à l'autre sans tenir compte de leur taille : l'indicateur en pourcentage de la surface le permet.";
+    "La surface de chaque cercle est proportionnelle à la valeur du territoire. Pour comparer des territoires de tailles " +
+    "différentes, voir l'indicateur en pourcentage de la surface.";
 
 // Le diamètre des cercles dépend de la taille de la carte à l'écran : il est calculé à
 // l'affichage, pour qu'un redimensionnement ne recalcule pas le cadre.

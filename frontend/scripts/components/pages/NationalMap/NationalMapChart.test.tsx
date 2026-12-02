@@ -218,7 +218,7 @@ describe('carte en aplat divergent', () => {
             '+0,069 % par an et plus (1)',
             'Donnée non disponible (1)',
         ]);
-        expect(legendMethod()).toMatch(/^Classes par seuils naturels \(méthode de Jenks\), calculées de part et d’autre de zéro sur les territoires affichés/);
+        expect(legendMethod()).toMatch(/^Classes par seuils naturels \(méthode de Jenks\), calculées séparément pour les baisses et pour les hausses sur les territoires affichés/);
         expect(legendMethod()).toContain('les valeurs nulles forment une classe à part');
     });
 
@@ -431,7 +431,7 @@ describe('carte des données carroyées', () => {
         expect(legendTitle()).toBe("Consommation d'ENAF (en hectares), données carroyées");
         expect(within(legend()).getByText('Par km², de 2011 à 2024')).toBeInTheDocument();
         expect(classButtons().map((button) => plain(button.textContent))).toEqual(["Jusqu'à 0,1 ha", 'De 0,1 à 0,5 ha', 'De 0,5 à 1 ha', 'De 1 à 5 ha', 'Plus de 5 ha']);
-        expect(legendMethod()).toMatch(/^Classes à bornes fixes.*regroupés en blocs de 2 km ou 5 km de côté, colorés selon leur consommation moyenne par km²\.$/);
+        expect(legendMethod()).toMatch(/^Classes à bornes fixes.*blocs de 2 ou 5 km de côté, colorés selon leur moyenne par km²\.$/);
     });
 
     it('met en avant dans la légende la classe du carreau survolé sur la carte', () => {
@@ -494,7 +494,7 @@ describe('carte des sols artificialisés par maille', () => {
         expect(classButtons().map((button) => button.textContent)).toEqual(['Sol artificialisé', 'Sol non artificialisé']);
         expect(within(legend()).getByText("Image de l'OCS GE (IGN). Zoomez pour lire les objets.")).toBeInTheDocument();
         expect(within(legend()).getAllByRole('listitem').map((item) => item.textContent)).toContain('Pas de donnée OCS GE');
-        expect(legendMethod()).toMatch(/flux WMTS de la Géoplateforme, génération 2021-2023/);
+        expect(legendMethod()).toMatch(/publiée par l'IGN \(génération 2021-2023\)/);
     });
 
     it('pose la légende des cinq classes de part artificialisée quand la carte se rabat sur ses mailles', () => {

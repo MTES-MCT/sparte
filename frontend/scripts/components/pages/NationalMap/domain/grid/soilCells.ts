@@ -43,8 +43,8 @@ export const SOIL_CLASSES: ValueClass[] = SOIL_PALETTE.map((color, index) => {
 });
 
 export const SOIL_METHOD_LABEL =
-    "Part de la surface de chaque maille occupée par des sols artificialisés, d'après l'OCS GE au dernier millésime de chaque département (2019 à 2023). " +
-    'Mailles de 5 km à 250 m de côté selon le zoom. Classes à bornes fixes, identiques pour tous les territoires et tous les zooms';
+    "Part de chaque maille occupée par des sols artificialisés, d'après l'OCS GE au dernier millésime de chaque département (2019 à 2023). " +
+    'Mailles de 5 km à 250 m de côté selon le zoom, classes à bornes fixes';
 
 // Ce que la légende dit d'un endroit sans maille
 export const SOIL_NO_DATA_LABEL = 'Pas de donnée OCS GE';
