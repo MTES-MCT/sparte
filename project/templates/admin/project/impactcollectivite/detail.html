@@ -1,0 +1,216 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls static %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Accueil</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; {{ land.name }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>
+    {{ land_type_label }} · identifiant {{ land.land_id }} ·
+    <a href="{{ diagnostic_url }}" target="_blank" rel="noopener">Voir le diagnostic</a>
+    · Dernier recalcul de la mesure : {{ derniere_collecte|date:"j F Y à H:i"|default:"jamais" }}
+  </p>
+
+  <div class="module" style="padding: 1rem; border-left: 6px solid {% if score %}#18753c{% else %}#929292{% endif %};">
+    <p style="font-size: 1.3rem; margin: 0 0 0.5rem;">
+      <img src="{% static 'admin/img/' %}{% if score %}icon-yes.svg{% else %}icon-no.svg{% endif %}" alt="">
+      <strong>Impact constaté : {{ score|yesno:"oui,non" }}</strong>
+      · <strong>Score d'impact : {{ score }} / 100</strong>
+    </p>
+    <table>
+      <caption>Détail du score</caption>
+      <thead><tr><th scope="col">Critère</th><th scope="col">Atteint</th><th scope="col">Nombre</th><th scope="col">Points</th></tr></thead>
+      <tbody>
+        {% for ligne in bareme %}
+        <tr>
+          <td>{{ ligne.colonne.titre }}</td>
+          <td><img src="{% static 'admin/img/' %}{% if ligne.atteint %}icon-yes.svg{% else %}icon-no.svg{% endif %}" alt="{{ ligne.atteint|yesno:'oui,non' }}"></td>
+          <td>{{ ligne.nombre }}</td>
+          <td>{% if ligne.atteint %}{{ ligne.colonne.points }}{% else %}0{% endif %} / {{ ligne.colonne.points }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><th scope="row" colspan="3">Score d'impact</th><td><strong>{{ score }} / 100</strong></td></tr></tfoot>
+    </table>
+    <p class="help" style="margin: 0.5rem 0 0;">L'impact est constaté dès qu'un critère est atteint : la collectivité a fait un rapport local ou utilisé un levier. Une simple consultation du diagnostic ne suffit pas. Chaque critère est binaire : il rapporte tous ses points dès la première fois, quel que soit le volume. Une demande de rapport local de l'ancien système vaut un rapport créé et un export.</p>
+  </div>
+
+  {% include "admin/project/impactcollectivite/_definitions.html" %}
+
+  <div class="module">
+    <table>
+      <caption>Synthèse</caption>
+      <thead><tr>{% for titre, valeur in totaux %}<th scope="col">{{ titre }}</th>{% endfor %}<th scope="col">Première activité</th><th scope="col">Dernière activité</th></tr></thead>
+      <tbody><tr>{% for titre, valeur in totaux %}<td>{{ valeur }}</td>{% endfor %}<td>{{ land.premiere_activite|date:"j F Y"|default:"-" }}</td><td>{{ land.derniere_activite|date:"j F Y"|default:"-" }}</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="module">
+    <table>
+      <caption>Qui utilise le site sur ce territoire</caption>
+      <thead>
+        <tr>
+          <th scope="col">Usage</th>
+          <th scope="col">Utilisateurs dont c'est le territoire principal</th>
+          <th scope="col">Autres utilisateurs connectés</th>
+          <th scope="col">Visiteurs sans compte</th>
+          <th scope="col">Historique Matomo (non distingué)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ligne in usage_par_statut %}
+        <tr>
+          <th scope="row">{{ ligne.libelle }}</th>
+          <td>{{ ligne.du_territoire }}</td>
+          <td>{{ ligne.autres_comptes }}</td>
+          <td>{% if ligne.sans_compte is None %}-{% else %}{{ ligne.sans_compte }}{% endif %}</td>
+          <td>{% if ligne.matomo is None %}-{% else %}{{ ligne.matomo }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="help" style="padding: 0 0.5rem 0.5rem;">Les trois premières colonnes viennent des tables du site. Le territoire principal est celui que l'utilisateur a déclaré dans son profil, tel qu'il est aujourd'hui. L'historique Matomo ne dit pas qui consultait. Un rapport local ou un export demande toujours un compte.</p>
+  </div>
+
+  <div class="module">
+    <table>
+      <caption>Activité par mois</caption>
+      {% if mois %}
+      <thead><tr><th scope="col">Mois</th>{% for colonne in colonnes %}<th scope="col">{{ colonne.titre }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for jour, valeurs in mois %}
+        <tr><th scope="row">{{ jour|date:"F Y" }}</th>{% for valeur in valeurs %}<td>{{ valeur|default:"" }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+      {% else %}
+      <tbody><tr><td>Aucune activité enregistrée pour ce territoire.</td></tr></tbody>
+      {% endif %}
+    </table>
+  </div>
+
+  <div class="module">
+    <table>
+      <caption>Usage des leviers</caption>
+      {% if leviers or liens %}
+      <thead><tr><th scope="col">Événement</th><th scope="col">Détail</th><th scope="col">Nombre</th><th scope="col">Dernière fois</th></tr></thead>
+      <tbody>
+        {% for levier in leviers %}
+        <tr><td>Page de levier consultée</td><td>{{ levier.detail }}</td><td>{{ levier.total }}</td><td>{{ levier.dernier|date:"j F Y" }}</td></tr>
+        {% endfor %}
+        {% for lien in liens %}
+        <tr><td>Lien externe cliqué</td><td>{{ lien.detail }}</td><td>{{ lien.total }}</td><td>{{ lien.dernier|date:"j F Y" }}</td></tr>
+        {% endfor %}
+      </tbody>
+      {% else %}
+      <tbody><tr><td>Aucune page de levier consultée ni lien cliqué. Les consultations viennent de l'historique Matomo jusqu'en janvier 2026, puis de la mesure interne du site ; les clics sur les liens ne sont connus que depuis la mesure interne.</td></tr></tbody>
+      {% endif %}
+    </table>
+  </div>
+
+  <div class="module">
+    <table>
+      <caption>Rapports locaux du nouveau système ({{ brouillons|length }})</caption>
+      {% if brouillons %}
+      <thead><tr><th scope="col">Nom</th><th scope="col">Auteur</th><th scope="col">Créé le</th><th scope="col">Modifié le</th><th scope="col">Personnalisé</th><th scope="col">Zones de texte remplies</th></tr></thead>
+      <tbody>
+        {% for brouillon in brouillons %}
+        <tr>
+          <td><a href="{% url 'admin:project_reportdraft_change' brouillon.objet.pk %}">{{ brouillon.objet.name }}</a></td>
+          <td>{{ brouillon.objet.user.email }}</td>
+          <td>{{ brouillon.objet.created_at|date:"j F Y" }}</td>
+          <td>{{ brouillon.objet.updated_at|date:"j F Y" }}</td>
+          <td>{{ brouillon.personnalise|yesno:"Oui,Non" }}</td>
+          <td>{{ brouillon.zones_remplies }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% else %}
+      <tbody><tr><td>Aucun rapport local dans le nouveau système.</td></tr></tbody>
+      {% endif %}
+    </table>
+  </div>
+
+  <div class="module">
+    <table>
+      <caption>Demandes de rapport local de l'ancien système ({{ demandes|length }})</caption>
+      {% if demandes %}
+      <thead><tr><th scope="col">Date</th><th scope="col">Demandeur</th></tr></thead>
+      <tbody>
+        {% for demande in demandes %}
+        <tr><td>{{ demande.created_date|date:"j F Y" }}</td><td>{{ demande.user.email|default:demande.email }}</td></tr>
+        {% endfor %}
+      </tbody>
+      {% else %}
+      <tbody><tr><td>Aucune demande. Chaque demande compte comme un rapport local créé et comme un export PDF.</td></tr></tbody>
+      {% endif %}
+    </table>
+  </div>
+
+  <div class="module">
+    <table>
+      <caption>Exports PDF de rapport local du nouveau système ({{ exports|length }})</caption>
+      {% if exports %}
+      <thead><tr><th scope="col">Date</th><th scope="col">Utilisateur</th><th scope="col">État</th></tr></thead>
+      <tbody>
+        {% for export in exports %}
+        <tr><td>{{ export.created_at|date:"j F Y" }}</td><td>{{ export.user.email }}</td><td>{{ export.get_status_display }}</td></tr>
+        {% endfor %}
+      </tbody>
+      {% else %}
+      <tbody><tr><td>Aucun export.</td></tr></tbody>
+      {% endif %}
+    </table>
+  </div>
+
+  <div class="module">
+    <table>
+      <caption>Utilisateurs dont c'est le territoire principal ({{ utilisateurs|length }})</caption>
+      {% if utilisateurs %}
+      <thead><tr><th scope="col">E-mail</th><th scope="col">Organisme</th><th scope="col">Fonction</th><th scope="col">Inscrit le</th></tr></thead>
+      <tbody>
+        {% for utilisateur in utilisateurs %}
+        <tr>
+          <td><a href="{% url 'admin:users_user_change' utilisateur.pk %}">{{ utilisateur.email }}</a></td>
+          <td>{{ utilisateur.get_organism_display|default:"-" }}</td>
+          <td>{{ utilisateur.get_function_display|default:"-" }}</td>
+          <td>{{ utilisateur.date_joined|date:"j F Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% else %}
+      <tbody><tr><td>Aucun utilisateur rattaché.</td></tr></tbody>
+      {% endif %}
+    </table>
+  </div>
+
+  <div class="module">
+    <table>
+      <caption>Journal d'activité ({{ journal|length }} événement{{ journal|length|pluralize }}{% if journal|length == journal_limit %}, les plus récents{% endif %})</caption>
+      {% if journal %}
+      <thead><tr><th scope="col">Date</th><th scope="col">Événement</th><th scope="col">Détail</th><th scope="col">Utilisateur</th></tr></thead>
+      <tbody>
+        {% for ligne in journal %}
+        <tr>
+          <td>{% if ligne.jour_seul %}{{ ligne.date|date:"j F Y" }}{% else %}{{ ligne.date|date:"j F Y, H:i" }}{% endif %}</td>
+          <td>{{ ligne.evenement }}</td>
+          <td>{{ ligne.detail }}</td>
+          <td>{% if ligne.jour_seul %}inconnu{% else %}{{ ligne.utilisateur.email|default:"sans compte" }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% else %}
+      <tbody><tr><td>Aucune activité connue sur ce territoire.</td></tr></tbody>
+      {% endif %}
+    </table>
+  </div>
+
+  <p><a href="{% url 'admin:project_impactfact_changelist' %}?land_type={{ land.land_type }}&amp;q={{ land.land_id }}">Voir les {{ nombre_faits }} faits datés de ce territoire</a></p>
+</div>
+{% endblock %}
