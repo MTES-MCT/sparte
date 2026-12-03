@@ -53,6 +53,7 @@ Prérequis : [Bitwarden CLI](https://bitwarden.com/help/cli/) (`bw`) installé (
 | `DEBUG` | Activer le mode debug Django | `1` |
 | `ALLOWED_HOSTS` | Hôtes autorisés à se connecter | `127.0.0.1,localhost,django,host.docker.internal` |
 | `DOMAIN_URL` | URL de l'application | `http://localhost:8080/` |
+| `FAQ_URL` | URL du centre d'aide, utilisée notamment dans l'en-tête et le pied de page | `https://aide.mondiagartif.beta.gouv.fr/fr/` |
 
 ## Base de données
 

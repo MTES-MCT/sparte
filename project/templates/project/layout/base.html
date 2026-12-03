@@ -77,6 +77,7 @@
         </dialog>
 
         <!-- Webpack Bundle JS -->
+        <script nonce="[NONCE_PLACEHOLDER]">window.FAQ_URL = "{{ FAQ_URL|escapejs }}";</script>
         {% if debug %}
             <script src="/webpack-dev/assets/scripts/bundle.dev.js"></script>
         {% else %}
