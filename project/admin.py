@@ -210,13 +210,16 @@ class RequestAdmin(admin.ModelAdmin):
 class ReadOnlyAdminMixin:
     """Admin de consultation : les données viennent d'une collecte, on ne les saisit pas."""
 
-    def has_add_permission(self, request):
+    # Django appelle ces méthodes avec la requête, et parfois l'objet : la réponse
+    # est la même pour tous, d'où des arguments acceptés sans être nommés.
+
+    def has_add_permission(self, *args, **kwargs):
         return False
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(self, *args, **kwargs):
         return False
 
-    def has_delete_permission(self, request, obj=None):
+    def has_delete_permission(self, *args, **kwargs):
         return False
 
 
