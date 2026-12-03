@@ -1,0 +1,8 @@
+<details class="module" style="padding: 0.5rem 1rem;">
+  <summary><strong>Comment lire ces chiffres</strong></summary>
+  <ul>
+    {% for colonne in colonnes %}
+    <li><strong>{{ colonne.titre }}</strong>{% if colonne.points %} ({{ colonne.points }} points du score){% endif %} : {{ colonne.definition }}</li>
+    {% endfor %}
+  </ul>
+</details>
