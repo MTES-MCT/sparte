@@ -414,7 +414,6 @@ class ImpactCollectiviteAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
         return (
             super()
             .get_queryset(request)
-            .defer("geom", "simple_geom")
             .annotate(
                 **{colonne.nom: _somme_des_faits(*colonne.kinds) for colonne in COLONNES},
                 premiere_activite=_date_des_faits(Min),

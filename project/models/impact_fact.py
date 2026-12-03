@@ -1,7 +1,6 @@
 from django.db import models
 
 from public_data.models import AdminRef
-from public_data.models.administration import LandModel
 
 
 class ImpactFact(models.Model):
@@ -68,10 +67,29 @@ class ImpactFact(models.Model):
         return f"{self.get_kind_display()} - {self.land_type}/{self.land_id} - {self.date} ({self.count})"
 
 
-class ImpactCollectivite(LandModel):
-    """Vue de l'admin : la synthèse de la mesure d'impact par collectivité."""
+class ImpactCollectivite(models.Model):
+    """
+    Vue de l'admin : la synthèse de la mesure d'impact par collectivité.
+
+    Lecture seule de la table des territoires (`public_data_land`), limitée aux
+    colonnes utiles ici. Ce n'est pas un modèle mandataire de `LandModel` : une
+    migration de `project` dépendrait alors des dernières migrations de
+    `public_data`, ce qui change l'ordre d'application sur une base neuve et casse
+    d'anciennes migrations.
+    """
+
+    key = models.TextField(unique=True)
+    land_id = models.CharField()
+    land_type = models.CharField("Type de territoire", choices=AdminRef.CHOICES)
+    land_type_slug = models.CharField()
+    name = models.CharField("Collectivité")
+    slug = models.CharField()
 
     class Meta:
-        proxy = True
+        managed = False
+        db_table = "public_data_land"
         verbose_name = "Mesure d'impact par collectivité"
         verbose_name_plural = "Mesure d'impact par collectivité"
+
+    def __str__(self):
+        return f"{self.name} ({self.land_id} - {self.land_type})"

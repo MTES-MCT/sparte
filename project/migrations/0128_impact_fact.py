@@ -6,21 +6,41 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
     dependencies = [
         ("project", "0127_alter_historicalproject_target_2031_and_more"),
-        ("public_data", "0206_landcarroyagebounds_landdcactivitechomage_and_more"),
     ]
 
     operations = [
         migrations.CreateModel(
             name="ImpactCollectivite",
-            fields=[],
+            fields=[
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("key", models.TextField(unique=True)),
+                ("land_id", models.CharField()),
+                (
+                    "land_type",
+                    models.CharField(
+                        choices=[
+                            ("COMM", "Commune"),
+                            ("EPCI", "EPCI"),
+                            ("DEPART", "Département"),
+                            ("SCOT", "SCoT"),
+                            ("REGION", "Région"),
+                            ("NATION", "Nation"),
+                            ("COMP", "Composite"),
+                            ("CUSTOM", "Personnalisé"),
+                        ],
+                        verbose_name="Type de territoire",
+                    ),
+                ),
+                ("land_type_slug", models.CharField()),
+                ("name", models.CharField(verbose_name="Collectivité")),
+                ("slug", models.CharField()),
+            ],
             options={
                 "verbose_name": "Mesure d'impact par collectivité",
                 "verbose_name_plural": "Mesure d'impact par collectivité",
-                "proxy": True,
-                "indexes": [],
-                "constraints": [],
+                "db_table": "public_data_land",
+                "managed": False,
             },
-            bases=("public_data.landmodel",),
         ),
         migrations.CreateModel(
             name="ImpactFact",
