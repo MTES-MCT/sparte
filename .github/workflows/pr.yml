@@ -41,7 +41,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pre-commit/action@v3.0.1
         env:
-          SKIP: ggshield,sqlfluff-lint,sqlfluff-fix,tsc  # tsc tourne dans test-frontend, avec node_modules
+          # tsc tourne dans test-frontend, avec node_modules. trivy est réservé aux
+          # commits locaux : lancé ici sur tous les fichiers, il ferait échouer toutes
+          # les PR dès la publication d'une CVE, sans rapport avec leur contenu.
+          SKIP: ggshield,sqlfluff-lint,sqlfluff-fix,tsc,trivy
 
   test-frontend:
     name: Frontend Tests (Jest)
