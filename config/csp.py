@@ -21,8 +21,8 @@ LA_SUITE = "https://beta.gouv.fr"
 # Centre d'aide Crisp (domaine personnalisé) : les articles ouverts depuis la messagerie
 # s'affichent dans un cadre servi par ce domaine
 CRISP_HELPDESK = "https://aide.mondiagartif.beta.gouv.fr"
-# Fond de plan OpenStreetMap des cartes : tuiles chargées par MapLibre en fetch (connect-src)
-OSM_TILES = "https://tile.openstreetmap.org"
+# Fonds de plan des cartes (Plan IGN, orthophotos) : tuiles chargées par MapLibre en fetch (connect-src)
+GEOPLATEFORME_TILES = "https://data.geopf.fr"
 # Serveur de développement webpack (bundle, styles, rechargement à chaud), servi en HTTP
 WEBPACK_DEV_SERVER = "http://localhost:3000"
 WEBPACK_DEV_SERVER_WS = "ws://localhost:3000/ws"
@@ -55,8 +55,7 @@ def build_csp_directives(
             SELF,
             "data:",
             BLOB,
-            "https://data.geopf.fr",
-            OSM_TILES,
+            GEOPLATEFORME_TILES,
             "https://s3.fr-par.scw.cloud",
             media_url,
             CRISP_CLIENT,
@@ -82,8 +81,7 @@ def build_csp_directives(
             LA_SUITE,
             METABASE,
             MATOMO,
-            "https://data.geopf.fr",
-            OSM_TILES,
+            GEOPLATEFORME_TILES,
             "https://raw.githack.com",
             "https://openmaptiles.geo.data.gouv.fr",
             "https://openmaptiles.github.io",

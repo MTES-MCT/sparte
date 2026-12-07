@@ -1,12 +1,12 @@
 import { BaseLayer } from "./baseLayer";
 import type { RasterLayerSpecification } from "maplibre-gl";
 
-export class OsmLayer extends BaseLayer {
+export class PlanIgnLayer extends BaseLayer {
     constructor() {
         super({
-            id: "osm-layer",
+            id: "plan-ign-layer",
             type: "raster",
-            source: "osm-source",
+            source: "plan-ign-source",
             visible: true,
         });
     }
