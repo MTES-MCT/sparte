@@ -44,6 +44,10 @@ class CollectImpactTests(TestCase):
             email="test@test.com", password="testpass123", first_name="Test", last_name="User"
         )
         self.today = timezone.localdate()
+        # La table des territoires n'existe pas dans la base de test : par défaut, aucun département.
+        patcher = patch("project.impact._departements", return_value=[])
+        self.departements = patcher.start()
+        self.addCleanup(patcher.stop)
 
     def total(self, kind: str, land: dict) -> int:
         return sum(ImpactFact.objects.filter(kind=kind, **land).values_list("count", flat=True))
@@ -176,6 +180,18 @@ class CollectImpactTests(TestCase):
         collect()
 
         self.assertEqual(self.total(Kind.LEVIER_CONSULTE, COMMUNE), 3)
+
+    def test_declares_one_downloaded_rnu_package_per_departement(self) -> None:
+        self.departements.return_value = ["88", "2A"]
+
+        collect()
+        collect()
+
+        packages = ImpactFact.objects.filter(kind=Kind.PACKAGE_RNU_TELECHARGE)
+        self.assertEqual(
+            sorted(packages.values_list("land_type", "land_id", "count")), [("DEPART", "2A", 1), ("DEPART", "88", 1)]
+        )
+        self.assertEqual(self.total(Kind.PACKAGE_RNU_TELECHARGE, COMMUNE), 0)
 
 
 class ImportMatomoTests(TestCase):

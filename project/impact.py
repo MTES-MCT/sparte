@@ -8,7 +8,7 @@ la relancer donne le même résultat, sans doublon.
 
 from collections import Counter
 from collections.abc import Callable
-from datetime import datetime, time
+from datetime import date, datetime, time
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
@@ -26,6 +26,7 @@ from project.models import (
 )
 from project.models.audience import OutlinkClick, PageView
 from project.models.impact_fact import ImpactFact
+from public_data.models.administration import AdminRef, LandModel
 
 Kind = ImpactFact.Kind
 Source = ImpactFact.Source
@@ -223,6 +224,34 @@ def import_matomo(lignes) -> dict[str, int]:
     return dict(bilan)
 
 
+# Les packages de rapports locaux des communes au RNU, un par département, ont
+# existé de juillet 2024 au 20 février 2026. Le détail de leurs téléchargements a
+# été supprimé avec la fonctionnalité : on sait seulement que tous ont été
+# téléchargés au moins une fois. Le fait est donc déclaré, une fois par
+# département, et daté du dernier jour où il a pu se produire.
+PACKAGES_RNU_SUPPRIMES_LE = date(2026, 2, 20)
+PACKAGES_RNU_DETAIL = "date et nombre de téléchargements inconnus"
+
+
+def _departements() -> list[str]:
+    return list(LandModel.objects.filter(land_type=AdminRef.DEPARTEMENT).values_list("land_id", flat=True))
+
+
+def _faits_packages_rnu() -> list[ImpactFact]:
+    return [
+        ImpactFact(
+            land_type=AdminRef.DEPARTEMENT,
+            land_id=land_id,
+            date=PACKAGES_RNU_SUPPRIMES_LE,
+            kind=Kind.PACKAGE_RNU_TELECHARGE,
+            source=Source.PACKAGE_RNU,
+            detail=PACKAGES_RNU_DETAIL,
+            count=1,
+        )
+        for land_id in _departements()
+    ]
+
+
 COLLECTEURS: dict[str, Callable[[], list[ImpactFact]]] = {
     Source.REPORT_DRAFT: _faits_brouillons,
     Source.EXPORT_JOB: _faits_exports,
@@ -230,6 +259,7 @@ COLLECTEURS: dict[str, Callable[[], list[ImpactFact]]] = {
     Source.USER: _faits_utilisateurs,
     Source.PAGE_VIEW: _faits_pages_vues,
     Source.OUTLINK: _faits_liens,
+    Source.PACKAGE_RNU: _faits_packages_rnu,
 }
 
 
@@ -380,6 +410,12 @@ def _journal_utilisateurs(territoire: dict, limit: int):
         yield _ligne(utilisateur.created_at or utilisateur.date_joined, "Utilisateur inscrit", "", utilisateur)
 
 
+def _journal_packages_rnu(territoire: dict, limit: int):
+    for fait in ImpactFact.objects.filter(source=Source.PACKAGE_RNU, **territoire)[:limit]:
+        instant = timezone.make_aware(datetime.combine(fait.date, time.min))
+        yield _ligne(instant, f"{fait.get_kind_display()} (au plus tard ce jour)", fait.detail, jour_seul=True)
+
+
 def journal(land_type: str, land_id: str, limit: int = 200) -> list[dict]:
     """
     Journal de toute l'activité connue sur un territoire, du plus récent au plus
@@ -393,6 +429,7 @@ def journal(land_type: str, land_id: str, limit: int = 200) -> list[dict]:
         for source in (
             _journal_audience,
             _journal_matomo,
+            _journal_packages_rnu,
             _journal_rapports,
             _journal_ancien_systeme,
             _journal_utilisateurs,

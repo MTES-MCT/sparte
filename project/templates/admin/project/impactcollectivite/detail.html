@@ -18,11 +18,9 @@
     · Dernier recalcul de la mesure : {{ derniere_collecte|date:"j F Y à H:i"|default:"jamais" }}
   </p>
 
-  <div class="module" style="padding: 1rem; border-left: 6px solid {% if score %}#18753c{% else %}#929292{% endif %};">
+  <div class="module" style="padding: 1rem;">
     <p style="font-size: 1.3rem; margin: 0 0 0.5rem;">
-      <img src="{% static 'admin/img/' %}{% if score %}icon-yes.svg{% else %}icon-no.svg{% endif %}" alt="">
-      <strong>Impact constaté : {{ score|yesno:"oui,non" }}</strong>
-      · <strong>Score d'impact : {{ score }} / 100</strong>
+      <strong>Score d'impact : {{ score }}</strong>
     </p>
     <table>
       <caption>Détail du score</caption>
@@ -37,9 +35,9 @@
         </tr>
         {% endfor %}
       </tbody>
-      <tfoot><tr><th scope="row" colspan="3">Score d'impact</th><td><strong>{{ score }} / 100</strong></td></tr></tfoot>
+      <tfoot><tr><th scope="row" colspan="3">Score d'impact</th><td><strong>{{ score }}</strong></td></tr></tfoot>
     </table>
-    <p class="help" style="margin: 0.5rem 0 0;">L'impact est constaté dès qu'un critère est atteint : la collectivité a fait un rapport local ou utilisé un levier. Une simple consultation du diagnostic ne suffit pas. Chaque critère est binaire : il rapporte tous ses points dès la première fois, quel que soit le volume. Une demande de rapport local de l'ancien système vaut un rapport créé et un export.</p>
+    <p class="help" style="margin: 0.5rem 0 0;">Le score additionne les points des critères atteints, sans maximum fixé, car d'autres critères pourront s'ajouter. Aujourd'hui, un critère est atteint quand la collectivité a fait un rapport local, utilisé un levier ou, pour un département, téléchargé son package de rapports des communes au RNU. Une simple consultation du diagnostic ne rapporte aucun point. Chaque critère est binaire : il rapporte tous ses points dès la première fois, quel que soit le volume. Une demande de rapport local de l'ancien système vaut un rapport créé et un export.</p>
   </div>
 
   {% include "admin/project/impactcollectivite/_definitions.html" %}

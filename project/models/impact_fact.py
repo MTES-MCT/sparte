@@ -10,9 +10,11 @@ class ImpactFact(models.Model):
 
     La table est recalculée par la commande `collect_impact` : on n'y écrit jamais
     à la main, chaque ligne se retrouve dans sa source (rapports, comptes, pages
-    vues, clics sur les liens externes). Seule exception, la source `matomo` :
-    l'historique d'avant la mesure interne, importé une fois par
-    `import_impact_matomo` et que la collecte ne touche pas.
+    vues, clics sur les liens externes). Deux exceptions :
+    - la source `matomo`, l'historique d'avant la mesure interne, importé une fois
+      par `import_impact_matomo` et que la collecte ne touche pas ;
+    - la source `package-rnu`, un fait déclaré : le détail des téléchargements a
+      été supprimé avec la fonctionnalité (voir `project/impact.py`).
     """
 
     class Kind(models.TextChoices):
@@ -24,6 +26,7 @@ class ImpactFact(models.Model):
         DIAGNOSTIC_CONSULTE = "diagnostic-consulte", "Diagnostic consulté (visites)"
         LEVIER_CONSULTE = "levier-consulte", "Page de levier consultée (visites)"
         LIEN_CLIQUE = "lien-clique", "Lien externe cliqué"
+        PACKAGE_RNU_TELECHARGE = "package-rnu-telecharge", "Package de rapports locaux des communes au RNU téléchargé"
 
     class Source(models.TextChoices):
         REPORT_DRAFT = "report-draft", "Brouillons de rapport"
@@ -33,6 +36,7 @@ class ImpactFact(models.Model):
         PAGE_VIEW = "page-view", "Pages vues du site"
         OUTLINK = "outlink", "Clics sur les liens externes"
         MATOMO = "matomo", "Historique Matomo (import)"
+        PACKAGE_RNU = "package-rnu", "Packages RNU (déclaré)"
 
     land_type = models.CharField("Type de territoire", choices=AdminRef.CHOICES, max_length=7)
     land_id = models.CharField("Identifiant du territoire", max_length=255)

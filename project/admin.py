@@ -336,6 +336,15 @@ COLONNES = (
         points=10,
     ),
     Colonne(
+        "packages_rnu",
+        "Package RNU téléchargé",
+        (_K.PACKAGE_RNU_TELECHARGE,),
+        "package des rapports locaux des communes au RNU, proposé par département de juillet 2024 à "
+        "février 2026. Tous ont été téléchargés au moins une fois : le fait est déclaré pour chaque "
+        "département (1), sans date ni nombre, le détail ayant été supprimé avec la fonctionnalité.",
+        points=10,
+    ),
+    Colonne(
         "leviers_consultes",
         "Leviers consultés",
         (_K.LEVIER_CONSULTE,),
@@ -402,7 +411,6 @@ class ImpactCollectiviteAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
         "name",
         "land_type",
         "land_id",
-        "impact",
         "score",
         *(colonne.affichage() for colonne in COLONNES),
         "premiere_activite",
@@ -436,14 +444,9 @@ class ImpactCollectiviteAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
 
     # --- colonnes calculées -------------------------------------------------
 
-    @admin.display(description="Impact constaté", boolean=True, ordering="score")
-    def impact(self, obj):
-        """Conclusion binaire : un critère du barème au moins est atteint."""
-        return obj.score > 0
-
     @admin.display(description="Score d'impact", ordering="score")
     def score(self, obj):
-        return f"{obj.score} / 100"
+        return obj.score
 
     @admin.display(description="Première activité", ordering="premiere_activite")
     def premiere_activite(self, obj):
@@ -513,7 +516,7 @@ class ImpactCollectiviteAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
         return super().changelist_view(request, extra_context=contexte)
 
     def change_view(self, request, object_id, form_url="", extra_context=None):
-        """Le clic sur un territoire ouvre sa fiche : conclusion, synthèse, publics, rapports, leviers, journal."""
+        """Le clic sur un territoire ouvre sa fiche : score, synthèse, publics, rapports, leviers, journal."""
         land = self.get_object(request, unquote(object_id))
         if land is None:
             return self._get_obj_does_not_exist_redirect(request, self.opts, object_id)
@@ -600,7 +603,6 @@ class ImpactCollectiviteAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
                 "Collectivité",
                 "Type",
                 "Identifiant",
-                "Impact constaté",
                 "Score d'impact",
                 *(colonne.titre for colonne in COLONNES),
                 "Première",
@@ -613,7 +615,6 @@ class ImpactCollectiviteAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
                     land.name,
                     land.land_type,
                     land.land_id,
-                    "oui" if land.score > 0 else "non",
                     land.score,
                     *(getattr(land, colonne.nom) for colonne in COLONNES),
                     land.premiere_activite or "",
