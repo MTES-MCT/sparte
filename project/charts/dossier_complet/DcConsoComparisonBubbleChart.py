@@ -15,6 +15,11 @@ from django.db.models import Sum
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import HIGHLIGHT_COLOR, INSEE_CREDITS
 from project.charts.mixins.ComparisonChartMixin import ComparisonChartMixin
+from project.charts.periods import (
+    chart_subtitle,
+    conso_period_short,
+    with_definite_article,
+)
 from public_data.models import LandConso, LandDcPopulation
 
 logger = logging.getLogger(__name__)
@@ -52,6 +57,10 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
     def name(self):
         return f"dc {self.indicator_name} conso comparison " f"{self.params['start_date']}-{self.params['end_date']}"
 
+    @property
+    def title_subject(self):
+        return f"{self.conso_label} au regard de {with_definite_article(self.indicator_name)}"
+
     def _get_period_fields(self):
         end_date = int(self.params["end_date"])
         if end_date >= 2022:
@@ -81,7 +90,7 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
                 land_id__in=land_ids,
                 land_type__in=[land.land_type for land in comparison_lands],
                 year__gte=start_date,
-                year__lt=end_date,
+                year__lte=end_date,
             )
             .values("land_id")
             .annotate(total_conso=Sum(self.conso_field))
@@ -171,14 +180,11 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
                 },
             },
             "credits": INSEE_CREDITS,
-            "title": {
-                "text": (
-                    f"{self.conso_label} au regard de "
-                    f"{self.indicator_name.lower()} de {self.land.name} "
-                    f"et des territoires de comparaison "
-                    f"({self.params['start_date']} - {self.params['end_date']})"
-                )
-            },
+            "title": {"text": self.title_subject},
+            "subtitle": chart_subtitle(
+                f"{self.land.name} et territoires de comparaison",
+                conso_period_short(self.params["start_date"], self.params["end_date"]),
+            ),
             "xAxis": {
                 "gridLineWidth": 1,
                 "title": {"text": self.x_axis_label},

@@ -5,6 +5,7 @@ from project.charts.constants import (
     HIGHLIGHT_COLOR,
     INSEE_CREDITS,
 )
+from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.models import LandConso, LandDcCreationsEntreprises
 
 
@@ -53,12 +54,10 @@ class DcEmploiVsConsoChart(DiagnosticChart):
 
         return super().param | {
             "chart": {"zoomType": "xy"},
-            "title": {
-                "text": (
-                    f"Créations d'entreprises et consommation d'espaces - {self.land.name} "
-                    f"({self.effective_start_date} - {self.params['end_date']})"
-                )
-            },
+            "title": {"text": "Créations d'entreprises et consommation d'espaces"},
+            "subtitle": chart_subtitle(
+                self.land.name, conso_period_short(self.effective_start_date, self.params["end_date"])
+            ),
             "credits": INSEE_CREDITS,
             "xAxis": [{"categories": [str(y) for y in conso_years]}],
             "yAxis": [

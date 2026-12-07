@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import INSEE_CREDITS
+from project.charts.periods import chart_subtitle
 from public_data.models import LandDcCategoriesSocioprofessionnelles
 
 
@@ -32,7 +33,8 @@ class DcCspRepartitionChart(DiagnosticChart):
 
         return super().param | {
             "chart": {"type": "pie"},
-            "title": {"text": f"Répartition par CSP - {self.land.name} (2022)"},
+            "title": {"text": "Répartition par CSP"},
+            "subtitle": chart_subtitle(self.land.name, "2022"),
             "credits": INSEE_CREDITS,
             "tooltip": {
                 "pointFormat": "{series.name}: <b>{point.y:,.0f}</b> ({point.percentage:.1f}%)",

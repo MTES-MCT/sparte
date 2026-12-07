@@ -1,3 +1,4 @@
+from project.charts.periods import conso_period_short
 from public_data.models import LandDcMenages
 
 from .DcConsoComparisonBubbleChart import DcConsoComparisonBubbleChart
@@ -16,4 +17,14 @@ class DcMenagesConsoComparisonChart(DcConsoComparisonBubbleChart):
 
 
 class DcMenagesConsoComparisonChartExport(DcMenagesConsoComparisonChart):
-    pass
+    @property
+    def param(self):
+        return super().param | {
+            "title": {
+                "text": (
+                    f"{self.title_subject} de {self.land.name} et des territoires de comparaison "
+                    f"({conso_period_short(self.params['start_date'], self.params['end_date'])})"
+                )
+            },
+            "subtitle": {"text": ""},
+        }
