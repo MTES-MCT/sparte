@@ -9,8 +9,8 @@ from django.test import SimpleTestCase, TestCase, modify_settings, override_sett
 from config.cache_backends import build_caches
 from config.csp import (
     CRISP_HELPDESK,
-    MATOMO,
     GEOPLATEFORME_TILES,
+    MATOMO,
     WEBPACK_DEV_SERVER,
     WEBPACK_DEV_SERVER_WS,
     build_csp_directives,
