@@ -259,7 +259,12 @@ const SearchBar: React.FC<SearchBarProps> = ({
     const hasResults = results !== undefined && results.length > 0;
     const activeOptionId = hasResults && activeIndex >= 0 ? getOptionId(activeIndex) : undefined;
 
-    const shouldShowAnimatedPlaceholder = animatedPlaceholder && !isFocused && query === '';
+    // Texte d'aide animé (machine à écrire) désactivé si l'usager réduit les animations (RGAA 13.8)
+    const prefersReducedMotion = useMemo(
+        () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+        []
+    );
+    const shouldShowAnimatedPlaceholder = animatedPlaceholder && !prefersReducedMotion && !isFocused && query === '';
     const { displayText, isTyping } = useTypewriterAnimation({
         texts: ANIMATED_PLACEHOLDER_TEXTS,
         enabled: shouldShowAnimatedPlaceholder,

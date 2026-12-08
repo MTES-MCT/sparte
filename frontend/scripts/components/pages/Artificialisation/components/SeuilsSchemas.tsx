@@ -10,6 +10,13 @@ export const SquareBase = styled.div`
 	height: 130px;
 	position: relative;
 
+	/* clignotement des schémas arrêté si l'usager réduit les animations (RGAA 13.8) */
+	@media (prefers-reduced-motion: reduce) {
+		&::after {
+			animation: none !important;
+		}
+	}
+
 	@keyframes blinkRed {
 		0% {
 			background-color: ${artifColor};

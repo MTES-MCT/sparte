@@ -357,3 +357,18 @@ describe('SearchBar : barre de recherche du DSFR (fr-search-bar)', () => {
         expect(onTerritorySelect).toHaveBeenCalledWith(lyon);
     });
 });
+
+describe('SearchBar : réduction des animations', () => {
+    const originalMatchMedia = window.matchMedia;
+    afterEach(() => {
+        window.matchMedia = originalMatchMedia;
+    });
+
+    it("n'anime pas le texte d'aide quand l'usager réduit les animations", () => {
+        window.matchMedia = jest.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+        render(<SearchBar onTerritorySelect={jest.fn()} animatedPlaceholder searchBarSize="lg" />);
+
+        expect(screen.getByRole('combobox', { name: 'Rechercher un territoire' }))
+            .toHaveAttribute('placeholder', 'Rechercher un territoire (Commune, EPCI, Département, Région...)');
+    });
+});
