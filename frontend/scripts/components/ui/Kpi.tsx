@@ -112,6 +112,8 @@ const DescriptionText = styled.div`
 const FooterWrapper = styled.div<{ $bg: string; $compact?: boolean }>`
   padding: ${({ $compact }) => $compact ? '0.5rem 0.75rem' : '1rem 1.5rem'};
   background: ${({ $bg }) => $bg};
+  /* les métriques se disposent selon la largeur de la carte, pas celle de la fenêtre */
+  container-type: inline-size;
 `;
 
 const ActionWrapper = styled.div`
@@ -129,13 +131,15 @@ const MetricRow = styled.div`
   display: flex;
   align-items: stretch;
 
-  @media (max-width: 576px) {
+  /* carte étroite : les deux métriques passent l'une sous l'autre */
+  @container (max-width: 28rem) {
     flex-direction: column;
   }
 `;
 
 const MetricItem = styled.div`
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -148,7 +152,7 @@ const MetricDivider = styled.div<{ $border: string }>`
   background: ${({ $border }) => $border};
   align-self: stretch;
 
-  @media (max-width: 576px) {
+  @container (max-width: 28rem) {
     width: 100%;
     height: 1px;
     margin: 0.75rem 0;
@@ -170,10 +174,12 @@ const MetricIcon = styled.div<{ $color: string }>`
 const MetricContent = styled.div`
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: 0.15rem;
 `;
 
 const MetricLabel = styled.span`
+  overflow-wrap: anywhere;
   font-size: ${theme.fontSize.sm};
   color: ${theme.colors.textLight};
   font-weight: ${theme.fontWeight.medium};
