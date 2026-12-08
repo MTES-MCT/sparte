@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { useGetChartConfigQuery } from '@services/api';
 import { LandDetailResultType, LogementVacantStatusEnum } from '@services/types/land';
 import LogementVacant from './index';
 import { ZLV_ARTICLE_URL } from './links';
@@ -16,6 +17,10 @@ jest.mock('@components/charts/GenericChart', () => ({
             {children}
         </div>
     ),
+}));
+/** Seule la description du recensement renvoyée avec le graphique est lue par la page. */
+jest.mock('@services/api', () => ({
+    useGetChartConfigQuery: jest.fn(),
 }));
 jest.mock('@images/logo_ZLV.png', () => 'logo_ZLV.png');
 /** La tuile du DSFR est un module ES que Jest ne sait pas lire : doublure minimale. */
@@ -61,7 +66,21 @@ const renderPage = (overrides: Partial<LandDetailResultType> = {}) =>
         </MemoryRouter>,
     );
 
+/** Réponse du graphique du recensement : manière dont le territoire est recensé. */
+const mockRecensement = (custom?: { echelle: string; millesimes?: string[]; has_data?: boolean }) =>
+    (useGetChartConfigQuery as jest.Mock).mockReturnValue({
+        data: custom && {
+            highcharts_options: {
+                custom: { millesimes: ['2011', '2016', '2022'], has_data: true, ...custom },
+            },
+        },
+    });
+
 describe('LogementVacant', () => {
+    beforeEach(() => {
+        mockRecensement({ echelle: 'regroupement_de_communes' });
+    });
+
     /**
      * Zéro Logement Vacant : « L'évolution de la vacance d'une année sur l'autre est
      * difficilement réalisable en raison de ruptures statistiques entre les derniers
@@ -118,6 +137,92 @@ describe('LogementVacant', () => {
             renderPage({ has_logements_vacants_prive: false });
 
             expect(screen.queryByText('Pas de suivi annuel avec les données LOVAC.')).toBeNull();
+        });
+    });
+
+    /**
+     * Zéro Logement Vacant : les données du recensement « permettent ainsi d'analyser
+     * l'évolution de la vacance dans le temps long », sans être recommandées pour un usage
+     * opérationnel, et leur définition du logement vacant n'est pas celle de LOVAC.
+     */
+    describe('long-term trend from the census (INSEE)', () => {
+        it('shows the census in its own chart, with its own source, apart from LOVAC and RPLS', () => {
+            renderPage();
+
+            expect(
+                screen.getByRole('heading', {
+                    name: 'Évolution de long terme : le recensement de la population (INSEE)',
+                }),
+            ).toBeInTheDocument();
+            expect(screen.getByTestId('chart-dc_logement_vacant')).toHaveAttribute('data-sources', 'insee_logement');
+            expect(useGetChartConfigQuery).toHaveBeenCalledWith({
+                id: 'dc_logement_vacant',
+                land_id: '01',
+                land_type: 'DEPART',
+            });
+        });
+
+        it('says what each source is for and that their definitions differ', () => {
+            renderPage();
+
+            expect(screen.getByText(/« d'analyser l'évolution de la vacance dans le temps long »/)).toBeInTheDocument();
+            expect(screen.getByText(/pas recommandée pour un usage opérationnel/)).toBeInTheDocument();
+            expect(screen.getByText(/Le recensement ne définit pas le logement vacant comme LOVAC/)).toBeInTheDocument();
+            expect(
+                screen.getByText(/ces chiffres ne se comparent pas à ceux de la vacance structurelle/),
+            ).toBeInTheDocument();
+        });
+
+        it.each([
+            [
+                'commune_moins_de_10000',
+                'Commune de moins de 10 000 habitants.',
+                /Ain comptait moins de 10 000 habitants aux recensements de 2011, 2016 et 2022\. .*porte sur toute la population, à raison d'une commune sur cinq chaque année/,
+            ],
+            [
+                'commune_plus_de_10000',
+                "Commune de plus de 10 000 habitants : données construites à partir d'un échantillon.",
+                /Ain comptait plus de 10 000 habitants aux recensements de 2011, 2016 et 2022\. .*il en résulte une marge d'incertitude/,
+            ],
+            [
+                'commune_seuil_franchi',
+                "Commune passée de part et d'autre du seuil de 10 000 habitants.",
+                /La méthode peut donc avoir changé d'un recensement à l'autre/,
+            ],
+            [
+                'commune_population_inconnue',
+                'Méthode de recensement selon la taille de la commune.',
+                /dans celles de plus de 10 000 habitants, les données sont construites à partir d'un échantillon/,
+            ],
+            [
+                'regroupement_de_communes',
+                'Territoire regroupant plusieurs communes.',
+                /Les chiffres affichés pour Ain additionnent ceux de ses communes/,
+            ],
+        ])('adapts the warning to the way the territory is surveyed (%s)', (echelle, title, description) => {
+            mockRecensement({ echelle });
+
+            renderPage();
+
+            expect(screen.getByText(title)).toBeInTheDocument();
+            expect(screen.getByText(description)).toBeInTheDocument();
+        });
+
+        it('shows nothing when the census is not loaded for the territory', () => {
+            mockRecensement({ echelle: 'regroupement_de_communes', has_data: false });
+
+            renderPage();
+
+            expect(screen.queryByTestId('chart-dc_logement_vacant')).toBeNull();
+            expect(screen.queryByRole('heading', { name: /recensement de la population/ })).toBeNull();
+        });
+
+        it('shows nothing while the census data are loading', () => {
+            mockRecensement(undefined);
+
+            renderPage();
+
+            expect(screen.queryByTestId('chart-dc_logement_vacant')).toBeNull();
         });
     });
 });

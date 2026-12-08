@@ -27,6 +27,10 @@ export const SOURCES_DETAILS: Record<string, { label: string; html: string }> = 
     label: 'INSEE',
     html: `Historique des populations communales issues des recensements de la population (1876-2021) produits et diffusés par l'INSEE.<br/>Les données de population "estimée" ont été réalisées en utilisant une moyenne, permettant de projeter les tendances des années précédentes.`
   },
+  insee_logement: {
+    label: 'INSEE',
+    html: `Recensements de la population de 2011, 2016 et 2022 produits et diffusés par l'INSEE (base « Dossier complet ») : ensemble des logements et logements vacants au sens du recensement.`
+  },
   majic: {
     label: 'Cerema',
     html: `Données d'évolution des fichiers fonciers produits et diffusés par le Cerema depuis le 1<sup>er</sup> janvier 2011 à partir des fichiers MAJIC (Mise A Jour de l'Information Cadastrale) de la DGFIP. Le dernier millésime de 2024 est la photographie du territoire au 1<sup>er</sup> janvier 2025, intégrant les évolutions réalisées au cours de l'année 2024.`

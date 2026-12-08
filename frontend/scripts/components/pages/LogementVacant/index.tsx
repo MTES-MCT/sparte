@@ -9,6 +9,7 @@ import {
 import {
   LogementVacantKpiCards,
   LogementVacantTaux,
+  LogementVacantRecensement,
   LogementVacantMaps,
   LogementVacantExternalServices,
 } from "./components";
@@ -92,6 +93,8 @@ const LogementVacantContent: React.FC = () => {
           />
         </div>
       )}
+
+      <LogementVacantRecensement />
 
       {landData.has_logements_vacants_social && (
         <div className="fr-mb-5w">

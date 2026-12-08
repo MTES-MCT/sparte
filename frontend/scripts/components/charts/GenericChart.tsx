@@ -44,6 +44,7 @@ SeriesOnPoint(Highcharts)
 
 export type DataSource =
   | 'insee'
+  | 'insee_logement'
   | 'majic'
   | 'gpu'
   | 'lovac'
