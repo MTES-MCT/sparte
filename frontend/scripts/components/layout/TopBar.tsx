@@ -14,7 +14,8 @@ const Container = styled.div`
     top: 0;
     background: var(--background-default-grey);
     border-bottom: 1px solid ${theme.colors.border};
-    z-index: 997;
+    /* sous l'en-tête DSFR (z-index 750) pour laisser passer son ombre, au-dessus du contenu défilant */
+    z-index: 700;
     padding: ${theme.spacing.md} ${theme.spacing.lg};
     min-height: 4.5rem;
     display: flex;

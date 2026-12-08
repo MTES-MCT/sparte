@@ -29,7 +29,8 @@ const Container = styled.aside<{ $isOpen: boolean; $isMobile: boolean }>`
     flex-shrink: 0;
     background: var(--background-default-grey);
     border-right: ${({ $isOpen, $isMobile }) => ($isMobile || $isOpen ? '1px solid var(--border-default-grey)' : 'none')};
-    z-index: 999;
+    /* plan d'empilement propre au tiroir mobile : sur grand écran, le menu ne recouvre pas l'ombre de l'en-tête */
+    z-index: ${({ $isMobile }) => ($isMobile ? 999 : 'auto')};
     overflow: clip;
     visibility: ${({ $isOpen, $isMobile }) => ($isMobile && !$isOpen ? 'hidden' : 'visible')};
     transform: ${({ $isMobile, $isOpen }) => ($isMobile && !$isOpen ? 'translate3d(-17.5rem, 0, 0)' : 'translate3d(0, 0, 0)')};
@@ -252,7 +253,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
                     {shouldDisplayDownloads && urls.downloads && (
                         <div className="fr-p-2w">
                             {/* groupe de boutons du DSFR : bouton sur toute la largeur (fr-btn--fluid n'existe pas en 1.15) */}
-                            <ul className="fr-btns-group fr-mb-n2w">
+                            <ul className="fr-btns-group fr-btns-group--icon-right fr-mb-n2w">
                                 <li>
                                     <Button
                                         to={urls.downloads}
