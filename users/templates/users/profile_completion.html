@@ -27,6 +27,7 @@
             <hr>
             <div>
                 <form {% if next %}action="?next={{ next }}"{% endif %} method="post">
+                    <p class="fr-hint-text fr-mb-3w">Sauf mention contraire « (optionnel) » dans le libellé, tous les champs sont obligatoires.</p>
                     {% csrf_token %}
                     {% include "users/partials/profile_form.html" %}
                 </form>

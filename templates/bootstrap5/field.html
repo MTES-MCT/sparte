@@ -13,7 +13,7 @@ Remplace le gabarit « bootstrap5 » de django-crispy-forms pour tout le site.
             {% crispy_field field 'aria-describedby' messages_id %}
             <label class="fr-label" for="{{ field.id_for_label }}">
                 {# libellé dans un span : la boîte du libellé DSFR est flexible et avalerait les espaces autour d'un lien #}
-                <span>{{ field.label }}{% if field.field.required %}*{% endif %}</span>
+                <span>{{ field.label }}{% if not field.field.required %} (optionnel){% endif %}</span>
                 {% if field.help_text %}<span class="fr-hint-text">{{ field.help_text|safe }}</span>{% endif %}
             </label>
             <div class="fr-messages-group" id="{{ messages_id }}" aria-live="polite">
@@ -24,7 +24,7 @@ Remplace le gabarit « bootstrap5 » de django-crispy-forms pour tout le site.
         <div id="div_{{ field.auto_id }}" class="fr-select-group{% if field.errors %} fr-select-group--error{% endif %}{% if wrapper_class %} {{ wrapper_class }}{% endif %}{% if field.css_classes %} {{ field.css_classes }}{% endif %}">
             {% if field.label and form_show_labels %}
                 <label class="fr-label" for="{{ field.id_for_label }}">
-                    {{ field.label }}{% if field.field.required %}*{% endif %}
+                    {{ field.label }}{% if not field.field.required %} (optionnel){% endif %}
                     {% if field.help_text %}<span class="fr-hint-text">{{ field.help_text|safe }}</span>{% endif %}
                 </label>
             {% endif %}
@@ -41,7 +41,7 @@ Remplace le gabarit « bootstrap5 » de django-crispy-forms pour tout le site.
         <div id="div_{{ field.auto_id }}" class="fr-input-group{% if field.errors %} fr-input-group--error{% endif %}{% if wrapper_class %} {{ wrapper_class }}{% endif %}{% if field.css_classes %} {{ field.css_classes }}{% endif %}">
             {% if field.label and form_show_labels %}
                 <label class="fr-label" for="{{ field.id_for_label }}">
-                    {{ field.label }}{% if field.field.required %}*{% endif %}
+                    {{ field.label }}{% if not field.field.required %} (optionnel){% endif %}
                     {% if field.help_text %}<span class="fr-hint-text">{{ field.help_text|safe }}</span>{% endif %}
                 </label>
             {% endif %}

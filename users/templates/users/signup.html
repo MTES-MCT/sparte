@@ -43,14 +43,9 @@
                 <div>
                     <style>#div_id_website{position:absolute;left:-9999px}</style>
                     <form {% if next %}action="?next={{ next }}"{% endif %} method="post">
+                        <p class="fr-hint-text fr-mb-3w">Sauf mention contraire « (optionnel) » dans le libellé, tous les champs sont obligatoires.</p>
                         {% csrf_token %}
                         {{ form|crispy }}
-                        <div class="fr-messages-group fr-mb-5v" id="password-9352-input-messages" aria-live="polite">
-                            <p class="fr-message" id="password-9352-input-message">Votre mot de passe doit contenir :</p>
-                            <p class="fr-message fr-message--info" id="password-9352-input-message-info">12 caractères minimum</p>
-                            <p class="fr-message fr-message--info" id="password-9352-input-message-info-1">1 caractère spécial minimum</p>
-                            <p class="fr-message fr-message--info" id="password-9352-input-message-info-2">1 chiffre minimum</p>
-                        </div>
                         
                         <button id="btn-inscription" class="fr-btn fr-mt-1w" type="submit">S'inscrire</button>
                     </form>

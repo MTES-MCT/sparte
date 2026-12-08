@@ -29,16 +29,29 @@ class CustomUserChangeForm(UserChangeForm):
 class SignupForm(AntispamFormMixin, forms.ModelForm):
     accept_privacy = forms.BooleanField(label="", required=True)
     password1 = forms.CharField(
-        label="Mot de passe", widget=forms.PasswordInput(), validators=[validate_password], max_length=50
+        label="Mot de passe",
+        # règles du mot de passe dans le libellé (texte d'aide fr-hint-text), donc reliées au champ
+        help_text=(
+            "Votre mot de passe doit contenir : 12 caractères minimum, "
+            "1 caractère spécial minimum, 1 chiffre minimum."
+        ),
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        validators=[validate_password],
+        max_length=50,
     )
     password2 = forms.CharField(
         label="Confirmer le mot de passe",
-        widget=forms.PasswordInput(),
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
         max_length=50,
     )
 
     class Meta:
         model = User
+        widgets = {
+            "first_name": forms.TextInput(attrs={"autocomplete": "given-name"}),
+            "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email"}),
+        }
         fields = (
             "first_name",
             "last_name",
@@ -83,26 +96,28 @@ class SignupForm(AntispamFormMixin, forms.ModelForm):
 
 class SigninForm(AuthenticationForm):
     username = forms.EmailField(
-        label="Adresse E-mail",
-        widget=forms.TextInput(),
+        label="Adresse électronique",
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
     )
     password = forms.CharField(
         label="Mot de passe",
-        widget=forms.PasswordInput(),
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
         max_length=50,
     )
 
 
 class UpdatePasswordForm(forms.Form):
-    old_password = forms.CharField(label="Mot de passe actuel", widget=forms.PasswordInput())
+    old_password = forms.CharField(
+        label="Mot de passe actuel", widget=forms.PasswordInput(attrs={"autocomplete": "current-password"})
+    )
     new_password = forms.CharField(
         label="Nouveau mot de passe",
-        widget=forms.PasswordInput(),
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
         validators=[validate_password],
     )
     new_password2 = forms.CharField(
         label="Confirmer votre nouveau mot de passe",
-        widget=forms.PasswordInput(),
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
     )
 
     def __init__(self, *args, **kwargs):
@@ -198,10 +213,10 @@ class ProfileCompletionForm(ProfileFormBase):
             "main_land_id",
         )
         widgets = {
-            "organism": forms.Select(attrs={"class": "form-select"}),
-            "function": forms.Select(attrs={"class": "form-select"}),
-            "service": forms.Select(attrs={"class": "form-select"}),
-            "main_land_type": forms.Select(attrs={"class": "form-select"}),
+            "organism": forms.Select(),
+            "function": forms.Select(),
+            "service": forms.Select(),
+            "main_land_type": forms.Select(),
             "main_land_id": forms.TextInput(),
         }
 
@@ -219,11 +234,11 @@ class ProfileForm(ProfileFormBase):
             "main_land_id",
         )
         widgets = {
-            "first_name": forms.TextInput(),
-            "last_name": forms.TextInput(),
-            "organism": forms.Select(attrs={"class": "form-select"}),
-            "function": forms.Select(attrs={"class": "form-select"}),
-            "service": forms.Select(attrs={"class": "form-select"}),
-            "main_land_type": forms.Select(attrs={"class": "form-select"}),
+            "first_name": forms.TextInput(attrs={"autocomplete": "given-name"}),
+            "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
+            "organism": forms.Select(),
+            "function": forms.Select(),
+            "service": forms.Select(),
+            "main_land_type": forms.Select(),
             "main_land_id": forms.TextInput(),
         }
