@@ -36,7 +36,7 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_NUL]: (
             <p className="fr-text--sm fr-mb-0">
-                D'après les dernières données intégrées, il n'y a <strong>aucun logement en vacance structurelle</strong> sur le territoire de <strong>{name}</strong>.{" "}
+                D'après les derniers millésimes intégrés, il n'y a <strong>aucun logement en vacance structurelle</strong> sur le territoire de <strong>{name}</strong>.{" "}
                 <strong>L'exploitation des logements vacants ne semble pas être un levier actionnable pour ce territoire.</strong>
             </p>
         ),
@@ -65,7 +65,7 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_SOCIAL_ET_LE_PRIVE]: (
             <p className="fr-text--sm fr-mb-0">
-                D'après les dernières données intégrées, il y a{" "}
+                D'après les derniers millésimes intégrés, il y a{" "}
                 <strong>{logements_vacants_status_details.logements_vacants_parc_general} {pluralize(logements_vacants_status_details.logements_vacants_parc_general, "logement")} en vacance structurelle</strong>{" "}
                 sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_general_percent })}%</strong> du parc total (privé et social).{" "}
@@ -87,7 +87,7 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_SOCIAL]: (
             <p className="fr-text--sm fr-mb-0">
-                D'après les dernières données intégrées, il y a{" "}
+                D'après les derniers millésimes intégrés, il y a{" "}
                 <strong>{logements_vacants_status_details.logements_vacants_parc_social} {pluralize(logements_vacants_status_details.logements_vacants_parc_social ?? 0, "logement")} en vacance structurelle</strong>{" "}
                 dans le parc social sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_social_percent })}%</strong> du parc social.{" "}
@@ -97,7 +97,7 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_SOCIAL_PARTIELLEMENT_SECRETISE]: (
             <p className="fr-text--sm fr-mb-0">
-                D'après les dernières données intégrées, il y a{" "}
+                D'après les derniers millésimes intégrés, il y a{" "}
                 <strong>{logements_vacants_status_details.logements_vacants_parc_social} {pluralize(logements_vacants_status_details.logements_vacants_parc_social ?? 0, "logement")} en vacance structurelle</strong>{" "}
                 dans le parc social sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_social_percent })}%</strong> du parc social.{" "}
@@ -107,7 +107,7 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_SOCIAL_DONNEES_PRIVEES_INDISPONIBLES]: (
             <p className="fr-text--sm fr-mb-0">
-                D'après les dernières données intégrées, il y a{" "}
+                D'après les derniers millésimes intégrés, il y a{" "}
                 <strong>{logements_vacants_status_details.logements_vacants_parc_social} {pluralize(logements_vacants_status_details.logements_vacants_parc_social ?? 0, "logement")} en vacance structurelle</strong>{" "}
                 dans le parc social sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_social_percent })}%</strong> du parc social.{" "}
@@ -117,7 +117,7 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_PRIVE]: (
             <p className="fr-text--sm fr-mb-0">
-                D'après les dernières données intégrées, il y a{" "}
+                D'après les derniers millésimes intégrés, il y a{" "}
                 <strong>{logements_vacants_status_details.logements_vacants_parc_prive} {pluralize(logements_vacants_status_details.logements_vacants_parc_prive ?? 0, "logement")} en vacance structurelle</strong>{" "}
                 dans le parc privé sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_prive_percent })}%</strong> du parc privé.{" "}
@@ -137,7 +137,7 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_PRIVE_DONNEES_SOCIALES_INDISPONIBLES]: (
             <p className="fr-text--sm fr-mb-0">
-                D'après les dernières données intégrées, il y a{" "}
+                D'après les derniers millésimes intégrés, il y a{" "}
                 <strong>{logements_vacants_status_details.logements_vacants_parc_prive} {pluralize(logements_vacants_status_details.logements_vacants_parc_prive ?? 0, "logement")} en vacance structurelle</strong>{" "}
                 dans le parc privé sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_prive_percent })}%</strong> du parc privé.{" "}

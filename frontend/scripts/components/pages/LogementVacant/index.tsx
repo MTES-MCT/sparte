@@ -32,13 +32,13 @@ const LogementVacantContent: React.FC = () => {
       <Triptych
         className="fr-mb-5w"
         definition={{
-          preview: "Zéro Logement Vacant appelle « structurellement vacants » les logements du parc privé vacants depuis plus de deux ans. Cette vacance structurelle s'oppose à la vacance conjoncturelle, bénéfique au marché immobilier.",
+          preview: "Zéro Logement Vacant appelle «\u00a0structurellement vacants\u00a0» les logements du parc privé vacants depuis plus de deux ans. Cette vacance structurelle s'oppose à la vacance conjoncturelle, bénéfique au marché immobilier.",
           content: (
             <>
               <p>
                 Selon Zéro Logement Vacant, les logements du parc privé vacants
                 depuis plus de deux ans sont dits{" "}
-                <strong>« structurellement vacants »</strong>. La{" "}
+                <strong>«&nbsp;structurellement vacants&nbsp;»</strong>. La{" "}
                 <strong>vacance structurelle</strong> s'oppose à la{" "}
                 <strong>vacance conjoncturelle</strong>, qui est bénéfique au
                 marché immobilier et permet la mobilité résidentielle des
@@ -90,8 +90,8 @@ const LogementVacantContent: React.FC = () => {
               </p>
               <p>
                 <a href={ZLV_ARTICLE_URL} target="_blank" rel="noopener noreferrer">
-                  Source : Zéro Logement Vacant, « Combien y a-t-il de
-                  logements vacants en France ? »
+                  Source : Zéro Logement Vacant, «&nbsp;Combien y a-t-il de
+                  logements vacants en France ?&nbsp;»
                 </a>
               </p>
             </>
@@ -111,24 +111,24 @@ const LogementVacantContent: React.FC = () => {
               </p>
               <p>
                 Les données LOVAC sont issues de sources fiscales, plus
-                précisément des déclarations des propriétaires dans « Gérer
-                mes biens immobiliers » (GMBI). Produites chaque année et
-                destinées à un usage opérationnel, ce sont, selon Zéro
-                Logement Vacant, les données les plus précises et les plus
-                fiables dont disposent les collectivités pour lutter contre
-                les logements vacants à ce jour. GMBI n'ayant été mis en place
-                qu'en 2023, elles devraient devenir de plus en plus fiables
-                chaque année.
+                précisément des déclarations des propriétaires dans
+                «&nbsp;Gérer mes biens immobiliers&nbsp;» (GMBI). Produites
+                chaque année et destinées à un usage opérationnel, ce sont,
+                selon Zéro Logement Vacant, «&nbsp;les données les plus
+                précises et les plus fiables dont disposent les collectivités
+                pour lutter contre les logements vacants à ce jour&nbsp;».
+                GMBI n'ayant été mis en place qu'en 2023, elles devraient
+                devenir de plus en plus fiables chaque année.
               </p>
               <p>
                 <strong>
                   Seul le millésime {endYear} de LOVAC est présenté
                 </strong>{" "}
-                : c'est le plus récent intégré à cette page, et « l'évolution
-                de la vacance d'une année sur l'autre est difficilement
-                réalisable en raison de ruptures statistiques entre les
-                derniers millésimes ». Selon Zéro Logement Vacant, les données
-                LOVAC représentent{" "}
+                : c'est le plus récent intégré à cette page, et
+                «&nbsp;l'évolution de la vacance d'une année sur l'autre est
+                difficilement réalisable en raison de ruptures statistiques
+                entre les derniers millésimes&nbsp;». Selon Zéro Logement
+                Vacant, les données LOVAC représentent{" "}
                 <a href={ZLV_FIABILISATION_URL} target="_blank" rel="noopener noreferrer">
                   une photo figée de la situation au 1<sup>er</sup> janvier de
                   l'année N-1
@@ -151,8 +151,8 @@ const LogementVacantContent: React.FC = () => {
                 La tendance de long terme s'appuie sur une autre source, le{" "}
                 <strong>recensement de la population</strong> de l'INSEE
                 (recensements de 2011, 2016 et 2022). Sa définition du logement
-                vacant est différente : elle est présentée à part et ne se
-                compare pas aux chiffres de LOVAC.
+                vacant est différente : ses chiffres sont présentés à part et
+                ne se comparent pas à ceux de LOVAC.
               </p>
               <p>
                 Les données LOVAC agrégées par commune, département et région
@@ -169,8 +169,8 @@ const LogementVacantContent: React.FC = () => {
               </p>
               <p>
                 <a href={ZLV_ARTICLE_URL} target="_blank" rel="noopener noreferrer">
-                  Source : Zéro Logement Vacant, « Combien y a-t-il de
-                  logements vacants en France ? »
+                  Source : Zéro Logement Vacant, «&nbsp;Combien y a-t-il de
+                  logements vacants en France ?&nbsp;»
                 </a>
               </p>
             </>
@@ -186,10 +186,11 @@ const LogementVacantContent: React.FC = () => {
             title="Pas de suivi annuel avec les données LOVAC."
             description={
               <>
-                Selon Zéro Logement Vacant, « l'évolution de la vacance d'une
-                année sur l'autre est difficilement réalisable en raison de
-                ruptures statistiques entre les derniers millésimes ». Pour le
-                parc privé, cette page présente donc le seul millésime{" "}
+                Selon Zéro Logement Vacant, «&nbsp;l'évolution de la vacance
+                d'une année sur l'autre est difficilement réalisable en raison
+                de ruptures statistiques entre les derniers
+                millésimes&nbsp;». Pour le parc privé, cette page présente
+                donc le seul millésime{" "}
                 {endYear}, le plus récent qui y soit intégré, sans le comparer
                 aux précédents.{" "}
                 <a

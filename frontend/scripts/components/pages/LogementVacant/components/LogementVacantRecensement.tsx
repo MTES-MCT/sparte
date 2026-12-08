@@ -108,11 +108,13 @@ export const LogementVacantRecensement: React.FC = () => {
         Évolution de long terme : le recensement de la population (INSEE)
       </h2>
       <p className="fr-text--sm fr-mb-2w">
-        Pour suivre la vacance dans le temps, Zéro Logement Vacant renvoie au
-        recensement de la population de l'INSEE, qui permet « d'analyser
-        l'évolution de la vacance dans le temps long ». Cette source n'est en
-        revanche pas recommandée pour un usage opérationnel : pour repérer et
-        remobiliser des logements, la référence reste LOVAC.
+        D'après Zéro Logement Vacant, les données du recensement de la
+        population de l'INSEE «&nbsp;existent depuis plus longtemps que les
+        données LOVAC et permettent ainsi d'analyser l'évolution de la vacance
+        dans le temps long&nbsp;». Il n'est en revanche «&nbsp;pas recommandé
+        de mobiliser cette source de données dans le cadre d'un usage
+        opérationnel&nbsp;» : pour repérer et remobiliser des logements, la
+        référence reste LOVAC.
       </p>
       <div className="fr-mb-3w">
         <Notice
@@ -161,17 +163,17 @@ export const LogementVacantRecensement: React.FC = () => {
               présentés sur le reste de la page.
             </p>
             <p>
-              Les agents recenseurs identifient les logements vacants à partir
-              des informations fournies par le gardien ou le voisinage : leur
-              appréciation peut varier, d'où des surestimations ou des
+              Les agents recenseurs peuvent identifier les logements vacants à
+              partir des informations fournies par le gardien ou le voisinage
+              : leur appréciation peut varier, d'où des surestimations ou des
               sous-estimations selon les territoires. Les informations d'un
               recensement datent au mieux d'un an, au pire de cinq voire six
               ans.
             </p>
             <p>
               <a href={ZLV_ARTICLE_URL} target="_blank" rel="noopener noreferrer">
-                Source : Zéro Logement Vacant, « Combien y a-t-il de logements
-                vacants en France ? »
+                Source : Zéro Logement Vacant, «&nbsp;Combien y a-t-il de
+                logements vacants en France ?&nbsp;»
               </a>
             </p>
           </GuideContent>

@@ -169,8 +169,13 @@ describe('LogementVacant', () => {
         it('says what each source is for and that their definitions differ', () => {
             renderPage();
 
-            expect(screen.getByText(/« d'analyser l'évolution de la vacance dans le temps long »/)).toBeInTheDocument();
-            expect(screen.getByText(/pas recommandée pour un usage opérationnel/)).toBeInTheDocument();
+            const text = pageText();
+            expect(text).toContain(
+                "« existent depuis plus longtemps que les données LOVAC et permettent ainsi d'analyser l'évolution de la vacance dans le temps long »",
+            );
+            expect(text).toContain(
+                "« pas recommandé de mobiliser cette source de données dans le cadre d'un usage opérationnel » : pour repérer et remobiliser des logements, la référence reste LOVAC",
+            );
             expect(screen.getByText(/Le recensement ne définit pas le logement vacant comme LOVAC/)).toBeInTheDocument();
             expect(
                 screen.getByText(/ces chiffres ne se comparent pas à ceux de la vacance structurelle/),
@@ -324,8 +329,9 @@ describe('LogementVacant', () => {
 
             await userEvent.click(screen.getByRole('button', { name: 'Ouvrir Définition' }));
 
+            // Les guillemets sont suivis et précédés d'espaces insécables.
             const links = screen.getAllByRole('link', {
-                name: 'Source : Zéro Logement Vacant, « Combien y a-t-il de logements vacants en France ? »',
+                name: /^Source : Zéro Logement Vacant, «\sCombien y a-t-il de logements vacants en France \?\s»$/,
             });
             expect(links.length).toBeGreaterThanOrEqual(2);
             links.forEach((link) => expect(link).toHaveAttribute('href', ZLV_ARTICLE_URL));

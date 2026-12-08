@@ -8,7 +8,7 @@ from public_data.models import AdminRef, LandDcLogement, LandDcPopulation
 
 def _format_effectif(value) -> str:
     """Effectif du recensement en écriture française (« 26 280 »), ou « - » s'il manque."""
-    return f"{value:,.0f}".replace(",", " ") if value is not None else "-"
+    return f"{value:,.0f}".replace(",", "\u202f") if value is not None else "-"
 
 
 def _format_part(value) -> str:

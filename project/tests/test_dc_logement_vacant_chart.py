@@ -77,7 +77,7 @@ class DcLogementVacantChartTest(SimpleTestCase):
             table["headers"],
             ["Recensement", "Logements vacants", "Ensemble des logements", "Part des logements vacants (%)"],
         )
-        self.assertEqual(table["rows"][2]["data"], ["2022", "26 280", "334 271", "7,9"])
+        self.assertEqual(table["rows"][2]["data"], ["2022", "26\u202f280", "334\u202f271", "7,9"])
 
     def test_scale_small_commune_is_surveyed_exhaustively(self):
         options, _ = build_chart(land_type="COMM", land_id="01001", populations=(780, 767, 859))

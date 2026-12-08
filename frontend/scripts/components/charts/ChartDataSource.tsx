@@ -29,7 +29,7 @@ export const SOURCES_DETAILS: Record<string, { label: string; html: string }> = 
   },
   insee_logement: {
     label: 'INSEE',
-    html: `Recensements de la population de 2011, 2016 et 2022 produits et diffusés par l'INSEE (base « Dossier complet ») : ensemble des logements et logements vacants au sens du recensement.`
+    html: `Recensements de la population de 2011, 2016 et 2022 produits et diffusés par l'INSEE (base «&nbsp;Dossier complet&nbsp;») : ensemble des logements et logements vacants au sens du recensement.`
   },
   majic: {
     label: 'Cerema',
