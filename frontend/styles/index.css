@@ -2,7 +2,6 @@
 @import '@gouvfr/dsfr/dist/utility/icons/icons.min.css';
 @import '@gouvfr/dsfr/dist/utility/colors/colors.min.css';
 @import './utilities.css';
-@import './map.css';
 @import 'maplibre-gl/dist/maplibre-gl.css';
 
 /*
@@ -472,4 +471,20 @@ Guide
     padding: 0;
     margin: 0;
     margin-bottom: 1rem;
+}
+
+/*
+Infobulles react-tooltip (matrices couverture × usage des cartes) : habillage de l'infobulle DSFR
+(fond par défaut, texte gris, élévation), le composant DSFR ne sachant pas afficher du contenu riche par cellule.
+*/
+.react-tooltip {
+    background: var(--background-overlap-grey) !important;
+    color: var(--text-default-grey) !important;
+    box-shadow: var(--overlap-shadow);
+    border-radius: 0 !important;
+    opacity: 1 !important;
+}
+
+.react-tooltip-arrow {
+    background: var(--background-overlap-grey) !important;
 }

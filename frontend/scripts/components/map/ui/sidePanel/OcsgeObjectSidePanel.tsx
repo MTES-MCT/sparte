@@ -154,9 +154,7 @@ export const OcsgeObjectSidePanel: React.FC<OcsgeObjectSidePanelProps> = ({
 			<SidePanelHeader>
 				<SidePanelTitle>{title}</SidePanelTitle>
 				{isLocked && (
-					<CloseButton title="Désélectionner l'objet" onClick={onClose}>
-						✕
-					</CloseButton>
+					<CloseButton title="Désélectionner l'objet" onClick={onClose} />
 				)}
 			</SidePanelHeader>
 			<SidePanelContent>

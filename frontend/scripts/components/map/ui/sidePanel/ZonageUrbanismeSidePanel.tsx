@@ -141,9 +141,7 @@ export const ZonageUrbanismeSidePanel: React.FC<ZonageUrbanismeSidePanelProps> =
 					)}
 				</HeaderContent>
 				{isLocked && (
-					<CloseButton title="Désélectionner la zone" onClick={onClose}>
-						✕
-					</CloseButton>
+					<CloseButton title="Désélectionner la zone" onClick={onClose} />
 				)}
 			</SidePanelHeader>
 			<SidePanelContent>

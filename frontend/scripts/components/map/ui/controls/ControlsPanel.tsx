@@ -7,7 +7,7 @@ import type { ControlsManager } from "../../controls/ControlsManager";
 
 const ToggleButton = styled(Button)`
     position: absolute;
-    bottom: 28px;
+    bottom: 1.75rem;
     left: 1vw;
     z-index: 3;
 `;
@@ -24,9 +24,8 @@ const ControlPanel = styled.div<{ $isOpen: boolean }>`
 	opacity: ${props => props.$isOpen ? 1 : 0};
 	visibility: ${props => props.$isOpen ? 'visible' : 'hidden'};
 	transition: opacity 0.1s ease, visibility 0.1s ease;
-	padding-bottom: 32px;
-	border-radius: 0;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+	padding-bottom: 2rem;
+	box-shadow: var(--overlap-shadow);
 `;
 
 const SlidingContainer = styled.div<{ $showDetails: boolean }>`
@@ -55,25 +54,30 @@ const SectionContent = styled.div`
 	overflow-y: auto;
 `;
 
-const SectionTitle = styled.div`
-	margin: 0.5em 0 0.2em 0;
-	font-size: 0.95em;
-	font-weight: 500;
+const SectionTitle = styled.p`
+	margin: 0.5rem 0 0.25rem;
+	font-weight: 700;
 	color: var(--text-title-grey);
 `;
 
 const SectionSubtitle = styled.p`
-	font-size: 0.75em;
+	font-size: 0.75rem;
+	line-height: 1.25rem;
 	color: var(--text-mention-grey);
 	margin-bottom: 0;
 `;
 
-const GroupItem = styled.div`
+/* Groupe de calques : vrai bouton (atteignable au clavier), à l'habillage d'une liste DSFR */
+const GroupItem = styled.button`
+    width: 100%;
     padding: 0.75rem 1.25rem;
     border-bottom: 1px solid var(--border-default-grey);
     cursor: pointer;
 	display: flex;
 	align-items: center;
+	text-align: left;
+	font: inherit;
+	color: inherit;
     
     &:hover {
         background: var(--background-alt-blue-france);
@@ -95,16 +99,10 @@ const GroupVisibilityIcons = styled.div`
     color: var(--text-mention-grey);
 `;
 
-const GroupLabel = styled.div`
-	margin: 0 0 2px 0;
+const GroupLabel = styled.span`
 	font-size: 0.875rem;
 	font-weight: 500;
 	color: var(--text-title-grey);
-`;
-
-const ChevronIcon = styled.svg`
-    width: 1rem;
-    height: 1rem;
 `;
 
 const ControlsContainer = styled.div`
@@ -142,12 +140,13 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 	return (
 		<>
 			<ToggleButton
-				iconId={isOpen ? "fr-icon-arrow-down-s-fill" : "fr-icon-arrow-up-s-fill"}
-				iconPosition="right"
+				iconId="fr-icon-stack-fill"
+				iconPosition="left"
 				onClick={() => setIsOpen(!isOpen)}
 				size="small"
+				nativeButtonProps={{ "aria-expanded": isOpen }}
 			>
-				<i className="fr-icon-stack-fill fr-icon--sm fr-mr-1w"></i> Calques
+				Calques
 			</ToggleButton>
 			<ControlPanel $isOpen={isOpen}>
 				<SlidingContainer $showDetails={!!selectedGroupId}>
@@ -164,16 +163,18 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 								return (
 									<GroupItem
 										key={group.id}
+										type="button"
 										onClick={() => setSelectedGroupId(group.id)}
 									>
 										<GroupName>
 											<GroupLabel>{group.label}</GroupLabel>
 										</GroupName>
 										<GroupVisibilityIcons>
-											<i className={isGroupActive ? 'fr-icon-eye-line fr-icon--sm' : 'fr-icon-eye-off-line fr-icon--sm'}></i>
-											<ChevronIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-												<path d="M9 18l6-6-6-6" />
-											</ChevronIcon>
+											<span
+												className={isGroupActive ? 'fr-icon-eye-line fr-icon--sm' : 'fr-icon-eye-off-line fr-icon--sm'}
+												aria-hidden="true"
+											/>
+											<span className="fr-icon-arrow-right-s-line fr-icon--sm" aria-hidden="true" />
 										</GroupVisibilityIcons>
 									</GroupItem>
 								);
@@ -185,7 +186,7 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 						{selectedGroup && (
 							<>
 								<SectionHeader>
-									<div className="fr-flex fr-flex-align-center fr-flex-gap-8">
+									<div>
 										<Button
 											iconId="fr-icon-arrow-left-line"
 											priority="tertiary no outline"
