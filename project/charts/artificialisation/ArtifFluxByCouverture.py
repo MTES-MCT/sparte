@@ -1,5 +1,4 @@
 from project.charts.constants import LEGEND_NAVIGATION_EXPORT, OCSGE_CREDITS
-from project.charts.periods import export_title, ocsge_territory
 from public_data.models.artificialisation import (
     LandArtifFluxCouvertureComposition,
     LandArtifFluxCouvertureCompositionIndex,
@@ -45,15 +44,7 @@ class ArtifFluxByCouvertureExport(ArtifFluxByCouverture):
         return super().param | {
             "chart": {"type": "bar", "height": 600},
             "credits": OCSGE_CREDITS,
-            "title": {
-                "text": export_title(
-                    self.title,
-                    ocsge_territory(self.land, self.params.get("departement")),
-                    self.period_label,
-                    "en ha",
-                )
-            },
-            "subtitle": {"text": ""},
+            **self.ocsge_export_title_param("en ha"),
             "legend": {
                 **super().param["legend"],
                 "navigation": LEGEND_NAVIGATION_EXPORT,

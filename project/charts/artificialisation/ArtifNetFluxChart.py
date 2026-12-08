@@ -6,16 +6,12 @@ from project.charts.constants import (
     DESARTIFICIALISATION_COLOR,
     OCSGE_CREDITS,
 )
-from project.charts.periods import (
-    export_title,
-    ocsge_subtitle,
-    ocsge_territory,
-    ocsge_years,
-)
+from project.charts.ocsge_titles import OcsgeFluxTitleMixin
 from public_data.models.artificialisation import LandArtifFlux, LandArtifFluxIndex
 
 
-class ArtifNetFluxChart(DiagnosticChart):
+class ArtifNetFluxChart(OcsgeFluxTitleMixin, DiagnosticChart):
+    title = "Artificialisation nette"
     name = "Artificialisation"
     required_params = ["millesime_new_index", "millesime_old_index"]
 
@@ -67,26 +63,10 @@ class ArtifNetFluxChart(DiagnosticChart):
         ]
 
     @property
-    def period_label(self):
-        """Années des deux millésimes comparés (« 2019 – 2022 »), jamais leurs numéros internes."""
-        return ocsge_years(
-            self.land,
-            self.params.get("millesime_old_index"),
-            self.params.get("millesime_new_index"),
-            departement=self.params.get("departement"),
-        )
-
-    @property
     def param(self):
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": "Artificialisation nette"},
-            "subtitle": ocsge_subtitle(
-                self.land,
-                self.params.get("millesime_old_index"),
-                self.params.get("millesime_new_index"),
-                departement=self.params.get("departement"),
-            ),
+            **self.ocsge_title_param,
             "yAxis": {
                 "title": {"text": "Surface (en ha)"},
             },
@@ -113,9 +93,7 @@ class ArtifNetFluxChart(DiagnosticChart):
     @property
     def data_table(self):
         headers = [
-            f"Artificialisation (ha) - {self.period_label}",
-            f"Désartificialisation (ha) - {self.period_label}",
-            f"Artificialisation nette (ha) - {self.period_label}",
+            *self.flux_headers("Artificialisation", "Désartificialisation"),
         ]
 
         return {
@@ -141,15 +119,7 @@ class ArtifNetFluxChartExport(ArtifNetFluxChart):
         base_param = super().param
         return base_param | {
             "credits": OCSGE_CREDITS,
-            "subtitle": {"text": ""},
-            "title": {
-                "text": export_title(
-                    base_param["title"]["text"],
-                    ocsge_territory(self.land, self.params.get("departement")),
-                    self.period_label,
-                    "en ha",
-                ),
-            },
+            **self.ocsge_export_title_param("en ha"),
             "tooltip": {"enabled": False},
             "plotOptions": {
                 "column": {

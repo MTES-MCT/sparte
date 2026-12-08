@@ -5,11 +5,12 @@ from project.charts.constants import (
     DEFAULT_VALUE_DECIMALS,
     DESARTIFICIALISATION_COLOR,
 )
-from project.charts.periods import ocsge_subtitle, ocsge_years
+from project.charts.ocsge_titles import OcsgeFluxTitleMixin
 from public_data.models.impermeabilisation import LandImperFlux, LandImperFluxIndex
 
 
-class ImperNetFluxChart(DiagnosticChart):
+class ImperNetFluxChart(OcsgeFluxTitleMixin, DiagnosticChart):
+    title = "Imperméabilisation nette"
     name = "Imperméabilisation"
     required_params = ["millesime_new_index", "millesime_old_index"]
 
@@ -76,26 +77,10 @@ class ImperNetFluxChart(DiagnosticChart):
         ]
 
     @property
-    def period_label(self):
-        """Années des deux millésimes comparés (« 2019 – 2022 »), jamais leurs numéros internes."""
-        return ocsge_years(
-            self.land,
-            self.params.get("millesime_old_index"),
-            self.params.get("millesime_new_index"),
-            departement=self.params.get("departement"),
-        )
-
-    @property
     def param(self):
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": "Imperméabilisation nette"},
-            "subtitle": ocsge_subtitle(
-                self.land,
-                self.params.get("millesime_old_index"),
-                self.params.get("millesime_new_index"),
-                departement=self.params.get("departement"),
-            ),
+            **self.ocsge_title_param,
             "yAxis": {
                 "title": {"text": "Surface (en ha)"},
             },
@@ -122,9 +107,7 @@ class ImperNetFluxChart(DiagnosticChart):
     @property
     def data_table(self):
         headers = [
-            f"Imperméabilisation (ha) - {self.period_label}",
-            f"Désimperméabilisation (ha) - {self.period_label}",
-            f"Imperméabilisation nette (ha) - {self.period_label}",
+            *self.flux_headers("Imperméabilisation", "Désimperméabilisation"),
         ]
 
         return {

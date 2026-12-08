@@ -7,19 +7,14 @@ from project.charts.constants import (
     LEGEND_NAVIGATION_EXPORT,
     OCSGE_CREDITS,
 )
-from project.charts.periods import (
-    export_title,
-    ocsge_subtitle,
-    ocsge_territory,
-    ocsge_years,
-)
+from project.charts.ocsge_titles import OcsgeFluxFromPreviousTitleMixin
 from public_data.models.impermeabilisation import (
     LandImperFluxUsageComposition,
     LandImperFluxUsageCompositionIndex,
 )
 
 
-class ImperFluxByUsage(DiagnosticChart):
+class ImperFluxByUsage(OcsgeFluxFromPreviousTitleMixin, DiagnosticChart):
     name = "Imperméabilisation"
     sol = "usage"
     model = LandImperFluxUsageCompositionIndex
@@ -79,12 +74,6 @@ class ImperFluxByUsage(DiagnosticChart):
         return categories
 
     @property
-    def period_label(self):
-        """Années des deux millésimes comparés (« 2019 – 2022 »), jamais leurs numéros internes."""
-        new_index = int(self.params.get("millesime_new_index"))
-        return ocsge_years(self.land, new_index - 1, new_index, departement=self.params.get("departement"))
-
-    @property
     def title(self):
         return f"Imperméabilisation par {self.sol}"
 
@@ -92,13 +81,7 @@ class ImperFluxByUsage(DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": self.title},
-            "subtitle": ocsge_subtitle(
-                self.land,
-                int(self.params.get("millesime_new_index")) - 1,
-                self.params.get("millesime_new_index"),
-                departement=self.params.get("departement"),
-            ),
+            **self.ocsge_title_param,
             "tooltip": {
                 "pointFormat": "{point.y}",
                 "valueSuffix": " Ha",
@@ -149,9 +132,7 @@ class ImperFluxByUsage(DiagnosticChart):
         headers = [
             "Code",
             sol_label,
-            f"Imperméabilisation (ha) - {self.period_label}",
-            f"Désimperméabilisation (ha) - {self.period_label}",
-            f"Imperméabilisation nette (ha) - {self.period_label}",
+            *self.flux_headers("Imperméabilisation", "Désimperméabilisation"),
         ]
 
         return {
@@ -202,15 +183,7 @@ class ImperFluxByUsageExport(ImperFluxByUsage):
         return super().param | {
             "chart": {"type": "bar", "height": 600},
             "credits": OCSGE_CREDITS,
-            "title": {
-                "text": export_title(
-                    self.title,
-                    ocsge_territory(self.land, self.params.get("departement")),
-                    self.period_label,
-                    "en ha",
-                )
-            },
-            "subtitle": {"text": ""},
+            **self.ocsge_export_title_param("en ha"),
             "legend": {
                 **super().param["legend"],
                 "navigation": LEGEND_NAVIGATION_EXPORT,

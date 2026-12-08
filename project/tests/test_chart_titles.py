@@ -31,7 +31,9 @@ from project.charts.dossier_complet.DcMenagesConsoComparisonChart import (
     DcMenagesConsoComparisonChart,
 )
 from project.charts.dossier_complet.DcPopulationConsoMap import DcPopulationConsoMap
+from project.charts.impermeabilisation.ImperNetFluxChart import ImperNetFluxChart
 from project.charts.ObjectiveChart import ObjectiveChart, ObjectiveChartExport
+from project.charts.ocsge_titles import OcsgeTitleMixin
 from project.charts.periods import (
     NBSP,
     compared_territories,
@@ -181,6 +183,32 @@ class OcsgeChartTitlesTest(SimpleTestCase):
         title = export.param["title"]["text"]
         self.assertEqual(title, "Surfaces artificialisées par couverture – Les Sables-d'Olonne")
         self.assertNotIn("  ", title)
+
+    def test_entetes_et_titre_d_export_filtre_sur_un_departement(self):
+        params = {"millesime_old_index": 1, "millesime_new_index": 2, "departement": "56"}
+        chart = bare(ImperNetFluxChart, CAP_ATLANTIQUE, params)
+        self.assertEqual(
+            chart.flux_headers("Imperméabilisation", "Désimperméabilisation"),
+            [
+                f"Imperméabilisation (ha) - 2017{NBSP}– 2020",
+                f"Désimperméabilisation (ha) - 2017{NBSP}– 2020",
+                f"Imperméabilisation nette (ha) - 2017{NBSP}– 2020",
+            ],
+        )
+        self.assertEqual(
+            chart.ocsge_export_title_param("en ha"),
+            {
+                "title": {
+                    "text": f"Imperméabilisation nette – {CAP_ATLANTIQUE.name} (partie Morbihan) "
+                    f"(2017{NBSP}– 2020, en ha)"
+                },
+                "subtitle": {"text": ""},
+            },
+        )
+
+    def test_millesimes_a_definir_par_la_sous_classe(self):
+        with self.assertRaises(NotImplementedError):
+            bare(OcsgeTitleMixin, CAP_ATLANTIQUE, {}).period_label
 
     def test_carte_d_un_departement_d_un_seul_tenant(self):
         """Les années viennent du territoire affiché, même si ses EPCI débordent sur un département voisin."""

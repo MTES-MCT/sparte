@@ -127,8 +127,3 @@ def ocsge_territory(land, departement: str | None = None) -> str:
         return land.name
     names = {str(millesime.get("departement")): millesime.get("departement_name") for millesime in _millesimes(land)}
     return f"{land.name} (partie {names.get(str(departement)) or departement})"
-
-
-def ocsge_subtitle(land, *indexes, departement: str | None = None) -> dict:
-    """Sous-titre des graphiques OCS GE : territoire, puis années des millésimes."""
-    return chart_subtitle(ocsge_territory(land, departement), ocsge_years(land, *indexes, departement=departement))

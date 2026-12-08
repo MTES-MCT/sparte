@@ -6,19 +6,14 @@ from project.charts.constants import (
     LEGEND_NAVIGATION_EXPORT,
     OCSGE_CREDITS,
 )
-from project.charts.periods import (
-    export_title,
-    ocsge_subtitle,
-    ocsge_territory,
-    ocsge_years,
-)
+from project.charts.ocsge_titles import OcsgeStockTitleMixin
 from public_data.models import (
     LandArtifStockCouvertureComposition,
     LandArtifStockCouvertureCompositionIndex,
 )
 
 
-class ArtifByCouverturePieChart(DiagnosticChart):
+class ArtifByCouverturePieChart(OcsgeStockTitleMixin, DiagnosticChart):
     title = "Surfaces artificialisées par couverture"
     name = "Artificialisation usage and couverture pie chart"
     by_departement_klass = LandArtifStockCouvertureComposition
@@ -73,11 +68,6 @@ class ArtifByCouverturePieChart(DiagnosticChart):
         }
 
     @property
-    def period_label(self):
-        """Année du millésime (« 2022 »), jamais son numéro interne."""
-        return ocsge_years(self.land, self.params.get("index"), departement=self.params.get("departement"))
-
-    @property
     def series(self):
         return [
             {
@@ -99,10 +89,7 @@ class ArtifByCouverturePieChart(DiagnosticChart):
     @property
     def param(self):
         return super().param | {
-            "title": {"text": self.title},
-            "subtitle": ocsge_subtitle(
-                self.land, self.params.get("index"), departement=self.params.get("departement")
-            ),
+            **self.ocsge_title_param,
             "series": self.series,
             "chart": {"type": "pie"},
             "tooltip": {
@@ -133,12 +120,7 @@ class ArtifByCouverturePieChartExport(ArtifByCouverturePieChart):
     def param(self):
         return super().param | {
             "credits": OCSGE_CREDITS,
-            "title": {
-                "text": export_title(
-                    self.title, ocsge_territory(self.land, self.params.get("departement")), self.period_label
-                )
-            },
-            "subtitle": {"text": ""},
+            **self.ocsge_export_title_param(),
             "legend": {
                 **super().param["legend"],
                 "navigation": LEGEND_NAVIGATION_EXPORT,
