@@ -66,7 +66,7 @@ const Header = ({ header }: { header: HeaderData }) => {
                                 </div>
                                 {operatorLogo && (
                                     <div className="fr-header__operator">
-                                        <a href={operatorLogo.url} title="Accueil - Mon Diagnostic Artificialisation - République Française">
+                                        <a href={operatorLogo.url} title="Retour à l’accueil du site - Mon Diagnostic Artificialisation - République Française">
                                             <img
                                                 className="fr-responsive-img"
                                                 style={{ maxWidth: '10rem' }}
