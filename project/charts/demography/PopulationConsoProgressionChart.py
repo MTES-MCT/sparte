@@ -46,6 +46,18 @@ class PopulationConsoProgressionChart(DiagnosticChart):
         return [pop_by_year.get(year) if year in CENSUS_YEARS else None for year in range(start, end + 1)]
 
     @property
+    def census_note(self):
+        """La courbe de population ne relie que les recensements de la période (2011, 2016, 2022) : elle s'arrête
+        avant la fin de la période de consommation, d'où une ligne du sous-titre qui donne ses propres années."""
+        start = int(self.params["start_date"])
+        years = [start + offset for offset, population in enumerate(self.population_census_data) if population]
+        if not years:
+            return None
+        if len(years) == 1:
+            return f"Population : recensement de {years[0]}"
+        return f"Population : recensements de {', '.join(map(str, years[:-1]))} et {years[-1]}"
+
+    @property
     def progression_consommation_dict(self):
         return {
             "total": [round(year.total, 2) for year in self.data["consommation"]],
@@ -58,7 +70,7 @@ class PopulationConsoProgressionChart(DiagnosticChart):
 
         return [
             {
-                "name": "Consommation totale ",
+                "name": "Consommation d'ENAF totale",
                 "type": "column",
                 "yAxis": 1,
                 "data": progression_consommation["total"],
@@ -67,7 +79,7 @@ class PopulationConsoProgressionChart(DiagnosticChart):
                 "id": "main",
             },
             {
-                "name": "Consommation à destination de l'habitat ",
+                "name": "Consommation d'ENAF pour l'habitat",
                 "type": "column",
                 "yAxis": 1,
                 "data": progression_consommation["habitat"],
@@ -90,7 +102,9 @@ class PopulationConsoProgressionChart(DiagnosticChart):
         return super().param | {
             "title": {"text": "Évolution de la consommation d'ENAF et de la population"},
             "subtitle": chart_subtitle(
-                self.land.name, conso_period_short(self.params["start_date"], self.params["end_date"])
+                self.land.name,
+                conso_period_short(self.params["start_date"], self.params["end_date"]),
+                note=self.census_note,
             ),
             "credits": {"enabled": False},
             "plotOptions": {"series": {"grouping": False, "borderWidth": 0}},
@@ -140,8 +154,8 @@ class PopulationConsoProgressionChart(DiagnosticChart):
         headers = [
             "Année",
             "Population",
-            "Consommation totale (ha)",
-            "Consommation habitat (ha)",
+            "Consommation d'ENAF totale (ha)",
+            "Consommation d'ENAF pour l'habitat (ha)",
         ]
 
         rows = []
