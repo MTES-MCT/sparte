@@ -80,9 +80,6 @@ const ItemLabel: React.FC<{ item: MenuItem }> = ({ item }) => (
     </span>
 );
 
-const ItemIcon: React.FC<{ icon?: string }> = ({ icon }) =>
-    icon ? <span className={`${icon} fr-icon--sm fr-mr-1w`} aria-hidden="true" /> : null;
-
 interface MenuItemsProps {
     items: MenuItem[];
     isActive: (url?: string) => boolean;
@@ -194,7 +191,6 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
                                                     aria-current={isActive(menu.url) ? 'page' : undefined}
                                                     onClick={() => isMobile && dispatch(toggleNavbar())}
                                                 >
-                                                    <ItemIcon icon={menu.icon} />
                                                     {menu.label}
                                                 </Link>
                                             ) : (
@@ -205,8 +201,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
                                                         aria-expanded="true"
                                                         aria-controls={groupId}
                                                     >
-                                                        <ItemIcon icon={menu.icon} />
-                                                        {menu.label}
+                                                            {menu.label}
                                                     </button>
                                                     {menu.subMenu && (
                                                         <div className="fr-collapse fr-collapse--expanded" id={groupId}>

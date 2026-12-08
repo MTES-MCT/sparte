@@ -49,6 +49,13 @@ describe('Navbar', () => {
         expect(screen.getByText('Bientôt')).toBeInTheDocument();
     });
 
+    it("n'affiche que du texte dans les entrées, sans icône, comme le menu latéral du DSFR", () => {
+        const { container } = renderNavbar('/epci/200000172');
+
+        expect(container.querySelector('.fr-sidemenu [class*="fr-icon-"]')).toBeNull();
+        expect(screen.getByRole('button', { name: 'Indicateurs' })).toBeInTheDocument();
+    });
+
     it('highlights the entry matching the current location', () => {
         renderNavbar('/epci/200000172/consommation');
 
