@@ -189,9 +189,8 @@ const XAxisTitle = styled.div`
   color: ${theme.colors.text};
   margin-top: ${theme.spacing.xs};
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* titre d'axe sur plusieurs lignes plutôt que tronqué */
+  overflow-wrap: anywhere;
 `;
 
 const DetailPanel = styled.div<{ $bgColor: string }>`
