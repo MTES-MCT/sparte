@@ -130,3 +130,11 @@ fond par défaut, icônes DSFR en bleu France (aussi en thème sombre), focus DS
 .maplibregl-ctrl button.maplibregl-ctrl-compass {
     --map-ctrl-icon: url('../../node_modules/@gouvfr/dsfr/dist/icons/map/compass-3-line.svg');
 }
+
+/*
+Ancres du tableau de bord (#millesimes-table, #seuils-interpretation…) : la cible s'arrête sous la barre
+du territoire collante au lieu de passer dessous.
+*/
+#contenu [id] {
+    scroll-margin-top: 6rem;
+}
