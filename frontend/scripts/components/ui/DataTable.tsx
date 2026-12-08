@@ -25,11 +25,10 @@ const HeaderCell = styled.th`
     white-space: nowrap;
 `;
 
+/* comme les tableaux du DSFR, les libellés longs reviennent à la ligne au lieu d'être tronqués */
 const TableCell = styled.td`
     max-width: 14rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 `;
 
 const NoDataMessage = styled.div`
