@@ -83,11 +83,11 @@ class SignupForm(AntispamFormMixin, forms.ModelForm):
 class SigninForm(AuthenticationForm):
     username = forms.EmailField(
         label="Adresse E-mail",
-        widget=forms.TextInput(attrs={"class": "form-control"}),
+        widget=forms.TextInput(),
     )
     password = forms.CharField(
         label="Mot de passe",
-        widget=forms.PasswordInput(attrs={"class": "form-control"}),
+        widget=forms.PasswordInput(),
         max_length=50,
     )
 
@@ -201,7 +201,7 @@ class ProfileCompletionForm(ProfileFormBase):
             "function": forms.Select(attrs={"class": "form-select"}),
             "service": forms.Select(attrs={"class": "form-select"}),
             "main_land_type": forms.Select(attrs={"class": "form-select"}),
-            "main_land_id": forms.TextInput(attrs={"class": "form-control"}),
+            "main_land_id": forms.TextInput(),
         }
 
 
@@ -218,11 +218,11 @@ class ProfileForm(ProfileFormBase):
             "main_land_id",
         )
         widgets = {
-            "first_name": forms.TextInput(attrs={"class": "form-control"}),
-            "last_name": forms.TextInput(attrs={"class": "form-control"}),
+            "first_name": forms.TextInput(),
+            "last_name": forms.TextInput(),
             "organism": forms.Select(attrs={"class": "form-select"}),
             "function": forms.Select(attrs={"class": "form-select"}),
             "service": forms.Select(attrs={"class": "form-select"}),
             "main_land_type": forms.Select(attrs={"class": "form-select"}),
-            "main_land_id": forms.TextInput(attrs={"class": "form-control"}),
+            "main_land_id": forms.TextInput(),
         }

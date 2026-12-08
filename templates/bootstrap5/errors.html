@@ -1,0 +1,6 @@
+{% comment %}Erreurs non rattachées à un champ : composant Alerte du DSFR.{% endcomment %}
+{% if form.non_field_errors %}
+    <div class="fr-alert fr-alert--error fr-alert--sm fr-mb-3w" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+{% endif %}

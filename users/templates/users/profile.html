@@ -6,7 +6,7 @@
     <div class="fr-container">
         <div class="fr-grid-row fr-grid-row--center">
             <div class="fr-col-12 fr-col-md-8 fr-col-lg-6">
-                <h1 class="fr-mb-5w fr-text--center">Modifier mes informations</h1>
+                <h1 class="fr-mb-5w text-center">Modifier mes informations</h1>
 
                 <form action="" method="post">
                     {% csrf_token %}
@@ -15,8 +15,8 @@
 
                 <p class="fr-mt-3w">Autres actions :</p>
                 <ul>
-                    <li><i class="fr-icon-lock-unlock-line fr-icon--sm"></i> <a href="{% url 'users:password' %}">Modifier mon mot de passe</a></li>
-                    <li><i class="fr-icon-close-circle-fill fr-icon--sm"></i> <a href="{% url 'users:unsubscribe' %}">Me désinscrire</a></li>
+                    <li><span class="fr-icon-lock-unlock-line fr-icon--sm" aria-hidden="true"></span> <a href="{% url 'users:password' %}">Modifier mon mot de passe</a></li>
+                    <li><span class="fr-icon-close-circle-fill fr-icon--sm" aria-hidden="true"></span> <a href="{% url 'users:unsubscribe' %}">Me désinscrire</a></li>
                 </ul>
             </div>
         </div>
