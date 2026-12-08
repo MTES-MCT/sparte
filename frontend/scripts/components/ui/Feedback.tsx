@@ -1,12 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import styled from 'styled-components';
-import Lottie, { LottieRefCurrentProps } from 'lottie-react';
 import { theme } from '@theme';
 import Button from '@components/ui/Button';
 import BaseCard from '@components/ui/BaseCard';
 import { useSubmitFeedbackMutation, useGetAntispamTokenQuery } from '@services/api';
-
-import animation from '@animations/cup.json';
 
 declare global {
   interface Window {
@@ -16,108 +13,17 @@ declare global {
   }
 }
 
-
+/*
+Bloc « Cette page vous a-t-elle été utile ? » aux composants du DSFR : note en groupe de boutons radio
+en ligne (fr-fieldset, fr-radio-group, flèches du clavier natives), champ de saisie long étiqueté,
+bouton fr-btn, message d'erreur du groupe (fr-fieldset--error, fr-messages-group) relié par
+aria-describedby. Fond bleu France clair et filet gris, angles droits, hauteur selon le contenu.
+*/
 const Wrapper = styled(BaseCard)`
-  display: flex;
-  align-items: stretch;
   background: ${theme.colors.primaryBg};
 `;
 
-const AnimationSide = styled.div`
-  position: relative;
-  flex: 0 0 220px;
-  overflow: visible;
-
-  @media (max-width: 768px) {
-    display: none;
-  }
-`;
-
-const AnimationBackground = styled.div`
-  position: absolute;
-  inset: 0;
-  background: ${theme.colors.primary};
-  clip-path: ellipse(48% 40% at 26% 85%);
-  z-index: 0;
-  max-width: 300px;
-`;
-
-const AnimationSideInner = styled.div`
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  z-index: 1;
-`;
-
-const AnimationWrapper = styled.div`
-  position: absolute;
-  bottom: -7%;
-  left: -5%;
-  width: 115%;
-  max-width: 300px;
-  height: auto;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-`;
-
-const ContentSide = styled.div`
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 320px;
-
-  @media (max-width: 768px) {
-    padding: 6% 5%;
-    height: 300px;
-  }
-`;
-
-const Title = styled.h3`
-  margin: 0 0 ${theme.spacing.xs} 0;
-`;
-
-const Subtitle = styled.p`
-  color: ${theme.colors.textLight};
-  margin: 0 0 ${theme.spacing.md} 0;
-`;
-
-const StarsContainer = styled.div`
-  display: flex;
-  gap: clamp(0.4rem, 2vw, 0.75rem);
-  margin-bottom: ${theme.spacing.md};
-`;
-
-// Bouton de note à l'état pressé du DSFR (bleu France), sans animation ni agrandissement au survol
-// (le survol allume déjà les étoiles jusqu'à celle survolée)
-const Star = styled.button<{ $active: boolean }>`
-  background: ${({ $active }) => ($active ? theme.colors.primaryBg : theme.colors.background)};
-  border: 1px solid ${({ $active }) => ($active ? theme.colors.primaryBorder : theme.colors.border)};
-  width: 2.5rem;
-  height: 2.5rem;
-  cursor: pointer;
-  color: ${({ $active }) => ($active ? theme.colors.accent : theme.colors.textMuted)};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-
-const FormGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${theme.spacing.sm};
-  align-items: flex-start;
-`;
-
-const TextArea = styled.textarea`
-  resize: none;
-`;
-
+const RATINGS = [1, 2, 3, 4, 5];
 
 export interface FeedbackContext {
   pageName: string;
@@ -141,29 +47,41 @@ function getCrispSessionId(): string {
 
 const Feedback: React.FC<FeedbackProps> = ({ context }) => {
   const [rating, setRating] = useState<number>(0);
-  const [hoveredRating, setHoveredRating] = useState<number>(0);
   const [comment, setComment] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [showRatingError, setShowRatingError] = useState(false);
   const [submitFeedback, { isLoading }] = useSubmitFeedbackMutation();
   const { data: tokenData, refetch: refetchToken } = useGetAntispamTokenQuery();
-  const lottieRef = useRef<LottieRefCurrentProps>(null);
+  const ratingGroupRef = useRef<HTMLFieldSetElement>(null);
 
-  useEffect(() => {
-    lottieRef.current?.goToAndPlay(0);
-  }, []);
+  const id = useId();
+  const legendId = `${id}-note-legende`;
+  const messagesId = `${id}-note-messages`;
+  const commentId = `${id}-commentaire`;
 
   useEffect(() => {
     setRating(0);
     setComment('');
     setSubmitted(false);
+    setShowRatingError(false);
   }, [context?.pageName, context?.landId]);
 
-  const handleStarClick = (star: number) => {
-    setRating(star);
+  const handleRatingChange = (value: number) => {
+    setRating(value);
+    setShowRatingError(false);
   };
 
   const handleSubmit = async () => {
-    if (rating === 0 || isLoading || !tokenData?.token) return;
+    if (isLoading) return;
+
+    if (rating === 0) {
+      // Pas de note : message d'erreur du groupe et focus sur la première option
+      setShowRatingError(true);
+      ratingGroupRef.current?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus();
+      return;
+    }
+
+    if (!tokenData?.token) return;
 
     try {
       const payload = {
@@ -180,7 +98,6 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
 
       await submitFeedback(payload).unwrap();
 
-      lottieRef.current?.goToAndPlay(0);
       setSubmitted(true);
     } catch {
       setSubmitted(true);
@@ -188,69 +105,70 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
     refetchToken();
   };
 
-  const displayRating = hoveredRating || rating;
-
   return (
-    <Wrapper>
-      <AnimationSide>
-        <AnimationBackground />
-        <AnimationSideInner>
-          <AnimationWrapper>
-            <Lottie
-              lottieRef={lottieRef}
-              animationData={animation}
-              loop={false}
-              autoplay={false}
-              style={{ width: '100%', height: '100%' }}
+    <Wrapper className="fr-p-3w">
+      {submitted ? (
+        <div role="status">
+          <h2 className="fr-h4 fr-mb-1w">Votre avis a bien été envoyé !</h2>
+          <p className="fr-text--sm fr-text-mention--grey fr-mb-0">Merci de contribuer à l'amélioration de l'outil.</p>
+        </div>
+      ) : (
+        <>
+          <h2 className="fr-h4 fr-mb-1w">Cette page vous a-t-elle été utile ?</h2>
+          <p className="fr-text--sm fr-text-mention--grey fr-mb-2w">Aidez-nous à améliorer l'outil en partageant votre expérience.</p>
+
+          <fieldset
+            ref={ratingGroupRef}
+            className={`fr-fieldset${showRatingError ? ' fr-fieldset--error' : ''}`}
+            role={showRatingError ? 'group' : undefined}
+            aria-labelledby={showRatingError ? `${legendId} ${messagesId}` : legendId}
+          >
+            <legend className="fr-fieldset__legend fr-fieldset__legend--regular" id={legendId}>
+              Note
+            </legend>
+            {RATINGS.map((value) => (
+              <div className="fr-fieldset__element fr-fieldset__element--inline" key={value}>
+                <div className="fr-radio-group">
+                  <input
+                    type="radio"
+                    id={`${id}-note-${value}`}
+                    name={`${id}-note`}
+                    value={value}
+                    checked={rating === value}
+                    onChange={() => handleRatingChange(value)}
+                  />
+                  <label className="fr-label" htmlFor={`${id}-note-${value}`}>
+                    {value}
+                    <span className="fr-sr-only"> sur 5</span>
+                  </label>
+                </div>
+              </div>
+            ))}
+            <div className="fr-messages-group" id={messagesId} aria-live="polite">
+              {showRatingError && (
+                <p className="fr-message fr-message--error">Choisissez une note avant d'envoyer votre avis.</p>
+              )}
+            </div>
+          </fieldset>
+
+          <div className="fr-input-group">
+            <label className="fr-label" htmlFor={commentId}>
+              Un commentaire ? Une suggestion ? (facultatif)
+            </label>
+            <textarea
+              id={commentId}
+              className="fr-input"
+              rows={2}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
             />
-          </AnimationWrapper>
-        </AnimationSideInner>
-      </AnimationSide>
-      <ContentSide className="fr-p-3w">
-        {submitted ? (
-          <>
-            <Title className="fr-h4">Votre avis a bien été envoyé !</Title>
-            <Subtitle className="fr-text--sm">Merci de contribuer à l'amélioration de l'outil.</Subtitle>
-          </>
-        ) : (
-          <>
-            <Title className="fr-h4">Cette page vous a-t-elle été utile ?</Title>
-            <Subtitle className="fr-text--sm">Aidez-nous à améliorer l'outil en partageant votre expérience.</Subtitle>
+          </div>
 
-            <StarsContainer>
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
-                  type="button"
-                  $active={star <= displayRating}
-                  onClick={() => handleStarClick(star)}
-                  onMouseEnter={() => setHoveredRating(star)}
-                  onMouseLeave={() => setHoveredRating(0)}
-                  aria-label={`${star} étoile${star > 1 ? 's' : ''}`}
-                  aria-pressed={star <= rating}
-                >
-                  <i className={star <= displayRating ? 'fr-icon-star-fill fr-icon--sm' : 'fr-icon-star-line fr-icon--sm'} />
-                </Star>
-              ))}
-            </StarsContainer>
-
-            <FormGroup className="fr-input-group">
-              <label className="fr-label fr-sr-only" htmlFor="feedback-comment">Un commentaire ? Une suggestion ?</label>
-              <TextArea
-                id="feedback-comment"
-                className="fr-input"
-                rows={2}
-                placeholder="Un commentaire ? Une suggestion ?"
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-              />
-              <Button variant="primary" icon="fr-icon-send-plane-line" iconPosition="right" onClick={handleSubmit} disabled={rating === 0 || isLoading}>
-                {isLoading ? 'Envoi…' : 'Envoyer'}
-              </Button>
-            </FormGroup>
-          </>
-        )}
-      </ContentSide>
+          <Button variant="primary" icon="fr-icon-send-plane-line" iconPosition="right" onClick={handleSubmit}>
+            {isLoading ? 'Envoi…' : 'Envoyer'}
+          </Button>
+        </>
+      )}
     </Wrapper>
   );
 };
