@@ -11,7 +11,7 @@ export const OcsgeNomenclatureControl: React.FC<ControlUIProps> = (props) => {
     return (
         <Select
             label="Affichage"
-            className={"fr-label--sm"}
+            className={"label-sm"}
             nativeSelectProps={{
                 value: props.value as 'couverture' | 'usage',
                 onChange: (e: React.ChangeEvent<HTMLSelectElement>) => {

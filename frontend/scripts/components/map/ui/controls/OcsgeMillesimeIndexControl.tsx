@@ -17,7 +17,7 @@ export const OcsgeMillesimeIndexControl: React.FC<ControlUIProps> = (props) => {
     return (
         <Select
             label="Millésime"
-            className={"fr-label--sm"}
+            className={"label-sm"}
             nativeSelectProps={{
                 value: props.value as string,
                 onChange: (e: React.ChangeEvent<HTMLSelectElement>) =>

@@ -221,14 +221,18 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
                     </div>
                     {shouldDisplayDownloads && urls.downloads && (
                         <div className="fr-p-2w">
-                            <Button
-                                to={urls.downloads}
-                                icon="fr-icon-download-line"
-                                iconPosition="right"
-                                className="fr-btn--fluid"
-                            >
-                                Générer un rapport
-                            </Button>
+                            {/* groupe de boutons du DSFR : bouton sur toute la largeur (fr-btn--fluid n'existe pas en 1.15) */}
+                            <ul className="fr-btns-group fr-mb-n2w">
+                                <li>
+                                    <Button
+                                        to={urls.downloads}
+                                        icon="fr-icon-download-line"
+                                        iconPosition="right"
+                                    >
+                                        Générer un rapport
+                                    </Button>
+                                </li>
+                            </ul>
                         </div>
                     )}
                 </nav>

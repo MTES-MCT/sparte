@@ -29,7 +29,7 @@ Remplace le gabarit « bootstrap5 » de django-crispy-forms pour tout le site.
                 </label>
             {% endif %}
             {% if field.errors %}
-                {% crispy_field field 'class' 'fr-select fr-select--error' 'aria-describedby' messages_id %}
+                {% crispy_field field 'class' 'fr-select' 'aria-describedby' messages_id %}
             {% else %}
                 {% crispy_field field 'class' 'fr-select' 'aria-describedby' messages_id %}
             {% endif %}

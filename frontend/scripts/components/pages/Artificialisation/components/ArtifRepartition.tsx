@@ -53,7 +53,7 @@ export const ArtifRepartition: React.FC = () => {
       </TitleRow>
       {isInterdepartemental && (
         <div className="fr-grid-row fr-grid-row--gutters fr-mb-2w">
-          <div className="fr-col-auto">
+          <div className="col-auto">
             <DepartmentSelector
               byDepartement={byDepartementRepartition}
               setByDepartement={setByDepartementRepartition}

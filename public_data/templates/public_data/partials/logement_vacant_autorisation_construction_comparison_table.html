@@ -9,7 +9,7 @@
                     <thead>
                         <tr>
                             {% for header in headers %}
-                                <th scope="col" class="{% if forloop.first %}fr-text--bold fr-cell--left{% else %}fr-cell--right{% endif %}">
+                                <th scope="col" class="{% if forloop.first %}fr-text--bold{% else %}fr-cell--right{% endif %}">
                                     {{ header }}
                                 </th>
                             {% endfor %}
@@ -18,7 +18,7 @@
                     <tbody>
                         {% for row in data %}
                             <tr>
-                                <td class="fr-text--bold fr-cell--left">{{ row.name }}</td>
+                                <td class="fr-text--bold">{{ row.name }}</td>
                                 <td class="fr-cell--right">{{ row.quantity }}</td>
                                 <td class="fr-cell--right">
                                     {{ row.percentage }}

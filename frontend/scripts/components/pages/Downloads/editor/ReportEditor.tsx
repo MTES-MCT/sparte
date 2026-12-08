@@ -1,3 +1,4 @@
+import Loader from '@components/ui/Loader';
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { LandDetailResultType } from '@services/types/land';
@@ -97,7 +98,7 @@ const ReportEditor: React.FC<ReportEditorProps> = ({
 
 export const LoadingState: React.FC = () => (
     <EmptyState title="Chargement du rapport...">
-        <span className="fr-spinner" aria-hidden="true" />
+        <Loader />
     </EmptyState>
 );
 

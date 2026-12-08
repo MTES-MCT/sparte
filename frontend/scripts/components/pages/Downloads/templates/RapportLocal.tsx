@@ -446,7 +446,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({
                 />
 
                 <h3>1.9 Consommation relative aux évolutions démographiques</h3>
-                <p className="fr-text--xs fr-text--muted">Bientôt disponible France Métropolitaine, Corse et DROM (sauf Mayotte).</p>
+                <p className="fr-text--xs text-muted">Bientôt disponible France Métropolitaine, Corse et DROM (sauf Mayotte).</p>
 
                 <ContentZone
                     content={content.consommation_evolution_demographie || ''}
@@ -456,7 +456,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({
                 />
 
                 <h3>1.10 Consommation relative à l'évolution des ménages</h3>
-                <p className="fr-text--xs fr-text--muted">Bientôt disponible France Métropolitaine, Corse et DROM (sauf Mayotte).</p>
+                <p className="fr-text--xs text-muted">Bientôt disponible France Métropolitaine, Corse et DROM (sauf Mayotte).</p>
 
                 <ContentZone
                     content={content.consommation_evolution_menages || ''}

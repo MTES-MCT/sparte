@@ -66,7 +66,7 @@ export const ReportTypography = styled.div`
         font-size: 9pt;
     }
 
-    .fr-text--muted {
+    .text-muted {
         color: var(--text-mention-grey);
     }
 

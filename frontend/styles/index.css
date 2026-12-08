@@ -7,9 +7,9 @@
 /*
 Libellés réduits des contrôles de carte (listes déroulantes du panneau « Calques »)
 */
-.fr-label--sm .fr-label {
-    font-size: .875rem !important;
-    line-height: 1.5rem !important;
+.label-sm .fr-label {
+    font-size: .875rem;
+    line-height: 1.5rem;
 }
 
 /*
@@ -36,7 +36,7 @@ Tableaux de données : dernière ligne ou dernière colonne de total en gras
 /*
 Chargeur du gabarit de modale du tableau de bord (contenu chargé par HTMX)
 */
-.fr-custom-loader {
+.custom-loader {
     width: 3.3rem;
     height: 1.9rem;
     margin: 1rem auto;
