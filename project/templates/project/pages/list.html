@@ -18,33 +18,21 @@ Mes territoires
                     <h2 class="fr-card__title">{{ main_pref.land.name }}</h2>
                     <div class="fr-card__start">
                         <ul class="fr-badges-group">
-                            <li><p class="fr-badge fr-badge--sm fr-badge--new fr-badge--no-icon">Territoire principal d'intérêt</p></li>
-                            <li><p class="fr-badge fr-badge--sm">{{ main_pref.land.land_type_label }}</p></li>
+                            <li><p class="fr-badge fr-badge--sm fr-badge--info fr-badge--no-icon">Territoire principal d'intérêt</p></li>
+                            <li><p class="fr-badge fr-badge--sm fr-badge--no-icon">{{ main_pref.land.land_type_label }}</p></li>
                         </ul>
                     </div>
                     <div class="fr-card__end fr-mt-0">
-                        <ul class="fr-badges-group">
-                            <li>
-                                <p class="fr-badge fr-badge--sm fr-badge--info fr-badge--no-icon">
-                                    <span class="fr-icon-shape-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
-                                    {{ main_pref.land.surface|floatformat:0 }} ha
-                                </p>
-                            </li>
-                            {% if main_pref.target_2031 != None %}
-                            <li>
-                                <p class="fr-badge fr-badge--sm fr-badge--green-emeraude">
-                                    <span class="fr-icon-focus-3-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
-                                    Objectif personnalisé : -{{ main_pref.target_2031 }}%
-                                </p>
-                            </li>
-                            {% endif %}
-                        </ul>
+                        <p class="fr-text--sm fr-text-mention--grey fr-mb-0">
+                            <span class="fr-icon-shape-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>{{ main_pref.land.surface|floatformat:0 }} ha
+                            {% if main_pref.target_2031 != None %}<br><span class="fr-icon-focus-3-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>Objectif personnalisé : -{{ main_pref.target_2031 }}%{% endif %}
+                        </p>
                     </div>
                 </div>
                 <div class="fr-card__footer">
                     <ul class="fr-btns-group fr-btns-group--inline-md fr-btns-group--sm">
                         <li><a href="{% url 'project:home' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Accéder au diagnostic</a></li>
-                        <li><a href="{% url 'project:report_target_2031' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Simuler une trajectoire de sobriété foncière</a></li>
+                        <li><a href="{% url 'project:report_target_2031' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Simuler une trajectoire de sobriété foncière</a></li>
                         <li><a href="{% url 'project:report_downloads' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-add-line fr-btn--icon-left">Créer un rapport</a></li>
                         {% if main_pref.report_count > 0 %}
                         <li><a href="{% url 'project:report_downloads' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-text-line fr-btn--icon-left">Voir mes rapports ({{ main_pref.report_count }})</a></li>
@@ -70,28 +58,16 @@ Mes territoires
                             </ul>
                         </div>
                         <div class="fr-card__end fr-mt-0">
-                            <ul class="fr-badges-group">
-                                <li>
-                                    <p class="fr-badge fr-badge--sm fr-badge--info fr-badge--no-icon">
-                                        <span class="fr-icon-shape-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
-                                        {{ pref.land.surface|floatformat:0 }} ha
-                                    </p>
-                                </li>
-                                {% if pref.target_2031 != None %}
-                                <li>
-                                    <p class="fr-badge fr-badge--sm fr-badge--green-emeraude">
-                                        <span class="fr-icon-focus-3-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
-                                        Objectif personnalisé : -{{ pref.target_2031 }}%
-                                    </p>
-                                </li>
-                                {% endif %}
-                            </ul>
+                            <p class="fr-text--sm fr-text-mention--grey fr-mb-0">
+                            <span class="fr-icon-shape-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>{{ pref.land.surface|floatformat:0 }} ha
+                            {% if pref.target_2031 != None %}<br><span class="fr-icon-focus-3-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>Objectif personnalisé : -{{ pref.target_2031 }}%{% endif %}
+                        </p>
                         </div>
                     </div>
                     <div class="fr-card__footer">
                         <ul class="fr-btns-group fr-btns-group--inline-md fr-btns-group--sm">
                             <li><a href="{% url 'project:home' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Accéder au diagnostic</a></li>
-                            <li><a href="{% url 'project:report_target_2031' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Simuler une trajectoire de sobriété foncière</a></li>
+                            <li><a href="{% url 'project:report_target_2031' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Simuler une trajectoire de sobriété foncière</a></li>
                             <li><a href="{% url 'project:report_downloads' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-add-line fr-btn--icon-left">Créer un rapport</a></li>
                             {% if pref.report_count > 0 %}
                             <li><a href="{% url 'project:report_downloads' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-text-line fr-btn--icon-left">Voir mes rapports ({{ pref.report_count }})</a></li>

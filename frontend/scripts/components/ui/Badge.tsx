@@ -11,15 +11,15 @@ interface BadgeProps {
 }
 
 /**
- * Valeur ou période mise en exergue : composant Tag simple (non cliquable) du DSFR.
- * Le badge DSFR met son texte en capitales, ce qui dénaturerait les unités (« ha / an ») :
- * le tag est le composant DSFR prévu pour ces étiquettes.
+ * Valeur ou période mise en exergue (« 0,741 ha / an », « 1er janv. 2011 – 1er janv. 2021 »).
+ * Le badge du DSFR est réservé aux statuts et le tag aux mots-clés ou filtres : une valeur est
+ * un texte de mention (gris, ou vert « succès » pour une valeur conforme à l'objectif).
  */
 const VARIANT_CLASS: Record<BadgeVariant, string> = {
-  neutral: "fr-tag--beige-gris-galet",
-  primary: "",
-  highlight: "",
-  success: "fr-tag--green-emeraude",
+  neutral: "fr-text-mention--grey",
+  primary: "fr-text-mention--grey",
+  highlight: "fr-text-mention--grey",
+  success: "fr-text-default--success",
 };
 
 const Badge: React.FC<BadgeProps> = ({
@@ -28,7 +28,7 @@ const Badge: React.FC<BadgeProps> = ({
   children,
   className,
 }) => (
-  <span className={["fr-tag", size === "sm" ? "fr-tag--sm" : "", VARIANT_CLASS[variant], className ?? ""].filter(Boolean).join(" ")}>
+  <span className={[size === "sm" ? "fr-text--xs" : "fr-text--sm", "fr-mb-0", VARIANT_CLASS[variant], className ?? ""].filter(Boolean).join(" ")}>
     {children}
   </span>
 );

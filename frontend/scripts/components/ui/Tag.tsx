@@ -13,13 +13,16 @@ interface TagProps {
   className?: string;
 }
 
-/** Couleurs illustratives du DSFR pour les tags (le tag par défaut est bleu France). */
+/*
+Tags du DSFR (mots-clés, filtres) : couleur par défaut du composant, sans couleur illustrative
+qui leur donnerait l'apparence d'un statut.
+*/
 const VARIANT_CLASS: Record<TagVariant, string> = {
-  neutral: "fr-tag--beige-gris-galet",
+  neutral: "",
   primary: "",
   highlight: "",
-  success: "fr-tag--green-emeraude",
-  error: "fr-tag--orange-terre-battue",
+  success: "",
+  error: "",
 };
 
 /** Composant Tag du DSFR : simple, avec icône, ou supprimable (fr-tag--dismiss). */
