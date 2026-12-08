@@ -99,11 +99,17 @@ const ChartBody = styled.div`
   padding: ${theme.spacing.lg};
 `;
 
+/* dans une carte étroite, les boutons passent à la ligne entiers au lieu de couper leur libellé */
 const Toolbar = styled.div`
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: ${theme.spacing.sm};
   margin-bottom: ${theme.spacing.md};
+
+  .fr-btn {
+    white-space: nowrap;
+  }
 `;
 
 const ChartFooter = styled.div`
