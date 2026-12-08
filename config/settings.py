@@ -312,8 +312,19 @@ else:
 AIRFLOW_S3_BUCKET_NAME = env.str("AIRFLOW_S3_BUCKET_NAME", default=DEFAULT_AIRFLOW_S3_BUCKET_NAME)
 AIRFLOW_S3_BASE_URL = f"https://{AIRFLOW_S3_BUCKET_NAME}.{AWS_S3_ENDPOINT}"
 
-VECTOR_TILES_LOCATION = f"{AIRFLOW_S3_BASE_URL}/vector_tiles"
-GEOJSON_LOCATION = f"{AIRFLOW_S3_BASE_URL}/geojson"
+# Sur certaines plateformes (ex. IGN-MUT), le bucket n'est pas joignable depuis le
+# navigateur : `AWS_S3_USE_PROXY=1` fait alors transiter tuiles et GeoJSON par le
+# proxy Django `/s3/…` (config.views.S3ProxyView), qui lit le bucket côté serveur —
+# avec AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY si elles sont renseignées, en anonyme
+# sinon. Les URLs étant alors relatives, elles sont couvertes par la source CSP 'self'.
+AWS_S3_USE_PROXY = env.bool("AWS_S3_USE_PROXY", default=False)
+
+if AWS_S3_USE_PROXY:
+    VECTOR_TILES_LOCATION = "/s3/vector_tiles"
+    GEOJSON_LOCATION = "/s3/geojson"
+else:
+    VECTOR_TILES_LOCATION = f"{AIRFLOW_S3_BASE_URL}/vector_tiles"
+    GEOJSON_LOCATION = f"{AIRFLOW_S3_BASE_URL}/geojson"
 
 
 # CORSHEADERS
