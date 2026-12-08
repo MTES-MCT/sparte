@@ -16,28 +16,26 @@
 {% endblock breadcrumbs %}
 
 {% block content %}
-<section class="section-blue section-main">
+<section class="fr-background-alt--blue-france">
   <div class="fr-container">
-    <div class="fr-grid-row fr-grid-row--gutters fr-py-6w">
-      <div class="fr-col fr-col-12 fr-col-md-9">
-        <h1 class="fr-mb-0">Préparer le rapport triennal local de suivi de l’artificialisation des sols avec Mon Diag Artif</h1>
-      </div>
-      <div class="fr-col fr-col-12 fr-col-md-8">
-        <p class="fr-text-inverted--grey">Notre équipe travaille en partenariat avec la DGALN à la production automatique d'une trame pré-remplie du rapport triennal local de suivi de l’artificialisation des sols de votre territoire.</p>
+    <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--middle fr-py-6w">
+      <div class="fr-col-12 fr-col-md-8">
+        <h1>Préparer le rapport triennal local de suivi de l’artificialisation des sols avec Mon Diag Artif</h1>
+        <p class="fr-text--lead">Notre équipe travaille en partenariat avec la DGALN à la production automatique d'une trame pré-remplie du rapport triennal local de suivi de l’artificialisation des sols de votre territoire.</p>
         <div id="react-search-bar" data-origin="rapport-local"></div>
       </div>
+      <div class="fr-col-12 fr-col-md-4 fr-hidden fr-unhidden-md">
+        <img src="{% static 'home/img/OCSGE.png' %}" class="fr-responsive-img" alt="">
+      </div>
     </div>
-  </div>
-  <div id="hero-anim-map-container">
-    <img src="{% static 'home/img/OCSGE.png' %}" id="hero-anim-map" alt="">
   </div>
 </section>
 
 <section class="fr-py-6w">
   <div class="fr-container">
-    <h4>Que doit contenir ce rapport ?</h4>
-    <div class="fr-tile fr-tile--sm fr-tile--horizontal">
-      <div class="fr-tile__body d-flex justify-content-between">
+    <h2>Que doit contenir ce rapport ?</h2>
+    <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--no-icon">
+      <div class="fr-tile__body">
         <div class="fr-tile__content">
           <h3 class="fr-tile__title">
             1° La consommation des espaces naturels, agricoles et forestiers, exprimée en nombre d'hectares, le cas échéant en la différenciant entre ces types d'espaces, et en pourcentage au regard de la superficie du territoire couvert.
@@ -45,16 +43,20 @@
           <p class="fr-tile__desc">
             Sur le même territoire, le rapport peut préciser également la transformation effective d'espaces urbanisés ou construits en espaces naturels, agricoles et forestiers du fait d'une désartificialisation.
           </p>
-          <p class="fr-tile__detail d-flex flex-column">
-            <span class="fr-text--bold fr-text--sm">Indicateur obligatoire.</span>
-            <span class="fr-text-default--success">Disponible sur Mon Diag Artif, France Métropolitaine, Corse et DROM (sauf Mayotte).</span>
+          <p class="fr-tile__detail">
+            <span><span class="fr-text--bold">Indicateur obligatoire.</span><br>
+            <span class="fr-text-default--success">Disponible sur Mon Diag Artif, France Métropolitaine, Corse et DROM (sauf Mayotte).</span></span>
           </p>
         </div>
-        <div class="d-flex align-items-center fr-tile__icon fr-ml-7w"><img src="{% static 'project/img/success_icon.png' %}" class="w-100" /></div>
+      </div>
+      <div class="fr-tile__header">
+        <div class="fr-tile__pictogram">
+          <img src="{% static 'project/img/success_icon.png' %}" class="fr-responsive-img" alt="">
+        </div>
       </div>
     </div>
-    <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-mt-3w">
-      <div class="fr-tile__body d-flex justify-content-between">
+    <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--no-icon fr-mt-3w">
+      <div class="fr-tile__body">
         <div class="fr-tile__content">
           <h3 class="fr-tile__title">
             2° Le solde entre les surfaces artificialisées et les surfaces désartificialisées,
@@ -62,16 +64,20 @@
           <p class="fr-tile__desc">
             telles que définies dans la nomenclature annexée à l'<a rel="noopener noreferrer" target="_blank" href="https://www.legifrance.gouv.fr/affichCodeArticle.do?cidTexte=LEGITEXT000006074075&idArticle=LEGIARTI000045729062&dateTexte=&categorieLien=cid">article R. 101-1 du code de l'urbanisme</a>.
           </p>
-          <p class="fr-tile__detail d-flex flex-column">
-            <span class="fr-text--bold fr-text--sm">Indicateur non obligatoire.</span>
-            <span class="fr-text-default--success">Disponible sur Mon Diag Artif, pour les territoires avec l'OCS GE.</span>
+          <p class="fr-tile__detail">
+            <span><span class="fr-text--bold">Indicateur non obligatoire.</span><br>
+            <span class="fr-text-default--success">Disponible sur Mon Diag Artif, pour les territoires avec l'OCS GE.</span></span>
           </p>
         </div>
-        <div class="d-flex align-items-center fr-tile__icon fr-ml-7w"><img src="{% static 'project/img/success_icon.png' %}" class="w-100" /></div>
+      </div>
+      <div class="fr-tile__header">
+        <div class="fr-tile__pictogram">
+          <img src="{% static 'project/img/success_icon.png' %}" class="fr-responsive-img" alt="">
+        </div>
       </div>
     </div>
-    <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-mt-3w">
-      <div class="fr-tile__body d-flex justify-content-between">
+    <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--no-icon fr-mt-3w">
+      <div class="fr-tile__body">
         <div class="fr-tile__content">
           <h3 class="fr-tile__title">
             3° Les surfaces dont les sols ont été rendus imperméables,
@@ -79,16 +85,20 @@
           <p class="fr-tile__desc">
             au sens des 1° et 2° de la nomenclature annexée à <a rel="noopener noreferrer" target="_blank" href="https://www.legifrance.gouv.fr/affichCodeArticle.do?cidTexte=LEGITEXT000006074075&idArticle=LEGIARTI000045729062&dateTexte=&categorieLien=cid">l'article R. 101-1 du code de l'urbanisme</a>.
           </p>
-          <p class="fr-tile__detail d-flex flex-column">
-            <span class="fr-text--bold fr-text--sm">Indicateur non obligatoire.</span>
-            <span class="fr-text-default--success">Disponible sur Mon Diag Artif, pour les territoires avec l'OCS GE.</span>
+          <p class="fr-tile__detail">
+            <span><span class="fr-text--bold">Indicateur non obligatoire.</span><br>
+            <span class="fr-text-default--success">Disponible sur Mon Diag Artif, pour les territoires avec l'OCS GE.</span></span>
           </p>
         </div>
-        <div class="d-flex align-items-center fr-tile__icon fr-ml-7w"><img src="{% static 'project/img/success_icon.png' %}" class="w-100" /></div>
+      </div>
+      <div class="fr-tile__header">
+        <div class="fr-tile__pictogram">
+          <img src="{% static 'project/img/success_icon.png' %}" class="fr-responsive-img" alt="">
+        </div>
       </div>
     </div>
-    <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-mt-3w">
-      <div class="fr-tile__body d-flex justify-content-between">
+    <div class="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--no-icon fr-mt-3w">
+      <div class="fr-tile__body">
         <div class="fr-tile__content">
           <h3 class="fr-tile__title">
             4° L'évaluation du respect des objectifs de réduction de la consommation d'espaces naturels, agricoles et forestiers et de lutte contre l'artificialisation des sols fixés dans les documents de planification et d'urbanisme.
@@ -96,18 +106,22 @@
           <p class="fr-tile__desc">
             Les documents de planification sont ceux énumérés au <a rel="noopener noreferrer" target="_blank" href="https://www.legifrance.gouv.fr/affichCodeArticle.do?cidTexte=LEGITEXT000006074075&idArticle=LEGIARTI000045729062&dateTexte=&categorieLien=cid">III de l'article R. 101-1 du code de l'urbanisme</a>.
           </p>
-          <p class="fr-tile__detail d-flex flex-column">
-            <span class="fr-text--bold fr-text--sm">Indicateur non obligatoire.</span>
-            <span class="fr-text-mention--grey">Non prévu dans Mon Diag Artif.</span>
+          <p class="fr-tile__detail">
+            <span><span class="fr-text--bold">Indicateur non obligatoire.</span><br>
+            <span class="fr-text-mention--grey">Non prévu dans Mon Diag Artif.</span></span>
           </p>
         </div>
-        <div class="d-flex align-items-center fr-tile__icon fr-ml-7w"><img src="{% static 'project/img/success_icon_disabled.png' %}" class="w-100" /></div>
+      </div>
+      <div class="fr-tile__header">
+        <div class="fr-tile__pictogram">
+          <img src="{% static 'project/img/success_icon_disabled.png' %}" class="fr-responsive-img" alt="">
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="fr-py-6w section-legal">
+<section class="fr-py-6w fr-background-alt--grey">
   <div class="fr-container">
     <h2>Cadre réglementaire</h2>
     <div class="fr-grid-row fr-grid-row--gutters">
