@@ -74,7 +74,7 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
 
   return (
     <div className="fr-grid-row fr-grid-row--gutters">
-      <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
+      <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
         <Kpi
           icon="fr-icon-check-line"
           label="Consommation d'ENAF mesurée"
@@ -96,7 +96,7 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
           }}
         />
       </div>
-      <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
+      <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
         <Kpi
           icon="fr-icon-focus-3-line"
           label="Consommation d'ENAF maximale"
@@ -119,7 +119,8 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
           }}
         />
       </div>
-      <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
+      {/* encart pleine largeur sous les deux chiffres clés : en colonne de 4 sur 12, 1 à 3 mots par ligne */}
+      <div className="fr-col-12 fr-grid-row">
         <GuideContent title="Comprendre l'objectif de réduction">
           <p className="fr-text--sm">
             L'objectif national de réduction de 50% se traduit, pour le territoire de <strong>{name}</strong>,
