@@ -15,8 +15,10 @@
       <div class="fr-footer__content">
         <p class="fr-footer__content-desc">
           {% block footer_content %}
+            {% if SITE_CONFIG.footer_description %}
             {{ SITE_CONFIG.footer_description | safe }}
             <br><br>
+            {% endif %}
             Le code source est ouvert et les contributions sont bienvenues.
             <a href="https://github.com/MTES-MCT/sparte" target="_blank" rel="noopener" title="Voir le code source - nouvelle fenêtre">Voir le code source</a>
           {% endblock footer_content %}</p>
@@ -64,7 +66,7 @@
       </ul>
       <div class="fr-footer__bottom-copy">
         <p>
-          Sauf mention contraire, tous les textes de ce site sont sous <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener external" title="Licence etalab - nouvelle fenêtre">licence etalab-2.0</a>
+          Sauf mention explicite de propriété intellectuelle détenue par des tiers, les contenus de ce site sont proposés sous <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener external" title="Licence etalab - nouvelle fenêtre">licence etalab-2.0</a>
         </p>
       </div>
     </div>

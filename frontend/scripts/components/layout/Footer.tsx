@@ -81,7 +81,7 @@ const Footer = ({ footer }: { footer: { menuItems: MenuItem[] } }) => (
                 </ul>
                 <div className="fr-footer__bottom-copy">
                     <p>
-                        Sauf mention contraire, tous les textes de ce site sont sous{' '}
+                        Sauf mention explicite de propriété intellectuelle détenue par des tiers, les contenus de ce site sont proposés sous{' '}
                         <a
                             href="https://github.com/etalab/licence-ouverte/blob/master/LO.md"
                             target="_blank"
