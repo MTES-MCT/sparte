@@ -1,42 +1,8 @@
 /*
 Accueil et pages publiques : seuls les besoins sans équivalent DSFR
-(barre de recherche collante, visuel d'en-tête, frise de la loi ZAN).
+(visuel d'en-tête, frise de la loi ZAN).
 Couleurs, espacements et typographie viennent du DSFR.
 */
-
-/*
-* Barre de recherche collante (apparaît quand celle de l'en-tête de page sort de l'écran)
-*/
-.sticky-search-bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 1000;
-    background: var(--background-action-high-blue-france);
-    padding: 0.75rem 0;
-    transform: translateY(-100%);
-    /* Masquée hors écran : visibility la retire aussi de l'ordre de tabulation, après la glissade */
-    visibility: hidden;
-    transition: transform 0.3s ease, visibility 0s linear 0.3s;
-    box-shadow: var(--overlap-shadow);
-}
-
-.sticky-search-bar.is-visible {
-    transform: translateY(0);
-    visibility: visible;
-    transition: transform 0.3s ease, visibility 0s;
-}
-
-.sticky-search-bar .fr-container {
-    display: flex;
-    justify-content: center;
-}
-
-.sticky-search-bar #react-search-bar-sticky {
-    width: 100%;
-    max-width: 37.5rem;
-}
 
 /*
 * En-tête de page : visuel du tableau de bord à droite
@@ -50,10 +16,6 @@ Couleurs, espacements et typographie viennent du DSFR.
 .section-hero .fr-container {
     position: relative;
     z-index: 2;
-}
-
-.section-hero #react-search-bar {
-    max-width: 32.5rem;
 }
 
 .hero-clip {

@@ -315,3 +315,45 @@ describe('SearchBar : message sur l\'ajout des SCoT via le GPU', () => {
         expect(input).toHaveValue('');
     });
 });
+
+describe('SearchBar : barre de recherche du DSFR (fr-search-bar)', () => {
+    const setupDsfr = (onTerritorySelect = jest.fn()) => {
+        const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+        render(<SearchBar onTerritorySelect={onTerritorySelect} searchBarSize="lg" />);
+        return { user, onTerritorySelect, input: screen.getByRole('combobox', { name: 'Rechercher un territoire' }) };
+    };
+
+    it('reprend le balisage du DSFR : rôle search, taille lg, champ de type search étiqueté et bouton Rechercher', () => {
+        const { input } = setupDsfr();
+
+        const search = screen.getByRole('search');
+        expect(search).toHaveClass('fr-search-bar', 'fr-search-bar--lg');
+        expect(input).toHaveClass('fr-input');
+        expect(input).toHaveAttribute('type', 'search');
+        expect(screen.getByRole('button', { name: 'Rechercher' })).toHaveAttribute('type', 'submit');
+    });
+
+    it('garde la navigation au clavier dans les résultats', async () => {
+        const { user, input, onTerritorySelect } = setupDsfr();
+        await user.type(input, 'ly');
+        advanceTimers(DEBOUNCE_DELAY);
+
+        await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+
+        expect(onTerritorySelect).toHaveBeenCalledWith(lys);
+    });
+
+    it('le bouton Rechercher ouvre le premier résultat, et ne fait rien sans résultat', async () => {
+        const { user, input, onTerritorySelect } = setupDsfr();
+        const button = screen.getByRole('button', { name: 'Rechercher' });
+
+        await user.click(button);
+        expect(onTerritorySelect).not.toHaveBeenCalled();
+
+        await user.type(input, 'ly');
+        advanceTimers(DEBOUNCE_DELAY);
+        await user.click(button);
+
+        expect(onTerritorySelect).toHaveBeenCalledWith(lyon);
+    });
+});

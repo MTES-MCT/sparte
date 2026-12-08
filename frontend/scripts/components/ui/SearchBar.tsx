@@ -31,6 +31,8 @@ interface SearchBarProps {
     dropdownPosition?: "below" | "above";
     animatedPlaceholder?: boolean;
     inputId?: string;
+    // Barre de recherche du DSFR (fr-search-bar, taille md ou lg) avec bouton « Rechercher », au lieu du champ compact
+    searchBarSize?: "md" | "lg";
 }
 
 const defaultBehavior = (territory: LandDetailResultType) => {
@@ -184,6 +186,35 @@ const ScotHint = styled.p`
     color: var(--text-mention-grey);
 `;
 
+// Barre de recherche DSFR : la liste de résultats s'ouvre sous le champ, sans déplacer la page
+const DsfrSearchWrapper = styled.div`
+    position: relative;
+`;
+
+const DsfrInputWrapper = styled.div`
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+
+    .fr-input {
+        text-overflow: ellipsis;
+    }
+`;
+
+const DsfrAnimatedPlaceholder = styled(AnimatedPlaceholder)`
+    left: 1rem;
+    right: 1rem;
+    font-style: italic;
+`;
+
+const DsfrLoader = styled.span`
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+`;
+
 const Label = styled.label`
     margin-bottom: 0.5rem;
 `;
@@ -196,6 +227,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
     dropdownPosition = "below",
     animatedPlaceholder = false,
     inputId,
+    searchBarSize,
 }) => {
     const searchContainerRef = useRef<HTMLDivElement>(null);
     const listboxRef = useRef<HTMLDivElement>(null);
@@ -355,6 +387,116 @@ const SearchBar: React.FC<SearchBarProps> = ({
         }
     };
 
+    // Bouton « Rechercher » de la barre DSFR : ouvre le résultat actif, ou le premier résultat ; sinon garde le focus sur le champ
+    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const options = (data ?? []).filter((territory) => territory.surface !== 0);
+        const target = hasResults && activeIndex >= 0 ? data?.[activeIndex] : options[0];
+        if (target) {
+            handleTerritoryClick(target);
+            return;
+        }
+        document.getElementById(resolvedInputId)?.focus();
+    };
+
+    const renderResults = () => results && (
+        <ResultsContainer $useHighZIndex={!useLowZIndex} $position={dropdownPosition}>
+            {results.length > 0 ? (
+                <div ref={listboxRef} role="listbox" id={listboxId} aria-label="Résultats de la recherche">
+                    {results.map((territory: LandDetailResultType, index: number) => {
+                        const isDisabled = territory.surface === 0;
+                        const isActive = index === activeIndex;
+                        return (
+                            <ResultItem
+                                key={territory.land_id}
+                                id={getOptionId(index)}
+                                role="option"
+                                aria-selected={isActive}
+                                $disabled={isDisabled}
+                                $active={isActive}
+                                onMouseDown={(e) => e.preventDefault()}
+                                onMouseMove={() => setActiveIndex(index)}
+                                onClick={() => handleTerritoryClick(territory)}
+                            >
+                                <div>
+                                    <TerritoryTitle>
+                                        <div>{territory.name}</div>
+                                        <p className="fr-badge fr-badge--sm fr-mb-0">{territory.land_type_label}</p>
+                                    </TerritoryTitle>
+                                    <TerritoryDetails>
+                                        <div>Code INSEE: {territory.land_id}</div>
+                                        {isDisabled && 
+                                            <div><i className="fr-icon-info-line fr-icon--sm fr-mr-1w" aria-hidden="true"></i>Données indisponibles: Territoire supprimé en 2024</div>
+                                        }
+                                    </TerritoryDetails>
+                                </div>
+                            </ResultItem>
+                        );
+                    })}
+                </div>
+            ) : (
+                <NoResultsMessage role="status">
+                    Aucun résultat trouvé pour votre recherche.
+                </NoResultsMessage>
+            )}
+            {shouldShowScotHint && (
+                <ScotHint onMouseDown={(e) => e.preventDefault()}>
+                    Vous ne trouvez pas un SCoT ? Les SCoT sont intégrés automatiquement à partir des documents
+                    publiés sur le{' '}
+                    <a href={GPU_URL} target="_blank" rel="noopener noreferrer">Géoportail de l’urbanisme</a>.
+                    Si un SCoT n’y est pas encore publié, rapprochez-vous de sa structure porteuse : il sera ajouté
+                    à Mon Diag Artif lors de la prochaine mise à jour des données.
+                </ScotHint>
+            )}
+        </ResultsContainer>
+    );
+
+    const comboboxProps = {
+        id: resolvedInputId,
+        role: 'combobox',
+        autoComplete: 'off',
+        'aria-autocomplete': 'list' as const,
+        'aria-expanded': hasResults,
+        'aria-controls': hasResults ? listboxId : undefined,
+        'aria-activedescendant': activeOptionId,
+        value: query,
+        onChange: handleInputChange,
+        onKeyDown: handleKeyDown,
+        onFocus: () => setIsFocused(true),
+    };
+
+    if (searchBarSize) {
+        return (
+            <DsfrSearchWrapper ref={searchContainerRef} onBlur={handleBlur}>
+                <form onSubmit={handleSubmit}>
+                    <div
+                        className={`fr-search-bar${searchBarSize === 'lg' ? ' fr-search-bar--lg' : ''}${label ? ' fr-search-bar--labelled' : ''}`}
+                        role="search"
+                    >
+                        <label className="fr-label" htmlFor={resolvedInputId}>{label || 'Rechercher un territoire'}</label>
+                        <DsfrInputWrapper>
+                            <input
+                                {...comboboxProps}
+                                className="fr-input"
+                                type="search"
+                                placeholder={shouldShowAnimatedPlaceholder ? '' : 'Rechercher un territoire (Commune, EPCI, Département, Région...)'}
+                            />
+                            <DsfrAnimatedPlaceholder $visible={shouldShowAnimatedPlaceholder} aria-hidden="true">
+                                {displayText}
+                                <Cursor $blinking={!isTyping} />
+                            </DsfrAnimatedPlaceholder>
+                            {isSearching && <DsfrLoader><Loader size={25} wrap={false} /></DsfrLoader>}
+                        </DsfrInputWrapper>
+                        <button className="fr-btn" title="Rechercher" type="submit">
+                            Rechercher
+                        </button>
+                    </div>
+                </form>
+                {renderResults()}
+            </DsfrSearchWrapper>
+        );
+    }
+
     return (
         <>
             {label && <Label className="fr-label" htmlFor={resolvedInputId}>{label}</Label>}
@@ -362,18 +504,8 @@ const SearchBar: React.FC<SearchBarProps> = ({
                 <Icon className="fr-icon-search-line" aria-hidden="true" />
                 <InputWrapper>
                     <Input
-                        id={resolvedInputId}
+                        {...comboboxProps}
                         type="text"
-                        role="combobox"
-                        autoComplete="off"
-                        aria-autocomplete="list"
-                        aria-expanded={hasResults}
-                        aria-controls={hasResults ? listboxId : undefined}
-                        aria-activedescendant={activeOptionId}
-                        value={query}
-                        onChange={handleInputChange}
-                        onKeyDown={handleKeyDown}
-                        onFocus={() => setIsFocused(true)}
                         placeholder={shouldShowAnimatedPlaceholder ? '' : 'Rechercher un territoire (Commune, EPCI, Département, Région...)'}
                         aria-label="Rechercher un territoire"
                     />
@@ -383,57 +515,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                     </AnimatedPlaceholder>
                 </InputWrapper>
                 {isSearching && <Loader size={25} wrap={false} />}
-                {results && (
-                    <ResultsContainer $useHighZIndex={!useLowZIndex} $position={dropdownPosition}>
-                        {results.length > 0 ? (
-                            <div ref={listboxRef} role="listbox" id={listboxId} aria-label="Résultats de la recherche">
-                                {results.map((territory: LandDetailResultType, index: number) => {
-                                    const isDisabled = territory.surface === 0;
-                                    const isActive = index === activeIndex;
-                                    return (
-                                        <ResultItem
-                                            key={territory.land_id}
-                                            id={getOptionId(index)}
-                                            role="option"
-                                            aria-selected={isActive}
-                                            $disabled={isDisabled}
-                                            $active={isActive}
-                                            onMouseDown={(e) => e.preventDefault()}
-                                            onMouseMove={() => setActiveIndex(index)}
-                                            onClick={() => handleTerritoryClick(territory)}
-                                        >
-                                            <div>
-                                                <TerritoryTitle>
-                                                    <div>{territory.name}</div>
-                                                    <p className="fr-badge fr-badge--sm fr-mb-0">{territory.land_type_label}</p>
-                                                </TerritoryTitle>
-                                                <TerritoryDetails>
-                                                    <div>Code INSEE: {territory.land_id}</div>
-                                                    {isDisabled && 
-                                                        <div><i className="fr-icon-info-line fr-icon--sm fr-mr-1w" aria-hidden="true"></i>Données indisponibles: Territoire supprimé en 2024</div>
-                                                    }
-                                                </TerritoryDetails>
-                                            </div>
-                                        </ResultItem>
-                                    );
-                                })}
-                            </div>
-                        ) : (
-                            <NoResultsMessage role="status">
-                                Aucun résultat trouvé pour votre recherche.
-                            </NoResultsMessage>
-                        )}
-                        {shouldShowScotHint && (
-                            <ScotHint onMouseDown={(e) => e.preventDefault()}>
-                                Vous ne trouvez pas un SCoT ? Les SCoT sont intégrés automatiquement à partir des documents
-                                publiés sur le{' '}
-                                <a href={GPU_URL} target="_blank" rel="noopener noreferrer">Géoportail de l’urbanisme</a>.
-                                Si un SCoT n’y est pas encore publié, rapprochez-vous de sa structure porteuse : il sera ajouté
-                                à Mon Diag Artif lors de la prochaine mise à jour des données.
-                            </ScotHint>
-                        )}
-                    </ResultsContainer>
-                )}
+                {renderResults()}
             </SearchContainer>
         </>
     );
