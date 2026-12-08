@@ -7,43 +7,13 @@ Couleurs, espacements et typographie viennent du DSFR.
 /*
 * En-tête de page : visuel du tableau de bord à droite
 */
+/* la liste de résultats de la recherche peut déborder du bandeau vers le bas */
 .section-hero {
-    position: relative;
-    /* le visuel déborde : on ne rogne que l'axe horizontal, pour laisser la liste des résultats déborder vers le bas */
-    overflow-x: clip;
-}
-
-.section-hero .fr-container {
     position: relative;
     z-index: 2;
 }
 
-.hero-clip {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 1;
-}
-
 .hero-visual {
-    position: absolute;
-    bottom: 0;
-    right: max(0px, calc((100vw - 78rem) / 2));
-    /* le visuel commence après la colonne de texte (fr-col-lg-6), sans la recouvrir */
-    width: min(42%, 37rem);
-    display: none;
-}
-
-@media (min-width: 62em) {
-    .hero-visual {
-        display: block;
-    }
-}
-
-.hero-visual img {
-    display: block;
-    width: 100%;
     box-shadow: var(--raised-shadow);
 }
 

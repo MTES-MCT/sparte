@@ -18,7 +18,7 @@
 {% block content %}
 <section class="section-hero fr-background-alt--blue-france">
   <div class="fr-container">
-    <div class="fr-grid-row fr-pt-12w fr-pb-8w">
+    <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--bottom fr-pt-12w fr-pb-8w">
       <div class="fr-col-12 fr-col-lg-6">
         <h1 class="fr-mb-3w">Analysez l'artificialisation de votre territoire</h1>
         <p class="fr-text--lead fr-mb-4w">
@@ -29,11 +29,10 @@
           <p class="fr-text--sm fr-mt-2w fr-mb-0">Plus de <strong>200 000</strong> diagnostics déjà réalisés</p>
         </div>
       </div>
-    </div>
-  </div>
-  <div class="hero-clip" aria-hidden="true">
-    <div class="hero-visual">
-      <img src="{% static 'img/cover-image.png' %}" alt="">
+      {# visuel décoratif dans sa colonne de la grille, masqué sous lg #}
+      <div class="fr-col-12 fr-col-lg-6 fr-hidden fr-unhidden-lg">
+        <img class="fr-responsive-img hero-visual" src="{% static 'img/cover-image.png' %}" alt="">
+      </div>
     </div>
   </div>
 </section>
