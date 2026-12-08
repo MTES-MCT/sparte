@@ -14,6 +14,7 @@ const navbar = {
             subMenu: [
                 { label: 'Consommation', url: '/epci/200000172/consommation' },
                 { label: 'Friches', soon: true },
+                { label: 'Suivi interne', url: '/epci/200000172/dgaln', dgaln_only: true, new: true },
             ],
         },
     ],
@@ -46,7 +47,16 @@ describe('Navbar', () => {
 
         expect(screen.queryByRole('link', { name: /Friches/ })).toBeNull();
         expect(screen.getByText('Friches')).toBeInTheDocument();
-        expect(screen.getByText('Bientôt')).toBeInTheDocument();
+    });
+
+    it("n'affiche pas de badge dans les entrées et signale une page DGALN par une mention textuelle", () => {
+        const { container } = renderNavbar('/epci/200000172');
+
+        expect(container.querySelector('.fr-sidemenu .fr-badge')).toBeNull();
+        expect(screen.queryByText('Bientôt')).toBeNull();
+        expect(screen.queryByText('Nouveau')).toBeNull();
+        expect(screen.getByRole('link', { name: 'Suivi interne (DGALN)' })).toHaveAttribute('href', '/epci/200000172/dgaln');
+        expect(screen.getByTitle('Page réservée aux membres du groupe DGALN')).toHaveTextContent('(DGALN)');
     });
 
     it("n'affiche que du texte dans les entrées, sans icône, comme le menu latéral du DSFR", () => {

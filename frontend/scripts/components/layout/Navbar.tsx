@@ -70,13 +70,19 @@ const Overlay = styled.div<{ $isOpen: boolean }>`
     z-index: 998;
 `;
 
+/*
+Le menu latéral du DSFR ne prévoit ni badge ni étiquette dans ses entrées : pas de badge « Nouveau »
+ni « Bientôt » ; une page réservée à la DGALN porte la mention textuelle « (DGALN) » dans son libellé.
+*/
 const ItemLabel: React.FC<{ item: MenuItem }> = ({ item }) => (
     <span>
-        {item.new && (<span className="fr-badge fr-badge--sm fr-badge--new fr-mb-1v">Nouveau</span>)}
-        {item.soon && (<span className="fr-badge fr-badge--sm fr-badge--info fr-mb-1v">Bientôt</span>)}
-        {item.dgaln_only && (<span className="fr-badge fr-badge--sm fr-badge--purple-glycine fr-mb-1v" title="Page réservée aux membres du groupe DGALN">DGALN</span>)}
-        {(item.new || item.soon || item.dgaln_only) && <br />}
         {item.label}
+        {item.dgaln_only && (
+            <>
+                {' '}
+                <span title="Page réservée aux membres du groupe DGALN">(DGALN)</span>
+            </>
+        )}
     </span>
 );
 
