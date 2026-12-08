@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useGetCurrentUserQuery } from "@services/api";
-import { showAuthRequiredToast } from "@components/ui/Toast";
+import { showAuthRequiredModal } from "@components/ui/AuthRequiredModal";
 
 interface UseAuthGuardOptions {
     message?: string;
@@ -22,7 +22,7 @@ export const useAuthGuard = (options?: UseAuthGuardOptions): UseAuthGuardReturn 
     const guardedAction = useCallback(
         (action: () => void) => {
             if (!isAuthenticated) {
-                showAuthRequiredToast(options?.message, options?.redirectUrl);
+                showAuthRequiredModal(options?.message, options?.redirectUrl);
                 return;
             }
             action();

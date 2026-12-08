@@ -127,23 +127,3 @@ export const showSuccessToast = (title: string, description?: string) =>
 
 export const showErrorToast = (title: string, description?: string) => 
     showToast("error", title, description);
-
-export const showAuthRequiredToast = (
-    message = "Connectez-vous pour effectuer cette action",
-    redirectUrl?: string
-) => {
-    const loginUrl = redirectUrl 
-        ? `/users/signin/?next=${encodeURIComponent(redirectUrl)}`
-        : `/users/signin/?next=${encodeURIComponent(window.location.pathname)}`;
-
-    showToast(
-        "warning",
-        "Connexion requise",
-        message,
-        {
-            label: "Se connecter",
-            onClick: () => { window.location.href = loginUrl; },
-        },
-        {}
-    );
-};

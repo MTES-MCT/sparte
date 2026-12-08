@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { isRejectedWithValue, Middleware } from "@reduxjs/toolkit";
 import getCsrfToken from "@utils/csrf";
-import { showAuthRequiredToast } from "@components/ui/Toast";
+import { showAuthRequiredModal } from "@components/ui/AuthRequiredModal";
 import { UserLandPreferenceResultType } from "./types/project";
 import { UseLandDetailType } from "./types/land";
 import { ArtifZonageIndexType } from "./types/artif_zonage";
@@ -371,7 +371,7 @@ export const authErrorMiddleware: Middleware = () => (next) => (action) => {
 	if (isRejectedWithValue(action)) {
 		const payload = action.payload as { status?: number };
 		if (payload?.status === 401) {
-			showAuthRequiredToast("Votre session a expiré. Veuillez vous reconnecter.");
+			showAuthRequiredModal("Votre session a expiré. Veuillez vous reconnecter.");
 		}
 	}
 	return next(action);

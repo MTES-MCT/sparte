@@ -11,6 +11,8 @@ module.exports = {
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   moduleNameMapper: {
+    // paquet ES non transformé par Jest : doublure de la modale react-dsfr
+    '^@codegouvfr/react-dsfr/Modal$': '<rootDir>/frontend/scripts/test-utils/reactDsfrModalMock.tsx',
     '^@components/(.*)$': '<rootDir>/frontend/scripts/components/$1',
     '^@services/(.*)$': '<rootDir>/frontend/scripts/services/$1',
     '^@utils/(.*)$': '<rootDir>/frontend/scripts/utils/$1',

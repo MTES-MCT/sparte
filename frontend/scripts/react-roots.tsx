@@ -11,6 +11,7 @@ import MainTerritorySearchBar from '@components/features/MainTerritorySearchBar'
 import CookieConsentManager from '@components/ui/CookieConsent'
 import { FooterConsentManagementItem } from './hooks/useConsentManagement';
 import { ToastContainer } from '@components/ui/Toast';
+import AuthRequiredModal from '@components/ui/AuthRequiredModal';
 import 'react-toastify/dist/ReactToastify.css';
 
 // Gestionnaire de consentement des cookies
@@ -27,7 +28,12 @@ createRoot(cookieConsentRoot).render(
 const toastRoot = document.createElement('div');
 toastRoot.id = 'toast-root';
 document.body.appendChild(toastRoot);
-createRoot(toastRoot).render(<ToastContainer />);
+createRoot(toastRoot).render(
+  <>
+    <ToastContainer />
+    <AuthRequiredModal />
+  </>,
+);
 
 const footerConsent = document.getElementById('react-footer-consent');
 if (footerConsent) {
