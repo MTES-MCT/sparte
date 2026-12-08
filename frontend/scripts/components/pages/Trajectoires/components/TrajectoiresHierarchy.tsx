@@ -318,7 +318,7 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
     <Container>
       <Header>
         <i
-          className="fr-icon-git-branch-line fr-icon--sm fr-text-action-high--blue-france"
+          className="fr-icon-git-branch-line fr-icon--sm fr-text-title--blue-france"
           style={{ fontSize: "1.25rem" }}
         />
         <Title>Territorialisation des objectifs</Title>

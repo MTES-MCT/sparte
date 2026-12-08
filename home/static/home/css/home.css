@@ -70,7 +70,7 @@ Couleurs, espacements et typographie viennent du DSFR.
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--text-action-high-blue-france);
+    color: var(--text-title-blue-france);
 }
 
 .home-partner-logo {
@@ -137,7 +137,7 @@ Couleurs, espacements et typographie viennent du DSFR.
 }
 
 .zan-timeline__item--final::before {
-    border-color: var(--border-plain-success);
+    border-color: var(--border-plain-blue-france);
 }
 
 .zan-timeline__year {
@@ -154,7 +154,7 @@ Couleurs, espacements et typographie viennent du DSFR.
 }
 
 .zan-timeline__item--final .zan-timeline__year {
-    color: var(--text-default-success);
+    color: var(--text-title-blue-france);
 }
 
 @media (max-width: 47.99em) {
