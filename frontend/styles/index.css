@@ -80,3 +80,70 @@ Infobulles react-tooltip (matrices couverture × usage des cartes) : habillage d
 .react-tooltip-arrow {
     background: var(--background-overlap-grey) !important;
 }
+
+/*
+Contrôles natifs MapLibre (zoom, orientation, plein écran) : habillage des boutons icônes
+tertiaires du DSFR (fr-btn--tertiary fr-btn--icon-only fr-btn--sm) : carrés de 2rem, filet gris,
+fond par défaut, icônes DSFR en bleu France (aussi en thème sombre), focus DSFR.
+*/
+.maplibregl-ctrl-group {
+    border-radius: 0;
+    background: var(--background-default-grey);
+}
+
+.maplibregl-ctrl-group:not(:empty) {
+    box-shadow: inset 0 0 0 1px var(--border-default-grey);
+}
+
+.maplibregl-ctrl-group button {
+    width: 2rem;
+    height: 2rem;
+    color: var(--text-action-high-blue-france);
+}
+
+.maplibregl-ctrl-group button + button {
+    border-top: 1px solid var(--border-default-grey);
+}
+
+.maplibregl-ctrl-group button:not(:disabled):hover {
+    background-color: var(--hover-tint);
+}
+
+.maplibregl-ctrl-group button:not(:disabled):active {
+    background-color: var(--active-tint);
+}
+
+.maplibregl-ctrl-group button:focus:focus-visible,
+.maplibregl-ctrl-group button:focus:first-child,
+.maplibregl-ctrl-group button:focus:last-child {
+    border-radius: 0;
+    box-shadow: none;
+    outline: 2px solid #0a76f6;
+    outline-offset: 2px;
+}
+
+.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon,
+.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon,
+.maplibregl-ctrl button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon,
+.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon {
+    background-image: none;
+    background-color: currentColor;
+    -webkit-mask: var(--map-ctrl-icon) center / 1rem 1rem no-repeat;
+    mask: var(--map-ctrl-icon) center / 1rem 1rem no-repeat;
+}
+
+.maplibregl-ctrl button.maplibregl-ctrl-zoom-in {
+    --map-ctrl-icon: url('../../node_modules/@gouvfr/dsfr/dist/icons/system/add-line.svg');
+}
+
+.maplibregl-ctrl button.maplibregl-ctrl-zoom-out {
+    --map-ctrl-icon: url('../../node_modules/@gouvfr/dsfr/dist/icons/system/subtract-line.svg');
+}
+
+.maplibregl-ctrl button.maplibregl-ctrl-fullscreen {
+    --map-ctrl-icon: url('../../node_modules/@gouvfr/dsfr/dist/icons/media/fullscreen-line.svg');
+}
+
+.maplibregl-ctrl button.maplibregl-ctrl-compass {
+    --map-ctrl-icon: url('../../node_modules/@gouvfr/dsfr/dist/icons/map/compass-3-line.svg');
+}

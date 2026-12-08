@@ -12,10 +12,10 @@ const Bar = styled.div`
 	flex-wrap: nowrap;
 	align-items: center;
 	gap: 0.5rem;
-	padding: 0.25rem 0.6rem;
+	padding: 0.25rem 0.75rem;
 	padding-top: 0;
-	background: rgba(255, 255, 255, 0.9);
-	backdrop-filter: blur(4px);
+	/* fond et élévation des blocs DSFR posés sur la carte (aussi en thème sombre), sans flou */
+	background: var(--background-default-grey);
 	border-radius: 0;
 	box-shadow: var(--raised-shadow);
 

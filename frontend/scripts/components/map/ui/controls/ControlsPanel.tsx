@@ -14,7 +14,7 @@ const ToggleButton = styled(Button)`
 
 const ControlPanel = styled.div<{ $isOpen: boolean }>`
     position: absolute;
-    bottom: 28px;
+    bottom: 1.75rem;
     left: 1vw;
 	top: 1vw;
 	width: 25vw;
@@ -32,8 +32,8 @@ const SlidingContainer = styled.div<{ $showDetails: boolean }>`
     width: 200%;
 	height: 100%;
 	display: flex;
+    /* passage liste / détail sans glissade, comme les panneaux du DSFR */
     transform: translateX(${props => props.$showDetails ? '-50%' : '0'});
-    transition: transform 0.3s ease;
 `;
 
 const SlidingContainerSection = styled.div`
@@ -44,7 +44,7 @@ const SlidingContainerSection = styled.div`
 `;
 
 const SectionHeader = styled.div`
-	padding: 1em 1.2em;
+	padding: 1rem 1.25rem;
 	border-bottom: 1px solid var(--border-default-grey);
 	background: var(--background-alt-blue-france);
 `;
@@ -79,8 +79,9 @@ const GroupItem = styled.button`
 	font: inherit;
 	color: inherit;
     
+    /* survol des éléments de liste du DSFR (menus, menu latéral) */
     &:hover {
-        background: var(--background-alt-blue-france);
+        background: var(--background-default-grey-hover);
     }
     
     &:last-child {
