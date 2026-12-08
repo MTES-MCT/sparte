@@ -198,7 +198,7 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
 
                     {hasTable && (
                         <Separator>
-                            <h6>Données du graphique</h6>
+                            <h3 className="fr-h6">Données du graphique</h3>
                             <ChartDataTable
                                 data={dataTable}
                                 title={chartTitle || ''}
@@ -208,7 +208,7 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
 
                     {sources.length > 0 && (
                         <Separator>
-                            <h6>Sources</h6>
+                            <h3 className="fr-h6">Sources</h3>
                             <ChartDataSource sources={sources} displayMode="text" />
                         </Separator>
                     )}

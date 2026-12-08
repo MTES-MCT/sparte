@@ -80,7 +80,8 @@ export function DataTable<T>({
                                                         </button>
                                                     </div>
                                                 ) : (
-                                                    column.label
+                                                    // Colonne d'actions sans intitulé visible : intitulé pour les lecteurs d'écran
+                                                    column.label || (column.key === 'actions' ? <span className="fr-sr-only">Actions</span> : column.label)
                                                 )}
                                             </HeaderCell>
                                         );

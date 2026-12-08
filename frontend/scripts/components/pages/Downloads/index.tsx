@@ -11,7 +11,7 @@ import { CreateReportModal } from './modals';
 import { ReportEditor, LoadingState } from './editor';
 import { useReportDrafts } from '@hooks/useReportDrafts';
 
-const MainContent = styled.main`
+const MainContent = styled.div`
     width: 100%;
 `;
 

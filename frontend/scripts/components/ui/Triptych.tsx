@@ -102,7 +102,7 @@ const Triptych: React.FC<TriptychProps> = ({
               <div className="fr-tile fr-tile--sm fr-tile--horizontal fr-enlarge-button">
                 <div className="fr-tile__body">
                   <div className="fr-tile__content">
-                    <h3 className="fr-tile__title">
+                    <h2 className="fr-tile__title">
                       <TileButton
                         type="button"
                         onClick={() => {
@@ -116,7 +116,7 @@ const Triptych: React.FC<TriptychProps> = ({
                       >
                         {config.title}
                       </TileButton>
-                    </h3>
+                    </h2>
                     {section.preview && (
                       <Preview className="fr-tile__desc">{section.preview}</Preview>
                     )}

@@ -38,7 +38,7 @@ export const ExternalServiceTile: React.FC<ExternalServiceTileProps> = ({
     title,
     description,
     href,
-    titleAs = "h4"
+    titleAs = "h3"
 }) => {
     return (
         <StyledTile

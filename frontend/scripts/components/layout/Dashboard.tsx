@@ -37,6 +37,14 @@ const ContentWrapper = styled.div`
     min-height: 100vh;
 `;
 
+// Colonne du contenu : le pied de page suit la zone principale sans y être imbriqué (repères distincts)
+const MainColumn = styled.div`
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+`;
+
 const Main = styled.main`
     flex: 1;
     display: flex;
@@ -80,169 +88,171 @@ const Dashboard: React.FC<DashboardProps> = ({ landType, landId, landSlug }) => 
                         <TrackingWrapper />
                         <ContentWrapper>
                             <Navbar navbar={navbar} urls={urls} landData={landData} />
-                            <Main id="contenu" tabIndex={-1}>
-                                <TopBar name={landData.name} landType={landData.land_type} landTypeLabel={landData.land_type_label} landId={landData.land_id} />
-                                <Content>
-                                    <Routes>
-                                        <Route
-                                            path={urls.synthese}
-                                            element={
-                                                <RouteWrapper
-                                                    title="Synthèse"
-                                                    landData={landData}
-                                                >
-                                                    <Synthese
+                            <MainColumn>
+                                <Main id="contenu" tabIndex={-1}>
+                                    <TopBar name={landData.name} landType={landData.land_type} landTypeLabel={landData.land_type_label} landId={landData.land_id} />
+                                    <Content>
+                                        <Routes>
+                                            <Route
+                                                path={urls.synthese}
+                                                element={
+                                                    <RouteWrapper
+                                                        title="Synthèse"
                                                         landData={landData}
-                                                    />
-                                                </RouteWrapper>
-                                            }
-                                        />
-                                        <Route
-                                            path={urls.consommation}
-                                            element={
-                                                <RouteWrapper
-                                                    title="Consommation d'espaces naturels, agricoles et forestiers (ENAF)"
-                                                    showPage={has_conso}
-                                                    showStatus={consommation_correction_status !== ConsoCorrectionStatusEnum.DONNEES_INCHANGEES}
-                                                    status={
-                                                        <ConsoCorrectionStatus status={consommation_correction_status} />
-                                                    }
-                                                    landData={landData}
-                                                >
-                                                    <Consommation landData={landData} preference={preference} />
-                                                </RouteWrapper>
-                                            }
-                                        />
-                                        <Route
-                                            path={urls.trajectoires}
-                                            element={
-                                                <RouteWrapper
-                                                    title="Trajectoire de sobriété foncière"
-                                                    showPage={has_conso}
-                                                    showStatus={![
-                                                        ConsoCorrectionStatusEnum.DONNEES_INCHANGEES,
-                                                        ConsoCorrectionStatusEnum.DONNEES_PARTIELLEMENT_CORRIGEES,
-                                                        ConsoCorrectionStatusEnum.DONNEES_PARTIELLEMENT_DIVISEES
-                                                    ].includes(consommation_correction_status)}
-                                                    status={
-                                                        <ConsoCorrectionStatus status={consommation_correction_status} />
-                                                    }
-                                                    landData={landData}
-                                                >
-                                                    <Trajectoires landData={landData} preference={preference} />
-                                                </RouteWrapper>
-                                            }
-                                        />
-                                        <Route
-                                            path={urls.artificialisation}
-                                            element={
-                                                <RouteWrapper
-                                                    title="Artificialisation des sols"
-                                                    showPage={has_ocsge}
-                                                    showStatus={ocsge_status !== OcsgeStatusEnum.COMPLETE_UNIFORM}
-                                                    status={
-                                                        <OcsgeStatus status={ocsge_status} />
-                                                    }
-                                                    landData={landData}
-                                                >
-                                                        <Artificialisation landData={landData} />
-                                                    </RouteWrapper>
-                                            }
-                                        />
-                                        <Route
-                                            path={urls.impermeabilisation}
-                                            element={
-                                                <RouteWrapper
-                                                    title="Imperméabilisation des sols"
-                                                    showPage={has_ocsge}
-                                                    showStatus={ocsge_status !== OcsgeStatusEnum.COMPLETE_UNIFORM}
-                                                    status={
-                                                        <OcsgeStatus status={ocsge_status} />
-                                                    }
-                                                    landData={landData}
-                                                >
-                                                        <Impermeabilisation
+                                                    >
+                                                        <Synthese
                                                             landData={landData}
                                                         />
                                                     </RouteWrapper>
-                                            }
-                                        />
-                                        <Route
-                                            path={urls.logementVacant}
-                                            element={
-                                                <RouteWrapper
-                                                    title="Vacance des logements"
-                                                    showPage={has_logements_vacants_prive || has_logements_vacants_social}
-                                                    showStatus={!has_logements_vacants_prive || !has_logements_vacants_social || logements_vacants_status?.includes('secretise') || logements_vacants_status?.includes('indisponibles')}
-                                                    status={
-                                                        <LogementVacantStatus status={logements_vacants_status} />
-                                                    }
-                                                    landData={landData}
-                                                >
-                                                    <LogementVacant landData={landData} />
-                                                </RouteWrapper>
-                                            }
-                                        />
-                                        <Route
-                                            path={urls.friches}
-                                            element={
-                                                <RouteWrapper
-                                                    title="Friches"
-                                                    showPage={has_friche}
-                                                    showStatus={!has_friche}
-                                                    status={
-                                                        <FricheStatus />
-                                                    }
-                                                    landData={landData}
-                                                >
-                                                        <Friches landData={landData} />
+                                                }
+                                            />
+                                            <Route
+                                                path={urls.consommation}
+                                                element={
+                                                    <RouteWrapper
+                                                        title="Consommation d'espaces naturels, agricoles et forestiers (ENAF)"
+                                                        showPage={has_conso}
+                                                        showStatus={consommation_correction_status !== ConsoCorrectionStatusEnum.DONNEES_INCHANGEES}
+                                                        status={
+                                                            <ConsoCorrectionStatus status={consommation_correction_status} />
+                                                        }
+                                                        landData={landData}
+                                                    >
+                                                        <Consommation landData={landData} preference={preference} />
                                                     </RouteWrapper>
-                                            }
-                                        />
-                                        <Route
-                                            path={urls.rapportLocal}
-                                            element={
-                                                <RouteWrapper
-                                                    title="Rapport triennal local"
-                                                    showPage={has_conso}
-                                                    showStatus={consommation_correction_status !== ConsoCorrectionStatusEnum.DONNEES_INCHANGEES}
-                                                    status={
-                                                        <ConsoCorrectionStatus status={consommation_correction_status} />
-                                                    }
-                                                    landData={landData}
-                                                >
-                                                    <RapportLocal landData={landData} />
-                                                </RouteWrapper>
-                                            }
-                                        />
-                                        <Route
-                                            path={urls.downloads}
-                                            element={
-                                                <RouteWrapper
-                                                    title="Téléchargements"
-                                                    landData={landData}
-                                                    showFeedback={false}
-                                                >
-                                                    <Downloads landData={landData} />
-                                                </RouteWrapper>
-                                            }
-                                        />
-                                        <Route
-                                            path={`${urls.downloads}/:draftId`}
-                                            element={
-                                                <RouteWrapper
-                                                    title="Téléchargements"
-                                                    landData={landData}
-                                                    showFeedback={false}
-                                                >
-                                                    <Downloads landData={landData} />
-                                                </RouteWrapper>
-                                            }
-                                        />
-                                    </Routes>
-                                </Content>
+                                                }
+                                            />
+                                            <Route
+                                                path={urls.trajectoires}
+                                                element={
+                                                    <RouteWrapper
+                                                        title="Trajectoire de sobriété foncière"
+                                                        showPage={has_conso}
+                                                        showStatus={![
+                                                            ConsoCorrectionStatusEnum.DONNEES_INCHANGEES,
+                                                            ConsoCorrectionStatusEnum.DONNEES_PARTIELLEMENT_CORRIGEES,
+                                                            ConsoCorrectionStatusEnum.DONNEES_PARTIELLEMENT_DIVISEES
+                                                        ].includes(consommation_correction_status)}
+                                                        status={
+                                                            <ConsoCorrectionStatus status={consommation_correction_status} />
+                                                        }
+                                                        landData={landData}
+                                                    >
+                                                        <Trajectoires landData={landData} preference={preference} />
+                                                    </RouteWrapper>
+                                                }
+                                            />
+                                            <Route
+                                                path={urls.artificialisation}
+                                                element={
+                                                    <RouteWrapper
+                                                        title="Artificialisation des sols"
+                                                        showPage={has_ocsge}
+                                                        showStatus={ocsge_status !== OcsgeStatusEnum.COMPLETE_UNIFORM}
+                                                        status={
+                                                            <OcsgeStatus status={ocsge_status} />
+                                                        }
+                                                        landData={landData}
+                                                    >
+                                                            <Artificialisation landData={landData} />
+                                                        </RouteWrapper>
+                                                }
+                                            />
+                                            <Route
+                                                path={urls.impermeabilisation}
+                                                element={
+                                                    <RouteWrapper
+                                                        title="Imperméabilisation des sols"
+                                                        showPage={has_ocsge}
+                                                        showStatus={ocsge_status !== OcsgeStatusEnum.COMPLETE_UNIFORM}
+                                                        status={
+                                                            <OcsgeStatus status={ocsge_status} />
+                                                        }
+                                                        landData={landData}
+                                                    >
+                                                            <Impermeabilisation
+                                                                landData={landData}
+                                                            />
+                                                        </RouteWrapper>
+                                                }
+                                            />
+                                            <Route
+                                                path={urls.logementVacant}
+                                                element={
+                                                    <RouteWrapper
+                                                        title="Vacance des logements"
+                                                        showPage={has_logements_vacants_prive || has_logements_vacants_social}
+                                                        showStatus={!has_logements_vacants_prive || !has_logements_vacants_social || logements_vacants_status?.includes('secretise') || logements_vacants_status?.includes('indisponibles')}
+                                                        status={
+                                                            <LogementVacantStatus status={logements_vacants_status} />
+                                                        }
+                                                        landData={landData}
+                                                    >
+                                                        <LogementVacant landData={landData} />
+                                                    </RouteWrapper>
+                                                }
+                                            />
+                                            <Route
+                                                path={urls.friches}
+                                                element={
+                                                    <RouteWrapper
+                                                        title="Friches"
+                                                        showPage={has_friche}
+                                                        showStatus={!has_friche}
+                                                        status={
+                                                            <FricheStatus />
+                                                        }
+                                                        landData={landData}
+                                                    >
+                                                            <Friches landData={landData} />
+                                                        </RouteWrapper>
+                                                }
+                                            />
+                                            <Route
+                                                path={urls.rapportLocal}
+                                                element={
+                                                    <RouteWrapper
+                                                        title="Rapport triennal local"
+                                                        showPage={has_conso}
+                                                        showStatus={consommation_correction_status !== ConsoCorrectionStatusEnum.DONNEES_INCHANGEES}
+                                                        status={
+                                                            <ConsoCorrectionStatus status={consommation_correction_status} />
+                                                        }
+                                                        landData={landData}
+                                                    >
+                                                        <RapportLocal landData={landData} />
+                                                    </RouteWrapper>
+                                                }
+                                            />
+                                            <Route
+                                                path={urls.downloads}
+                                                element={
+                                                    <RouteWrapper
+                                                        title="Téléchargements"
+                                                        landData={landData}
+                                                        showFeedback={false}
+                                                    >
+                                                        <Downloads landData={landData} />
+                                                    </RouteWrapper>
+                                                }
+                                            />
+                                            <Route
+                                                path={`${urls.downloads}/:draftId`}
+                                                element={
+                                                    <RouteWrapper
+                                                        title="Téléchargements"
+                                                        landData={landData}
+                                                        showFeedback={false}
+                                                    >
+                                                        <Downloads landData={landData} />
+                                                    </RouteWrapper>
+                                                }
+                                            />
+                                        </Routes>
+                                    </Content>
+                                </Main>
                                 <Footer footer={footer} />
-                            </Main>
+                            </MainColumn>
                         </ContentWrapper>
                     </Router>
                 </>
