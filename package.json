@@ -59,7 +59,7 @@
   },
   "dependencies": {
     "@codegouvfr/react-dsfr": "^1.36.2",
-    "@gouvfr/dsfr": "^1.8.5",
+    "@gouvfr/dsfr": "^1.15.4",
     "@reduxjs/toolkit": "^2.2.1",
     "@remixicon/react": "^4.6.0",
     "@svgr/webpack": "^8.1.0",
