@@ -147,7 +147,8 @@ const Header = ({ header }: { header: HeaderData }) => {
                                     <button className="fr-btn--close fr-btn" aria-controls={SEARCH_MODAL_ID} title="Fermer" type="button">
                                         Fermer
                                     </button>
-                                    <SearchBar />
+                                    {/* barre de recherche du DSFR, taille par défaut, comme l'en-tête des pages publiques */}
+                                    <SearchBar searchBarSize="md" />
                                 </div>
                             </div>
                         </div>

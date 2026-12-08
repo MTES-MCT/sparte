@@ -48,9 +48,11 @@ const searchBar = document.getElementById('react-search-bar')
 if (searchBar)
 {
   const isHomePage = searchBar.dataset.origin === 'home';
+  // grande barre de recherche dans les bandeaux d'accueil ; taille par défaut (md) dans la recherche de l'en-tête DSFR
+  const isHeroSearch = Boolean(searchBar.dataset.origin);
   createRoot(searchBar).render(
     <Provider store={store}>
-      <SearchBar animatedPlaceholder={isHomePage} searchBarSize="lg" />
+      <SearchBar animatedPlaceholder={isHomePage} searchBarSize={isHeroSearch ? "lg" : "md"} />
     </Provider>,
   )
 }
