@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { useGetChartConfigQuery } from '@services/api';
 import { LandDetailResultType, LogementVacantStatusEnum } from '@services/types/land';
 import LogementVacant from './index';
-import { LOVAC_OPEN_DATA_URL, ZLV_ARTICLE_URL, ZLV_FIABILISATION_URL } from './links';
+import { LOVAC_OPEN_DATA_URL, ZLV_ARTICLE_URL, ZLV_FIABILISATION_URL, ZLV_PLATEFORME_URL } from './links';
 
 /**
  * Les graphiques sont remplacés par une doublure : seuls leur identifiant, leurs sources
@@ -329,6 +329,47 @@ describe('LogementVacant', () => {
             });
             expect(links.length).toBeGreaterThanOrEqual(2);
             links.forEach((link) => expect(link).toHaveAttribute('href', ZLV_ARTICLE_URL));
+        });
+    });
+
+    /**
+     * Zéro Logement Vacant : « les données LOVAC peuvent être fiabilisées par les collectivités
+     * grâce à la plateforme Zéro logement vacant ».
+     */
+    describe('making LOVAC data reliable with Zéro Logement Vacant', () => {
+        it('points to the platform and to the guide at the bottom of the page', () => {
+            renderPage();
+
+            expect(screen.getByRole('link', { name: /Réduisez votre consommation d'ENAF/ })).toHaveAttribute(
+                'href',
+                `${ZLV_PLATEFORME_URL}?src=mda`,
+            );
+            expect(
+                screen.getByRole('link', {
+                    name: 'Fiabilisez les données LOVAC de votre territoire grâce à Zéro Logement Vacant',
+                }),
+            ).toHaveAttribute('href', `${ZLV_FIABILISATION_URL}?src=mda`);
+            expect(pageText()).toContain(
+                "Les données LOVAC peuvent être fiabilisées par les collectivités : campagne auprès des propriétaires pour confirmer ou infirmer l'occupation des logements",
+            );
+        });
+
+        it('recalls it where the data are described', async () => {
+            renderPage();
+
+            await userEvent.click(screen.getByRole('button', { name: 'Ouvrir Données' }));
+
+            expect(pageText()).toContain(
+                'Les données LOVAC peuvent être fiabilisées par les collectivités grâce à la plateforme Zéro Logement Vacant',
+            );
+            expect(screen.getByRole('link', { name: 'plateforme Zéro Logement Vacant' })).toHaveAttribute(
+                'href',
+                ZLV_PLATEFORME_URL,
+            );
+            expect(screen.getByRole('link', { name: 'Comment fiabiliser les données LOVAC ?' })).toHaveAttribute(
+                'href',
+                ZLV_FIABILISATION_URL,
+            );
         });
     });
 });

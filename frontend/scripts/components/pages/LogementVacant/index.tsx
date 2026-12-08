@@ -17,6 +17,7 @@ import {
   LOVAC_OPEN_DATA_URL,
   ZLV_ARTICLE_URL,
   ZLV_FIABILISATION_URL,
+  ZLV_PLATEFORME_URL,
 } from "./links";
 
 interface LogementVacantProps {
@@ -134,6 +135,17 @@ const LogementVacantContent: React.FC = () => {
                 </a>{" "}
                 : le millésime {endYear} correspond donc au 1<sup>er</sup>{" "}
                 janvier {endYear - 1}.
+              </p>
+              <p>
+                Les données LOVAC peuvent être fiabilisées par les
+                collectivités grâce à la{" "}
+                <a href={ZLV_PLATEFORME_URL} target="_blank" rel="noopener noreferrer">
+                  plateforme Zéro Logement Vacant
+                </a>
+                .{" "}
+                <a href={ZLV_FIABILISATION_URL} target="_blank" rel="noopener noreferrer">
+                  Comment fiabiliser les données LOVAC ?
+                </a>
               </p>
               <p>
                 La tendance de long terme s'appuie sur une autre source, le{" "}

@@ -5,6 +5,10 @@
 export const ZLV_ARTICLE_URL =
   "https://zerologementvacant.beta.gouv.fr/blog-et-actualites/combien-logements-vacants-france/";
 
+/** Présentation de la plateforme Zéro Logement Vacant, à laquelle l'article renvoie. */
+export const ZLV_PLATEFORME_URL =
+  "https://zerologementvacant.beta.gouv.fr/zero-logement-vacant/la-plateforme/";
+
 /**
  * Guide de Zéro Logement Vacant vers lequel l'article renvoie pour fiabiliser les données
  * LOVAC. Il précise aussi qu'un millésime décrit la situation au 1er janvier de l'année N-1.
