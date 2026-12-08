@@ -1,4 +1,5 @@
 import React from 'react';
+import { FooterConsentManagementItem } from '@hooks/useConsentManagement';
 
 interface MenuItem {
     label: string;
@@ -57,17 +58,25 @@ const Footer = ({ footer }: { footer: { menuItems: MenuItem[] } }) => (
             <div className="fr-footer__bottom">
                 <ul className="fr-footer__bottom-list">
                     {footer?.menuItems.map((item) => (
-                        <li className="fr-footer__bottom-item" key={item.label}>
-                            <a
-                                className="fr-footer__bottom-link"
-                                href={item.url ?? '#'}
-                                target={item.target}
-                                rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
-                                title={item.target === '_blank' ? `${item.label} - nouvelle fenêtre` : undefined}
-                            >
-                                {item.label}
-                            </a>
-                        </li>
+                        <React.Fragment key={item.label}>
+                            <li className="fr-footer__bottom-item">
+                                <a
+                                    className="fr-footer__bottom-link"
+                                    href={item.url ?? '#'}
+                                    target={item.target}
+                                    rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
+                                    title={item.target === '_blank' ? `${item.label} - nouvelle fenêtre` : undefined}
+                                >
+                                    {item.label}
+                                </a>
+                            </li>
+                            {/* Lien obligatoire du pied de page DSFR : gestion des cookies, après « Données personnelles » */}
+                            {item.label === 'Données personnelles' && (
+                                <li className="fr-footer__bottom-item">
+                                    <FooterConsentManagementItem />
+                                </li>
+                            )}
+                        </React.Fragment>
                     ))}
                 </ul>
                 <div className="fr-footer__bottom-copy">
