@@ -120,7 +120,14 @@ class ObjectiveChart(DiagnosticChart):
                 "type": "category",
                 "categories": [str(i) for i in range(2021, 2031)],
             },
-            "legend": {"layout": "horizontal", "align": "center", "verticalAlign": "bottom", "symbolRadius": 0},
+            "legend": {
+                "layout": "horizontal",
+                "align": "center",
+                "verticalAlign": "bottom",
+                "symbolRadius": 0,
+                # Les libellés longs passent à la ligne au lieu d'être tronqués en mobile.
+                "itemStyle": {"textOverflow": None},
+            },
             "plotOptions": {"column": {"borderRadius": 0}, "line": {"marker": {"enabled": False}}},
             "tooltip": {
                 "headerFormat": DEFAULT_HEADER_FORMAT,
