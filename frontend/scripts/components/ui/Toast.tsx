@@ -32,7 +32,8 @@ const ToastContent: React.FC<{
     title: string;
     description?: string;
     action?: ToastAction;
-}> = ({ type, title, description, action }) => (
+    closeToast?: () => void;
+}> = ({ type, title, description, action, closeToast }) => (
     <Alert className={`fr-alert ${SEVERITY[type]}`} role={type === "error" ? "alert" : "status"}>
         <p className="fr-alert__title">{title}</p>
         {description && <p>{description}</p>}
@@ -43,6 +44,10 @@ const ToastContent: React.FC<{
                 </Button>
             </p>
         )}
+        {/* Bouton de fermeture de l'alerte DSFR */}
+        <button className="fr-btn--close fr-btn" type="button" title="Masquer le message" onClick={closeToast}>
+            Masquer le message
+        </button>
     </Alert>
 );
 
@@ -101,8 +106,16 @@ function showToast(
     options?: ToastOptions
 ) {
     toast(
-        <ToastContent type={type} title={title} description={description} action={action} />,
-        { ...DEFAULT_OPTIONS, ...options }
+        ({ closeToast }) => (
+            <ToastContent type={type} title={title} description={description} action={action} closeToast={closeToast} />
+        ),
+        {
+            ...DEFAULT_OPTIONS,
+            // Pas de fermeture automatique pour un message qui propose une action (RGAA 13.1) :
+            // l'usager le ferme avec « Masquer le message »
+            ...(action ? { autoClose: false as const, closeOnClick: false } : {}),
+            ...options,
+        }
     );
 }
 
@@ -131,6 +144,6 @@ export const showAuthRequiredToast = (
             label: "Se connecter",
             onClick: () => { window.location.href = loginUrl; },
         },
-        { autoClose: 8000 }
+        {}
     );
 };
