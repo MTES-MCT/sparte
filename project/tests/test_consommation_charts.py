@@ -169,8 +169,8 @@ class AnnualTotalConsoChartTest(BaseChartTestCase):
         self.assertEqual(param["chart"]["type"], "column")
 
     @patch("public_data.domain.containers.PublicDataContainer.consommation_progression_service")
-    def test_param_title_contains_territory_name(self, mock_service):
-        """Test that chart title includes the territory name."""
+    def test_param_subtitle_contains_territory_name(self, mock_service):
+        """Test that the territory name is shown in the subtitle, not in the title."""
         mock_progression = Mock()
         mock_progression.consommation = []
         mock_service.return_value.get_by_land.return_value = mock_progression
@@ -180,7 +180,8 @@ class AnnualTotalConsoChartTest(BaseChartTestCase):
 
         self.assertIn("title", param)
         self.assertIn("text", param["title"])
-        self.assertIn("Test Territory", param["title"]["text"])
+        self.assertNotIn("Test Territory", param["title"]["text"])
+        self.assertIn("Test Territory", param["subtitle"]["text"])
 
     @patch("public_data.domain.containers.PublicDataContainer.consommation_progression_service")
     def test_param_with_empty_data(self, mock_service):

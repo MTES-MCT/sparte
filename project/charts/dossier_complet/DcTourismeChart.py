@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import INSEE_CREDITS
+from project.charts.periods import chart_subtitle
 from public_data.models import LandDcTourisme
 
 
@@ -41,7 +42,7 @@ class DcTourismeChart(DiagnosticChart):
 
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": f"Hébergements touristiques - {self.land.name}"},
+            "title": {"text": "Hébergements touristiques"},
             "credits": INSEE_CREDITS,
             "xAxis": {"categories": etoiles},
             "yAxis": {"title": {"text": "Nombre d'établissements"}},
@@ -61,12 +62,13 @@ class DcTourismeChart(DiagnosticChart):
                     "color": "#8ecac7",
                 },
             ],
-            "subtitle": {
-                "text": (
+            "subtitle": chart_subtitle(
+                self.land.name,
+                note=(
                     f"Total : {int(d.hotels_total or 0)} hôtels ({int(d.hotels_chambres_total or 0)} chambres), "
                     f"{int(d.campings_total or 0)} campings ({int(d.campings_emplacements_total or 0)} emplacements)"
                 ),
-            },
+            ),
         }
 
     @property
