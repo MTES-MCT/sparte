@@ -230,7 +230,7 @@ export const OcsgeObjectSidePanel: React.FC<OcsgeObjectSidePanelProps> = ({
 															$artif={positif}
 															$active={isActive}
 															{...(isActive ? { id: "matrix-active-cell", "data-tooltip-id": "matrix-active-tooltip" } : { "data-tooltip-id": "matrix-tooltip" })}
-															data-tooltip-html={`<span style="display:inline-block;width:8px;height:8px;background:${(COUVERTURE_COLORS as Record<string, string>)[cs] || '#ccc'};margin-right:4px;vertical-align:middle;border-radius:2px"></span>${getCouvertureLabel(cs)}<br/><span style="display:inline-block;width:8px;height:8px;background:${(USAGE_COLORS as Record<string, string>)[us] || '#ccc'};margin-right:4px;vertical-align:middle;border-radius:2px"></span>${getUsageLabel(us)}<br/><b>${positif ? matrixLabelPositif : matrixLabelNegatif}</b>`}
+															data-tooltip-html={`<span style="display:inline-block;width:8px;height:8px;background:${(COUVERTURE_COLORS as Record<string, string>)[cs] || '#ccc'};margin-right:4px;vertical-align:middle"></span>${getCouvertureLabel(cs)}<br/><span style="display:inline-block;width:8px;height:8px;background:${(USAGE_COLORS as Record<string, string>)[us] || '#ccc'};margin-right:4px;vertical-align:middle"></span>${getUsageLabel(us)}<br/><b>${positif ? matrixLabelPositif : matrixLabelNegatif}</b>`}
 														/>
 													);
 												})}

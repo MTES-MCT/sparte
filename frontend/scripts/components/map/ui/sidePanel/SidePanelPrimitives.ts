@@ -101,7 +101,6 @@ export const ColorDot = styled.span<{ $color: string }>`
 	display: inline-block;
 	width: 0.625rem;
 	height: 0.625rem;
-	border-radius: 0.125rem;
 	background-color: ${({ $color }) => $color};
 	flex-shrink: 0;
 `;

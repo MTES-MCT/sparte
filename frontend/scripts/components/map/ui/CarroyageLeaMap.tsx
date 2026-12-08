@@ -66,27 +66,13 @@ const MapOverlay = styled.div`
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(255, 255, 255, 0.6);
+    /* voile du fond par défaut du DSFR, qui suit aussi le thème sombre */
+    background: color-mix(in srgb, var(--background-default-grey) 60%, transparent);
     z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 0;
-`;
-
-const OverlayLoader = styled.div`
-    width: 40px;
-    height: 40px;
-    border: 4px solid var(--border-default-grey);
-    border-top-color: var(--border-default-blue-france);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-
-    @keyframes spin {
-        to {
-            transform: rotate(360deg);
-        }
-    }
 `;
 
 function buildCumulativeExpression(
@@ -554,7 +540,7 @@ export const CarroyageLeaMap: React.FC<CarroyageLeaMapProps> = ({
         >
             {(!isMapLoaded || isUpdating) && (
                 <MapOverlay>
-                    <OverlayLoader />
+                    <Loader wrap={false} />
                 </MapOverlay>
             )}
             <LegendContainer>

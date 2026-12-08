@@ -17,11 +17,14 @@ import { ZonageUrbanismeSidePanel, type SurfaceUnit } from "./sidePanel";
 const OcsgeTooltip = styled.div`
 	position: absolute;
 	pointer-events: none;
-	background: rgba(0, 0, 0, 0.8);
-	color: var(--text-inverted-grey);
-	padding: 4px 8px;
+	/* habillage de l'infobulle du DSFR (fr-tooltip) : fond de superposition, texte gris, élévation */
+	background: var(--background-overlap-grey);
+	color: var(--text-default-grey);
+	box-shadow: var(--overlap-shadow);
+	padding: 0.25rem 0.5rem;
 	border-radius: 0;
 	font-size: 0.75rem;
+	line-height: 1.25rem;
 	white-space: nowrap;
 	z-index: 10;
 	transform: translate(12px, -50%);
@@ -208,7 +211,7 @@ export const ZonageUrbanismeMap: React.FC<ZonageUrbanismeMapProps> = ({
 			const el = tooltipRef.current;
 			if (!el) return;
 			if (color) {
-				el.innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${color};margin-right:6px;vertical-align:middle"></span>${text}`;
+				el.innerHTML = `<span style="display:inline-block;width:10px;height:10px;background:${color};margin-right:6px;vertical-align:middle"></span>${text}`;
 			} else {
 				el.textContent = text;
 			}
