@@ -3,6 +3,7 @@ from project.charts.constants import (
     LEGEND_NAVIGATION_EXPORT,
     OCSGE_CREDITS,
 )
+from project.charts.periods import export_title, ocsge_subtitle, ocsge_territory
 from public_data.models import (
     LandArtifStockUsageComposition,
     LandArtifStockUsageCompositionIndex,
@@ -12,6 +13,7 @@ from .ArtifByCouverturePieChart import ArtifByCouverturePieChart
 
 
 class ArtifByUsagePieChart(ArtifByCouverturePieChart):
+    title = "Surfaces artificialisées par usage"
     name = "Artificialisation usage and usage pie chart"
     by_departement_klass = LandArtifStockUsageComposition
     by_index_klass = LandArtifStockUsageCompositionIndex
@@ -66,7 +68,10 @@ class ArtifByUsagePieChart(ArtifByCouverturePieChart):
     @property
     def param(self):
         return super().param | {
-            "title": {"text": f"Surfaces artificialisées par usage {self.title_end}"},
+            "title": {"text": self.title},
+            "subtitle": ocsge_subtitle(
+                self.land, self.params.get("index"), departement=self.params.get("departement")
+            ),
             "series": self.series,
             "chart": {"type": "pie"},
             "tooltip": {
@@ -94,13 +99,15 @@ class ArtifByUsagePieChart(ArtifByCouverturePieChart):
 
 class ArtifUsagePieChartExport(ArtifByUsagePieChart):
     @property
-    def title_end(self):
-        return f"sur le territoire de {self.land.name} {super().title_end}"
-
-    @property
     def param(self):
         return super().param | {
             "credits": OCSGE_CREDITS,
+            "title": {
+                "text": export_title(
+                    self.title, ocsge_territory(self.land, self.params.get("departement")), self.period_label
+                )
+            },
+            "subtitle": {"text": ""},
             "legend": {
                 **super().param["legend"],
                 "navigation": LEGEND_NAVIGATION_EXPORT,

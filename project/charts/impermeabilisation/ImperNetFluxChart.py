@@ -1,5 +1,3 @@
-from django.utils.functional import cached_property
-
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import (
     ARTIFICIALISATION_COLOR,
@@ -7,6 +5,7 @@ from project.charts.constants import (
     DEFAULT_VALUE_DECIMALS,
     DESARTIFICIALISATION_COLOR,
 )
+from project.charts.periods import ocsge_subtitle, ocsge_years
 from public_data.models.impermeabilisation import LandImperFlux, LandImperFluxIndex
 
 
@@ -76,21 +75,27 @@ class ImperNetFluxChart(DiagnosticChart):
             }
         ]
 
-    @cached_property
-    def title_end(self):
-        if self.params.get("departement"):
-            return f" ({self.params.get('departement')})"
-
-        if self.land.is_interdepartemental:
-            return f" entre le millésime {self.params.get('millesime_old_index')} et le millésime {self.params.get('millesime_new_index')}"  # noqa: E501
-        else:
-            return f" entre {self.data.years_old[0]} et {self.data.years_new[-1]}"
+    @property
+    def period_label(self):
+        """Années des deux millésimes comparés (« 2019 – 2022 »), jamais leurs numéros internes."""
+        return ocsge_years(
+            self.land,
+            self.params.get("millesime_old_index"),
+            self.params.get("millesime_new_index"),
+            departement=self.params.get("departement"),
+        )
 
     @property
     def param(self):
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": f"Imperméabilisation nette{self.title_end}"},
+            "title": {"text": "Imperméabilisation nette"},
+            "subtitle": ocsge_subtitle(
+                self.land,
+                self.params.get("millesime_old_index"),
+                self.params.get("millesime_new_index"),
+                departement=self.params.get("departement"),
+            ),
             "yAxis": {
                 "title": {"text": "Surface (en ha)"},
             },
@@ -115,23 +120,11 @@ class ImperNetFluxChart(DiagnosticChart):
         }
 
     @property
-    def year_or_index_period(self):
-        """Retourne la période de flux (millésime ancien et nouveau)"""
-        if self.params.get("departement"):
-            # Pour LandImperFlux, on a year_old et year_new
-            return f"{self.data.year_old}-{self.data.year_new}"
-        elif self.land.is_interdepartemental:
-            return f"millésime {self.params.get('millesime_old_index')}-{self.params.get('millesime_new_index')}"
-        else:
-            # Pour LandImperFluxIndex, on a years_old et years_new
-            return f"{self.data.years_old[0]}-{self.data.years_new[-1]}"
-
-    @property
     def data_table(self):
         headers = [
-            f"Imperméabilisation (ha) - {self.year_or_index_period}",
-            f"Désimperméabilisation (ha) - {self.year_or_index_period}",
-            f"Imperméabilisation nette (ha) - {self.year_or_index_period}",
+            f"Imperméabilisation (ha) - {self.period_label}",
+            f"Désimperméabilisation (ha) - {self.period_label}",
+            f"Imperméabilisation nette (ha) - {self.period_label}",
         ]
 
         return {

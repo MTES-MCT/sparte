@@ -6,6 +6,12 @@ from project.charts.constants import (
     LEGEND_NAVIGATION_EXPORT,
     OCSGE_CREDITS,
 )
+from project.charts.periods import (
+    export_title,
+    ocsge_subtitle,
+    ocsge_territory,
+    ocsge_years,
+)
 from public_data.models import (
     LandImperStockCouvertureComposition,
     LandImperStockCouvertureCompositionIndex,
@@ -13,6 +19,7 @@ from public_data.models import (
 
 
 class ImperByCouverturePieChart(DiagnosticChart):
+    title = "Surfaces imperméabilisées par couverture"
     name = "Imperméabilisation usage and couverture pie chart"
     by_departement_klass = LandImperStockCouvertureComposition
     by_index_klass = LandImperStockCouvertureCompositionIndex
@@ -61,19 +68,10 @@ class ImperByCouverturePieChart(DiagnosticChart):
             ],
         }
 
-    @cached_property
-    def is_interdepartemental(self):
-        return len(self.data[0].departements) > 1
-
-    @cached_property
-    def title_end(self):
-        if self.params.get("departement"):
-            return f" en {self.data[0].year} ({self.data[0].departement})"
-
-        if self.is_interdepartemental:
-            return f" au millésime n° {self.data[0].millesime_index}"
-        else:
-            return f" en {self.data[0].years[0]}"
+    @property
+    def period_label(self):
+        """Année du millésime (« 2022 »), jamais son numéro interne."""
+        return ocsge_years(self.land, self.params.get("index"), departement=self.params.get("departement"))
 
     @property
     def series(self):
@@ -97,7 +95,10 @@ class ImperByCouverturePieChart(DiagnosticChart):
     @property
     def param(self):
         return super().param | {
-            "title": {"text": f"Surfaces imperméabilisées par couverture {self.title_end}"},
+            "title": {"text": self.title},
+            "subtitle": ocsge_subtitle(
+                self.land, self.params.get("index"), departement=self.params.get("departement")
+            ),
             "series": self.series,
             "chart": {"type": "pie"},
             "tooltip": {
@@ -124,14 +125,16 @@ class ImperByCouverturePieChart(DiagnosticChart):
 
 
 class ImperByCouverturePieChartExport(ImperByCouverturePieChart):
-    @cached_property
-    def title_end(self):
-        return f"sur le territoire de {self.land.name} {super().title_end}"
-
     @property
     def param(self):
         return super().param | {
             "credits": OCSGE_CREDITS,
+            "title": {
+                "text": export_title(
+                    self.title, ocsge_territory(self.land, self.params.get("departement")), self.period_label
+                )
+            },
+            "subtitle": {"text": ""},
             "legend": {
                 **super().param["legend"],
                 "navigation": LEGEND_NAVIGATION_EXPORT,
