@@ -267,8 +267,12 @@ export const OcsgeDiffSidePanel: React.FC<OcsgeDiffSidePanelProps> = ({
 						<Separator />
 						<Section>
 							<MiniMatrixWrapper ref={wrapperRef}>
-								<MiniMatrixLabel>Couverture</MiniMatrixLabel>
-								<MiniMatrixOuter>
+								<MiniMatrixLabel aria-hidden="true">Couverture</MiniMatrixLabel>
+								{/* matrice illustrative : une image nommée par le passage avant → après (les infobulles au survol ne sont pas atteignables au clavier) */}
+								<MiniMatrixOuter
+									role="img"
+									aria-label={`Matrice de passage : avant, couverture « ${getCouvertureLabel(csOld)} » et usage « ${getUsageLabel(usOld)} » ; après, couverture « ${getCouvertureLabel(csNew)} » et usage « ${getUsageLabel(usNew)} »`}
+								>
 									<MiniMatrixRowLabel>Usage</MiniMatrixRowLabel>
 									<MiniMatrixGrid>
 										<div />

@@ -199,8 +199,12 @@ export const OcsgeObjectSidePanel: React.FC<OcsgeObjectSidePanelProps> = ({
 						<Section>
 							<SectionTitle>Matrice de passage</SectionTitle>
 							<MiniMatrixWrapper>
-								<MiniMatrixLabel>Couverture</MiniMatrixLabel>
-								<MiniMatrixOuter>
+								<MiniMatrixLabel aria-hidden="true">Couverture</MiniMatrixLabel>
+								{/* matrice illustrative : une image nommée par sa conclusion (les infobulles au survol ne sont pas atteignables au clavier) */}
+								<MiniMatrixOuter
+									role="img"
+									aria-label={`Matrice de passage : couverture « ${getCouvertureLabel(codeCs)} » et usage « ${getUsageLabel(codeUs)} » : ${((matrix as Record<string, string[]>)[codeCs]?.includes(codeUs) ?? false) ? matrixLabelPositif : matrixLabelNegatif}`}
+								>
 									<MiniMatrixRowLabel>Usage</MiniMatrixRowLabel>
 									<MiniMatrixGrid>
 										<div />
