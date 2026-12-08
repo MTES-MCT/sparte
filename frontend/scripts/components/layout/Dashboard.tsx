@@ -80,7 +80,7 @@ const Dashboard: React.FC<DashboardProps> = ({ landType, landId, landSlug }) => 
                         <TrackingWrapper />
                         <ContentWrapper>
                             <Navbar navbar={navbar} urls={urls} landData={landData} />
-                            <Main>
+                            <Main id="contenu" tabIndex={-1}>
                                 <TopBar name={landData.name} landType={landData.land_type} landTypeLabel={landData.land_type_label} landId={landData.land_id} />
                                 <Content>
                                     <Routes>

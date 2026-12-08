@@ -54,6 +54,14 @@
     </head>
     <body class="{% block body_class %}{% endblock %}">
         <!-- Page content wrapper-->
+        <div class="fr-skiplinks">
+            <nav role="navigation" aria-label="Accès rapide" class="fr-container">
+                <ul class="fr-skiplinks__list">
+                    <li><a class="fr-link" href="#contenu">Contenu</a></li>
+                    <li><a class="fr-link" href="#footer">Pied de page</a></li>
+                </ul>
+            </nav>
+        </div>
         <div id="page-content-wrapper" class="d-flex flex-column h-100">
             <!-- Top navigation-->
             {% block top_navigation %}

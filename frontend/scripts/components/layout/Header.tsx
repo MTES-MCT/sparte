@@ -40,6 +40,16 @@ const Header = ({ header }: { header: HeaderData }) => {
     const items = header?.menuItems.filter(({ shouldDisplay }) => shouldDisplay) ?? [];
 
     return (
+        <>
+        <div className="fr-skiplinks">
+            <nav role="navigation" aria-label="Accès rapide" className="fr-container">
+                <ul className="fr-skiplinks__list">
+                    <li><a className="fr-link" href="#contenu">Contenu</a></li>
+                    <li><a className="fr-link" href="#menu-diagnostic">Menu du diagnostic</a></li>
+                    <li><a className="fr-link" href="#footer">Pied de page</a></li>
+                </ul>
+            </nav>
+        </div>
         <header role="banner" className="fr-header">
             <div className="fr-header__body">
                 <div className="fr-container">
@@ -152,6 +162,7 @@ const Header = ({ header }: { header: HeaderData }) => {
                 </div>
             </div>
         </header>
+        </>
     );
 };
 

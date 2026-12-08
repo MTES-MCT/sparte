@@ -175,7 +175,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
                     <ButtonToggleNavbar />
                 </NavbarHeader>
                 <NavContainer>
-                    <nav className="fr-sidemenu" aria-label="Menu du diagnostic">
+                    <nav className="fr-sidemenu" aria-label="Menu du diagnostic" id="menu-diagnostic" tabIndex={-1}>
                         <div className="fr-sidemenu__inner">
                             {/* data-fr-group="false" : les groupes restent ouverts ensemble, comme avant */}
                             <ul className="fr-sidemenu__list" data-fr-group="false">
