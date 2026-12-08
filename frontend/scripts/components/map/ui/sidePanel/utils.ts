@@ -11,8 +11,9 @@ export function parseComposition(raw: unknown): CompositionItem[] {
 	}
 }
 
+// Couleur du texte du flux net : jetons de texte du DSFR (contraste 4,5:1, aussi en thème sombre)
 export function getFluxNetColor(value: number): string | undefined {
-	if (value > 0) return "#E63946";
-	if (value < 0) return "#2A9D8F";
+	if (value > 0) return "var(--text-default-error)";
+	if (value < 0) return "var(--text-default-success)";
 	return undefined;
 }

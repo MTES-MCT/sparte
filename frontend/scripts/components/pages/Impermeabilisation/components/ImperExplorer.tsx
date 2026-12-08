@@ -31,7 +31,7 @@ export const ImperExplorer: React.FC = () => {
           }}
         />{" "}
         <strong>Zones bâties</strong> est considéré comme{" "}
-        <strong style={{ color: "#E63946" }}>imperméabilisé</strong>. À
+        <strong className="fr-text-default--error">imperméabilisé</strong>. À
         l'inverse, un objet de couverture{" "}
         <span
           style={{

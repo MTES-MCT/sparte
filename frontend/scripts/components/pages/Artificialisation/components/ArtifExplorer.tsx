@@ -31,7 +31,7 @@ export const ArtifExplorer: React.FC = () => {
         <br />
         <br />Exemple : les objets de couverture <ColorSquare $color={COUVERTURE_COLORS["CS1.1.1.1"]} /> <strong>Zones bâties</strong> et d'usage <ColorSquare $color={USAGE_COLORS["US5"]} /> <strong>Résidentiel</strong> ainsi
         que les objets de couverture <ColorSquare $color={COUVERTURE_COLORS["CS2.2.1"]} /> <strong>Formations herbacées</strong> et d'usage <ColorSquare $color={USAGE_COLORS["US3"]} /> <strong>Production tertiaire</strong> sont
-        considérés comme <strong style={{ color: "#E63946" }}>artificialisés</strong>.
+        considérés comme <strong className="fr-text-default--error">artificialisés</strong>.
         <br />
         <br />À noter : les surfaces non artificialisées ne sont pas représentées ici. Elles ne sont couvertes par aucun objet.
         <br />
