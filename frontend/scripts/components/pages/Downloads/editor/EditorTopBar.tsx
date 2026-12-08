@@ -23,8 +23,8 @@ const TopBar = styled.div`
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(8px);
+    /* fond par défaut du DSFR (aussi en thème sombre), sans transparence ni flou */
+    background: var(--background-default-grey);
     border: 1px solid var(--border-default-grey);
     position: sticky;
     top: 5.4rem;
@@ -57,19 +57,13 @@ const NameButton = styled(Button)`
     }
 `;
 
-const NameInput = styled.input`
+/* Champ de saisie du DSFR (fr-input), en taille réduite ; focus DSFR conservé */
+const NameInput = styled.input.attrs({ className: 'fr-input' })`
     font-size: 0.875rem;
     font-weight: 700;
     padding: 0.25rem 0.5rem;
-    border: 1px solid var(--border-active-blue-france);
-    border-radius: 0.25rem;
     min-width: 200px;
     max-width: 300px;
-
-    &:focus {
-        outline: none;
-        box-shadow: 0 0 0 2px var(--background-contrast-blue-france);
-    }
 `;
 
 const StatusText = styled.span<{ $status: 'saved' | 'saving' | 'error' }>`

@@ -59,7 +59,6 @@ const EmptyDrafts = styled.div`
     color: var(--text-mention-grey);
     font-size: 0.875rem;
     background: var(--background-alt-grey);
-    border-radius: 0.5rem;
 `;
 
 interface DownloadsProps {
