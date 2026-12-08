@@ -86,6 +86,9 @@ const Input = styled.input`
         outline: none;
     }
 
+    /* Texte d'aide plus long que le champ de recherche de l'en-tête DSFR (24rem) : points de suspension */
+    text-overflow: ellipsis;
+
     &::placeholder {
         color: var(--text-mention-grey);
     }
