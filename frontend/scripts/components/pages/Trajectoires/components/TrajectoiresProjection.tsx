@@ -19,8 +19,10 @@ export const TrajectoiresProjection: React.FC = () => {
   return (
     <div className="fr-mt-5w">
       <SectionTitle>Projection jusqu'au 1<sup>er</sup> janvier 2031</SectionTitle>
+      {/* encart pleine largeur sous le graphique (en colonne de 4 sur 12, texte en colonne étroite
+          et carte du graphique étirée à sa hauteur) */}
       <div className="fr-grid-row fr-grid-row--gutters">
-        <div className="fr-col-12 fr-col-xl-8 fr-grid-row">
+        <div className="fr-col-12 fr-grid-row">
           <BaseCard>
             {landId && landType && (
               <GenericChart
@@ -36,7 +38,7 @@ export const TrajectoiresProjection: React.FC = () => {
             )}
           </BaseCard>
         </div>
-        <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
+        <div className="fr-col-12 fr-grid-row">
           <GuideContent title="Comment lire ce graphique ?">
             <p>
               Ce graphique compare la <strong>consommation réelle</strong>{" "}

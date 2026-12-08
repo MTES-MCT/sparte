@@ -75,8 +75,10 @@ export const TrajectoiresObjectifs: React.FC = () => {
 
   const reductionContent = (
     <>
+      {/* encart pleine largeur sous les chiffres clés : en colonne de 4 sur 12 dans la frise, il ne
+          laissait que 2 ou 3 mots par ligne */}
       <div className="fr-grid-row fr-grid-row--gutters">
-        <div className="fr-col-12 fr-col-xl-8">
+        <div className="fr-col-12">
           <div className="fr-grid-row fr-grid-row--gutters">
             <div className="fr-col-12 fr-col-md-6 fr-grid-row">
               <Kpi
@@ -140,7 +142,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
             />
           </div>
         </div>
-        <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
+        <div className="fr-col-12 fr-grid-row">
           <GuideContent title="Comprendre l'objectif de réduction">
             <p>
               <strong>{objectifLabel}</strong> : c'est la superficie maximale d'ENAF que le

@@ -60,6 +60,14 @@ const AxisWrapper = styled.div`
   position: relative;
   height: 1.5rem;
   margin-bottom: 1rem;
+  container-type: inline-size;
+
+  /* axe étroit (mobile) : une graduation sur deux est libellée, pour que les nombres ne se chevauchent pas */
+  @container (max-width: 30rem) {
+    & > div:nth-child(even) span {
+      visibility: hidden;
+    }
+  }
 `;
 
 const AxisTickWrapper = styled.div<{ $position: number }>`
