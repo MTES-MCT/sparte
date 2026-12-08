@@ -23,10 +23,13 @@ interface PeriodSelectorProps {
 Choix d'une période : deux listes déroulantes du DSFR (fr-select), début et fin.
 Les années impossibles (fin avant début) sont désactivées, comme dans l'ancien sélecteur.
 */
+/* listes déroulantes du DSFR sans retouche de taille ; elles passent l'une sous l'autre si la place manque (320 px) */
 const Wrapper = styled.div`
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  max-width: 100%;
 
   .fr-select-group {
     margin-bottom: 0;
@@ -34,11 +37,8 @@ const Wrapper = styled.div`
 
   .fr-select {
     width: auto;
-    min-width: 9.5rem;
+    max-width: 100%;
     margin-top: 0;
-    padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
-    font-size: 0.875rem;
   }
 `;
 
