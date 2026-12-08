@@ -80,8 +80,8 @@ const ChartCard = styled.div`
   display: flex;
   flex-direction: column;
   background: ${theme.colors.background};
-  border-radius: ${theme.radius.default};
-  box-shadow: ${theme.shadow.md};
+  /* habillage de la carte DSFR par défaut (filet gris, sans ombre), comme les chiffres clés voisins */
+  border: 1px solid ${theme.colors.border};
   overflow: hidden;
   width: 100%;
 `;
