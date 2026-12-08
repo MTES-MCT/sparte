@@ -75,7 +75,7 @@ export const ZonageUrbanismeSidePanel: React.FC<ZonageUrbanismeSidePanelProps> =
 	if (!feature) {
 		return (
 			<SidePanelPlaceholder>
-				<PlaceholderIcon><i className="bi bi-hand-index" /></PlaceholderIcon>
+				<PlaceholderIcon><i className="fr-icon-cursor-line fr-icon--sm" /></PlaceholderIcon>
 				Cliquez sur un zonage pour afficher ses informations
 			</SidePanelPlaceholder>
 		);

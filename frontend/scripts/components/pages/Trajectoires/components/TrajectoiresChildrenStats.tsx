@@ -12,11 +12,11 @@ const SectionTitle = styled.h3`
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0 0 0.5rem 0;
-  color: #161616;
+  color: var(--text-title-grey);
 `;
 
 const MutedText = styled.p`
-  color: #666;
+  color: var(--text-mention-grey);
   margin: 0;
 `;
 
@@ -55,15 +55,15 @@ export const TrajectoiresChildrenStats: React.FC = () => {
     { icon: string; label: string; value: string }
   ] = [
     {
-      icon: "bi bi-bullseye",
+      icon: "fr-icon-focus-3-line",
       label: "Conso. max autorisée",
       value: `${formatNumber({ number: allowedConso2021_2030 })} ha`,
     },
     {
       icon:
         depassement2031 > 0
-          ? "bi bi-exclamation-triangle"
-          : "bi bi-check-circle",
+          ? "fr-icon-warning-line"
+          : "fr-icon-checkbox-circle-line",
       label: depassement2031 > 0 ? "Dépassement" : "Marge",
       value: `${depassement2031 > 0 ? "+" : ""}${formatNumber({ number: depassement2031 })} ha`,
     },
@@ -88,7 +88,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
       <div className="fr-grid-row fr-grid-row--gutters fr-mb-3w">
         <div className="fr-col-6 fr-col-lg-4">
           <Kpi
-            icon="bi bi-check-circle"
+            icon="fr-icon-checkbox-circle-line"
             label={`${children_stats.en_bonne_voie} territoire${children_stats.en_bonne_voie > 1 ? "s" : ""} en bonne voie`}
             value={children_stats.en_bonne_voie}
             variant="success"
@@ -96,7 +96,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
         </div>
         <div className="fr-col-6 fr-col-lg-4">
           <Kpi
-            icon="bi bi-exclamation-triangle"
+            icon="fr-icon-warning-line"
             label={`${children_stats.vont_depasser} territoire${children_stats.vont_depasser > 1 ? "s risquent" : " risque"} de dépasser`}
             value={children_stats.vont_depasser}
             variant="default"
@@ -104,7 +104,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
         </div>
         <div className="fr-col-6 fr-col-lg-4">
           <Kpi
-            icon="bi bi-x-circle"
+            icon="fr-icon-close-circle-line"
             label={`${children_stats.deja_depasse} territoire${children_stats.deja_depasse > 1 ? "s ont" : " a"} déjà dépassé`}
             value={children_stats.deja_depasse}
             variant="error"
@@ -229,7 +229,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
       <div className="fr-grid-row fr-grid-row--gutters fr-mb-3w">
         <div className="fr-col-6 fr-col-md-3">
           <Kpi
-            icon="bi bi-graph-up-arrow"
+            icon="fr-icon-line-chart-line"
             label="Consommation projetée au 1er janv. 2031"
             value={
               <>
@@ -241,7 +241,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
         </div>
         <div className="fr-col-6 fr-col-md-3">
           <Kpi
-            icon="bi bi-bullseye"
+            icon="fr-icon-focus-3-line"
             label="Consommation d'ENAF maximale"
             value={
               <>
@@ -254,7 +254,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
         </div>
         <div className="fr-col-6 fr-col-md-3">
           <Kpi
-            icon="bi bi-percent"
+            icon="fr-icon-pie-chart-2-line"
             label="de l'objectif atteint au 1er janv. 2031"
             value={`${formatNumber({ number: tauxAtteinte2031, decimals: 1 })}%`}
             variant={tauxAtteinte2031 > 100 ? "error" : "success"}
@@ -267,8 +267,8 @@ export const TrajectoiresChildrenStats: React.FC = () => {
           <Kpi
             icon={
               depassement2031 > 0
-                ? "bi bi-exclamation-triangle"
-                : "bi bi-check-circle"
+                ? "fr-icon-warning-line"
+                : "fr-icon-checkbox-circle-line"
             }
             label={
               depassement2031 > 0

@@ -42,7 +42,7 @@ const MDALogo = styled(LogoMDA)`
 const CoverTitle = styled.h1`
     font-size: 2.5rem !important;
     font-weight: 700;
-    color: #000091;
+    color: var(--text-action-high-blue-france);
     margin: 5rem 0 1rem 0;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -51,7 +51,7 @@ const CoverTitle = styled.h1`
 
 const CoverSubtitle = styled.p`
     font-size: 1rem;
-    color: #666;
+    color: var(--text-mention-grey);
     font-weight: 400;
     margin-bottom: 3rem;
 `;
@@ -68,7 +68,7 @@ const CoverTerritory = styled.div`
 const TerritoryName = styled.h2`
     font-size: 2.5rem;
     font-weight: 700;
-    color: #000091;
+    color: var(--text-action-high-blue-france);
     margin: 1rem 0;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -90,13 +90,13 @@ const CoverFooter = styled.div`
 
 const FooterLine = styled.div`
     height: 2px;
-    background: #EBEBEC;
+    background: var(--background-contrast-grey);
     margin-bottom: 1.5rem;
 `;
 
 const GenerationDate = styled.p`
     font-size: 0.875rem;
-    color: #666;
+    color: var(--text-mention-grey);
     margin: 0 0 0.5rem 0;
 `;
 

@@ -34,7 +34,7 @@ const SyntheseLogementVacant: React.FC<SyntheseLogementVacantProps> = ({
     <div className="fr-grid-row fr-grid-row--gutters">
       <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
         <Kpi
-          icon="bi bi-house"
+          icon="fr-icon-home-4-line"
           label="Logements vacants"
           variant="default"
           badge={isActionnable ? "Actionnable" : undefined}
@@ -43,12 +43,12 @@ const SyntheseLogementVacant: React.FC<SyntheseLogementVacantProps> = ({
             type: "metric",
             items: [
               {
-                icon: "bi bi-house",
+                icon: "fr-icon-home-4-line",
                 label: "Logements vacants dans le parc privé (vacance structurelle)",
                 value: hasPriveData ? formatNumber({ number: logements_vacants_parc_prive, decimals: 0 }) : "—",
               },
               {
-                icon: "bi bi-houses",
+                icon: "fr-icon-community-line",
                 label: "Logements vacants dans le parc des bailleurs sociaux (vacance structurelle)",
                 value: hasSocialData ? formatNumber({ number: logements_vacants_parc_social, decimals: 0 }) : "—",
               },

@@ -18,9 +18,9 @@ const OcsgeTooltip = styled.div`
 	position: absolute;
 	pointer-events: none;
 	background: rgba(0, 0, 0, 0.8);
-	color: #fff;
+	color: var(--text-inverted-grey);
 	padding: 4px 8px;
-	border-radius: 4px;
+	border-radius: 0;
 	font-size: 0.75rem;
 	white-space: nowrap;
 	z-index: 10;

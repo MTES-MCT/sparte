@@ -5,9 +5,9 @@ import styled from "styled-components";
 import Button from "@components/ui/Button";
 
 const LogementVacantAbstractContainer = styled.div`
-    background-color: white;
+    background-color: var(--background-default-grey);
     padding: 2rem;
-    border-radius: 4px;
+    border-radius: 0;
 `;
 
 interface LogementVacantAbstractProps {
@@ -155,12 +155,12 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
             <div className="fr-grid-row fr-grid-row--gutters">
                 <div className="fr-col-12">
                     <h3 className="fr-text--lg fr-mb-2w">
-                        <i className="bi bi-lightning-charge text-primary fr-mr-1w" />
+                        <i className="fr-icon-flashlight-line fr-icon--sm fr-text-title--blue-france fr-mr-1w" />
                         Les logements vacants : un levier actionnable pour la sobriété foncière
                     </h3>
                     {contentMap[logements_vacants_status]}
                     {link && (
-                        <Button to={link} icon="bi bi-arrow-right" iconPosition="right" className="fr-mt-3w">
+                        <Button to={link} icon="fr-icon-arrow-right-line" iconPosition="right" className="fr-mt-3w">
                             Accéder au détail des logements vacants
                         </Button>
                     )}

@@ -169,7 +169,7 @@ const GenericChart = ({
     return (
       <ChartCard style={cardStyle}>
         <ChartBody className="fr-text--sm fr-text-mention--grey fr-py-4w">
-          <i className="bi bi-exclamation-triangle fr-mr-1w" />
+          <i className="fr-icon-warning-line fr-icon--sm fr-mr-1w" />
           Erreur lors du chargement des données
         </ChartBody>
       </ChartCard>
@@ -297,10 +297,10 @@ const GenericChart = ({
       <ChartBody>
         {showToolbar && (
           <Toolbar>
-            <Button variant="secondary" size="sm" icon="bi bi-download" onClick={handleDownloadPNG} title="Télécharger en PNG">
+            <Button variant="secondary" size="sm" icon="fr-icon-download-line" onClick={handleDownloadPNG} title="Télécharger en PNG">
               PNG
             </Button>
-            <Button variant="secondary" size="sm" icon="bi bi-fullscreen" onClick={handleFullscreen} title="Plein écran">
+            <Button variant="secondary" size="sm" icon="fr-icon-fullscreen-line" onClick={handleFullscreen} title="Plein écran">
               Plein écran
             </Button>
           </Toolbar>
@@ -325,7 +325,7 @@ const GenericChart = ({
               )}
               {showMailleIndicator && <MailleIndicator />}
             </div>
-            <Button variant="tertiary" size="sm" icon="bi bi-chevron-right" iconPosition="right" onClick={() => setIsExplorerOpen(true)} type="button">
+            <Button variant="tertiary" size="sm" icon="fr-icon-arrow-right-s-line" iconPosition="right" onClick={() => setIsExplorerOpen(true)} type="button">
               Détails données et calculs
             </Button>
           </ChartFooter>

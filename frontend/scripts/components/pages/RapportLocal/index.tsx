@@ -67,7 +67,7 @@ const IndicatorTile: React.FC<IndicatorTileProps> = ({
         <h3 className="fr-tile__title">{title}</h3>
         <p className="fr-tile__desc">{description}</p>
         <p className="fr-tile__detail d-flex flex-column">
-          <span className="fw-bold fr-text--sm">
+          <span className="fr-text--bold fr-text--sm">
             Indicateur {isRequired ? "obligatoire" : "non obligatoire"}.
           </span>
           <span className={isAvailable ? "text-default-success" : "text-muted"}>

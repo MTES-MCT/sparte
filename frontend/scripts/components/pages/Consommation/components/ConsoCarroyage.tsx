@@ -21,7 +21,7 @@ const ButtonSeparator = styled.span`
   display: inline-block;
   width: 1px;
   height: 24px;
-  background-color: #ccc;
+  background-color: var(--background-contrast-grey-hover);
   vertical-align: middle;
 `;
 

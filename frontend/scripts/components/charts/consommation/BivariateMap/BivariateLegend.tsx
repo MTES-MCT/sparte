@@ -7,7 +7,7 @@ import Badge from "@components/ui/Badge";
 import IconBadge from "@components/ui/IconBadge";
 
 const CONSO_QUALIF = ["parmi les plus faibles", "intermédiaire", "parmi les plus élevées"];
-const LEVEL_ICONS = ["bi-arrow-down", "bi-dash", "bi-arrow-up"];
+const LEVEL_ICONS = ["fr-icon-arrow-down-line", "fr-icon-subtract-line", "fr-icon-arrow-up-line"];
 const tercileHints = (label: string) => [
   `parmi les ${label} aux valeurs les plus faibles`,
   `parmi les ${label} aux valeurs intermédiaires`,
@@ -131,7 +131,7 @@ const GridRow = styled.div`
 const Cell = styled.div<{ $color: string; $highlighted?: boolean }>`
   width: 100%;
   height: clamp(32px, 8vw, 55px);
-  border-radius: 6px;
+  border-radius: 0;
   background: ${({ $color }) => $color};
   border: none;
   transition: filter 0.15s ease, transform 0.2s ease;
@@ -214,7 +214,7 @@ const DetailHeader = styled.div`
 const DetailSwatch = styled.div<{ $color: string }>`
   width: 20px;
   height: 20px;
-  border-radius: 4px;
+  border-radius: 0;
   background: ${({ $color }) => $color};
   flex-shrink: 0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
@@ -306,7 +306,7 @@ export const BivariateLegend: React.FC<BivariateLegendProps> = ({
     if (!activeCell) {
       return (
         <EmptyState>
-          <EmptyIcon><i className="bi bi-hand-index" /></EmptyIcon>
+          <EmptyIcon><i className="fr-icon-cursor-line fr-icon--sm" /></EmptyIcon>
           Survolez une case pour voir le détail
         </EmptyState>
       );
@@ -334,7 +334,7 @@ export const BivariateLegend: React.FC<BivariateLegendProps> = ({
         <MetricList>
           <MetricRow>
             <MetricLabel>
-              <IconBadge icon={`bi ${LEVEL_ICONS[row]}`} size={22} variant="light" />
+              <IconBadge icon={`${LEVEL_ICONS[row]}`} size={22} variant="light" />
               <span>{consoLabel}</span>
             </MetricLabel>
             <Badge variant="primary" size="sm">{consoDisplay}</Badge>
@@ -342,7 +342,7 @@ export const BivariateLegend: React.FC<BivariateLegendProps> = ({
 
           <MetricRow>
             <MetricLabel>
-              <IconBadge icon={`bi ${LEVEL_ICONS[col]}`} size={22} variant="light" />
+              <IconBadge icon={`${LEVEL_ICONS[col]}`} size={22} variant="light" />
               <span>{indicName}</span>
             </MetricLabel>
             <Badge variant="primary" size="sm">{indicDisplay}</Badge>

@@ -19,13 +19,13 @@ const ControlPanel = styled.div<{ $isOpen: boolean }>`
 	top: 1vw;
 	width: 25vw;
     z-index: 2;
-    background: #ffffff;
+    background: var(--background-default-grey);
     overflow: hidden;
 	opacity: ${props => props.$isOpen ? 1 : 0};
 	visibility: ${props => props.$isOpen ? 'visible' : 'hidden'};
 	transition: opacity 0.1s ease, visibility 0.1s ease;
 	padding-bottom: 32px;
-	border-radius: 7px;
+	border-radius: 0;
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
 `;
 
@@ -46,8 +46,8 @@ const SlidingContainerSection = styled.div`
 
 const SectionHeader = styled.div`
 	padding: 1em 1.2em;
-	border-bottom: 1px solid #EBEBEC;
-	background: #f8f9ff;
+	border-bottom: 1px solid var(--border-default-grey);
+	background: var(--background-alt-blue-france);
 `;
 
 const SectionContent = styled.div`
@@ -59,24 +59,24 @@ const SectionTitle = styled.div`
 	margin: 0.5em 0 0.2em 0;
 	font-size: 0.95em;
 	font-weight: 500;
-	color: #161616;
+	color: var(--text-title-grey);
 `;
 
 const SectionSubtitle = styled.p`
 	font-size: 0.75em;
-	color: #666;
+	color: var(--text-mention-grey);
 	margin-bottom: 0;
 `;
 
 const GroupItem = styled.div`
     padding: 0.75rem 1.25rem;
-    border-bottom: 1px solid #EBEBEC;
+    border-bottom: 1px solid var(--border-default-grey);
     cursor: pointer;
 	display: flex;
 	align-items: center;
     
     &:hover {
-        background: #f8f9ff;
+        background: var(--background-alt-blue-france);
     }
     
     &:last-child {
@@ -92,14 +92,14 @@ const GroupVisibilityIcons = styled.div`
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: #666;
+    color: var(--text-mention-grey);
 `;
 
 const GroupLabel = styled.div`
 	margin: 0 0 2px 0;
-	font-size: 14px;
+	font-size: 0.875rem;
 	font-weight: 500;
-	color: #161616;
+	color: var(--text-title-grey);
 `;
 
 const ChevronIcon = styled.svg`
@@ -147,7 +147,7 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 				onClick={() => setIsOpen(!isOpen)}
 				size="small"
 			>
-				<i className="bi bi-layers-fill fr-mr-1w"></i> Calques
+				<i className="fr-icon-stack-fill fr-icon--sm fr-mr-1w"></i> Calques
 			</ToggleButton>
 			<ControlPanel $isOpen={isOpen}>
 				<SlidingContainer $showDetails={!!selectedGroupId}>
@@ -170,7 +170,7 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 											<GroupLabel>{group.label}</GroupLabel>
 										</GroupName>
 										<GroupVisibilityIcons>
-											<i className={isGroupActive ? 'bi bi-eye' : 'bi bi-eye-slash'}></i>
+											<i className={isGroupActive ? 'fr-icon-eye-line fr-icon--sm' : 'fr-icon-eye-off-line fr-icon--sm'}></i>
 											<ChevronIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 												<path d="M9 18l6-6-6-6" />
 											</ChevronIcon>

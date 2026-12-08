@@ -13,7 +13,7 @@ const ColorSwatch = styled.span<{ $color: string }>`
 	display: inline-block;
 	width: 12px;
 	height: 12px;
-	border-radius: 3px;
+	border-radius: 0;
 	background-color: ${({ $color }) => $color};
 	border: 1px solid ${theme.colors.border};
 	flex-shrink: 0;
@@ -144,7 +144,7 @@ export const CarroyageLeaSidePanel: React.FC<CarroyageLeaSidePanelProps> = ({
 	if (!sidePanelData && !hoveredChildName) {
 		return (
 			<SidePanelPlaceholder>
-				<PlaceholderIcon><i className="bi bi-hand-index" /></PlaceholderIcon>
+				<PlaceholderIcon><i className="fr-icon-cursor-line fr-icon--sm" /></PlaceholderIcon>
 				Survolez une cellule sur la carte pour afficher le détail de la consommation
 			</SidePanelPlaceholder>
 		);

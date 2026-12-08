@@ -8,7 +8,7 @@ import Navbar from './Navbar';
 
 const navbar = {
     menuItems: [
-        { label: 'Synthèse', url: '/epci/200000172', icon: 'bi-house' },
+        { label: 'Synthèse', url: '/epci/200000172', icon: 'fr-icon-home-4-line' },
         {
             label: 'Indicateurs',
             subMenu: [

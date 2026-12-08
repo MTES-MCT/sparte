@@ -9,7 +9,7 @@ const SectionTitle = styled.h3`
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0 0 0.5rem 0;
-  color: #161616;
+  color: var(--text-title-grey);
 `;
 
 export const TrajectoiresProjection: React.FC = () => {

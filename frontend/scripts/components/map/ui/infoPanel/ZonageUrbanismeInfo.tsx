@@ -17,9 +17,9 @@ interface CompositionItem {
 }
 
 const SectionTitle = styled.div`
-    font-weight: 600;
-    font-size: 0.65rem;
-    color: #333;
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: var(--text-default-grey);
     margin-top: 8px;
     margin-bottom: 4px;
 `;

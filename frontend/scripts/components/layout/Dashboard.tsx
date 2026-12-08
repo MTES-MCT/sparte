@@ -41,7 +41,7 @@ const Main = styled.main`
     flex: 1;
     display: flex;
     flex-direction: column;
-    background: #f8f9ff;
+    background: var(--background-alt-blue-france);
     min-width: 0;
 `;
 

@@ -7,7 +7,7 @@ import { useConsommationControls } from "../context/ConsommationControlsContext"
 
 const ControlLabel = styled.span`
 	font-weight: 500;
-	font-size: 0.8rem;
+	font-size: 0.75rem;
 	flex-shrink: 0;
 
 	@media (max-width: 1280px) {
@@ -67,7 +67,7 @@ export const ConsommationControls: React.FC = () => {
 						onClick={handleReset}
 						variant="secondary"
 						size="sm"
-						icon="bi bi-arrow-clockwise"
+						icon="fr-icon-refresh-line"
 						title={`Réinitialiser à la période ${formatConsoPeriodLong(defaultStartYear, defaultEndYear)}`}
 					/>
 				)}
@@ -76,7 +76,7 @@ export const ConsommationControls: React.FC = () => {
 					<>
 						<Separator>|</Separator>
 						<ControlLabel>
-							<i className="bi bi-grid-3x3-gap fr-mr-1v" aria-hidden="true" />
+							<i className="fr-icon-grid-line fr-icon--sm fr-mr-1v" aria-hidden="true" />
 							Maille d'analyse
 						</ControlLabel>
 						{childLandTypes.map((type) => (

@@ -28,7 +28,7 @@ export const MillesimeDisplay: React.FC<MillesimeDisplayProps> = ({
                     onClick={drawerContext.openDrawer}
                     title="Voir le détail des millésimes"
                 >
-                    {label}<sup><i className="bi bi-info-circle" aria-hidden="true" /></sup>
+                    {label}<sup><i className="fr-icon-info-line fr-icon--sm" aria-hidden="true" /></sup>
                 </Button>
             );
         }

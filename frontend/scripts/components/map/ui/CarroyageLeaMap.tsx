@@ -16,23 +16,23 @@ const LegendContainer = styled.div`
     position: absolute;
     top: 10px;
     left: 10px;
-    background: white;
+    background: var(--background-default-grey);
     padding: 8px 12px;
-    border-radius: 4px;
-    font-size: 11px;
+    border-radius: 0;
+    font-size: 0.75rem;
     z-index: 1;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 `;
 
 const LegendTitle = styled.div`
-    font-weight: bold;
+    font-weight: 700;
     margin-bottom: 6px;
 `;
 
 const LegendGradient = styled.div<{ $colors: string[] }>`
     height: 12px;
     width: 150px;
-    border-radius: 2px;
+    border-radius: 0;
     background: linear-gradient(to right, ${({ $colors }) => $colors.join(", ")});
 `;
 
@@ -40,8 +40,8 @@ const LegendLabels = styled.div`
     display: flex;
     justify-content: space-between;
     margin-top: 4px;
-    font-size: 10px;
-    color: #666;
+    font-size: 0.75rem;
+    color: var(--text-mention-grey);
 `;
 
 const LegendIndicator = styled.div<{ $position: number }>`
@@ -50,7 +50,7 @@ const LegendIndicator = styled.div<{ $position: number }>`
     top: -2px;
     width: 2px;
     height: 16px;
-    background-color: #000;
+    background-color: var(--background-inverted-grey);
     transform: translateX(-50%);
     pointer-events: none;
     transition: left 0.15s ease-out;
@@ -71,13 +71,13 @@ const MapOverlay = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 3px;
+    border-radius: 0;
 `;
 
 const OverlayLoader = styled.div`
     width: 40px;
     height: 40px;
-    border: 4px solid #e0e0e0;
+    border: 4px solid var(--border-default-grey);
     border-top-color: #6A6AF4;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;

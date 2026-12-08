@@ -83,7 +83,7 @@ const ChartDataSource: React.FC<ChartDataSourceProps> = ({ sources, displayMode 
             const source = SOURCES_DETAILS[src];
             if (!source) return null;
             return (
-              <Tag key={src} size="sm" icon="bi bi-database">
+              <Tag key={src} size="sm" icon="fr-icon-database-line">
                 {source.label}
               </Tag>
             );

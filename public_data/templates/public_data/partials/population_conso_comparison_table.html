@@ -27,12 +27,12 @@
                                     {% if row.evolution_percent > 0 %}
                                         <span class="fr-badge fr-badge--success fr-badge--sm fr-badge--no-icon">
                                             +{{ row.evolution_percent|floatformat:2 }}%
-                                            <i class="bi bi-arrow-up-right fr-ml-1w"></i>
+                                            <i class="fr-icon-arrow-right-up-line fr-icon--sm fr-ml-1w"></i>
                                         </span>
                                     {% elif row.evolution_percent < 0 %}
                                         <span class="fr-badge fr-badge--error fr-badge--sm fr-badge--no-icon">
                                             {{ row.evolution_percent|floatformat:2 }}%
-                                            <i class="bi bi-arrow-down-right fr-ml-1w"></i>
+                                            <i class="fr-icon-arrow-right-down-line fr-icon--sm fr-ml-1w"></i>
                                         </span>
                                     {% endif %}
                                 </td>

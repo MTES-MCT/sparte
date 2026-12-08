@@ -149,7 +149,7 @@ const TopBar: React.FC<TopBarProps> = ({ name, landType, landTypeLabel, landId }
                                     : "Ajouter aux territoires favoris"
                         }
                     >
-                        {isFavorited ? <i className='bi bi-star-fill'></i> : <i className='bi bi-star'></i>}
+                        {isFavorited ? <i className='fr-icon-star-fill fr-icon--sm'></i> : <i className='fr-icon-star-line fr-icon--sm'></i>}
                         <Tooltip id="tooltip-favorite" className="fr-text--xs" place="right" />
                     </FavoriteButton>
                 )}

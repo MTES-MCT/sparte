@@ -53,7 +53,7 @@ const MiniMatrixGrid = styled.div`
 const MiniMatrixHeaderCell = styled.div<{ $color: string; $highlight?: boolean }>`
 	width: 100%;
 	height: clamp(8px, 2vw, 14px);
-	border-radius: 2px;
+	border-radius: 0;
 	background-color: ${({ $color }) => $color};
 	${({ $highlight }) => $highlight && `outline: 2px solid ${theme.colors.text}; z-index: 1;`}
 	transition: outline 0.15s ease;
@@ -67,7 +67,7 @@ const MiniMatrixRowHeaderCell = styled(MiniMatrixHeaderCell)`
 const MiniMatrixCell = styled.div<{ $artif: boolean; $active: boolean }>`
 	width: 100%;
 	height: clamp(8px, 2vw, 14px);
-	border-radius: 2px;
+	border-radius: 0;
 	background-color: ${({ $artif }) => $artif ? "#FA4B42" : "#2A9D8F"};
 	opacity: ${({ $active }) => $active ? 1 : 0.2};
 	${({ $active }) => $active && `outline: 2px solid ${theme.colors.text}; z-index: 1;`}
@@ -93,7 +93,7 @@ const MiniMatrixLegendDot = styled.span<{ $color: string }>`
 	display: inline-block;
 	width: 8px;
 	height: 8px;
-	border-radius: 2px;
+	border-radius: 0;
 	background-color: ${({ $color }) => $color};
 `;
 
@@ -118,7 +118,7 @@ export const OcsgeObjectSidePanel: React.FC<OcsgeObjectSidePanelProps> = ({
 	if (!feature) {
 		return (
 			<SidePanelPlaceholder>
-				<PlaceholderIcon><i className="bi bi-hand-index" /></PlaceholderIcon>
+				<PlaceholderIcon><i className="fr-icon-cursor-line fr-icon--sm" /></PlaceholderIcon>
 				Survolez ou cliquez sur un objet pour afficher ses informations
 			</SidePanelPlaceholder>
 		);

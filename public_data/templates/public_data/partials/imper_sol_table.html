@@ -10,9 +10,9 @@
                         <tr>
                             <th scope="col">Type de couverture</th>
                             <th scope="col" class="fr-cell--right">Imperméabilisation (en ha)</th>
-                            <th scope="col" class="fr-cell--right text-muted">%</th>
+                            <th scope="col" class="fr-cell--right fr-text-mention--grey">%</th>
                             <th scope="col" class="fr-cell--right">Désimperméabilisation (en ha)</th>
-                            <th scope="col" class="fr-cell--right text-muted">%</th>
+                            <th scope="col" class="fr-cell--right fr-text-mention--grey">%</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -20,17 +20,17 @@
                         <tr>
                             <th scope="row">{{ item.label }}</th>
                             <td class="fr-cell--right">{{ item.imper|floatformat:1 }}</td>
-                            <td class="fr-cell--right text-muted">{{ item.imper_percent|floatformat:1 }}</td>
+                            <td class="fr-cell--right fr-text-mention--grey">{{ item.imper_percent|floatformat:1 }}</td>
                             <td class="fr-cell--right">{{ item.desimper|floatformat:1 }}</td>
-                            <td class="fr-cell--right text-muted">{{ item.desimper_percent|floatformat:1 }}</td>
+                            <td class="fr-cell--right fr-text-mention--grey">{{ item.desimper_percent|floatformat:1 }}</td>
                         </tr>
                         {% endfor %}
                         <tr>
                             <th scope="row">Total</th>
                             <td class="fr-cell--right">{{ total_imper|floatformat:1 }}</td>
-                            <td class="fr-cell--right text-muted">100</td>
+                            <td class="fr-cell--right fr-text-mention--grey">100</td>
                             <td class="fr-cell--right">{{ total_desimper|floatformat:1 }}</td>
-                            <td class="fr-cell--right text-muted">100</td>
+                            <td class="fr-cell--right fr-text-mention--grey">100</td>
                         </tr>
                     </tbody>
                 </table>

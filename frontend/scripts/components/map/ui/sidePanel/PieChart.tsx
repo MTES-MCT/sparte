@@ -46,7 +46,7 @@ const LegendColor = styled.span<{ $color: string }>`
 	display: inline-block;
 	width: 10px;
 	height: 10px;
-	border-radius: 2px;
+	border-radius: 0;
 	background-color: ${({ $color }) => $color};
 	flex-shrink: 0;
 	margin-top: 2px;

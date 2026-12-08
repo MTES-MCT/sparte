@@ -28,8 +28,8 @@ const Panel = styled.div<{ $isOpen: boolean }>`
     width: 90vw;
     max-width: 1200px;
     max-height: 90vh;
-    background-color: #fff;
-    border-radius: 8px;
+    background-color: var(--background-default-grey);
+    border-radius: 0;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     display: flex;
     flex-direction: column;
@@ -47,7 +47,7 @@ const Header = styled.div`
     justify-content: space-between;
     align-items: center;
     padding: 1.25rem 2rem;
-    border-bottom: 1px solid #e5e5e5;
+    border-bottom: 1px solid var(--border-default-grey);
     flex-shrink: 0;
 `;
 
@@ -83,7 +83,7 @@ const ChartContainer = styled.div`
 const Separator = styled.div`
     margin-top: 1.5rem;
     padding-top: 1.25rem;
-    border-top: 1px solid #e5e5e5;
+    border-top: 1px solid var(--border-default-grey);
 `;
 
 /* ── Types ────────────────────────────────────────── */
@@ -168,7 +168,7 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
                     <Button
                         type="button"
                         variant="tertiary"
-                        icon="bi bi-x"
+                        icon="fr-icon-close-line"
                         onClick={onClose}
                         title="Fermer"
                     >
@@ -181,7 +181,7 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
                         <Button
                             variant="secondary"
                             size="sm"
-                            icon="bi bi-download"
+                            icon="fr-icon-download-line"
                             onClick={handleDownloadPNG}
                         >
                             PNG

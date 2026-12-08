@@ -16,7 +16,7 @@ const Bar = styled.div`
 	padding-top: 0;
 	background: rgba(255, 255, 255, 0.9);
 	backdrop-filter: blur(4px);
-	border-radius: 4px;
+	border-radius: 0;
 	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 
 	.fr-select-group {

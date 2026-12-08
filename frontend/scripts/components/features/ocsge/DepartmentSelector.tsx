@@ -25,7 +25,7 @@ export const DepartmentSelector: React.FC<DepartmentSelectorProps> = ({
 				</span>
 				&nbsp;
 				<i
-					className="bi bi-info-circle"
+					className="fr-icon-info-line fr-icon--sm"
 					aria-describedby="tooltip-multi-dpt"
 					data-fr-js-tooltip-referent="true"
 				/>

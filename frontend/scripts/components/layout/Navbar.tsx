@@ -46,7 +46,7 @@ const Container = styled.aside<{ $isOpen: boolean; $isMobile: boolean; $height: 
     height: ${({ $height }) => $height};
     display: flex;
     flex-direction: column;
-    background: #fff;
+    background: var(--background-default-grey);
     border-right: ${({ $isOpen, $isMobile }) => ($isMobile || $isOpen ? '1px solid #EEF2F7' : 'none')};
     z-index: 999;
     overflow: hidden;
@@ -91,7 +91,7 @@ const SubMenuList = styled.ul`
 
 const SubMenu = styled.li`
     padding-left: 0.1rem;
-    border-left: 1px solid #E0E1FF;
+    border-left: 1px solid var(--border-default-blue-france);
     margin-left: 1.4rem;
     position: relative;
 `;
@@ -149,7 +149,7 @@ const MenuText = styled.span<{ $disabled?: boolean }>`
 
 const MenuItemContent: React.FC<{ item: MenuItem }> = ({ item }) => (
     <>
-        {item.icon && <Icon className={`bi ${item.icon}`} />}
+        {item.icon && <Icon className={`${item.icon}`} />}
         <div className="d-flex flex-column items-center">
             {item.new && (<p className="fr-badge fr-badge--sm fr-badge--new">Nouveau</p>)}
             {item.soon && (<p className="fr-badge fr-badge--sm fr-badge--info">Bientôt</p>)}
@@ -199,7 +199,7 @@ interface DownloadItemsProps {
 const DownloadItems: React.FC<DownloadItemsProps> = ({ downloadsUrl }) => (
     <DownloadButton 
         to={downloadsUrl}
-        icon="bi bi-download"
+        icon="fr-icon-download-line"
         iconPosition="right"
     >
         Générer un rapport
@@ -275,12 +275,12 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
                                         $isActive={isActive(menu.url)}
                                         onClick={() => isMobile && dispatch(toggleNavbar())}
                                     >
-                                        {menu.icon && <Icon className={`bi ${menu.icon}`} />}
+                                        {menu.icon && <Icon className={`${menu.icon}`} />}
                                         {menu.label}
                                     </MenuTitleLink>
                                 ) : (
                                     <MenuTitle>
-                                        {menu.icon && <Icon className={`bi ${menu.icon}`} />}
+                                        {menu.icon && <Icon className={`${menu.icon}`} />}
                                         {menu.label}
                                     </MenuTitle>
                                 )}

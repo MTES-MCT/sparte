@@ -18,7 +18,7 @@ import { sanitizeContent } from './sanitizeContent';
 const ZoneWrapper = styled.div`
     position: relative;
     border: 1px solid var(--border-default-grey);
-    border-radius: 4px;
+    border-radius: 0;
     overflow: hidden;
     margin-bottom: 2rem;
 `;
@@ -36,8 +36,8 @@ const Toolbar = styled.div`
     display: flex;
     gap: 0.7rem;
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid #e0e0e0;
-    background: white;
+    border-bottom: 1px solid var(--border-default-grey);
+    background: var(--background-default-grey);
     flex-wrap: wrap;
 `;
 
@@ -46,7 +46,7 @@ const Icon = styled.i`
 `;
 
 const Label = styled.label`
-    font-size: 0.8rem;
+    font-size: 0.75rem;
 `;
 
 const EditorArea = styled.div`
@@ -93,16 +93,16 @@ const EditorArea = styled.div`
 `;
 
 const PrintContentBox = styled.div`
-    background: #f0f7ff;
-    border-left: 4px solid #000091;
+    background: var(--background-alt-blue-france);
+    border-left: 4px solid var(--border-plain-blue-france);
     padding: 1rem;
     margin: 2rem 0;
 
     p {
         margin: 0 0 0.5rem 0;
-        font-size: 0.9rem;
+        font-size: 0.875rem;
         line-height: 1.7;
-        color: #333;
+        color: var(--text-default-grey);
     }
 
     p:last-child {
@@ -116,7 +116,7 @@ const PrintContentBox = styled.div`
 
     li {
         margin: 0.25rem 0;
-        font-size: 0.9rem;
+        font-size: 0.875rem;
         line-height: 1.6;
     }
 `;
@@ -245,7 +245,7 @@ const EditableContent: React.FC<{
                         editor.chain().focus().toggleBold().run();
                     }}
                 >
-                    <Icon className="bi bi-type-bold" aria-hidden="true"></Icon>
+                    <Icon className="fr-icon-bold" aria-hidden="true"></Icon>
                 </Button>
                 <Button
                     size="sm"
@@ -257,7 +257,7 @@ const EditableContent: React.FC<{
                         editor.chain().focus().toggleItalic().run();
                     }}
                 >
-                    <Icon className="bi bi-type-italic" aria-hidden="true"></Icon>
+                    <Icon className="fr-icon-italic" aria-hidden="true"></Icon>
                 </Button>
                 <Button
                     size="sm"
@@ -269,7 +269,7 @@ const EditableContent: React.FC<{
                         editor.chain().focus().toggleBulletList().run();
                     }}
                 >
-                    <Icon className="bi bi-list-ul" aria-hidden="true"></Icon>
+                    <Icon className="fr-icon-list-unordered" aria-hidden="true"></Icon>
                 </Button>
                 <Button
                     size="sm"
@@ -281,7 +281,7 @@ const EditableContent: React.FC<{
                         editor.chain().focus().toggleOrderedList().run();
                     }}
                 >
-                    <Icon className="bi bi-list-ol" aria-hidden="true"></Icon>
+                    <Icon className="fr-icon-list-ordered" aria-hidden="true"></Icon>
                 </Button>
             </Toolbar>
             <EditorArea onClick={(e) => e.stopPropagation()}>

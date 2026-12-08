@@ -8,7 +8,7 @@ Mes territoires
 
 {% block content %}
 <div class="fr-container">
-    <h1 class="fr-mb-2w">Mes territoires favoris <span class="bi bi-star-fill fr-ml-1w" style="color: #FFD700;" aria-hidden="true"></span></h1>
+    <h1 class="fr-mb-2w">Mes territoires favoris <span class="fr-icon-star-fill fr-icon--sm fr-ml-1w" style="color: #FFD700;" aria-hidden="true"></span></h1>
 
     {% if main_pref %}
     <div class="fr-mb-4w">
@@ -26,14 +26,14 @@ Mes territoires
                         <ul class="fr-badges-group">
                             <li>
                                 <p class="fr-badge fr-badge--sm fr-badge--info fr-badge--no-icon">
-                                    <span class="bi bi-bounding-box-circles fr-mr-1v" aria-hidden="true"></span>
+                                    <span class="fr-icon-shape-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
                                     {{ main_pref.land.surface|floatformat:0 }} ha
                                 </p>
                             </li>
                             {% if main_pref.target_2031 != None %}
                             <li>
                                 <p class="fr-badge fr-badge--sm fr-badge--green-emeraude">
-                                    <span class="bi bi-bullseye fr-mr-1v" aria-hidden="true"></span>
+                                    <span class="fr-icon-focus-3-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
                                     Objectif personnalisé : -{{ main_pref.target_2031 }}%
                                 </p>
                             </li>
@@ -55,14 +55,14 @@ Mes territoires
                         </a>
                         <a href="{% url 'project:report_downloads' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-mr-2w fr-link--text-decoration-none">
                             <button class="fr-btn fr-btn--secondary fr-btn--sm">
-                                <span class="bi bi-file-earmark-plus fr-mr-1v" aria-hidden="true"></span>
+                                <span class="fr-icon-file-add-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
                                 Créer un rapport
                             </button>
                         </a>
                         {% if main_pref.report_count > 0 %}
                         <a href="{% url 'project:report_downloads' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-link--text-decoration-none">
                             <button class="fr-btn fr-btn--secondary fr-btn--sm">
-                                <span class="bi bi-file-earmark-text fr-mr-1v" aria-hidden="true"></span>
+                                <span class="fr-icon-file-text-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
                                 Voir mes rapports ({{ main_pref.report_count }})
                             </button>
                         </a>
@@ -89,14 +89,14 @@ Mes territoires
                             <ul class="fr-badges-group">
                                 <li>
                                     <p class="fr-badge fr-badge--sm  fr-badge--info fr-badge--no-icon">
-                                        <span class="bi bi-bounding-box-circles fr-mr-1v" aria-hidden="true"></span>
+                                        <span class="fr-icon-shape-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
                                         {{ pref.land.surface|floatformat:0 }} ha
                                     </p>
                                 </li>
                                 {% if pref.target_2031 != None %}
                                 <li>
                                     <p class="fr-badge fr-badge--sm fr-badge--green-emeraude">
-                                        <span class="bi bi-bullseye fr-mr-1v" aria-hidden="true"></span>
+                                        <span class="fr-icon-focus-3-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
                                         Objectif personnalisé : -{{ pref.target_2031 }}%
                                     </p>
                                 </li>
@@ -118,14 +118,14 @@ Mes territoires
                             </a>
                             <a href="{% url 'project:report_downloads' pref.land.land_type_slug pref.land.slug %}" class="fr-mr-2w fr-link--text-decoration-none">
                                 <button class="fr-btn fr-btn--secondary fr-btn--sm">
-                                    <span class="bi bi-file-earmark-plus fr-mr-1v" aria-hidden="true"></span>
+                                    <span class="fr-icon-file-add-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
                                     Créer un rapport
                                 </button>
                             </a>
                             {% if pref.report_count > 0 %}
                             <a href="{% url 'project:report_downloads' pref.land.land_type_slug pref.land.slug %}" class="fr-link--text-decoration-none">
                                 <button class="fr-btn fr-btn--secondary fr-btn--sm">
-                                    <span class="bi bi-file-earmark-text fr-mr-1v" aria-hidden="true"></span>
+                                    <span class="fr-icon-file-text-line fr-icon--sm fr-mr-1v" aria-hidden="true"></span>
                                     Voir mes rapports ({{ pref.report_count }})
                                 </button>
                             </a>
@@ -133,7 +133,7 @@ Mes territoires
                             <form method="post" action="{% url 'project:remove_favorite' pref.pk %}" class="fr-ml-auto">
                                 {% csrf_token %}
                                 <button type="submit" class="fr-btn fr-btn--tertiary fr-btn--sm" title="Retirer des favoris">
-                                    <span class="bi bi-star-fill fr-mr-1v" style="color: #FFD700;" aria-hidden="true"></span>
+                                    <span class="fr-icon-star-fill fr-icon--sm fr-mr-1v" style="color: #FFD700;" aria-hidden="true"></span>
                                     Retirer
                                 </button>
                             </form>

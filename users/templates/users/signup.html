@@ -76,10 +76,10 @@
                             <p class="fr-message fr-message--info" id="password-9352-input-message-info-2">1 chiffre minimum</p>
                         </div>
                         
-                        <button id="btn-inscription" class="fr-btn mt-2" type="submit">S'inscrire</button>
+                        <button id="btn-inscription" class="fr-btn fr-mt-1w" type="submit">S'inscrire</button>
                     </form>
                 </div>
-                <p class="fr-mb-0 fr-mt-2w fr-text--sm text-center text-muted">
+                <p class="fr-mb-0 fr-mt-2w fr-text--sm text-center fr-text-mention--grey">
                     Vous avez déjà un compte ? <a href="{% url 'users:signin' %}{% if next %}?next={{ next }}{% endif %}">connectez-vous</a>.
                 </p>
             </div>

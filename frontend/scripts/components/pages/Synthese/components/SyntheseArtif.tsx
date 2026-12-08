@@ -35,7 +35,7 @@ const SyntheseArtifContent: React.FC<SyntheseArtifProps> = ({
       <div className="fr-grid-row fr-grid-row--gutters">
         <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
           <Kpi
-            icon={data.flux_surface > 0 ? "bi bi-arrow-up" : data.flux_surface < 0 ? "bi bi-arrow-down" : "bi bi-dash"}
+            icon={data.flux_surface > 0 ? "fr-icon-arrow-up-line" : data.flux_surface < 0 ? "fr-icon-arrow-down-line" : "fr-icon-subtract-line"}
             label="Artificialisation nette observée"
             value={<>{data.flux_surface > 0 ? "+" : ""}{formatNumber({ number: data.flux_surface })} <span>ha</span></>}
             variant={data.flux_surface > 0 ? "error" : data.flux_surface < 0 ? "success" : "default"}

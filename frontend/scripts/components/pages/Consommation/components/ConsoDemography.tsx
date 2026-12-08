@@ -93,7 +93,7 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
       <div className="fr-grid-row fr-grid-row--gutters fr-mb-5w">
         <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
           <Kpi
-            icon="bi bi-people"
+            icon="fr-icon-team-line"
             label="Évolution annuelle de la population"
             value={
               <>
@@ -111,7 +111,7 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
         </div>
         <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
           <Kpi
-            icon="bi bi-house-door"
+            icon="fr-icon-home-4-line"
             label="Évolution annuelle du nombre de ménages"
             value={
               <>
@@ -129,7 +129,7 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
         </div>
         <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
           <Kpi
-            icon="bi bi-briefcase"
+            icon="fr-icon-briefcase-line"
             label="Évolution annuelle du nombre d'emplois"
             value={
               <>

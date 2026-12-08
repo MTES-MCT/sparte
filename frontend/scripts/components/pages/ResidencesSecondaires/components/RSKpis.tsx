@@ -27,7 +27,7 @@ export const RSKpis: React.FC<RSKpisProps> = ({
     <div className="fr-grid-row fr-grid-row--gutters fr-mb-5w">
       <div className="fr-col-12 fr-col-lg-4">
         <Kpi
-          icon={evolutionAbsolute != null && evolutionAbsolute > 0 ? "bi bi-arrow-up" : evolutionAbsolute != null && evolutionAbsolute < 0 ? "bi bi-arrow-down" : "bi bi-dash"}
+          icon={evolutionAbsolute != null && evolutionAbsolute > 0 ? "fr-icon-arrow-up-line" : evolutionAbsolute != null && evolutionAbsolute < 0 ? "fr-icon-arrow-down-line" : "fr-icon-subtract-line"}
           label="Évolution des résidences secondaires"
           value={evolutionValue}
           description={evolutionPercent != null ? `${evolutionPercent > 0 ? "+" : ""}${evolutionPercent} %` : undefined}
@@ -42,7 +42,7 @@ export const RSKpis: React.FC<RSKpisProps> = ({
       </div>
       <div className="fr-col-12 fr-col-lg-4">
         <Kpi
-          icon="bi bi-house"
+          icon="fr-icon-home-4-line"
           label="Résidences secondaires"
           value={residencesSecondaires != null ? formatNumber({ number: residencesSecondaires }) : "n.d."}
           variant="default"
@@ -54,7 +54,7 @@ export const RSKpis: React.FC<RSKpisProps> = ({
       </div>
       <div className="fr-col-12 fr-col-lg-4">
         <Kpi
-          icon="bi bi-grid-3x3-gap"
+          icon="fr-icon-grid-line"
           label="Densité de résidences secondaires"
           value={<>{densite != null ? formatNumber({ number: densite }) : "n.d."} <span>/ ha</span></>}
           variant="default"

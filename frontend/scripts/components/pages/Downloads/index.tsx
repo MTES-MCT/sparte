@@ -40,7 +40,7 @@ const SectionHeader = styled.div`
 const SectionTitle = styled.h2`
     margin: 0;
     font-size: 1.125rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-title-grey);
     display: flex;
     align-items: center;

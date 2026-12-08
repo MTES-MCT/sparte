@@ -25,7 +25,7 @@ const TopBar = styled.div`
     padding: 0.5rem 0.75rem;
     background: rgba(255, 255, 255, 0.8);
     backdrop-filter: blur(8px);
-    border: 1px solid #EBEBEC;
+    border: 1px solid var(--border-default-grey);
     position: sticky;
     top: 5.4rem;
     z-index: 100;
@@ -41,7 +41,7 @@ const NameSection = styled.div`
 
 const NameButton = styled(Button)`
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-title-grey);
     background: transparent;
     max-width: 300px;
@@ -59,7 +59,7 @@ const NameButton = styled(Button)`
 
 const NameInput = styled.input`
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 700;
     padding: 0.25rem 0.5rem;
     border: 1px solid var(--border-active-blue-france);
     border-radius: 0.25rem;
@@ -150,7 +150,7 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
             <Button
                 variant="tertiary"
                 size="sm"
-                icon="bi bi-arrow-left"
+                icon="fr-icon-arrow-left-line"
                 onClick={onBack}
                 title="Retour à la liste"
             >
@@ -169,13 +169,13 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                 ) : (
                     <NameButton variant="tertiary" onClick={() => setIsEditing(true)} title="Modifier le nom">
                         <span>{name}</span>
-                        <i className="bi bi-pencil" aria-hidden="true" />
+                        <i className="fr-icon-pencil-line fr-icon--sm" aria-hidden="true" />
                     </NameButton>
                 )}
                 <Badge small noIcon>{typeLabel}</Badge>
                 {statusLabel && (
                     <StatusText $status={saveStatus}>
-                        <i className="bi bi-check-circle" aria-hidden="true" />
+                        <i className="fr-icon-checkbox-circle-line fr-icon--sm" aria-hidden="true" />
                         {statusLabel}
                     </StatusText>
                 )}
@@ -186,14 +186,14 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                     <Button
                         variant="tertiary"
                         size="sm"
-                        icon="bi bi-gear"
+                        icon="fr-icon-settings-5-line"
                         onClick={onSettingsClick}
                         title="Paramètres du rapport"
                     />
                 )}
                 <Button
                     size="sm"
-                    icon={isPdfLoading ? undefined : "bi bi-download"}
+                    icon={isPdfLoading ? undefined : "fr-icon-download-line"}
                     onClick={onExport}
                     disabled={isPdfLoading || exportDisabled}
                 >
@@ -207,7 +207,7 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                 <Button
                     variant="tertiary"
                     size="sm"
-                    icon="bi bi-trash"
+                    icon="fr-icon-delete-line"
                     onClick={onDelete}
                     title="Supprimer"
                 />

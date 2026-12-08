@@ -21,7 +21,7 @@ type TrajectoiresHierarchyProps = {
 
 const Container = styled.div`
   background-color: var(--background-alt-grey);
-  border-radius: 4px;
+  border-radius: 0;
   padding: 1.5rem;
   margin-bottom: 1.5rem;
 `;
@@ -122,7 +122,7 @@ const EmptyHierarchyCard = styled(BaseCard)<{ $isCurrent?: boolean }>`
 
 const TerritoryName = styled.span`
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 0.25rem;
   line-height: 1.3;
   word-wrap: break-word;
@@ -145,7 +145,7 @@ const ObjectifLabel = styled.span`
 `;
 
 const SourceText = styled.span`
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--text-mention-grey);
 `;
 
@@ -156,7 +156,7 @@ const StatusBadge = styled.span<{ $status: "success" | "pending" | "waiting" }>`
   font-size: 0.75rem;
   font-weight: 500;
   padding: 4px 8px;
-  border-radius: 4px;
+  border-radius: 0;
   margin: 0.5rem 0;
   flex-wrap: wrap;
   justify-content: center;
@@ -194,7 +194,7 @@ const ChildrenCard = styled.div<{ $isExpanded: boolean }>`
       ? "var(--background-contrast-grey)"
       : "var(--background-default-grey)"};
   border: 1px dashed var(--border-default-grey);
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   min-width: 180px;
   align-self: stretch;
@@ -319,7 +319,7 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
     <Container>
       <Header>
         <i
-          className="bi bi-diagram-3 fr-text-action-high--blue-france"
+          className="fr-icon-git-branch-line fr-icon--sm fr-text-action-high--blue-france"
           style={{ fontSize: "1.25rem" }}
         />
         <Title>Territorialisation des objectifs</Title>
@@ -343,7 +343,7 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
                   <ObjectifValue>-{item.objectif}%</ObjectifValue>
                   <ObjectifLabel>
                     <StatusBadge $status="success">
-                      <i className="bi bi-check-circle-fill" /> objectif fixé
+                      <i className="fr-icon-checkbox-circle-fill fr-icon--sm" /> objectif fixé
                     </StatusBadge>
                     <br />
                     <SourceText>
@@ -374,7 +374,7 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
                 <TerritoryName>{land_name}</TerritoryName>
                 <ObjectifLabel>
                   <StatusBadge $status="waiting">
-                    <i className="bi bi-clock" /> en attente
+                    <i className="fr-icon-time-line fr-icon--sm" /> en attente
                   </StatusBadge>
                 </ObjectifLabel>
               </EmptyHierarchyCard>
@@ -390,7 +390,7 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
                 onClick={() => setShowMap(!showMap)}
               >
                 <ChildrenIcon>
-                  <i className={`bi bi-diagram-3${showMap ? "-fill" : ""}`} />
+                  <i className={`${showMap ? "fr-icon-git-branch-fill" : "fr-icon-git-branch-line"} fr-icon--sm`} />
                 </ChildrenIcon>
                 <ChildrenLabel>
                   {child_land_types
@@ -413,7 +413,7 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
 
       {is_from_parent && parent_land_name && objectif !== null && (
         <InheritedNotice>
-          <i className="bi bi-info-circle-fill" />
+          <i className="fr-icon-info-fill fr-icon--sm" />
           <NoticeText>
             <strong>{land_name}</strong> ne dispose pas d'un objectif de
             réduction territorialisé propre. L'objectif affiché (

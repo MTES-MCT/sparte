@@ -32,7 +32,7 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
       <div className="fr-grid-row fr-grid-row--gutters">
         <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
           <Kpi
-            icon="bi bi-archive"
+            icon="fr-icon-archive-line"
             label="Consommation d'ENAF mesurée"
             value={
               <>
@@ -76,7 +76,7 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
     <div className="fr-grid-row fr-grid-row--gutters">
       <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
         <Kpi
-          icon="bi bi-check"
+          icon="fr-icon-check-line"
           label="Consommation d'ENAF mesurée"
           value={
             <>
@@ -98,7 +98,7 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
       </div>
       <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
         <Kpi
-          icon="bi bi-bullseye"
+          icon="fr-icon-focus-3-line"
           label="Consommation d'ENAF maximale"
           value={
             <>

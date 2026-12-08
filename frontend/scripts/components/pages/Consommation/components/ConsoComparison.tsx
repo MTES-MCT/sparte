@@ -151,7 +151,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
         <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
           {selectedTerritory && (
             <nav className="fr-mb-1w" style={{ display: "flex", alignItems: "center", gap: "0.25rem" }} aria-label="Fil d'ariane du graphique">
-              <i className="bi bi-geo-alt" aria-hidden="true" style={{ opacity: 0.4, fontSize: "0.85rem" }} />
+              <i className="fr-icon-map-pin-2-line fr-icon--sm" aria-hidden="true" style={{ opacity: 0.4, fontSize: "0.85rem" }} />
               <Button variant="tertiary" noBackground noPadding size="sm" onClick={() => setSelectedTerritory(null)}>
                 Tous les territoires
               </Button>

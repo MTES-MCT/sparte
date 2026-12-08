@@ -93,7 +93,7 @@ const ReferenceBar = styled.div<{ $width: number }>`
   height: 100%;
   width: ${({ $width }) => $width}%;
   background: ${variantConfig.reference.bg};
-  border-radius: 6px;
+  border-radius: 0;
 `;
 
 const CurrentBar = styled.div<{ $width: number }>`
@@ -103,7 +103,7 @@ const CurrentBar = styled.div<{ $width: number }>`
   height: 24px;
   width: ${({ $width }) => Math.max($width, 1)}%;
   background: ${variantConfig.current.color};
-  border-radius: 4px;
+  border-radius: 0;
   transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 `;
 
@@ -114,7 +114,7 @@ const Marker = styled.div<{ $position: number; $color: string }>`
   width: 9px;
   height: 32px;
   background: ${({ $color }) => $color};
-  border-radius: 2px;
+  border-radius: 0;
   transform: translateX(-50%);
 `;
 

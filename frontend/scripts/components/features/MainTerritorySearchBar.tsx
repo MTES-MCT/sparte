@@ -13,10 +13,10 @@ const Container = styled.div`
 `;
 
 const SelectedTerritoryCard = styled.div`
-    background-color: #f4f7fe;
-    border-radius: 8px;
+    background-color: var(--background-alt-blue-france);
+    border-radius: 0;
     padding: 1rem;
-    border: 1px solid #d5d9de;
+    border: 1px solid var(--border-default-grey);
 `;
 
 const TerritoryHeader = styled.div`
@@ -27,22 +27,22 @@ const TerritoryHeader = styled.div`
 
 const TerritoryName = styled.h3`
     margin: 0;
-    font-size: 1.1rem;
-    color: #4318FF;
+    font-size: 1.125rem;
+    color: var(--text-action-high-blue-france);
 `;
 
 const Badge = styled.p`
     font-size:  0.8em;
     font-weight: 400;
-    background: #e3e3fd;
+    background: var(--background-action-low-blue-france);
     color: var(--text-title-blue-france);
     text-transform: none;
 `;
 
 
 const TerritoryInfo = styled.div`
-    font-size: 0.8rem;
-    color: #a1a1f8;
+    font-size: 0.75rem;
+    color: var(--text-mention-grey);
 `;
 
 interface SelectedTerritory {

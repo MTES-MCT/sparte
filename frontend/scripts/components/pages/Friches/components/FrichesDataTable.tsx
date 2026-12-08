@@ -12,7 +12,7 @@ import { useFrichesContext } from "../context/FrichesContext";
 
 const DisplayPaginationInfo = styled.div`
   margin-top: 0.8rem;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 500;
   margin-left: auto;
   color: var(--text-mention-grey);
@@ -89,7 +89,7 @@ export const FrichesDataTable: React.FC = () => {
         <Button
           variant="secondary"
           size="sm"
-          icon="bi bi-geo-alt"
+          icon="fr-icon-map-pin-2-line"
           onClick={() => handleFricheClick(friche.point_on_surface)}
           title="Voir sur la carte"
         />
@@ -116,7 +116,7 @@ export const FrichesDataTable: React.FC = () => {
       sortable: true,
       render: (value: unknown) => (
         <span
-          className={`fr-badge fr-badge--no-icon fr-badge--sm text-lowercase ${
+          className={`fr-badge fr-badge--no-icon fr-badge--sm ${
             STATUT_BADGE_CONFIG[value as keyof typeof STATUT_BADGE_CONFIG] || ""
           }`}
         >

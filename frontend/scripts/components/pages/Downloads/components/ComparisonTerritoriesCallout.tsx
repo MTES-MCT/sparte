@@ -24,11 +24,11 @@ const ComparisonTerritoriesCallout: React.FC<ComparisonTerritoriesCalloutProps> 
             <p className="fr-callout__text">
                 {isDefaultSelection ? (
                     <>
-                        <i className="bi bi-info-circle fr-mr-1w" /> Les <strong>territoires de comparaison</strong> ont été automatiquement sélectionnés en fonction de leur proximité géographique avec le territoire de <strong>{landName}</strong>.
+                        <i className="fr-icon-info-line fr-icon--sm fr-mr-1w" /> Les <strong>territoires de comparaison</strong> ont été automatiquement sélectionnés en fonction de leur proximité géographique avec le territoire de <strong>{landName}</strong>.
                     </>
                 ) : (
                     <>
-                        <i className="bi bi-check-circle text-success fr-mr-1w" /> Territoires de comparaison sélectionnés : <strong>{territories.map(t => t.name).join(', ') || 'Aucun'}</strong>
+                        <i className="fr-icon-checkbox-circle-line fr-icon--sm fr-text-default--success fr-mr-1w" /> Territoires de comparaison sélectionnés : <strong>{territories.map(t => t.name).join(', ') || 'Aucun'}</strong>
                     </>
                 )}
             </p>

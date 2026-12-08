@@ -38,7 +38,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
     <div className="fr-grid-row fr-grid-row--gutters">
       <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
         <Kpi
-          icon="bi bi-clock-history"
+          icon="fr-icon-time-line"
           label="Consommation d'ENAF mesurée"
           value={
             <>
@@ -80,7 +80,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
           <div className="fr-grid-row fr-grid-row--gutters">
             <div className="fr-col-12 fr-col-md-6 fr-grid-row">
               <Kpi
-                icon="bi bi-bullseye"
+                icon="fr-icon-focus-3-line"
                 label="Consommation d'ENAF maximale"
                 value={
                   <>
@@ -99,7 +99,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
             </div>
             <div className="fr-col-12 fr-col-md-6 fr-grid-row">
               <Kpi
-                icon="bi bi-sliders"
+                icon="fr-icon-equalizer-line"
                 label="Consommation d'ENAF maximale"
                 value={
                   <>
@@ -206,7 +206,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
               objectif de réduction pour simuler différents scénarios et anticiper
               les besoins du territoire.
             </p>
-            <Button variant="primary" onClick={openModal} icon="bi bi-sliders">
+            <Button variant="primary" onClick={openModal} icon="fr-icon-equalizer-line">
               Définir un objectif personnalisé
             </Button>
           </GuideContent>

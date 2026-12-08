@@ -6,7 +6,7 @@ import { useImpermeabilisationContext } from "../context/ImpermeabilisationConte
 
 const ControlLabel = styled.span`
 	font-weight: 500;
-	font-size: 0.8rem;
+	font-size: 0.75rem;
 	flex-shrink: 0;
 
 	@media (max-width: 1280px) {
@@ -26,7 +26,7 @@ export const ImperControls: React.FC = () => {
 	return (
 		<div className="d-flex align-items-center gap-2">
 			<ControlLabel>
-				<i className="bi bi-grid-3x3-gap fr-mr-1v" aria-hidden="true" />
+				<i className="fr-icon-grid-line fr-icon--sm fr-mr-1v" aria-hidden="true" />
 				Maille d'analyse
 			</ControlLabel>
 			{childLandTypes.map((type) => (

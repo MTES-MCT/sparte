@@ -6,8 +6,8 @@ import { ZoneTypeBadge } from "@components/ui/ZoneTypeBadge";
 
 const PercentBarTrack = styled.div`
 	height: 8px;
-	background: #e0e0e0;
-	border-radius: 4px;
+	background: var(--background-contrast-grey);
+	border-radius: 0;
 	overflow: hidden;
 `;
 
@@ -15,7 +15,7 @@ const PercentBarFill = styled.div<{ $percent: number; $color: string }>`
 	height: 100%;
 	width: ${({ $percent }) => Math.min($percent, 100)}%;
 	background-color: ${({ $color }) => $color};
-	border-radius: 4px;
+	border-radius: 0;
 	transition: width 0.3s ease;
 `;
 

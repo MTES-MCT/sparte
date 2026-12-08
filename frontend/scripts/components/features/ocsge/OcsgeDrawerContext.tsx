@@ -82,7 +82,7 @@ export const OcsgeDrawerProvider: React.FC<OcsgeDrawerProviderProps> = ({
             >
                 <Section>
                     <SectionTitle>
-                        <i className="bi bi-database" />
+                        <i className="fr-icon-database-line fr-icon--sm" />
                         Source des données
                     </SectionTitle>
                     <Paragraph>
@@ -98,7 +98,7 @@ export const OcsgeDrawerProvider: React.FC<OcsgeDrawerProviderProps> = ({
 
                 <Section>
                     <SectionTitle>
-                        <i className="bi bi-calendar3" />
+                        <i className="fr-icon-calendar-line fr-icon--sm" />
                         Millésimes disponibles
                     </SectionTitle>
                     <LandMillesimeTable

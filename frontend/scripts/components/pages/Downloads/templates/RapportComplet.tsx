@@ -67,8 +67,8 @@ const SettingsSection = styled.div`
 `;
 
 const SettingsInfo = styled.p`
-    font-size: 0.8rem;
-    color: #666;
+    font-size: 0.75rem;
+    color: var(--text-mention-grey);
     margin: 1rem 0 0 0;
     line-height: 1.4;
 `;

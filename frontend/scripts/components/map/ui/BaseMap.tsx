@@ -23,7 +23,7 @@ import { SidePanel, MapWithSidePanel } from "./sidePanel";
 
 const MapWrapper = styled.div`
 	position: relative;
-	border-radius: 3px;
+	border-radius: 0;
 	overflow: hidden;
     z-index: 0;
 	
