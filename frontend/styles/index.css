@@ -13,23 +13,6 @@ Libellés réduits des contrôles de carte (listes déroulantes du panneau « Ca
 }
 
 /*
-En-tête du tableau de bord : conteneur fluide du DSFR (application plein écran).
-Le bloc marque s'aligne sur le menu latéral (1rem) et la recherche sur le bord droit du contenu (1.5rem) ;
-le débordement reste visible pour le menu « Mon compte » et la liste de résultats de la recherche.
-*/
-.fr-header__body > .fr-container--fluid {
-    overflow: visible;
-    padding-left: 1rem;
-    padding-right: 1rem;
-}
-
-@media (min-width: 62em) {
-    .fr-header__body > .fr-container--fluid {
-        padding-right: 1.5rem;
-    }
-}
-
-/*
 Menu « Mon compte » des accès rapides de l'en-tête (l'en-tête connectée du DSFR est en bêta, sans code)
 */
 .fr-header__tools-links .fr-menu {

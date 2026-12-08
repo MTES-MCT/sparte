@@ -52,8 +52,8 @@ const Header = ({ header }: { header: HeaderData }) => {
         </div>
         <header role="banner" className="fr-header">
             <div className="fr-header__body">
-                {/* Application plein écran : conteneur fluide du DSFR, aligné sur le menu latéral et le contenu */}
-                <div className="fr-container--fluid">
+                {/* Conteneur centré exigé par le composant En-tête du DSFR (code : « un élément <div> de classe fr-container ») */}
+                <div className="fr-container">
                     <div className="fr-header__body-row">
                         <div className="fr-header__brand fr-enlarge-link">
                             <div className="fr-header__brand-top">
