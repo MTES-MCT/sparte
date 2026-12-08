@@ -46,6 +46,8 @@ const RightSection = styled.div`
     @media (max-width: 768px) {
         width: 100%;
         justify-content: flex-start;
+        /* sur mobile, le type de territoire passe à la ligne au lieu d'être coupé à droite */
+        flex-wrap: wrap;
     }
 `;
 
