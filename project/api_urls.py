@@ -136,7 +136,6 @@ from project.charts.urbanisme import (
     FricheZonageEnvironnementalChart,
     FricheZonageTypeChart,
     FricheZoneActiviteChart,
-    LogementVacantConsoProgressionChart,
     LogementVacantMapAbsolute,
     LogementVacantMapPercent,
     LogementVacantTauxProgressionChart,
@@ -299,7 +298,6 @@ def get_chart_klass_or_404(chart_id):
         "territorialisation_depassement_2031_map": TerritorialisationDepassement2031Map,
         "territorialisation_taux_atteinte_2031_map": TerritorialisationTauxAtteinte2031Map,
         # Logement vacant charts
-        "logement_vacant_conso_progression_chart": LogementVacantConsoProgressionChart,
         "logement_vacant_taux_progression_chart": LogementVacantTauxProgressionChart,
         "logement_vacant_map_percent": LogementVacantMapPercent,
         "logement_vacant_map_absolute": LogementVacantMapAbsolute,

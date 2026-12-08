@@ -1,12 +1,10 @@
 """Tests for LogementVacant charts with required parameters validation."""
 from unittest.mock import Mock, patch
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
-from project.charts.urbanisme import (
-    LogementVacantConsoProgressionChart,
-    LogementVacantTauxProgressionChart,
-)
+from project.charts.urbanisme import LogementVacantTauxProgressionChart
+from project.charts.urbanisme.LogementVacantMap import LogementVacantMapBase
 from public_data.models import LandModel
 from utils.schema import init_unmanaged_schema_for_tests
 
@@ -76,77 +74,61 @@ class LogementVacantTauxProgressionChartTest(BaseLogementVacantChartTestCase):
         self.assertIn("end_date", str(context.exception))
 
 
-class LogementVacantConsoProgressionChartTest(BaseLogementVacantChartTestCase):
-    """Tests for LogementVacantConsoProgressionChart."""
+class LogementVacantSansSuiviAnnuelLovacTest(SimpleTestCase):
+    """Sans base de données (services simulés).
 
-    @patch("public_data.domain.containers.PublicDataContainer.consommation_progression_service")
-    @patch("public_data.domain.containers.PublicDataContainer.logement_vacant_progression_service")
-    def test_chart_initialization_with_valid_params(self, mock_lv_service, mock_conso_service):
-        """Test that chart initializes with valid params."""
-        mock_lv_progression = Mock()
-        mock_lv_progression.logement_vacant = []
-        mock_lv_service.return_value.get_by_land.return_value = mock_lv_progression
+    Zéro Logement Vacant : « L'évolution de la vacance d'une année sur l'autre est difficilement
+    réalisable en raison de ruptures statistiques entre les derniers millésimes » de LOVAC.
+    Aucun graphique ne doit donc présenter le parc privé année par année ; seul le parc des
+    bailleurs sociaux (RPLS), que cette phrase ne concerne pas, garde une série annuelle.
+    https://zerologementvacant.beta.gouv.fr/blog-et-actualites/combien-logements-vacants-france/
+    """
 
-        mock_conso_progression = Mock()
-        mock_conso_progression.consommation = []
-        mock_conso_service.return_value.get_by_land.return_value = mock_conso_progression
+    params = {"start_date": "2020", "end_date": "2024"}
 
-        chart = LogementVacantConsoProgressionChart(land=self.mock_land, params=self.params)
+    def setUp(self):
+        self.land = Mock(spec=LandModel)
+        self.land.name = "Ain"
+        self.land.has_logements_vacants_social = True
 
-        self.assertEqual(chart.land, self.mock_land)
-        self.assertEqual(chart.params, self.params)
+        patcher = patch("public_data.domain.containers.PublicDataContainer.logement_vacant_progression_service")
+        self.addCleanup(patcher.stop)
+        patcher.start().return_value.get_by_land.return_value = Mock(
+            logement_vacant=[
+                Mock(logements_vacants_parc_prive_percent=prive, logements_vacants_parc_social_percent=social)
+                for prive, social in [(4.11, 1.37), (4.18, 2.11), (4.02, 1.83), (4.0, 1.2), (3.7, 1.13)]
+            ]
+        )
 
-    def test_chart_initialization_missing_params(self):
-        """Test that chart raises ValueError when required params are missing."""
-        params = {"start_date": "2019"}
+    def test_annual_chart_only_follows_social_housing(self):
+        chart = LogementVacantTauxProgressionChart(land=self.land, params=self.params)
 
-        with self.assertRaises(ValueError) as context:
-            LogementVacantConsoProgressionChart(land=self.mock_land, params=params)
+        self.assertEqual(
+            [serie["name"] for serie in chart.chart["series"]],
+            ["Taux de vacance de plus de 3 mois dans le parc des bailleurs sociaux"],
+        )
+        self.assertEqual(chart.chart["series"][0]["data"], [1.37, 2.11, 1.83, 1.2, 1.13])
+        self.assertIn("bailleurs sociaux", chart.chart["title"]["text"])
 
-        self.assertIn("Missing required parameters: end_date", str(context.exception))
+    def test_annual_table_has_no_private_housing_row(self):
+        table = LogementVacantTauxProgressionChart(land=self.land, params=self.params).data_table
 
+        self.assertEqual(table["headers"], ["Année", "2020", "2021", "2022", "2023", "2024"])
+        self.assertEqual(len(table["rows"]), 1)
+        self.assertNotIn("parc privé", table["rows"][0]["data"][0])
 
-class LogementVacantChartIntegrationTest(BaseLogementVacantChartTestCase):
-    """Integration tests to ensure all logement vacant charts work together."""
+    def test_annual_chart_is_empty_without_social_housing_data(self):
+        self.land.has_logements_vacants_social = False
 
-    @patch("public_data.domain.containers.PublicDataContainer.consommation_progression_service")
-    @patch("public_data.domain.containers.PublicDataContainer.logement_vacant_progression_service")
-    def test_all_charts_can_be_instantiated(self, mock_lv_service, mock_conso_service):
-        """Test that all logement vacant charts can be created without errors."""
-        mock_lv_progression = Mock()
-        mock_lv_progression.logement_vacant = []
-        mock_lv_service.return_value.get_by_land.return_value = mock_lv_progression
+        chart = LogementVacantTauxProgressionChart(land=self.land, params=self.params)
 
-        mock_conso_progression = Mock()
-        mock_conso_progression.consommation = []
-        mock_conso_service.return_value.get_by_land.return_value = mock_conso_progression
+        self.assertEqual(chart.chart["series"], [])
+        self.assertEqual(chart.data_table["rows"], [])
 
-        charts_to_test = [
-            LogementVacantTauxProgressionChart,
-            LogementVacantConsoProgressionChart,
-        ]
+    def test_maps_name_the_vintage_they_show(self):
+        fake_map = Mock(params={"child_land_type": "COMM"}, actual_year=2024, logement_vacant_data=[])
 
-        for chart_class in charts_to_test:
-            with self.subTest(chart=chart_class.__name__):
-                chart = chart_class(land=self.mock_land, params=self.params)
-                self.assertIsNotNone(chart)
-                self.assertEqual(chart.land, self.mock_land)
-                self.assertEqual(chart.params, self.params)
+        headers = LogementVacantMapBase.data_table.fget(fake_map)["headers"]
 
-    @patch("public_data.domain.containers.PublicDataContainer.consommation_progression_service")
-    @patch("public_data.domain.containers.PublicDataContainer.logement_vacant_progression_service")
-    def test_all_charts_reject_invalid_params(self, mock_lv_service, mock_conso_service):
-        """Test that all charts reject invalid (missing) parameters."""
-        invalid_params = {}
-
-        charts_to_test = [
-            LogementVacantTauxProgressionChart,
-            LogementVacantConsoProgressionChart,
-        ]
-
-        for chart_class in charts_to_test:
-            with self.subTest(chart=chart_class.__name__):
-                with self.assertRaises(ValueError) as context:
-                    chart_class(land=self.mock_land, params=invalid_params)
-
-                self.assertIn("Missing required parameters", str(context.exception))
+        self.assertIn("Taux de vacance structurelle (%) - millésime 2024", headers)
+        self.assertIn("Total logements en vacance structurelle - millésime 2024", headers)

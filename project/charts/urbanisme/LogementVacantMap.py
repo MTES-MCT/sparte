@@ -77,8 +77,8 @@ class LogementVacantMapBase(DiagnosticChart):
     def data_table(self):
         headers = [
             AdminRef.get_label(self.params.get("child_land_type")),
-            f"Taux de vacance structurelle (%) - {self.actual_year}",
-            f"Total logements en vacance structurelle - {self.actual_year}",
+            f"Taux de vacance structurelle (%) - millésime {self.actual_year}",
+            f"Total logements en vacance structurelle - millésime {self.actual_year}",
             "Logements vacants parc privé",
             "Logements vacants parc social",
         ]
@@ -134,7 +134,8 @@ class LogementVacantMapPercent(LogementVacantMapBase):
             },
             "title": {
                 "text": (
-                    f"Taux de vacance structurelle des {self.formatted_child_land_type}s " f"en {self.actual_year}"
+                    f"Taux de vacance structurelle des {self.formatted_child_land_type}s "
+                    f"(millésime {self.actual_year})"
                 )
             },
             "mapNavigation": {"enabled": True},
@@ -221,7 +222,7 @@ class LogementVacantMapAbsolute(LogementVacantMapBase):
             "title": {
                 "text": (
                     f"Nombre de logements en vacance structurelle des {self.formatted_child_land_type}s "
-                    f"en {self.actual_year}"
+                    f"(millésime {self.actual_year})"
                 )
             },
             "mapNavigation": {"enabled": True},

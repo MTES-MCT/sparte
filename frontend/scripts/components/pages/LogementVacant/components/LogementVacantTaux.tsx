@@ -16,7 +16,7 @@ export const LogementVacantTaux: React.FC = () => {
           start_date: String(startYear),
           end_date: String(endYear),
         }}
-        sources={["lovac", "rpls"]}
+        sources={["rpls"]}
         showDataTable={true}
       />
     </BaseCard>

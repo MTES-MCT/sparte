@@ -1,6 +1,7 @@
 import React from "react";
 import { LandDetailResultType } from "@services/types/land";
 import Triptych from "@components/ui/Triptych";
+import Notice from "@components/ui/Notice";
 import {
   LogementVacantProvider,
   useLogementVacantContext,
@@ -8,17 +9,17 @@ import {
 import {
   LogementVacantKpiCards,
   LogementVacantTaux,
-  LogementVacantConso,
   LogementVacantMaps,
   LogementVacantExternalServices,
 } from "./components";
+import { ZLV_ARTICLE_URL } from "./links";
 
 interface LogementVacantProps {
   landData: LandDetailResultType;
 }
 
 const LogementVacantContent: React.FC = () => {
-  const { childLandTypes } = useLogementVacantContext();
+  const { childLandTypes, landData, endYear } = useLogementVacantContext();
 
   return (
     <div className="fr-container--fluid fr-p-3w">
@@ -59,29 +60,47 @@ const LogementVacantContent: React.FC = () => {
                 bailleurs sociaux.
               </p>
               <p>Les données LOVAC détaillées sont disponibles sur <a href="https://datafoncier.cerema.fr/lovac" target="_blank" rel="noopener noreferrer">Datafoncier</a> pour les ayants droit (collectivités territoriales à fiscalité propre, services de l'État, Anah).</p>
-              <p>
-                Les données de consommation d'ENAF (Cerema) sont également
-                utilisées pour certains indicateurs.
-              </p>
             </>
           ),
         }}
       />
       <LogementVacantKpiCards />
 
-      <div className="fr-mb-5w">
-        <h2 className="fr-mb-3w">
-          Évolution du taux de vacance des logements sur le territoire
-        </h2>
-        <LogementVacantTaux />
-      </div>
+      {landData.has_logements_vacants_prive && (
+        <div className="fr-mb-5w">
+          <Notice
+            type="info"
+            title="Pas de suivi annuel avec les données LOVAC."
+            description={
+              <>
+                Selon Zéro Logement Vacant, « l'évolution de la vacance d'une
+                année sur l'autre est difficilement réalisable en raison de
+                ruptures statistiques entre les derniers millésimes ». Pour le
+                parc privé, cette page présente donc le seul millésime{" "}
+                {endYear}, le plus récent qui y soit intégré, sans le comparer
+                aux précédents.{" "}
+                <a
+                  className="fr-notice__link"
+                  href={ZLV_ARTICLE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Lire l'article de Zéro Logement Vacant
+                </a>
+              </>
+            }
+          />
+        </div>
+      )}
 
-      <div className="fr-mb-5w">
-        <h2 className="fr-mb-3w">
-          Logements vacants et consommation d'ENAF
-        </h2>
-        <LogementVacantConso />
-      </div>
+      {landData.has_logements_vacants_social && (
+        <div className="fr-mb-5w">
+          <h2 className="fr-mb-3w">
+            Évolution du taux de vacance dans le parc des bailleurs sociaux
+          </h2>
+          <LogementVacantTaux />
+        </div>
+      )}
 
       {childLandTypes.length > 0 && (
         <LogementVacantMaps />

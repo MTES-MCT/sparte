@@ -1,7 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import (
     DEFAULT_VALUE_DECIMALS,
-    LOGEMENT_VACANT_COLOR_PRIVE,
     LOGEMENT_VACANT_COLOR_SOCIAL,
 )
 from public_data.domain.containers import PublicDataContainer
@@ -9,9 +8,16 @@ from public_data.domain.containers import PublicDataContainer
 
 class LogementVacantTauxProgressionChart(DiagnosticChart):
     """
-    Graphique d'évolution du taux de vacance des logements sur le territoire (en %).
-    Affiche le taux de vacance structurelle pour le parc privé et le parc social.
+    Graphique d'évolution du taux de vacance de plus de 3 mois dans le parc des bailleurs sociaux
+    (en %), d'après le RPLS.
+
+    Le parc privé n'y figure pas. D'après Zéro Logement Vacant, « l'évolution de la vacance d'une
+    année sur l'autre est difficilement réalisable en raison de ruptures statistiques entre les
+    derniers millésimes » de LOVAC : seul le dernier millésime du parc privé est présenté ailleurs.
+    https://zerologementvacant.beta.gouv.fr/blog-et-actualites/combien-logements-vacants-france/
     """
+
+    SERIES_NAME = "Taux de vacance de plus de 3 mois dans le parc des bailleurs sociaux"
 
     required_params = ["start_date", "end_date"]
 
@@ -34,12 +40,6 @@ class LogementVacantTauxProgressionChart(DiagnosticChart):
             .logement_vacant
         )
 
-        data_parc_prive_percent = [
-            round(item.logements_vacants_parc_prive_percent, 2)
-            if item.logements_vacants_parc_prive_percent is not None
-            else None
-            for item in logement_vacant_progression
-        ]
         data_parc_social_percent = [
             round(item.logements_vacants_parc_social_percent, 2)
             if item.logements_vacants_parc_social_percent is not None
@@ -49,54 +49,35 @@ class LogementVacantTauxProgressionChart(DiagnosticChart):
 
         return {
             "years": years,
-            "data_parc_prive_percent": data_parc_prive_percent,
             "data_parc_social_percent": data_parc_social_percent,
         }
 
     def _get_series(self):
-        data = self._get_data()
+        if not self.land.has_logements_vacants_social:
+            return []
 
-        series = [
+        return [
             {
-                "name": "Taux de vacance de plus de 2 ans dans le parc privé",
+                "name": self.SERIES_NAME,
                 "type": "column",
-                "data": data["data_parc_prive_percent"],
-                "color": LOGEMENT_VACANT_COLOR_PRIVE,
+                "data": self._get_data()["data_parc_social_percent"],
+                "color": LOGEMENT_VACANT_COLOR_SOCIAL,
                 "tooltip": {"valueSuffix": " %", "valueDecimals": DEFAULT_VALUE_DECIMALS},
-            },
+            }
         ]
-
-        if self.land.has_logements_vacants_social:
-            series.append(
-                {
-                    "name": "Taux de vacance de plus de 3 mois dans le parc des bailleurs sociaux",
-                    "type": "column",
-                    "data": data["data_parc_social_percent"],
-                    "color": LOGEMENT_VACANT_COLOR_SOCIAL,
-                    "tooltip": {"valueSuffix": " %", "valueDecimals": DEFAULT_VALUE_DECIMALS},
-                }
-            )
-
-        return series
 
     @property
     def data_table(self):
         data = self._get_data()
         headers = ["Année"] + [str(year) for year in data["years"]]
 
-        rows = [
-            {
-                "name": "",
-                "data": ["Taux de vacance de plus de 2 ans dans le parc privé (%)"] + data["data_parc_prive_percent"],
-            },
-        ]
+        rows = []
 
         if self.land.has_logements_vacants_social:
             rows.append(
                 {
                     "name": "",
-                    "data": ["Taux de vacance de plus de 3 mois dans le parc des bailleurs sociaux (%)"]
-                    + data["data_parc_social_percent"],
+                    "data": [f"{self.SERIES_NAME} (%)"] + data["data_parc_social_percent"],
                 }
             )
 
@@ -112,13 +93,13 @@ class LogementVacantTauxProgressionChart(DiagnosticChart):
 
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": "Évolution du taux de vacance des logements sur le territoire"},
+            "title": {"text": "Évolution du taux de vacance dans le parc des bailleurs sociaux"},
             "credits": {"enabled": False},
             "xAxis": {
                 "categories": [str(year) for year in data["years"]],
             },
             "yAxis": {
-                "title": {"text": "Taux de vacance (%)"},
+                "title": {"text": "Taux de vacance de plus de 3 mois (%)"},
                 "labels": {"format": "{value} %"},
             },
             "tooltip": {

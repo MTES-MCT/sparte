@@ -35,7 +35,7 @@ export const LogementVacantKpiCards: React.FC = () => {
     },
     {
       icon: "bi bi-calendar3",
-      label: "Année",
+      label: "Millésime LOVAC",
       value: String(endYear),
     },
   ];
@@ -53,7 +53,7 @@ export const LogementVacantKpiCards: React.FC = () => {
     },
     {
       icon: "bi bi-calendar3",
-      label: "Année",
+      label: "Millésime RPLS",
       value: String(endYear),
     },
   ];
