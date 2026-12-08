@@ -201,14 +201,17 @@ const PeriodLabel = styled.div`
   font-size: ${theme.fontSize.sm};
   color: ${theme.colors.textLight};
   font-weight: ${theme.fontWeight.bold};
+  /* une date ne se coupe pas ; c'est le trait de liaison qui se réduit */
+  white-space: nowrap;
 `;
 
 const ConnectorWrapper = styled.div`
   flex: 1;
+  min-width: 2rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 1rem;
+  padding: 0 0.5rem;
   position: relative;
 `;
 

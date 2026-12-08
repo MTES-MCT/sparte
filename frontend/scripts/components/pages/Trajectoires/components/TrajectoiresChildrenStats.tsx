@@ -113,7 +113,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
       </div>
 
       <div className="fr-grid-row fr-grid-row--gutters fr-mb-3w">
-        <div className="fr-col-12 fr-col-lg-9">
+        <div className="fr-col-12 fr-col-lg-8">
           <BaseCard className="h-100">
             <GenericChart
               id="territorialisation_progress_map"
@@ -124,7 +124,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
             />
           </BaseCard>
         </div>
-        <div className="fr-col-12 fr-col-lg-3">
+        <div className="fr-col-12 fr-col-lg-4">
           <GuideContent title="Lecture de la carte">
             <p>
               <ColoredStrong $color="#34D399">
@@ -162,7 +162,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
       </div>
 
       <div className="fr-grid-row fr-grid-row--gutters fr-mb-3w">
-        <div className="fr-col-12 fr-col-lg-9">
+        <div className="fr-col-12 fr-col-lg-8">
           <BaseCard className="h-100">
             <GenericChart
               id="territorialisation_rythme_map"
@@ -173,7 +173,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
             />
           </BaseCard>
         </div>
-        <div className="fr-col-12 fr-col-lg-3">
+        <div className="fr-col-12 fr-col-lg-4">
           <GuideContent title="Lecture de la carte">
             <p>
               Compare la consommation annuelle actuelle à la consommation
