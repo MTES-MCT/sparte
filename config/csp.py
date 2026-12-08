@@ -95,7 +95,7 @@ def build_csp_directives(
             "https://support.incubateur.net",
             "https://gist.githubusercontent.com",
             airflow_s3_base_url,
-            s3_endpoint_url,                        
+            s3_endpoint_url,
         ],
         "frame-ancestors": [SELF, METABASE, MATOMO],
         # Aucun formulaire ne doit être soumis vers un domaine tiers (ex. l'export de graphiques

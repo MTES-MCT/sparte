@@ -32,6 +32,7 @@ from config.sitemaps import SITEMAP_CACHE_TIMEOUT, sitemaps
 from config.views import (
     CarroyageDestinationConfigView,
     EnvironmentView,
+    LivenessView,
     S3ProxyView,
     SitemapIndexView,
     WebpackProxyView,
