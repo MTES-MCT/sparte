@@ -183,6 +183,32 @@ describe('SearchBar : navigation clavier et accessibilité', () => {
         expect(input).toHaveAttribute('aria-expanded', 'false');
     });
 
+    it('le focus ne grise pas la page et un clic en dehors referme la liste', async () => {
+        const onOutsideClick = jest.fn();
+        const { user, input } = setup(
+            <>
+                <SearchBar onTerritorySelect={jest.fn()} />
+                <button type="button" onClick={onOutsideClick}>Ailleurs</button>
+            </>
+        );
+        await user.click(input);
+        await user.type(input, 'ly');
+        advanceTimers(DEBOUNCE_DELAY);
+        expect(screen.getByRole('listbox')).toBeInTheDocument();
+        // Aucun voile plein écran : seul le bloc de la barre est positionné
+        const fixedElements = Array.from(document.body.querySelectorAll('*'))
+            .filter((element) => window.getComputedStyle(element).position === 'fixed');
+        expect(fixedElements).toHaveLength(0);
+
+        await user.click(screen.getByRole('button', { name: 'Ailleurs' }));
+        advanceTimers(BLUR_RESET_DELAY);
+
+        // Le clic atteint l'élément visé (plus de voile qui l'intercepte) et la liste se referme
+        expect(onOutsideClick).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(input).toHaveValue('');
+    });
+
     it('sortir du champ avec Tab referme la liste et vide la saisie', async () => {
         const { user, input } = setup(
             <>

@@ -25,7 +25,8 @@ const GPU_URL = 'https://www.geoportail-urbanisme.gouv.fr/';
 interface SearchBarProps {
     onTerritorySelect?: (territory: LandDetailResultType) => void;
     excludeTerritories?: LandDetailResultType[];
-    disableOverlay?: boolean;
+    // Plan d'empilement bas, pour une barre placée dans un panneau ou une modale
+    useLowZIndex?: boolean;
     label?: string;
     dropdownPosition?: "below" | "above";
     animatedPlaceholder?: boolean;
@@ -131,17 +132,6 @@ const ResultsContainer = styled.div<{ $useHighZIndex: boolean; $position: "below
     z-index: ${({ $useHighZIndex }) => ($useHighZIndex ? '1002' : '11')};
 `;
 
-const Overlay = styled.div<{ $visible: boolean }>`
-    display: ${({ $visible }) => ($visible ? 'block' : 'none')};
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.2);
-    z-index: 1000;
-`;
-
 const ResultItem = styled.div<{ $disabled: boolean; $active: boolean }>`
     padding: 0.5rem 0.75rem;
     font-size: 0.875rem;
@@ -198,7 +188,7 @@ const Label = styled.label`
 const SearchBar: React.FC<SearchBarProps> = ({
     onTerritorySelect,
     excludeTerritories = [],
-    disableOverlay = false,
+    useLowZIndex = false,
     label = "",
     dropdownPosition = "below",
     animatedPlaceholder = false,
@@ -364,9 +354,8 @@ const SearchBar: React.FC<SearchBarProps> = ({
 
     return (
         <>
-            {!disableOverlay && <Overlay $visible={isFocused} />}
             {label && <Label className="fr-label" htmlFor={resolvedInputId}>{label}</Label>}
-            <SearchContainer ref={searchContainerRef} $useHighZIndex={!disableOverlay} onBlur={handleBlur}>
+            <SearchContainer ref={searchContainerRef} $useHighZIndex={!useLowZIndex} onBlur={handleBlur}>
                 <Icon className="fr-icon-search-line" aria-hidden="true" />
                 <InputWrapper>
                     <Input
@@ -392,7 +381,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                 </InputWrapper>
                 {isSearching && <Loader size={25} wrap={false} />}
                 {results && (
-                    <ResultsContainer $useHighZIndex={!disableOverlay} $position={dropdownPosition}>
+                    <ResultsContainer $useHighZIndex={!useLowZIndex} $position={dropdownPosition}>
                         {results.length > 0 ? (
                             <div ref={listboxRef} role="listbox" id={listboxId} aria-label="Résultats de la recherche">
                                 {results.map((territory: LandDetailResultType, index: number) => {

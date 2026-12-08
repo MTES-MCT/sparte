@@ -89,7 +89,7 @@ const TerritorySelector: React.FC<TerritorySelectorProps> = ({
                 label={searchLabel}
                 onTerritorySelect={onAddTerritory}
                 excludeTerritories={excludedTerritories}
-                disableOverlay={true}
+                useLowZIndex={true}
                 dropdownPosition={dropdownPosition}
             />
 
