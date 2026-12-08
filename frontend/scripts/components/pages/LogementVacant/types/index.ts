@@ -17,19 +17,6 @@ export interface LogementVacantProgression {
   last_year: LogementVacantYearData;
 }
 
-// Données autorisation logement
-export interface AutorisationLogementYearData {
-  year: number;
-  logements_autorises: number;
-  percent_autorises_on_parc_general: number;
-  percent_autorises_on_vacants_parc_general: number;
-}
-
-export interface AutorisationLogementProgression {
-  years: AutorisationLogementYearData[];
-  last_year: AutorisationLogementYearData;
-}
-
 // Props composants
 export interface LogementVacantProps {
   landData: LandDetailResultType;
@@ -40,11 +27,4 @@ export interface LogementVacantProgressionProps {
   landType: string;
   startYear: number;
   endYear: number;
-}
-
-export interface LogementVacantAutorisationProps extends LogementVacantProgressionProps {
-  hasAutorisationLogement: boolean;
-  logementVacantLastYear?: LogementVacantYearData;
-  autorisationLogementLastYear?: AutorisationLogementYearData;
-  territoryName: string;
 }

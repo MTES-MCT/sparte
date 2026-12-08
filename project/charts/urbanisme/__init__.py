@@ -12,9 +12,6 @@ from .FricheTypeChart import FricheTypeChart
 from .FricheZonageEnvironnementalChart import FricheZonageEnvironnementalChart
 from .FricheZonageTypeChart import FricheZonageTypeChart
 from .FricheZoneActiviteChart import FricheZoneActiviteChart
-from .LogementVacantAutorisationLogementRatioProgressionChart import (
-    LogementVacantAutorisationLogementRatioProgressionChart,
-)
 from .LogementVacantConsoProgressionChart import LogementVacantConsoProgressionChart
 from .LogementVacantMap import LogementVacantMapAbsolute, LogementVacantMapPercent
 from .LogementVacantTauxProgressionChart import LogementVacantTauxProgressionChart
@@ -30,7 +27,6 @@ __all__ = [
     "FricheZonageEnvironnementalChart",
     "FricheZonageTypeChart",
     "FricheZoneActiviteChart",
-    "LogementVacantAutorisationLogementRatioProgressionChart",
     "LogementVacantConsoProgressionChart",
     "LogementVacantMapPercent",
     "LogementVacantMapAbsolute",

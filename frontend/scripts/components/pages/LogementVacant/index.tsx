@@ -9,7 +9,6 @@ import {
   LogementVacantKpiCards,
   LogementVacantTaux,
   LogementVacantConso,
-  LogementVacantAutorisation,
   LogementVacantMaps,
   LogementVacantExternalServices,
 } from "./components";
@@ -61,9 +60,8 @@ const LogementVacantContent: React.FC = () => {
               </p>
               <p>Les données LOVAC détaillées sont disponibles sur <a href="https://datafoncier.cerema.fr/lovac" target="_blank" rel="noopener noreferrer">Datafoncier</a> pour les ayants droit (collectivités territoriales à fiscalité propre, services de l'État, Anah).</p>
               <p>
-                Les données de consommation d'ENAF (Cerema) et la base
-                SITADEL (MTE) sont également utilisées pour certains
-                indicateurs.
+                Les données de consommation d'ENAF (Cerema) sont également
+                utilisées pour certains indicateurs.
               </p>
             </>
           ),
@@ -83,13 +81,6 @@ const LogementVacantContent: React.FC = () => {
           Logements vacants et consommation d'ENAF
         </h2>
         <LogementVacantConso />
-      </div>
-
-      <div className="fr-mb-5w">
-        <h2 className="fr-mb-3w">
-          Logements vacants et autorisations d'urbanisme
-        </h2>
-        <LogementVacantAutorisation />
       </div>
 
       {childLandTypes.length > 0 && (

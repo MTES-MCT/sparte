@@ -49,7 +49,6 @@ export type DataSource =
   | 'lovac'
   | 'ocsge'
   | 'rpls'
-  | 'sitadel'
   | 'cartofriches';
 
 type GenericChartProps = {

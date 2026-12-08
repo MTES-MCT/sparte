@@ -136,7 +136,6 @@ from project.charts.urbanisme import (
     FricheZonageEnvironnementalChart,
     FricheZonageTypeChart,
     FricheZoneActiviteChart,
-    LogementVacantAutorisationLogementRatioProgressionChart,
     LogementVacantConsoProgressionChart,
     LogementVacantMapAbsolute,
     LogementVacantMapPercent,
@@ -185,7 +184,6 @@ from public_data.models import (
     LandSocioEconomicStatsViewset,
     NearestTerritoriesViewset,
 )
-from public_data.models.urbanisme import LogementVacantAutorisationStatsViewset
 from utils.antispam import generate_token
 
 app_name = "api"
@@ -302,7 +300,6 @@ def get_chart_klass_or_404(chart_id):
         "territorialisation_taux_atteinte_2031_map": TerritorialisationTauxAtteinte2031Map,
         # Logement vacant charts
         "logement_vacant_conso_progression_chart": LogementVacantConsoProgressionChart,
-        "logement_vacant_autorisation_ratio_progression_chart": LogementVacantAutorisationLogementRatioProgressionChart,  # noqa E501
         "logement_vacant_taux_progression_chart": LogementVacantTauxProgressionChart,
         "logement_vacant_map_percent": LogementVacantMapPercent,
         "logement_vacant_map_absolute": LogementVacantMapAbsolute,
@@ -408,11 +405,6 @@ urlpatterns = [
         name="toggle-favorite",
     ),
     path("chart/<str:id>/<str:land_type>/<str:land_id>", chart_view, name="chart"),
-    path(
-        "logementvacantautorisationstats/<str:land_type>/<str:land_id>",
-        LogementVacantAutorisationStatsViewset.as_view(),
-        name="logementvacantautorisationstats",
-    ),
     path("landartifstock/", LandArtifStockViewset.as_view(), name="artifstock"),
     path("landimperstock/", LandImperStockViewset.as_view(), name="imperstock"),
     path("landartifstockindex/", LandArtifStockIndexViewset.as_view(), name="artifstockindex"),

@@ -421,7 +421,7 @@ L'application React se monte dans des templates Django via des `div` dédiés :
 | Artificialisation | `.../artificialisation` | Taux, flux nets, répartition par couverture/usage, zonage, territoires enfants |
 | Imperméabilisation | `.../impermeabilisation` | Même structure que l'artificialisation |
 | Friches | `.../friches` | Inventaire, statuts, couverture OCS GE |
-| Logements vacants | `.../vacance-des-logements` | Statistiques, autorisations, comparaisons |
+| Logements vacants | `.../vacance-des-logements` | Statistiques, comparaisons |
 | Résidences secondaires | `.../residences-secondaires` | Analyse (réservé membres DGALN) |
 | Trajectoires | `.../trajectoires` | Objectifs 2031, chemins de sobriété |
 | Rapport local | `.../rapport-local` | Génération de rapports triennaux |

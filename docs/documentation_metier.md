@@ -220,7 +220,7 @@ L'application permet à un utilisateur de sélectionner un territoire et d'accé
 - **Artificialisation** : taux, flux nets, répartition par couverture/usage, impact par zonage d'urbanisme, détail des territoires enfants
 - **Imperméabilisation** : même structure que l'artificialisation
 - **Friches** : inventaire, statuts de gisement, couverture OCS GE
-- **Logements vacants** : statistiques, autorisations, comparaisons (avec secrétisation)
+- **Logements vacants** : statistiques, comparaisons (avec secrétisation)
 - **Résidences secondaires** : analyse (accès réservé aux membres DGALN)
 - **Trajectoires** : objectifs 2031, chemins de sobriété, suivi de progression
 - **Rapport local** : génération de rapports triennaux réglementaires
