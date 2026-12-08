@@ -30,7 +30,8 @@ Couleurs, espacements et typographie viennent du DSFR.
     position: absolute;
     bottom: 0;
     right: max(0px, calc((100vw - 78rem) / 2));
-    width: min(46%, 39rem);
+    /* le visuel commence après la colonne de texte (fr-col-lg-6), sans la recouvrir */
+    width: min(42%, 37rem);
     display: none;
 }
 
