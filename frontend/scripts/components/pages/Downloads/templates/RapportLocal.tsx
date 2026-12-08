@@ -182,7 +182,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({
             </section>
 
             <section>
-                <h2>Qui doit établir ce rapport ?</h2>
+                <h2>Qui doit établir ce rapport ?</h2>
 
                 <TwoColumnLayout>
                     <p>
@@ -210,7 +210,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({
             </section>
 
             <section>
-                <h2>Que doit contenir ce rapport ?</h2>
+                <h2>Que doit contenir ce rapport ?</h2>
                 <TwoColumnLayout>
                     <p>
                         Le contenu minimal obligatoire est détaillé à l'<a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048470630" target="_blank" rel="noopener noreferrer" title="article R. 2231-1 du code général des collectivités territoriales - nouvelle fenêtre">article R. 2231-1 du code général des collectivités territoriales</a> :
@@ -258,7 +258,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({
             </section>
 
             <section>
-                <h2>Quelles sont les sources d'informations disponibles pour ce rapport ?</h2>
+                <h2>Quelles sont les sources d'informations disponibles pour ce rapport ?</h2>
 
                 <TwoColumnLayout>
                     <p>

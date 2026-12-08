@@ -23,7 +23,7 @@ export const ResidencesSecondaires: React.FC<ResidencesSecondairesProps> = ({ la
   return (
     <div className="fr-container--fluid fr-p-3w">
       <div className="fr-mb-5w">
-        <GuideContent title="Qu'est-ce qu'une résidence secondaire ?">
+        <GuideContent title="Qu'est-ce qu'une résidence secondaire ?">
           <p className="fr-text--sm">
             Une résidence secondaire est un logement utilisé pour les week-ends, les loisirs ou les vacances.
             Les logements meublés loués (ou à louer) pour des séjours touristiques sont également classés en résidences secondaires.

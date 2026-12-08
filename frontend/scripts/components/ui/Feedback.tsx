@@ -114,7 +114,7 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
         </div>
       ) : (
         <>
-          <h2 className="fr-h4 fr-mb-1w">Cette page vous a-t-elle été utile ?</h2>
+          <h2 className="fr-h4 fr-mb-1w">Cette page vous a-t-elle été utile ?</h2>
           <p className="fr-text--sm fr-text-mention--grey fr-mb-2w">Aidez-nous à améliorer l'outil en partageant votre expérience.</p>
 
           <fieldset

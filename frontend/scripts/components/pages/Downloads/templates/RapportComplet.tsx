@@ -383,7 +383,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                         content={content.trajectoire || ''}
                         mode={mode}
                         onChange={handleChange('trajectoire')}
-                        placeholder="Commentez la trajectoire. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
+                        placeholder="Commentez la trajectoire. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
                     />
                 </div>
             </section>
@@ -427,7 +427,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                         content={content.consommation_annuelle || ''}
                         mode={mode}
                         onChange={handleChange('consommation_annuelle')}
-                        placeholder="Commentez la consommation annuelle. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
+                        placeholder="Commentez la consommation annuelle. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
                     />
                 </div>
 
@@ -464,7 +464,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                         content={content.consommation_destinations || ''}
                         mode={mode}
                         onChange={handleChange('consommation_destinations')}
-                        placeholder="Commentez la consommation d'espaces par destinations. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
+                        placeholder="Commentez la consommation d'espaces par destinations. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
                     />
                 </div>
                 
@@ -640,7 +640,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                                 content={content.artificialisation_detail || ''}
                                 mode={mode}
                                 onChange={handleChange('artificialisation_detail')}
-                                placeholder="Commentez les données d'artificialisation présentées. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
+                                placeholder="Commentez les données d'artificialisation présentées. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
                             />
                         </div>
 
@@ -696,7 +696,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                                 content={content.artificialisation_couverture || ''}
                                 mode={mode}
                                 onChange={handleChange('artificialisation_couverture')}
-                                placeholder="Commentez la répartition des surfaces artificialisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
+                                placeholder="Commentez la répartition des surfaces artificialisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
                             />
                         </div>
 
@@ -731,7 +731,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                                 content={content.artificialisation_usage || ''}
                                 mode={mode}
                                 onChange={handleChange('artificialisation_usage')}
-                                placeholder="Commentez la répartition des surfaces artificialisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
+                                placeholder="Commentez la répartition des surfaces artificialisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
                             />
                         </div>
                     </>
@@ -781,7 +781,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                                 content={content.impermeabilisation_couverture || ''}
                                 mode={mode}
                                 onChange={handleChange('impermeabilisation_couverture')}
-                                placeholder="Commentez la répartition des surfaces imperméabilisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
+                                placeholder="Commentez la répartition des surfaces imperméabilisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
                             />
                         </div>
 
@@ -810,7 +810,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                                 content={content.impermeabilisation_usage || ''}
                                 mode={mode}
                                 onChange={handleChange('impermeabilisation_usage')}
-                                placeholder="Commentez la répartition des surfaces imperméabilisées par type d'usage. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
+                                placeholder="Commentez la répartition des surfaces imperméabilisées par type d'usage. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
                             />
                         </div>
                     </>

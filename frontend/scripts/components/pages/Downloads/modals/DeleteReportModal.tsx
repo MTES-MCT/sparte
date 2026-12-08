@@ -27,7 +27,7 @@ const DeleteReportModal: React.FC<DeleteReportModalProps> = ({ onConfirm }) => {
 
     return (
         <modal.Component
-            title="Supprimer ce rapport ?"
+            title="Supprimer ce rapport ?"
             size="small"
         >
             <p>Cette action est irréversible. Le rapport et tout son contenu seront définitivement supprimés.</p>

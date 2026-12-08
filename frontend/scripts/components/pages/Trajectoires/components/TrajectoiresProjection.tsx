@@ -39,7 +39,7 @@ export const TrajectoiresProjection: React.FC = () => {
           </BaseCard>
         </div>
         <div className="fr-col-12 fr-grid-row">
-          <GuideContent title="Comment lire ce graphique ?">
+          <GuideContent title="Comment lire ce graphique ?">
             <p>
               Ce graphique compare la <strong>consommation réelle</strong>{" "}
               d'espaces naturels, agricoles et forestiers (ENAF) avec la <strong>trajectoire théorique</strong>{" "}

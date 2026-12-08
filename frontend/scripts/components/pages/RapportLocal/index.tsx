@@ -104,7 +104,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
     <div className="fr-container--fluid fr-p-3w">
       <CallToAction
         className="fr-mb-7w"
-        title="Besoin d'aide pour réaliser un rapport triennal d’artificialisation des sols ?"
+        title="Besoin d'aide pour réaliser un rapport triennal d’artificialisation des sols ?"
         text="Notre équipe travaille en partenariat avec la DGALN à la production automatique d'une trame pré-remplie du rapport triennal de suivi de l'artificialisation des sols de votre territoire."
         actions={[
           {
@@ -175,7 +175,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
       </div>
 
       <BaseCard className="fr-p-3w fr-mb-5w">
-        <h2 className="fr-h4">Qui doit établir ce rapport ?</h2>
+        <h2 className="fr-h4">Qui doit établir ce rapport ?</h2>
         <div className="fr-container--fluid">
           <div className="fr-grid-row fr-grid-row--gutters">
             <EntityTile
@@ -211,7 +211,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
       </BaseCard>
 
       <BaseCard className="fr-p-3w fr-mb-5w">
-        <h2 className="fr-h4">Quand doit être établi ce rapport et sur quelle période ?</h2>
+        <h2 className="fr-h4">Quand doit être établi ce rapport et sur quelle période ?</h2>
         <p className="fr-text--sm fr-mb-2w">
           Le premier rapport devait être réalisé 3 ans après l'entrée en
           vigueur de la loi, soit en 2024. Le deuxième rapport doit être réalisé en 2027.
@@ -242,7 +242,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
       </BaseCard>
 
       <BaseCard className="fr-p-3w fr-mb-5w">
-        <h2 className="fr-h4">Que doit contenir ce rapport ?</h2>
+        <h2 className="fr-h4">Que doit contenir ce rapport ?</h2>
         <p className="fr-text--sm fr-mb-2w">
           Le contenu minimal obligatoire est détaillé à l'
           <ExternalLink href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048470630">
@@ -318,7 +318,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
       </BaseCard>
 
       <BaseCard className="fr-p-3w">
-        <h2 className="fr-h4">Quelles sont les sources d'informations disponibles pour ce rapport ?</h2>
+        <h2 className="fr-h4">Quelles sont les sources d'informations disponibles pour ce rapport ?</h2>
         <p className="fr-text--sm fr-mb-2w">
           Les données produites par l'
           <ExternalLink href="https://artificialisation.developpement-durable.gouv.fr/">
