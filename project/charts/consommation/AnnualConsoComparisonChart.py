@@ -3,7 +3,12 @@ from functools import cached_property
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import CEREMA_CREDITS, HIGHLIGHT_COLOR
 from project.charts.mixins.ComparisonChartMixin import ComparisonChartMixin
-from project.charts.periods import chart_subtitle, conso_period_long, conso_period_short
+from project.charts.periods import (
+    chart_subtitle,
+    conso_period_long,
+    conso_period_short,
+    export_title,
+)
 from public_data.domain.containers import PublicDataContainer
 
 
@@ -32,7 +37,7 @@ class AnnualConsoComparisonChart(ComparisonChartMixin, DiagnosticChart):
 
         Uses @cached_property to avoid re-executing queries on multiple accesses.
         """
-        comparison_lands = self._get_comparison_lands()
+        comparison_lands = self.comparison_lands
 
         return PublicDataContainer.consommation_progression_service().get_by_lands(
             lands=comparison_lands,
@@ -81,9 +86,9 @@ class AnnualConsoComparisonChart(ComparisonChartMixin, DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "column", "height": 500},
-            "title": {"text": "Consommation d'ENAF"},
+            "title": {"text": "Consommation d'ENAF par territoire"},
             "subtitle": chart_subtitle(
-                f"{self.land.name} et territoires de comparaison",
+                self.compared_territories_label,
                 conso_period_short(self.params["start_date"], self.params["end_date"]),
                 note="Cliquez sur un territoire pour voir le détail de sa consommation d'espaces.",
             ),
@@ -109,7 +114,7 @@ class AnnualConsoComparisonChart(ComparisonChartMixin, DiagnosticChart):
     @property
     def data_table(self):
         """Generate data table showing consumption by territory."""
-        headers = ["Territoire", "Consommation totale (ha)"]
+        headers = ["Territoire", "Consommation d'ENAF totale (ha)"]
         rows = []
 
         for land_conso in self.data:
@@ -171,10 +176,10 @@ class AnnualConsoComparisonChartExport(AnnualConsoComparisonChart):
                 "verticalAlign": "bottom",
             },
             "title": {
-                "text": (
-                    f"Consommation d'ENAF de {self.land.name} "
-                    "et des territoires de comparaison "
-                    f"({conso_period_short(self.params['start_date'], self.params['end_date'])})"
+                "text": export_title(
+                    "Consommation d'ENAF",
+                    self.compared_territories_label,
+                    conso_period_short(self.params["start_date"], self.params["end_date"]),
                 )
             },
             "subtitle": {"text": ""},
