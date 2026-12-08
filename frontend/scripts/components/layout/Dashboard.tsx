@@ -1,4 +1,7 @@
 import React, { useMemo } from 'react';
+import { useSelector } from 'react-redux';
+import { selectIsNavbarOpen } from '@store/navbarSlice';
+import useWindowSize from '@hooks/useWindowSize';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import styled from 'styled-components';
 import { useGetLandQuery, useGetCurrentUserQuery, useGetUserLandPreferenceQuery } from '@services/api';
@@ -30,16 +33,20 @@ interface DashboardProps {
     landSlug: string;
 }
 
+/*
+Disposition des pages avec menu latéral du DSFR : menu et contenu dans le même conteneur centré que
+l'en-tête (fr-container > fr-grid-row), menu sur 3 colonnes et contenu sur 9 à partir de md
+(sidemenu/_part/doc : « une largeur de 3 colonnes sur toute la hauteur de la page »). Menu replié :
+le contenu reprend les 12 colonnes. Sur mobile, le menu reste un tiroir. Le pied de page suit,
+hors de la zone principale.
+*/
 const ContentWrapper = styled.div`
-    display: flex;
-    flex: 1;
     position: relative;
     min-height: 100vh;
+    align-items: stretch;
 `;
 
-// Colonne du contenu : le pied de page suit la zone principale sans y être imbriqué (repères distincts)
 const MainColumn = styled.div`
-    flex: 1;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -49,7 +56,6 @@ const Main = styled.main`
     flex: 1;
     display: flex;
     flex-direction: column;
-    background: var(--background-alt-blue-france);
     min-width: 0;
 `;
 
@@ -69,6 +75,10 @@ const Dashboard: React.FC<DashboardProps> = ({ landType, landId, landSlug }) => 
     );
 
 
+    const isNavbarOpen = useSelector(selectIsNavbarOpen);
+    const { isMobile } = useWindowSize();
+    const hasSideColumn = isNavbarOpen && !isMobile;
+
     const isDGALNMember = currentUser?.groups?.includes('DGALN') ?? false;
 
     const landTypeSlug = useMemo(() => landTypeCodeToSlug(landType), [landType]);
@@ -86,9 +96,12 @@ const Dashboard: React.FC<DashboardProps> = ({ landType, landId, landSlug }) => 
                     <Header header={header} />
                     <Router>
                         <TrackingWrapper />
-                        <ContentWrapper>
-                            <Navbar navbar={navbar} urls={urls} landData={landData} />
-                            <MainColumn>
+                        <div className="fr-container">
+                        <ContentWrapper className="fr-grid-row">
+                            <div className={hasSideColumn ? 'fr-col-12 fr-col-md-3' : undefined}>
+                                <Navbar navbar={navbar} urls={urls} landData={landData} />
+                            </div>
+                            <MainColumn className={hasSideColumn ? 'fr-col-12 fr-col-md-9' : 'fr-col-12'}>
                                 <Main id="contenu" tabIndex={-1}>
                                     <TopBar name={landData.name} landType={landData.land_type} landTypeLabel={landData.land_type_label} landId={landData.land_id} />
                                     <Content>
@@ -251,9 +264,10 @@ const Dashboard: React.FC<DashboardProps> = ({ landType, landId, landSlug }) => 
                                         </Routes>
                                     </Content>
                                 </Main>
-                                <Footer footer={footer} />
                             </MainColumn>
                         </ContentWrapper>
+                        </div>
+                        <Footer footer={footer} />
                     </Router>
                 </>
             )}

@@ -22,7 +22,9 @@ Sur mobile, le panneau reste un tiroir fixe pleine hauteur.
 */
 const Container = styled.aside<{ $isOpen: boolean; $isMobile: boolean }>`
     position: ${({ $isMobile }) => ($isMobile ? 'fixed' : 'relative')};
-    width: ${({ $isOpen, $isMobile }) => ($isMobile || $isOpen ? '17.5rem' : '0')};
+    /* sur grand écran, le panneau prend la colonne de 3 du conteneur ; replié, il ne prend plus de place */
+    width: ${({ $isOpen, $isMobile }) => ($isMobile ? '17.5rem' : $isOpen ? '100%' : '0')};
+    height: 100%;
     flex-shrink: 0;
     background: var(--background-default-grey);
     border-right: ${({ $isOpen, $isMobile }) => ($isMobile || $isOpen ? '1px solid var(--border-default-grey)' : 'none')};
