@@ -27,6 +27,7 @@ import ChartExplorer from './ChartExplorer';
 import { downloadChartPng } from './downloadChartPng';
 import MailleIndicator from '@components/ui/MailleIndicator';
 import { useGetChartConfigQuery } from '@services/api';
+import { applyDsfrChartTheme } from './highchartsTheme';
 
 // Initialize the modules
 HighchartsMore(Highcharts);
@@ -41,6 +42,7 @@ Fullscreen(Highcharts)
 NoDataToDisplay(Highcharts)
 HCSoldGauge(Highcharts)
 SeriesOnPoint(Highcharts)
+applyDsfrChartTheme(Highcharts)
 
 export type DataSource =
   | 'insee'
