@@ -50,7 +50,7 @@ const LegendIndicator = styled.div<{ $position: number }>`
     top: -2px;
     width: 2px;
     height: 16px;
-    background-color: var(--background-inverted-grey);
+    background-color: var(--background-flat-grey);
     transform: translateX(-50%);
     pointer-events: none;
     transition: left 0.15s ease-out;
