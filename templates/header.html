@@ -2,51 +2,51 @@
 
 <header role="banner" class="fr-header">
     <div class="fr-header__body">
-        <div class="fr-px-3w">
-            <div class="fr-header__body-row position-relative">
-                <div class="fr-header__brand">
+        <div class="fr-container">
+            <div class="fr-header__body-row">
+                <div class="fr-header__brand fr-enlarge-link">
                     <div class="fr-header__brand-top">
                         <div class="fr-header__logo">
                             <p class="fr-logo">
-                                <span class="fr-logo__text">
-                                    République
-                                    <br>Française
-                                </span>
+                                République
+                                <br>Française
                             </p>
                         </div>
+                        <div class="fr-header__operator">
+                            <a href="/" title="Accueil - Mon Diagnostic Artificialisation - République Française">
+                                <img class="fr-responsive-img" style="max-width:10rem;" src="{% static 'img/logo-mon-diagnostic-artificialisation.svg' %}" alt="Mon Diagnostic Artificialisation">
+                            </a>
+                        </div>
                         <div class="fr-header__navbar">
-                            <button class="fr-btn--menu fr-btn" data-fr-opened="false" aria-controls="modal-499" aria-haspopup="menu" id="button-500" title="Menu">
+                            {% if request.resolver_match.url_name not in 'home,home_rapport_local,complete_profile' %}
+                            <button class="fr-btn--search fr-btn" data-fr-opened="false" aria-controls="modal-search" id="button-search" title="Rechercher un territoire" type="button">
+                                Rechercher un territoire
+                            </button>
+                            {% endif %}
+                            <button class="fr-btn--menu fr-btn" data-fr-opened="false" aria-controls="modal-499" id="button-500" title="Menu" type="button">
                                 Menu
                             </button>
                         </div>
                     </div>
-                    <div class="fr-header__operator">
-                        <a href="/" title="Accueil - Mon Diagnostic Artificialisation">
-                            <img class="fr-responsive-img" src="{% static 'img/logo-mon-diagnostic-artificialisation.svg' %}" alt="Mon Diagnostic Artificialisation">
-                        </a>
-                    </div>
                 </div>
                 <div class="fr-header__tools">
                     <div class="fr-header__tools-links">
-                        {% if request.resolver_match.url_name not in 'home,home_rapport_local,complete_profile' %}
-                            <div id="react-search-bar" class="search-bar-no-home d-none d-lg-block"></div>
-                        {% endif %}
                         <ul class="fr-btns-group">
                             {% if request.resolver_match.url_name not in 'home,home_rapport_local' %}
-                            <li class="d-lg-none d-xl-none">
-                                <a class="fr-btn" href="/">
+                            <li class="fr-hidden-lg">
+                                <a class="fr-btn fr-icon-add-circle-line" href="/">
                                     Créer un diagnostic
                                 </a>
                             </li>
                             {% endif %}
                             <li>
-                                <a class="fr-btn fr-ml-2w" target="_blank" href="{{ FAQ_URL }}" rel="noopener noreferrer">
+                                <a class="fr-btn fr-icon-question-line" target="_blank" href="{{ FAQ_URL }}" rel="noopener noreferrer" title="Centre d'aide - nouvelle fenêtre">
                                     Centre d'aide
                                 </a>
                             </li>
                             {% if user.is_authenticated %}
                             <li>
-                                <button class="fr-btn" aria-expanded="false" aria-controls="menu-mon-compte">Mon compte</button>
+                                <button class="fr-btn fr-icon-account-circle-line" type="button" aria-expanded="false" aria-controls="menu-mon-compte">Mon compte</button>
                                 <div class="fr-collapse fr-menu" id="menu-mon-compte">
                                     <ul class="fr-menu__list">
                                         <li>
@@ -60,7 +60,7 @@
                                           <a class="fr-nav__link" href="{% url 'admin:index' %}">Administration</a>
                                         </li>
                                         <li>
-                                            <a class="fr-nav__link" href="{{ METABASE_URL }}" target="_blank">Metabase</a>
+                                            <a class="fr-nav__link" href="{{ METABASE_URL }}" target="_blank" rel="noopener" title="Metabase - nouvelle fenêtre">Metabase</a>
                                         </li>
                                         {% endif %}
                                         <li>
@@ -71,25 +71,35 @@
                             </li>
                             {% else %}
                             <li>
-                                <a class="fr-btn" href="{% url 'users:signin' %}">
+                                <a class="fr-btn fr-icon-lock-line" href="{% url 'users:signin' %}">
                                     Se connecter
                                 </a>
                             </li>
                             <li>
-                                <a class="fr-btn" href="{% url 'users:signup' %}">
+                                <a class="fr-btn fr-icon-account-line" href="{% url 'users:signup' %}">
                                     S'inscrire
                                 </a>
                             </li>
                             {% endif %}
                         </ul>
                     </div>
+                    {% if request.resolver_match.url_name not in 'home,home_rapport_local,complete_profile' %}
+                    <div class="fr-header__search fr-modal" id="modal-search" aria-labelledby="button-search">
+                        <div class="fr-container fr-container-lg--fluid">
+                            <button class="fr-btn--close fr-btn" aria-controls="modal-search" title="Fermer" type="button">
+                                Fermer
+                            </button>
+                            <div id="react-search-bar" class="search-bar-no-home"></div>
+                        </div>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
     <div class="fr-header__menu fr-modal" id="modal-499" aria-labelledby="button-500">
         <div class="fr-container">
-            <button class="fr-btn--close fr-btn" aria-controls="modal-499" title="Fermer">
+            <button class="fr-btn--close fr-btn" aria-controls="modal-499" title="Fermer" type="button">
                 Fermer
             </button>
             <div class="fr-header__menu-links">

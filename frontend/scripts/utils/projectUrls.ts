@@ -74,7 +74,7 @@ export function buildNavbar(landType: string, landSlug: string, isDGALNMember: b
 
 export function buildFooter() {
     const menuItems: MenuItem[] = [
-        { label: "Accessibilité: Non conforme", url: "/accessibilite" },
+        { label: "Accessibilité : non conforme", url: "/accessibilite" },
         { label: "Mentions légales", url: "/mentions-legales" },
         { label: "Données personnelles", url: "/confidentialit%C3%A9" },
         { label: "Centre d'aide", url: FAQ_URL, target: "_blank" },
@@ -85,18 +85,19 @@ export function buildFooter() {
 
 export function buildHeader(isAuthenticated: boolean) {
     const menuItems: MenuItem[] = [
-        { label: "Centre d'aide", url: FAQ_URL, target: "_blank", shouldDisplay: true },
+        { label: "Centre d'aide", url: FAQ_URL, target: "_blank", shouldDisplay: true, icon: "fr-icon-question-line" },
         {
             label: "Mon compte",
             shouldDisplay: isAuthenticated,
+            icon: "fr-icon-account-circle-line",
             subMenu: [
                 { label: "Mes territoires favoris", url: "/diagnostic/mes-territoires" },
                 { label: "Profil", url: "/users/profile/" },
                 { label: "Déconnexion", url: "/users/signout/" },
             ],
         },
-        { label: "Se connecter", url: "/users/signin/", shouldDisplay: !isAuthenticated },
-        { label: "S'inscrire", url: "/users/signup/", shouldDisplay: !isAuthenticated },
+        { label: "Se connecter", url: "/users/signin/", shouldDisplay: !isAuthenticated, icon: "fr-icon-lock-line" },
+        { label: "S'inscrire", url: "/users/signup/", shouldDisplay: !isAuthenticated, icon: "fr-icon-account-line" },
     ];
     return {
         logos: [
