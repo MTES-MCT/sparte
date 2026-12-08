@@ -119,7 +119,7 @@ const Downloads: React.FC<DownloadsProps> = ({ landData }) => {
                         <CardsGrid>
                             <ActionCard
                                 icon="fr-icon-bar-chart-box-line"
-                                title="Rapport Complet"
+                                title="Rapport complet"
                                 description="Analyse détaillée de l'évolution de la consommation d'espaces naturels, agricoles et forestiers (ENAF) et de l'artificialisation des sols."
                                 onClick={() => guardedAction(() => handleCreateReportOfType('rapport-complet'))}
                                 disabled={isCreating}
@@ -127,7 +127,7 @@ const Downloads: React.FC<DownloadsProps> = ({ landData }) => {
 
                             <ActionCard
                                 icon="fr-icon-calendar-event-line"
-                                title="Rapport Triennal Local"
+                                title="Rapport triennal local"
                                 description="Trame pré-remplie du rapport triennal local de suivi de l'artificialisation des sols réalisée en partenariat avec la DGALN."
                                 onClick={() => guardedAction(() => handleCreateReportOfType('rapport-local'))}
                                 disabled={isCreating}

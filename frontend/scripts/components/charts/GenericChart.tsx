@@ -299,11 +299,11 @@ const GenericChart = ({
       <ChartBody>
         {showToolbar && (
           <Toolbar>
-            <Button variant="secondary" size="sm" icon="fr-icon-download-line" onClick={handleDownloadPNG} title="Télécharger en PNG">
-              PNG
+            <Button variant="secondary" size="sm" icon="fr-icon-download-line" onClick={handleDownloadPNG}>
+              Télécharger en PNG
             </Button>
-            <Button variant="secondary" size="sm" icon="fr-icon-fullscreen-line" onClick={handleFullscreen} title="Plein écran">
-              Plein écran
+            <Button variant="secondary" size="sm" icon="fr-icon-fullscreen-line" onClick={handleFullscreen}>
+              Afficher en plein écran
             </Button>
           </Toolbar>
         )}
@@ -328,7 +328,7 @@ const GenericChart = ({
               {showMailleIndicator && <MailleIndicator />}
             </div>
             <Button variant="tertiary" size="sm" icon="fr-icon-arrow-right-s-line" iconPosition="right" onClick={() => setIsExplorerOpen(true)} type="button">
-              Détails données et calculs
+              Voir les données et calculs
             </Button>
           </ChartFooter>
           <ChartExplorer

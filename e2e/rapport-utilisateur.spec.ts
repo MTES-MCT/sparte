@@ -122,7 +122,7 @@ test.describe('Parcours utilisateur : du compte au rapport téléchargeable', ()
             await page.getByRole('link', { name: 'Générer un rapport' }).click();
             await expect(page).toHaveURL(new RegExp(`${territoire.urlDiagnostic}/telechargements$`));
 
-            await page.getByRole('button', { name: 'Rapport Complet' }).click();
+            await page.getByRole('button', { name: 'Rapport complet' }).click();
 
             const modale = page.getByRole('dialog', { name: 'Créer un nouveau rapport' });
             await expect(modale).toBeVisible();

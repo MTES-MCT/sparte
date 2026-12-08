@@ -6,8 +6,8 @@ import { ReportType } from '@services/types/reportDraft';
 import { LandDetailResultType } from '@services/types/land';
 
 const REPORT_TYPE_LABELS: Record<ReportType, string> = {
-    'rapport-complet': 'Rapport Complet',
-    'rapport-local': 'Rapport Triennal Local',
+    'rapport-complet': 'Rapport complet',
+    'rapport-local': 'Rapport triennal local',
 };
 
 interface CreateReportFormProps {

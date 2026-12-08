@@ -831,7 +831,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                 <PrintContent>
                     <CoverPage
                         landData={landData}
-                        reportTitle="Rapport Complet"
+                        reportTitle="Rapport complet"
                         reportSubtitle="Diagnostic territorial de sobriété foncière"
                     />
                     <AvailableDataPage
@@ -855,7 +855,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
             {settingsDrawer}
             <CoverPage
                 landData={landData}
-                reportTitle="Rapport Complet"
+                reportTitle="Rapport complet"
                 reportSubtitle="Diagnostic territorial de sobriété foncière"
             />
             <AvailableDataPage

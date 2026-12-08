@@ -19,6 +19,13 @@ const FONT = 'Marianne, arial, sans-serif';
 
 export const applyDsfrChartTheme = (Highcharts: typeof HighchartsNS): void => {
   Highcharts.setOptions({
+    // Format français des nombres (virgule décimale, espace des milliers) et boutons de zoom traduits
+    lang: {
+      decimalPoint: ',',
+      thousandsSep: '\u202f',
+      zoomIn: 'Zoomer',
+      zoomOut: 'Dézoomer',
+    },
     chart: {
       style: { fontFamily: FONT },
       backgroundColor: 'transparent',

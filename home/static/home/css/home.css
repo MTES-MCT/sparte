@@ -54,6 +54,11 @@ Couleurs, espacements et typographie viennent du DSFR.
     list-style: none;
     margin: 0;
     padding: 0;
+    /* liste ordonnée sans numéros ni marges du DSFR */
+    --ol-type: none;
+    --ol-start: 0;
+    --ol-content: none;
+    --li-bottom: 0;
 }
 
 .home-actor {
@@ -109,6 +114,9 @@ Couleurs, espacements et typographie viennent du DSFR.
     display: flex;
     justify-content: space-between;
     position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
 }
 
 .zan-timeline__item {
