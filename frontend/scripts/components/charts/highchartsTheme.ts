@@ -25,6 +25,33 @@ export const applyDsfrChartTheme = (Highcharts: typeof HighchartsNS): void => {
       thousandsSep: '\u202f',
       zoomIn: 'Zoomer',
       zoomOut: 'Dézoomer',
+      // Principaux textes du module d'accessibilité, en français
+      accessibility: {
+        defaultChartTitle: 'Graphique',
+        chartContainerLabel: '{title}. Graphique interactif.',
+        svgContainerLabel: 'Graphique interactif',
+        credits: 'Crédits : {creditsStr}',
+        graphicContainerLabel: '',
+        screenReaderSection: {
+          beforeRegionLabel: '',
+          afterRegionLabel: '',
+          endOfChartMarker: 'Fin du graphique interactif.',
+        },
+        legend: {
+          legendLabel: 'Légende du graphique : {legendTitle}',
+          legendLabelNoTitle: 'Afficher ou masquer les séries',
+          legendItem: 'Afficher {itemName}',
+        },
+        zoom: {
+          mapZoomIn: 'Zoomer sur la carte',
+          mapZoomOut: 'Dézoomer la carte',
+          resetZoomButton: 'Réinitialiser le zoom',
+        },
+        exporting: {
+          chartMenuLabel: 'Menu du graphique',
+          menuButtonLabel: 'Afficher le menu du graphique',
+        },
+      },
     },
     chart: {
       style: { fontFamily: FONT },

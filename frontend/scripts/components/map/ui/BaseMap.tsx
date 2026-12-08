@@ -62,6 +62,18 @@ const MapContainer = styled.div<{ $isLoaded: boolean; $height: string }>`
     }
 `;
 
+/** Titre (h2 à h4) qui précède l'élément dans le document : celui de sa section. */
+const findPrecedingHeading = (element: HTMLElement | null): string | null => {
+    if (!element) return null;
+    const headings = Array.from(document.querySelectorAll<HTMLElement>('#contenu h2, #contenu h3, #contenu h4'));
+    let found: HTMLElement | null = null;
+    for (const heading of headings) {
+        if (heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) found = heading;
+        else break;
+    }
+    return found?.textContent?.trim().replace(/\s+/g, ' ') || null;
+};
+
 interface BaseMapProps {
     id?: string;
     children?: React.ReactNode;
@@ -204,6 +216,14 @@ export const BaseMap: React.FC<BaseMapProps> = React.memo(({
         if (infoPanelMgr) {
             setInfoPanelManager(infoPanelMgr);
         }
+
+        // Nom accessible propre à chaque carte (MapLibre nomme toutes ses régions « Carte ») :
+        // titre de la section qui la précède et territoire (RGAA 12.6)
+        const sectionTitle = findPrecedingHeading(mapDiv.current);
+        map.getCanvas().setAttribute(
+            'aria-label',
+            sectionTitle ? `Carte : ${sectionTitle} (${landData.name})` : `Carte (${landData.name})`
+        );
 
         isInitialized.current = true;
         onMapLoad?.(map);

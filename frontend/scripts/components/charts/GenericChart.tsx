@@ -17,6 +17,7 @@ import OfflineExporting from 'highcharts/modules/offline-exporting';
 import Fullscreen from 'highcharts/modules/full-screen';
 import NoDataToDisplay from 'highcharts/modules/no-data-to-display';
 import SeriesOnPoint from 'highcharts/modules/series-on-point';
+import Accessibility from 'highcharts/modules/accessibility';
 
 import { theme } from '@theme';
 import Loader from '@components/ui/Loader';
@@ -39,6 +40,8 @@ Drilldown(Highcharts)
 Exporting(Highcharts)
 OfflineExporting(Highcharts)
 Fullscreen(Highcharts)
+// Module d'accessibilité : rôles et noms ARIA, navigation au clavier dans les graphiques (RGAA 1.x, 7.x)
+Accessibility(Highcharts)
 NoDataToDisplay(Highcharts)
 HCSoldGauge(Highcharts)
 SeriesOnPoint(Highcharts)
