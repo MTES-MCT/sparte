@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState, useMemo } from 'react';
 import * as Highcharts from 'highcharts';
+import Loader from '@components/ui/Loader';
 import HighchartsReact from 'highcharts-react-official';
 import HighchartsMap from 'highcharts/modules/map';
 import { useGetDepartementListQuery } from '@services/api';
@@ -174,7 +175,7 @@ const OcsgeImplementationMap: React.FC = () => {
           ref={chartComponentRef}
         />
       ) : (
-        <div className="fr-custom-loader"></div>
+        <Loader />
       )}
     </div>
   );

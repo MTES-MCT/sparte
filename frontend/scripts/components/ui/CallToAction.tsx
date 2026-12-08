@@ -16,7 +16,7 @@ interface CallToActionProps {
 /** Composant Mise en avant (fr-callout) du DSFR. */
 const CallToAction: React.FC<CallToActionProps> = ({ title, text, actions, className }) => (
   <div className={['fr-callout', className ?? ''].filter(Boolean).join(' ')}>
-    <h3 className="fr-callout__title">{title}</h3>
+    <h2 className="fr-callout__title">{title}</h2>
     <p className="fr-callout__text">{text}</p>
     {actions && actions.length > 0 && (
       <ul className="fr-btns-group fr-btns-group--inline-md fr-btns-group--icon-right fr-mt-2w">
