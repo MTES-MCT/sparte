@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import styled, { keyframes, css } from 'styled-components';
+import styled from 'styled-components';
 import Lottie, { LottieRefCurrentProps } from 'lottie-react';
 import { theme } from '@theme';
 import Button from '@components/ui/Button';
@@ -16,18 +16,6 @@ declare global {
   }
 }
 
-
-const starPop = keyframes`
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(1);
-  }
-`;
 
 const Wrapper = styled(BaseCard)`
   display: flex;
@@ -105,34 +93,18 @@ const StarsContainer = styled.div`
   margin-bottom: ${theme.spacing.md};
 `;
 
-const Star = styled.button<{ $active: boolean; $animated: boolean }>`
-  background: ${({ $active }) => ($active ? theme.colors.accentBg : theme.colors.backgroundAlt)};
-  border: 1px solid ${({ $active }) => ($active ? theme.colors.star : theme.colors.border)};
+// Bouton de note à l'état pressé du DSFR (bleu France), sans animation ni agrandissement au survol
+// (le survol allume déjà les étoiles jusqu'à celle survolée)
+const Star = styled.button<{ $active: boolean }>`
+  background: ${({ $active }) => ($active ? theme.colors.primaryBg : theme.colors.background)};
+  border: 1px solid ${({ $active }) => ($active ? theme.colors.primaryBorder : theme.colors.border)};
   width: 2.5rem;
   height: 2.5rem;
   cursor: pointer;
-  color: ${({ $active }) => ($active ? theme.colors.star : theme.colors.textMuted)};
-  transition: all 0.2s ease;
+  color: ${({ $active }) => ($active ? theme.colors.accent : theme.colors.textMuted)};
   display: flex;
   align-items: center;
   justify-content: center;
-  
-  ${({ $animated }) =>
-    $animated &&
-    css`
-      animation: ${starPop} 0.3s ease;
-    `}
-
-  &:hover {
-    transform: scale(1.1);
-    background: ${theme.colors.accentBg};
-    border-color: ${theme.colors.star};
-    color: ${theme.colors.star};
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
 `;
 
 const FormGroup = styled.div`
@@ -171,7 +143,6 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
   const [rating, setRating] = useState<number>(0);
   const [hoveredRating, setHoveredRating] = useState<number>(0);
   const [comment, setComment] = useState('');
-  const [animatedStar, setAnimatedStar] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitFeedback, { isLoading }] = useSubmitFeedbackMutation();
   const { data: tokenData, refetch: refetchToken } = useGetAntispamTokenQuery();
@@ -189,8 +160,6 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
 
   const handleStarClick = (star: number) => {
     setRating(star);
-    setAnimatedStar(star);
-    setTimeout(() => setAnimatedStar(null), 300);
   };
 
   const handleSubmit = async () => {
@@ -254,7 +223,6 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
                   key={star}
                   type="button"
                   $active={star <= displayRating}
-                  $animated={star === animatedStar}
                   onClick={() => handleStarClick(star)}
                   onMouseEnter={() => setHoveredRating(star)}
                   onMouseLeave={() => setHoveredRating(0)}
