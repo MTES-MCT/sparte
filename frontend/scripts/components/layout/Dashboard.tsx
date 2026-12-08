@@ -34,7 +34,7 @@ const ContentWrapper = styled.div`
     display: flex;
     flex: 1;
     position: relative;
-    min-height: calc(100vh - 80px);
+    min-height: 100vh;
 `;
 
 const Main = styled.main`

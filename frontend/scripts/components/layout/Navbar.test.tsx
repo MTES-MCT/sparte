@@ -52,8 +52,9 @@ describe('Navbar', () => {
     it('highlights the entry matching the current location', () => {
         renderNavbar('/epci/200000172/consommation');
 
-        expect(screen.getByRole('link', { name: 'Consommation' })).toHaveStyle({ borderColor: '#6a6af4' });
-        expect(screen.getByRole('link', { name: 'Synthèse' })).toHaveStyle({ borderColor: 'transparent' });
+        // menu latéral DSFR : page courante signalée par aria-current
+        expect(screen.getByRole('link', { name: 'Consommation' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'Synthèse' })).not.toHaveAttribute('aria-current');
     });
 
     it('hides the report download button when the land has no consumption data', () => {

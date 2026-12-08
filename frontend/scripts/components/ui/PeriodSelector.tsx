@@ -33,6 +33,8 @@ const Wrapper = styled.div`
   }
 
   .fr-select {
+    width: auto;
+    min-width: 9.5rem;
     margin-top: 0;
     padding-top: 0.25rem;
     padding-bottom: 0.25rem;

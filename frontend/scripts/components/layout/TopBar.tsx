@@ -4,7 +4,6 @@ import styled from 'styled-components';
 import { selectIsNavbarOpen } from "@store/navbarSlice";
 import ButtonToggleNavbar from "@components/ui/ButtonToggleNavbar";
 import Button from "@components/ui/Button";
-import { Tooltip } from "react-tooltip";
 import { useGetUserLandPreferenceQuery, useToggleFavoriteMutation } from '@services/api';
 import { theme } from '@theme';
 import { useAuthGuard } from '@hooks/useAuthGuard';
@@ -13,12 +12,11 @@ import { showSuccessToast } from '@components/ui/Toast';
 const Container = styled.div`
     position: sticky;
     top: 0;
-    background: rgba(255, 255, 255, 0.8);
+    background: var(--background-default-grey);
     border-bottom: 1px solid ${theme.colors.border};
     z-index: 997;
     padding: ${theme.spacing.md} ${theme.spacing.lg};
-    min-height: 4.6rem;
-    backdrop-filter: blur(8px);
+    min-height: 4.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -58,13 +56,9 @@ const Slot = styled.div`
     min-width: 0;
 `;
 
-const Title = styled.div`
-    color: ${theme.colors.purple};
+const Title = styled.p`
+    color: var(--text-title-blue-france);
     margin: 0;
-    padding: 0;
-    font-size: ${theme.fontSize.xxl};
-    line-height: 1.2em;
-    font-weight: ${theme.fontWeight.semibold};
 `;
 
 const TypeLabel = styled.span`
@@ -72,20 +66,6 @@ const TypeLabel = styled.span`
     font-weight: ${theme.fontWeight.medium};
     color: ${theme.colors.textMuted};
     white-space: nowrap;
-`;
-
-const FavoriteButton = styled(Button)<{ $active: boolean }>`
-    font-size: ${theme.fontSize.xl};
-    line-height: 1;
-    color: ${({ $active }) => ($active ? theme.colors.star : theme.colors.textMuted)};
-
-    &:hover {
-        color: ${theme.colors.star};
-    }
-
-    &:disabled {
-        opacity: 0.5;
-    }
 `;
 
 interface TopBarProps {
@@ -121,37 +101,29 @@ const TopBar: React.FC<TopBarProps> = ({ name, landType, landTypeLabel, landId }
 
     const isMain = preference?.is_main ?? false;
     const isFavorited = isMain || (preference?.is_favorited ?? false);
+    const favoriteLabel = isMain
+        ? "Territoire principal d'intérêt, vous ne pouvez pas le retirer des favoris"
+        : isFavorited
+            ? "Retirer des territoires favoris"
+            : "Ajouter aux territoires favoris";
 
     return (
         <Container>
             <LeftSection>
                 { !isOpen && <ButtonToggleNavbar /> }
-                <Title>{ name }</Title>
+                <Title className="fr-h4">{ name }</Title>
                 {landType && landId && (
-                    <FavoriteButton
-                        variant="tertiary" noBackground
-                        $active={isFavorited}
+                    <Button
+                        variant="tertiary"
+                        noBackground
+                        className="fr-ml-1w"
+                        icon={isFavorited ? 'fr-icon-star-fill' : 'fr-icon-star-line'}
                         onClick={isMain ? undefined : handleToggleFavorite}
                         disabled={isToggling}
-                        data-tooltip-id="tooltip-favorite"
-                        data-tooltip-content={
-                            isMain
-                                ? "Territoire principal d'intérêt, vous ne pouvez pas le retirer des favoris"
-                                : isFavorited
-                                    ? "Retirer des territoires favoris"
-                                    : "Ajouter aux territoires favoris"
-                        }
-                        aria-label={
-                            isMain
-                                ? "Territoire principal d'intérêt, vous ne pouvez pas le retirer des favoris"
-                                : isFavorited
-                                    ? "Retirer des territoires favoris"
-                                    : "Ajouter aux territoires favoris"
-                        }
-                    >
-                        {isFavorited ? <i className='fr-icon-star-fill fr-icon--sm'></i> : <i className='fr-icon-star-line fr-icon--sm'></i>}
-                        <Tooltip id="tooltip-favorite" className="fr-text--xs" place="right" />
-                    </FavoriteButton>
+                        aria-pressed={isFavorited}
+                        title={favoriteLabel}
+                        aria-label={favoriteLabel}
+                    />
                 )}
             </LeftSection>
             <RightSection>
