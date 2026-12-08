@@ -17,6 +17,13 @@ const Callout = styled.div`
 const Content = styled.div`
     flex: 1;
 
+    /* texte de la mise en avant en taille fr-text--sm, comme avant la refonte */
+    p,
+    li {
+        font-size: 0.875rem;
+        line-height: 1.5rem;
+    }
+
     p:last-child {
         margin-bottom: 0;
     }

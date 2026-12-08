@@ -2,22 +2,17 @@ import React from "react";
 import styled from "styled-components";
 import Button from "@components/ui/Button";
 import PeriodSelector from "@components/ui/PeriodSelector";
+import SegmentedButtons from "@components/ui/SegmentedButtons";
 import { formatConsoPeriodLong } from "@utils/formatUtils";
 import { useConsommationControls } from "../context/ConsommationControlsContext";
 
 const ControlLabel = styled.span`
-	font-weight: 500;
-	font-size: 0.75rem;
+	font-size: 0.875rem;
 	flex-shrink: 0;
 
 	@media (max-width: 1280px) {
 		display: none;
 	}
-`;
-
-const Separator = styled.span`
-	padding: 0.1rem;
-	color: var(--artwork-motif-blue-france);
 `;
 
 export const ConsommationControls: React.FC = () => {
@@ -73,23 +68,13 @@ export const ConsommationControls: React.FC = () => {
 				)}
 
 				{childLandTypes && childLandTypes.length > 1 && (
-					<>
-						<Separator>|</Separator>
-						<ControlLabel>
-							<i className="fr-icon-grid-line fr-icon--sm fr-mr-1v" aria-hidden="true" />
-							Maille d'analyse
-						</ControlLabel>
-						{childLandTypes.map((type) => (
-							<Button
-								key={type}
-								variant={childType === type ? "primary" : "secondary"}
-								size="sm"
-								onClick={() => setChildType(type)}
-							>
-								{landTypeLabels[type] || type}
-							</Button>
-						))}
-					</>
+					<SegmentedButtons
+						legend={<><span className="fr-icon-grid-line fr-icon--sm fr-mr-1v" aria-hidden="true" />Maille d'analyse</>}
+						inlineLegend
+						value={childType}
+						onChange={setChildType}
+						options={childLandTypes.map((type) => ({ value: type, label: landTypeLabels[type] || type }))}
+					/>
 				)}
 			</div>
 		</div>

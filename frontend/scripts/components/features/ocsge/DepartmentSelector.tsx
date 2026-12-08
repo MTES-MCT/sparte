@@ -11,7 +11,7 @@ export const DepartmentSelector: React.FC<DepartmentSelectorProps> = ({
 	setByDepartement,
 }) => {
 	return (
-		<div className="d-flex gap-2" style={{ flexWrap: "wrap", background: "white", borderRadius: "0.5rem", padding: "0.5rem 0.75rem", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", width: "fit-content" }}>
+		<div>
 			<Button
 				onClick={() => setByDepartement(!byDepartement)}
 				type="button"

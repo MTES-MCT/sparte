@@ -2,27 +2,20 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import { LandDetailResultType } from "@services/types/land";
 import { CarroyageLeaMap } from "@components/map";
-import Button from "@components/ui/Button";
+import SegmentedButtons from "@components/ui/SegmentedButtons";
 import { useGetCarroyageDestinationConfigQuery } from "@services/api";
 import { useConsommationControls } from "../context/ConsommationControlsContext";
 
-const ColorDot = styled.span<{ $color: string; $active: boolean }>`
+/* Pastille de la couleur de la destination sur la carte (sémiologie inchangée) */
+const ColorDot = styled.span<{ $color: string }>`
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 0.625rem;
+  height: 0.625rem;
   border-radius: 50%;
   background-color: ${({ $color }) => $color};
-  margin-right: 6px;
+  margin-right: 0.375rem;
   vertical-align: middle;
-  border: 1px solid ${({ $active }) => ($active ? "white" : "#ccc")};
-`;
-
-const ButtonSeparator = styled.span`
-  display: inline-block;
-  width: 1px;
-  height: 24px;
-  background-color: var(--background-contrast-grey-hover);
-  vertical-align: middle;
+  border: 1px solid var(--border-default-grey);
 `;
 
 interface ConsoCarroyageProps {
@@ -51,21 +44,22 @@ export const ConsoCarroyage: React.FC<ConsoCarroyageProps> = ({ landData }) => {
       </div>
 
       {destinationConfig && (
-        <div className="fr-mb-2w d-flex gap-2" style={{ flexWrap: "wrap", background: "white", borderRadius: "0.5rem", padding: "0.5rem 0.75rem", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", width: "fit-content" }}>
-          {Object.keys(destinationConfig).map((dest, index) => (
-            <React.Fragment key={dest}>
-              {index === 1 && <ButtonSeparator />}
-              <Button
-                variant={selectedDestination === dest ? "primary" : "tertiary"}
-                size="sm"
-                onClick={() => setSelectedDestination(dest)}
-              >
-                <ColorDot $color={destinationConfig[dest].color} $active={selectedDestination === dest} />
+        <SegmentedButtons
+          className="fr-mb-2w"
+          legend="Destination affichée"
+          hideLegend
+          value={selectedDestination}
+          onChange={(dest) => setSelectedDestination(String(dest))}
+          options={Object.keys(destinationConfig).map((dest) => ({
+            value: dest,
+            label: (
+              <>
+                <ColorDot $color={destinationConfig[dest].color} aria-hidden="true" />
                 {destinationConfig[dest].label}
-              </Button>
-            </React.Fragment>
-          ))}
-        </div>
+              </>
+            ),
+          }))}
+        />
       )}
 
       <CarroyageLeaMap landData={landData} startYear={startYear} endYear={endYear} selectedDestination={selectedDestination} childLandType={childType} />

@@ -1,9 +1,9 @@
 import React, { useCallback } from "react";
+import SegmentedButtons from "@components/ui/SegmentedButtons";
 import GenericChart from "@components/charts/GenericChart";
 import { BivariateMap, useMapDrilldown } from "@components/charts/consommation/BivariateMap";
 import Kpi from "@components/ui/Kpi";
 import Loader from "@components/ui/Loader";
-import Button from "@components/ui/Button";
 import { formatNumber, formatFirstJanuary } from "@utils/formatUtils";
 import { djangoApi, useGetSocioEconomicStatsQuery } from "@services/api";
 import { useConsommationControls } from "../context/ConsommationControlsContext";
@@ -171,19 +171,18 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
 
       {(hasChildren || isCommune) && mapChildType && (
         <div className="fr-mt-5w">
-          <div className="fr-mb-2w d-flex gap-2" style={{ flexWrap: "wrap", background: "white", borderRadius: "0.5rem", padding: "0.5rem 0.75rem", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", width: "fit-content" }}>
-            {BIVARIATE_MAPS.map((map) => (
-              <Button
-                key={map.chartId}
-                variant={activeBivariateChartId === map.chartId ? "primary" : "secondary"}
-                size="sm"
-                onClick={() => setActiveBivariateChartId(map.chartId)}
-                onMouseEnter={() => prefetchChart(map.chartId)}
-              >
-                {map.label}
-              </Button>
-            ))}
-          </div>
+          <SegmentedButtons
+            className="fr-mb-2w"
+            legend="Indicateur croisé"
+            hideLegend
+            value={activeBivariateChartId}
+            onChange={(chartId) => setActiveBivariateChartId(String(chartId))}
+            options={BIVARIATE_MAPS.map((map) => ({
+              value: map.chartId,
+              label: map.label,
+              onMouseEnter: () => prefetchChart(map.chartId),
+            }))}
+          />
 
           <BivariateMap
             chartId={activeMap.chartId}
