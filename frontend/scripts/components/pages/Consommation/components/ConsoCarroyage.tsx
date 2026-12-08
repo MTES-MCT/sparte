@@ -1,22 +1,8 @@
-import React, { useState } from "react";
-import styled from "styled-components";
+import React, { useId, useState } from "react";
 import { LandDetailResultType } from "@services/types/land";
 import { CarroyageLeaMap } from "@components/map";
-import SegmentedButtons from "@components/ui/SegmentedButtons";
 import { useGetCarroyageDestinationConfigQuery } from "@services/api";
 import { useConsommationControls } from "../context/ConsommationControlsContext";
-
-/* Pastille de la couleur de la destination sur la carte (sémiologie inchangée) */
-const ColorDot = styled.span<{ $color: string }>`
-  display: inline-block;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background-color: ${({ $color }) => $color};
-  margin-right: 0.375rem;
-  vertical-align: middle;
-  border: 1px solid var(--border-default-grey);
-`;
 
 interface ConsoCarroyageProps {
   landData: LandDetailResultType;
@@ -26,6 +12,7 @@ export const ConsoCarroyage: React.FC<ConsoCarroyageProps> = ({ landData }) => {
   const { startYear, endYear, childType } = useConsommationControls();
   const { data: destinationConfig } = useGetCarroyageDestinationConfigQuery(undefined);
   const [selectedDestination, setSelectedDestination] = useState("total");
+  const selectId = `${useId()}-destination`;
 
   return (
     <div className="fr-mb-7w fr-mt-5w">
@@ -44,22 +31,28 @@ export const ConsoCarroyage: React.FC<ConsoCarroyageProps> = ({ landData }) => {
       </div>
 
       {destinationConfig && (
-        <SegmentedButtons
-          className="fr-mb-2w"
-          legend="Destination affichée"
-          hideLegend
-          value={selectedDestination}
-          onChange={(dest) => setSelectedDestination(String(dest))}
-          options={Object.keys(destinationConfig).map((dest) => ({
-            value: dest,
-            label: (
-              <>
-                <ColorDot $color={destinationConfig[dest].color} aria-hidden="true" />
-                {destinationConfig[dest].label}
-              </>
-            ),
-          }))}
-        />
+        /*
+          Sept destinations : au-delà des 5 segments maximum du contrôle segmenté du DSFR,
+          le choix passe par une liste déroulante (fr-select). La couleur de la destination
+          choisie est celle du dégradé de la légende de la carte.
+        */
+        <div className="fr-grid-row fr-mb-2w">
+          <div className="fr-col-12 fr-col-md-6 fr-col-lg-4">
+            <div className="fr-select-group fr-mb-0">
+              <label className="fr-label" htmlFor={selectId}>Destination affichée</label>
+              <select
+                className="fr-select"
+                id={selectId}
+                value={selectedDestination}
+                onChange={(event) => setSelectedDestination(event.target.value)}
+              >
+                {Object.keys(destinationConfig).map((dest) => (
+                  <option key={dest} value={dest}>{destinationConfig[dest].label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
       )}
 
       <CarroyageLeaMap landData={landData} startYear={startYear} endYear={endYear} selectedDestination={selectedDestination} childLandType={childType} />
