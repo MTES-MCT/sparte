@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useMemo } from 'react';
+import React, { useRef, useEffect, useMemo, useId } from 'react';
 import styled from 'styled-components';
 import HighchartsReact from 'highcharts-react-official';
 import * as Highcharts from 'highcharts';
@@ -16,7 +16,8 @@ const Overlay = styled.div<{ $isOpen: boolean }>`
     opacity: ${({ $isOpen }) => ($isOpen ? '1' : '0')};
     visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
     pointer-events: ${({ $isOpen }) => ($isOpen ? 'auto' : 'none')};
-    transition: opacity 0.25s ease, visibility 0.25s ease;
+    /* visible dès l'ouverture (le focus peut y entrer), masquée à la fin du fondu de fermeture */
+    transition: opacity 0.25s ease, visibility 0s linear ${({ $isOpen }) => ($isOpen ? '0s' : '0.25s')};
     z-index: 1000;
 `;
 
@@ -37,7 +38,8 @@ const Panel = styled.div<{ $isOpen: boolean }>`
     opacity: ${({ $isOpen }) => ($isOpen ? '1' : '0')};
     visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
     pointer-events: ${({ $isOpen }) => ($isOpen ? 'auto' : 'none')};
-    transition: opacity 0.25s ease, visibility 0.25s ease;
+    /* visible dès l'ouverture (le focus peut y entrer), masquée à la fin du fondu de fermeture */
+    transition: opacity 0.25s ease, visibility 0s linear ${({ $isOpen }) => ($isOpen ? '0s' : '0.25s')};
 `;
 
 /* ── Header ──────────────────────────────────────── */
@@ -140,6 +142,45 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
         return () => document.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, onClose]);
 
+    // Focus comme dans la modale du DSFR : à l'ouverture sur le bouton « Fermer », piégé dans la fenêtre
+    // à la tabulation, rendu à l'élément déclencheur à la fermeture (RGAA 7.1, 12.8)
+    const titleId = useId();
+    const panelRef = useRef<HTMLDivElement>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+    const triggerRef = useRef<HTMLElement | null>(null);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        triggerRef.current = document.activeElement as HTMLElement | null;
+        closeButtonRef.current?.focus();
+        return () => {
+            triggerRef.current?.focus?.();
+        };
+    }, [isOpen]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleTab = (e: KeyboardEvent) => {
+            if (e.key !== 'Tab' || !panelRef.current) return;
+            const focusables = Array.from(panelRef.current.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )).filter((el) => el.getClientRects().length > 0);
+            if (focusables.length === 0) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const active = document.activeElement;
+            if (e.shiftKey && (active === first || !panelRef.current.contains(active))) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && (active === last || !panelRef.current.contains(active))) {
+                e.preventDefault();
+                first.focus();
+            }
+        };
+        document.addEventListener('keydown', handleTab);
+        return () => document.removeEventListener('keydown', handleTab);
+    }, [isOpen]);
+
     // Clone chart options for the modal (Highcharts mutates them)
     const modalChartOptions = useMemo(() => {
         if (!chartOptions) return {};
@@ -158,14 +199,16 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
         <>
             <Overlay $isOpen={isOpen} onClick={onClose} />
             <Panel
+                ref={panelRef}
                 $isOpen={isOpen}
                 role="dialog"
                 aria-modal="true"
-                aria-label={chartTitle || 'Explorer les données'}
+                aria-labelledby={titleId}
             >
                 <Header>
-                    <Title>{chartTitle || 'Explorer les données'}</Title>
+                    <Title id={titleId}>{chartTitle || 'Explorer les données'}</Title>
                     <button
+                        ref={closeButtonRef}
                         type="button"
                         className="fr-btn--close fr-btn"
                         onClick={onClose}
@@ -215,7 +258,7 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
 
                     {children && (
                         <Separator>
-                            <h6>Détails du calcul</h6>
+                            <h3 className="fr-h6">Détails du calcul</h3>
                             {children}
                         </Separator>
                     )}
