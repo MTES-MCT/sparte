@@ -72,6 +72,8 @@ describe('Navbar', () => {
         // menu latéral DSFR : page courante signalée par aria-current
         expect(screen.getByRole('link', { name: 'Consommation' })).toHaveAttribute('aria-current', 'page');
         expect(screen.getByRole('link', { name: 'Synthèse' })).not.toHaveAttribute('aria-current');
+        // bouton du groupe qui contient la page courante (modèle du menu latéral DSFR)
+        expect(screen.getByRole('button', { name: 'Indicateurs' })).toHaveAttribute('aria-current', 'true');
     });
 
     it('prend la variante collante pleine hauteur du menu latéral DSFR, liste défilante comprise', () => {

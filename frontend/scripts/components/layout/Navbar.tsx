@@ -195,6 +195,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
                                                     type="button"
                                                     className="fr-sidemenu__btn"
                                                     aria-expanded="true"
+                                                    aria-current={isGroupActive ? 'true' : undefined}
                                                     aria-controls={groupId}
                                                 >
                                                     {menu.label}
