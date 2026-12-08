@@ -25,10 +25,10 @@ const HeaderCell = styled.th`
     white-space: nowrap;
 `;
 
-/* comme les tableaux du DSFR, les libellés longs reviennent à la ligne au lieu d'être tronqués */
+/* tableau par défaut du DSFR : cellules sur une seule ligne, sans troncature ; le tableau défile
+   horizontalement dans fr-table__container (table/_part/doc/code, l. 194) */
 const TableCell = styled.td`
-    max-width: 14rem;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
 `;
 
 const NoDataMessage = styled.div`
