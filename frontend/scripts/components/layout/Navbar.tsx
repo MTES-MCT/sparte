@@ -46,13 +46,18 @@ const Container = styled.aside<{ $isOpen: boolean; $isMobile: boolean }>`
         margin: 0;
     }
 
-    /* liste seule défilante entre le bouton de repli et le bouton « Générer un rapport » */
+    /*
+    Liste seule défilante entre le bouton de repli et le bouton « Générer un rapport ».
+    Les groupes repliables du DSFR (.fr-sidemenu .fr-collapse) débordent de 0,25rem de chaque côté
+    (marges négatives) pour laisser la place au contour de focus : la liste garde donc une marge
+    intérieure de 0,25rem, sans quoi elle défile horizontalement de 4px et coupe le focus.
+    */
     .fr-sidemenu .fr-sidemenu__inner {
         flex: 1 1 0%;
         min-height: 0;
         height: auto;
         overflow-y: auto;
-        padding: 0 0 1rem;
+        padding: 0 0.25rem 1rem;
         margin: 0;
         box-shadow: none;
     }
