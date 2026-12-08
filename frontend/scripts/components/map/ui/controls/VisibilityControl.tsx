@@ -7,7 +7,6 @@ export const VisibilityControl: React.FC<ControlUIProps> = (props) => {
         <ToggleSwitch
             inputTitle="Visibilité"
             label="Visibilité"
-            labelPosition="left"
             checked={props.value as boolean}
             onChange={props.onChange}
             classes={{ label: "fr-text--sm fr-mb-0" }}
