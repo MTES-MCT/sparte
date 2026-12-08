@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "d1c2ec8d70b1fa86e0ff9c38c93a13642514071fde1941dc3b8bcd09f44dae64"
+            "sha256": "0ab012ac20674f4e354b44580d5dae8785a9b1eece3978d30f82ad34eae43f58"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -787,6 +787,15 @@
             "index": "pypi",
             "markers": "python_version >= '3.10'",
             "version": "==5.2.20"
+        },
+        "django-anymail": {
+            "hashes": [
+                "sha256:37b8731308a5f181d359a896ea8981d787936c37d1b95f473f514b0e648fbf8b",
+                "sha256:b2a27c5129a3cedaebe93348839aa4776e238ddcd040ca4e0ae5f5bb15fb10a7"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.10'",
+            "version": "==15.3"
         },
         "django-app-parameter": {
             "hashes": [
@@ -2341,7 +2350,7 @@
                 "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
                 "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5"
             ],
-            "markers": "python_version < '3.13'",
+            "markers": "python_version <= '3.12'",
             "version": "==4.16.0"
         },
         "tzlocal": {
@@ -4153,7 +4162,7 @@
                 "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
                 "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5"
             ],
-            "markers": "python_version < '3.13'",
+            "markers": "python_version <= '3.12'",
             "version": "==4.16.0"
         },
         "urllib3": {
