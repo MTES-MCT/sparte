@@ -95,6 +95,7 @@ def build_csp_directives(
             "https://support.incubateur.net",
             "https://gist.githubusercontent.com",
             airflow_s3_base_url,
+            s3_endpoint_url,                        
         ],
         "frame-ancestors": [SELF, METABASE, MATOMO],
         # Aucun formulaire ne doit être soumis vers un domaine tiers (ex. l'export de graphiques
@@ -107,7 +108,6 @@ def build_csp_directives(
         directives["connect-src"].append(WEBPACK_DEV_SERVER_WS)
         if s3_endpoint_url.startswith("http://"):
             directives["img-src"].append(s3_endpoint_url)
-            directives["connect-src"].append(s3_endpoint_url)
     else:
         # block-all-mixed-content est déprécié et ignoré par les navigateurs qui gèrent
         # upgrade-insecure-requests : seule cette dernière directive est posée.

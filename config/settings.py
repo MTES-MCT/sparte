@@ -275,7 +275,8 @@ AWS_S3_SIGNATURE_VERSION = "s3v4"
 
 AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=86400"}
 
-AWS_S3_ENDPOINT_URL = env.str("AWS_S3_ENDPOINT_URL", default="https://s3.fr-par.scw.cloud")
+AWS_S3_ENDPOINT = env.str("AWS_S3_ENDPOINT", default="s3.fr-par.scw.cloud")
+AWS_S3_ENDPOINT_URL = env.str("AWS_S3_ENDPOINT_URL", default=f"https://{AWS_S3_ENDPOINT}")
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
@@ -289,7 +290,7 @@ if ENVIRONMENT != "local":
     STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
 
 PUBLIC_MEDIA_LOCATION = "media"
-MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.fr-par.scw.cloud/{PUBLIC_MEDIA_LOCATION}/"
+MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.{AWS_S3_ENDPOINT}/{PUBLIC_MEDIA_LOCATION}/"
 
 
 # Bucket S3 où Airflow publie les tuiles vectorielles et les exports GeoJSON.
@@ -309,7 +310,7 @@ else:
     DEFAULT_AIRFLOW_S3_BUCKET_NAME = AWS_STORAGE_BUCKET_NAME
 
 AIRFLOW_S3_BUCKET_NAME = env.str("AIRFLOW_S3_BUCKET_NAME", default=DEFAULT_AIRFLOW_S3_BUCKET_NAME)
-AIRFLOW_S3_BASE_URL = f"https://{AIRFLOW_S3_BUCKET_NAME}.s3.fr-par.scw.cloud"
+AIRFLOW_S3_BASE_URL = f"https://{AIRFLOW_S3_BUCKET_NAME}.{AWS_S3_ENDPOINT}"
 
 VECTOR_TILES_LOCATION = f"{AIRFLOW_S3_BASE_URL}/vector_tiles"
 GEOJSON_LOCATION = f"{AIRFLOW_S3_BASE_URL}/geojson"
