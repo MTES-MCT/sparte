@@ -21,6 +21,9 @@ const Container = styled.div`
     display: flex;
     align-items: center;
     justify-content: space-between;
+    /* contenu de 900 px : les réglages (période, maille) passent sous le nom plutôt que de le couper */
+    flex-wrap: wrap;
+    gap: ${theme.spacing.sm} ${theme.spacing.md};
 
     @media (max-width: 768px) {
         flex-direction: column;
@@ -40,6 +43,7 @@ const LeftSection = styled.div`
 
 const RightSection = styled.div`
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: ${theme.spacing.md};
     min-width: 0;
@@ -62,6 +66,11 @@ const Slot = styled.div`
 const Title = styled.p`
     color: var(--text-title-blue-france);
     margin: 0;
+
+    /* sur grand écran, le nom ne se coupe pas (les réglages passent dessous) */
+    @media (min-width: 768px) {
+        white-space: nowrap;
+    }
 `;
 
 const TypeLabel = styled.span`
