@@ -3,7 +3,7 @@ from functools import cached_property
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import CEREMA_CREDITS, LEGEND_NAVIGATION_EXPORT
 from project.charts.mixins.ComparisonChartMixin import ComparisonChartMixin
-from project.charts.periods import chart_subtitle, conso_period_short
+from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from public_data.domain.containers import PublicDataContainer
 from public_data.infra.consommation.progression.highchart.ConsoProportionalComparisonMapper import (
     ConsoProportionalComparisonMapper,
@@ -37,7 +37,7 @@ class AnnualConsoProportionalComparisonChart(ComparisonChartMixin, DiagnosticCha
 
         Uses @cached_property to avoid re-executing queries on multiple accesses.
         """
-        comparison_lands = self._get_comparison_lands()
+        comparison_lands = self.comparison_lands
 
         return PublicDataContainer.consommation_stats_service().get_by_lands(
             lands=comparison_lands,
@@ -59,7 +59,7 @@ class AnnualConsoProportionalComparisonChart(ComparisonChartMixin, DiagnosticCha
         return super().param | {
             "title": {"text": "Consommation d'ENAF relative à la surface"},
             "subtitle": chart_subtitle(
-                f"{self.land.name} et territoires de comparaison",
+                self.compared_territories_label,
                 conso_period_short(self.params["start_date"], self.params["end_date"]),
                 note=self.SIZE_NOTE,
             ),
@@ -89,7 +89,7 @@ class AnnualConsoProportionalComparisonChart(ComparisonChartMixin, DiagnosticCha
     @property
     def data_table(self):
         """Generate data table showing proportional consumption by territory."""
-        headers = ["Territoire", "Surface (ha)", "Consommation totale (ha)", "Proportion (%)"]
+        headers = ["Territoire", "Surface (ha)", "Consommation d'ENAF totale (ha)", "Proportion (%)"]
         rows = []
 
         for land_conso in self.data:
@@ -125,10 +125,11 @@ class AnnualConsoProportionalComparisonChartExport(AnnualConsoProportionalCompar
                 "navigation": LEGEND_NAVIGATION_EXPORT,
             },
             "title": {
-                "text": (
-                    f"Consommation d'ENAF relative à la surface de {self.land.name} "
-                    "et des territoires de comparaison "
-                    f"({conso_period_short(self.params['start_date'], self.params['end_date'])}, en %)"
+                "text": export_title(
+                    "Consommation d'ENAF relative à la surface",
+                    self.compared_territories_label,
+                    conso_period_short(self.params["start_date"], self.params["end_date"]),
+                    "en %",
                 )
             },
             "subtitle": {"text": self.SIZE_NOTE},

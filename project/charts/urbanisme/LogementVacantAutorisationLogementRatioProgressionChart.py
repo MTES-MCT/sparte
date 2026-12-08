@@ -3,6 +3,7 @@ from project.charts.constants import (
     AUTORISATION_CONSTRUCTION_COLOR,
     LOGEMENT_VACANT_COLOR_GENERAL,
 )
+from project.charts.periods import chart_subtitle, year_span
 from public_data.domain.containers import PublicDataContainer
 
 
@@ -126,6 +127,7 @@ class LogementVacantAutorisationLogementRatioProgressionChart(DiagnosticChart):
                     "d'autorisations de construction de logements"
                 )
             },
+            "subtitle": chart_subtitle(self.land.name, year_span(self.params["start_date"], self.params["end_date"])),
             "xAxis": {"categories": [str(year) for year in range(start_date, end_date + 1)]},
             "yAxis": {"title": {"text": ""}},
             "tooltip": {

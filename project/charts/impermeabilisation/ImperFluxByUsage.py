@@ -1,5 +1,3 @@
-from django.utils.functional import cached_property
-
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import (
     ARTIFICIALISATION_COLOR,
@@ -9,13 +7,14 @@ from project.charts.constants import (
     LEGEND_NAVIGATION_EXPORT,
     OCSGE_CREDITS,
 )
+from project.charts.ocsge_titles import OcsgeFluxFromPreviousTitleMixin
 from public_data.models.impermeabilisation import (
     LandImperFluxUsageComposition,
     LandImperFluxUsageCompositionIndex,
 )
 
 
-class ImperFluxByUsage(DiagnosticChart):
+class ImperFluxByUsage(OcsgeFluxFromPreviousTitleMixin, DiagnosticChart):
     name = "Imperméabilisation"
     sol = "usage"
     model = LandImperFluxUsageCompositionIndex
@@ -74,31 +73,15 @@ class ImperFluxByUsage(DiagnosticChart):
             )
         return categories
 
-    @cached_property
-    def title_end(self):
-        # Si pas de données, retourner un titre par défaut
-        if not self.data.exists():
-            millesime_new = self.params.get("millesime_new_index")
-            millesime_old = int(millesime_new) - 1
-            return f" entre le millésime n°{millesime_old} et n°{millesime_new}"
-
-        if self.params.get("departement"):
-            return f" ({self.params.get('departement')})"
-
-        if self.land.is_interdepartemental:
-            return f" entre le millésime n°{int(self.params.get('millesime_new_index')) - 1} et n°{self.params.get('millesime_new_index')}"  # noqa: E501
-        else:
-            return f" entre {self.data[0].years_old[0]} et {self.data[0].years_new[0]}"
-
     @property
     def title(self):
-        return f"Imperméabilisation par {self.sol}{self.title_end}"
+        return f"Imperméabilisation par {self.sol}"
 
     @property
     def param(self):
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": self.title},
+            **self.ocsge_title_param,
             "tooltip": {
                 "pointFormat": "{point.y}",
                 "valueSuffix": " Ha",
@@ -142,26 +125,6 @@ class ImperFluxByUsage(DiagnosticChart):
         }
 
     @property
-    def year_or_index_period(self):
-        """Retourne la période de flux (millésime ancien et nouveau)"""
-        # Si pas de données, retourner un titre par défaut
-        if not self.data.exists():
-            millesime_new = self.params.get("millesime_new_index")
-            millesime_old = int(millesime_new) - 1
-            return f"millésime {millesime_old}-{millesime_new}"
-
-        if self.params.get("departement"):
-            # Pour LandImperFluxUsageComposition, on a year_old et year_new
-            return f"{self.data[0].year_old}-{self.data[0].year_new}"
-        elif self.land.is_interdepartemental:
-            millesime_new = self.params.get("millesime_new_index")
-            millesime_old = int(millesime_new) - 1
-            return f"millésime {millesime_old}-{millesime_new}"
-        else:
-            # Pour LandImperFluxUsageCompositionIndex, on a years_old et years_new
-            return f"{self.data[0].years_old[0]}-{self.data[0].years_new[0]}"
-
-    @property
     def data_table(self):
         # Déterminer le libellé de la colonne en fonction du type (usage ou couverture)
         sol_label = self.sol.capitalize()
@@ -169,9 +132,7 @@ class ImperFluxByUsage(DiagnosticChart):
         headers = [
             "Code",
             sol_label,
-            f"Imperméabilisation (ha) - {self.year_or_index_period}",
-            f"Désimperméabilisation (ha) - {self.year_or_index_period}",
-            f"Imperméabilisation nette (ha) - {self.year_or_index_period}",
+            *self.flux_headers("Imperméabilisation", "Désimperméabilisation"),
         ]
 
         return {
@@ -193,10 +154,6 @@ class ImperFluxByUsage(DiagnosticChart):
 
 
 class ImperFluxByUsageExport(ImperFluxByUsage):
-    @property
-    def title_end(self):
-        return f"{super().title_end} sur le territoire de {self.land.name} (en ha)"
-
     @property
     def categories(self):
         """Version export: affiche uniquement le code (usage ou couverture)"""
@@ -226,7 +183,7 @@ class ImperFluxByUsageExport(ImperFluxByUsage):
         return super().param | {
             "chart": {"type": "bar", "height": 600},
             "credits": OCSGE_CREDITS,
-            "title": {"text": self.title},
+            **self.ocsge_export_title_param("en ha"),
             "legend": {
                 **super().param["legend"],
                 "navigation": LEGEND_NAVIGATION_EXPORT,
