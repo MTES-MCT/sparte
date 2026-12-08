@@ -17,7 +17,8 @@ const ControlPanel = styled.div<{ $isOpen: boolean }>`
     bottom: 1.75rem;
     left: 1vw;
 	top: 1vw;
-	width: 25vw;
+	/* largeur bornée par la carte (25vw rognait le panneau dans une carte étroite) */
+	width: min(22.5rem, calc(100% - 2vw));
     z-index: 2;
     background: var(--background-default-grey);
     overflow: hidden;
