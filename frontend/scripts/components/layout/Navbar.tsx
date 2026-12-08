@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
+import useDialogFocus from '@hooks/useDialogFocus';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, Link } from 'react-router-dom';
 import styled from 'styled-components';
@@ -32,7 +33,8 @@ const Container = styled.aside<{ $isOpen: boolean; $isMobile: boolean }>`
     overflow: clip;
     visibility: ${({ $isOpen, $isMobile }) => ($isMobile && !$isOpen ? 'hidden' : 'visible')};
     transform: ${({ $isMobile, $isOpen }) => ($isMobile && !$isOpen ? 'translate3d(-17.5rem, 0, 0)' : 'translate3d(0, 0, 0)')};
-    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.25s;
+    /* visible dès l'ouverture (le focus peut y entrer), masqué à la fin de la fermeture */
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear ${({ $isOpen }) => ($isOpen ? '0s' : '0.25s')};
 
     ${({ $isMobile }) => $isMobile && `
         top: 0;
@@ -162,11 +164,39 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
         }
     }, [isOpen, isMobile]);
 
+    // Tiroir mobile accessible (principe du tiroir inchangé) : fenêtre modale, focus dans le tiroir à
+    // l'ouverture, piège du focus, Échap, retour du focus au bouton d'ouverture
+    const containerRef = useRef<HTMLElement>(null);
+    const isMobileDrawerOpen = isMobile && isOpen;
+    const closeDrawer = useCallback(() => dispatch(toggleNavbar()), [dispatch]);
+    useDialogFocus(isMobileDrawerOpen, containerRef, closeDrawer);
+
+    // Lien d'évitement « Menu du diagnostic » sur mobile : le menu est dans le tiroir fermé, le lien
+    // ouvre le tiroir et y place le focus
+    useEffect(() => {
+        if (!isMobile) return undefined;
+        const onClick = (event: MouseEvent) => {
+            const link = (event.target as Element | null)?.closest?.('a[href="#menu-diagnostic"]');
+            if (!link) return;
+            event.preventDefault();
+            if (!isOpen) dispatch(toggleNavbar());
+        };
+        document.addEventListener('click', onClick);
+        return () => document.removeEventListener('click', onClick);
+    }, [isMobile, isOpen, dispatch]);
+
 
     return (
         <>
             {isMobile && <Overlay $isOpen={isOpen} onClick={() => dispatch(toggleNavbar())} />}
-            <Container $isOpen={isOpen} $isMobile={isMobile}>
+            <Container
+                ref={containerRef}
+                $isOpen={isOpen}
+                $isMobile={isMobile}
+                role={isMobileDrawerOpen ? 'dialog' : undefined}
+                aria-modal={isMobileDrawerOpen ? true : undefined}
+                aria-label={isMobileDrawerOpen ? 'Menu du diagnostic' : undefined}
+            >
                 <nav className="fr-sidemenu fr-sidemenu--sticky-full-height" aria-label="Menu du diagnostic" id="menu-diagnostic" tabIndex={-1}>
                     <NavbarHeader>
                         <ButtonToggleNavbar />
