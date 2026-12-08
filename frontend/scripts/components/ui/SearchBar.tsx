@@ -477,6 +477,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                     <div
                         className={`fr-search-bar${searchBarSize === 'lg' ? ' fr-search-bar--lg' : ''}${label ? ' fr-search-bar--labelled' : ''}`}
                         role="search"
+                        aria-label="Rechercher un territoire"
                     >
                         <label className="fr-label" htmlFor={resolvedInputId}>{label || 'Rechercher un territoire'}</label>
                         <DsfrInputWrapper>
