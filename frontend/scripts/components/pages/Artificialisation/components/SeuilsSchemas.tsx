@@ -5,9 +5,12 @@ export const artifColor = "#F4D0C4";
 export const nonArtifColor = "#CDE3CE";
 export const nonArtifDarkColor = "#486B5D";
 
+/* carré qui se réduit avec sa colonne (au plus 8,125rem), en gardant ses proportions */
 export const SquareBase = styled.div`
-	width: 130px;
-	height: 130px;
+	flex: 1 1 0;
+	min-width: 0;
+	max-width: 8.125rem;
+	aspect-ratio: 1;
 	position: relative;
 
 	/* clignotement des schémas arrêté si l'usager réduit les animations (RGAA 13.8) */
@@ -135,6 +138,7 @@ const SchemaPair = styled.div`
 `;
 
 const Arrow = styled.div`
+	flex: 0 0 auto;
 	font-size: 1rem;
 	display: flex;
 	align-items: center;
@@ -143,12 +147,14 @@ const Arrow = styled.div`
 	}
 `;
 
+
+
 export const SeuilsSchemas = () => {
 	return (
 		<div className="fr-grid-row fr-grid-row--gutters">
 			<SchemaPair className="fr-col-12 fr-col-lg-4">
 				<span className="fr-badge">1</span>
-				<div className="d-flex align-items-center gap-2">
+				<div className="d-flex align-items-center justify-content-center gap-2 w-100">
 					<ArtificializedSquare className="without-threshold" />
 					<Arrow />
 					<ArtificializedSquare className="with-threshold" />
@@ -161,7 +167,7 @@ export const SeuilsSchemas = () => {
 
 			<SchemaPair className="fr-col-12 fr-col-lg-4">
 				<span className="fr-badge">2</span>
-				<div className="d-flex align-items-center gap-2">
+				<div className="d-flex align-items-center justify-content-center gap-2 w-100">
 					<NonArtificializedSquare className="without-threshold" />
 					<Arrow />
 					<NonArtificializedSquare className="with-threshold" />
@@ -174,7 +180,7 @@ export const SeuilsSchemas = () => {
 
 			<SchemaPair className="fr-col-12 fr-col-lg-4">
 				<span className="fr-badge">3</span>
-				<div className="d-flex align-items-center gap-2">
+				<div className="d-flex align-items-center justify-content-center gap-2 w-100">
 					<ConstructionSquare className="without-threshold" />
 					<Arrow />
 					<ConstructionSquare className="with-threshold" />
