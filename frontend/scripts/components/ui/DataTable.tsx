@@ -52,7 +52,7 @@ export function DataTable<T>({
     const renderTableStructure = (children: React.ReactNode) => (
         <div className={`fr-table fr-table--sm fr-table--bordered fr-table--no-caption ${className}`}>
             <div className="fr-table__wrapper">
-                <div className="fr-table__container">
+                <div className="fr-table__container" tabIndex={0}>
                     <div className="fr-table__content">
                         <table>
                             {caption && <caption>{caption}</caption>}

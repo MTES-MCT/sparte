@@ -44,7 +44,7 @@ export const ImpermeabilisationZonage: React.FC<ImpermeabilisationZonageProps> =
 	return (
 		<div className="fr-table fr-mb-0">
 			<div className="fr-table__wrapper">
-				<div className="fr-table__container">
+				<div className="fr-table__container" tabIndex={0}>
 					<div className="fr-table__content">
 						<table>
 							<thead>
