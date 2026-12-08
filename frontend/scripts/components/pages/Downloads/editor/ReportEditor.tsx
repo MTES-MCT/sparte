@@ -5,6 +5,7 @@ import { ReportDraft, ReportType } from '@services/types/reportDraft';
 import { RapportComplet, RapportLocal } from '../templates';
 import EditorTopBar from './EditorTopBar';
 import { EmptyState } from '../list';
+import { openModalWithFocusReturn } from '@utils/dsfrModal';
 import DeleteReportModal, { useDeleteReportModal } from '../modals/DeleteReportModal';
 
 const REPORT_COMPONENTS: Record<ReportType, React.ComponentType<any>> = {
@@ -78,7 +79,7 @@ const ReportEditor: React.FC<ReportEditorProps> = ({
                 onBack={onBack}
                 onExport={onExport}
                 onRename={onRename}
-                onDelete={() => deleteModal.open()}
+                onDelete={() => openModalWithFocusReturn(deleteModal)}
                 onSettingsClick={() => setIsSettingsOpen(true)}
                 exportDisabled={exportDisabled}
             />

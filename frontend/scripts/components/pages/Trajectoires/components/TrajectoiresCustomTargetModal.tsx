@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { createModal } from "@codegouvfr/react-dsfr/Modal";
 import { useIsModalOpen } from "@codegouvfr/react-dsfr/Modal/useIsModalOpen";
 import { useTrajectoiresContext } from "../context/TrajectoiresContext";
+import { openModalWithFocusReturn } from "@utils/dsfrModal";
 
 /*
 Composant Modale du DSFR (react-dsfr) : piège du focus, fermeture par Échap, bouton « Fermer »,
@@ -35,7 +36,8 @@ export const TrajectoiresCustomTargetModal: React.FC = () => {
   // La modale DSFR n'existe dans le DOM qu'après le premier rendu : on ne la pilote que sur changement réel
   useEffect(() => {
     if (showCustomTargetModal && !isOpen) {
-      modal.open();
+      // focus rendu au bouton « Définir un objectif personnalisé » à la fermeture
+      openModalWithFocusReturn(modal);
     } else if (!showCustomTargetModal && isOpen) {
       modal.close();
     }
