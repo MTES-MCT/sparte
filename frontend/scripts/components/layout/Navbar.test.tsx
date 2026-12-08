@@ -62,7 +62,7 @@ describe('Navbar', () => {
     it("n'affiche que du texte dans les entrées, sans icône, comme le menu latéral du DSFR", () => {
         const { container } = renderNavbar('/epci/200000172');
 
-        expect(container.querySelector('.fr-sidemenu [class*="fr-icon-"]')).toBeNull();
+        expect(container.querySelector('.fr-sidemenu__list [class*="fr-icon-"]')).toBeNull();
         expect(screen.getByRole('button', { name: 'Indicateurs' })).toBeInTheDocument();
     });
 
@@ -72,6 +72,15 @@ describe('Navbar', () => {
         // menu latéral DSFR : page courante signalée par aria-current
         expect(screen.getByRole('link', { name: 'Consommation' })).toHaveAttribute('aria-current', 'page');
         expect(screen.getByRole('link', { name: 'Synthèse' })).not.toHaveAttribute('aria-current');
+    });
+
+    it('prend la variante collante pleine hauteur du menu latéral DSFR, liste défilante comprise', () => {
+        renderNavbar('/epci/200000172');
+
+        const nav = screen.getByRole('navigation', { name: 'Menu du diagnostic' });
+        expect(nav).toHaveClass('fr-sidemenu', 'fr-sidemenu--sticky-full-height');
+        expect(nav.querySelector('.fr-sidemenu__inner .fr-sidemenu__list')).not.toBeNull();
+        expect(nav).toContainElement(screen.getByRole('link', { name: 'Générer un rapport' }));
     });
 
     it('hides the report download button when the land has no consumption data', () => {

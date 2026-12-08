@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, Link } from 'react-router-dom';
 import styled from 'styled-components';
@@ -14,42 +14,48 @@ Navigation du diagnostic : composant Menu latéral du DSFR (fr-sidemenu), groupe
 (fr-sidemenu__btn + fr-collapse), entrée courante en fr-sidemenu__item--active avec aria-current.
 Le panneau qui l'accueille garde son comportement (repli sur grand écran, tiroir sur mobile).
 */
-const Container = styled.aside<{ $isOpen: boolean; $isMobile: boolean; $height: string }>`
-    position: ${({ $isMobile }) => ($isMobile ? 'fixed' : 'sticky')};
-    top: 0;
+/*
+Sur grand écran, le panneau s'étire sur toute la hauteur du contenu (filet droit continu) et la navigation
+prend la variante collante pleine hauteur du DSFR (fr-sidemenu--sticky-full-height) : elle reste visible
+au défilement et sa liste défile seule. overflow: clip (et non hidden) pour ne pas bloquer le collage.
+Sur mobile, le panneau reste un tiroir fixe pleine hauteur.
+*/
+const Container = styled.aside<{ $isOpen: boolean; $isMobile: boolean }>`
+    position: ${({ $isMobile }) => ($isMobile ? 'fixed' : 'relative')};
     width: ${({ $isOpen, $isMobile }) => ($isMobile || $isOpen ? '17.5rem' : '0')};
-    height: ${({ $height }) => $height};
-    display: flex;
-    flex-direction: column;
+    flex-shrink: 0;
     background: var(--background-default-grey);
     border-right: ${({ $isOpen, $isMobile }) => ($isMobile || $isOpen ? '1px solid var(--border-default-grey)' : 'none')};
     z-index: 999;
-    overflow: hidden;
+    overflow: clip;
     visibility: ${({ $isOpen, $isMobile }) => ($isMobile && !$isOpen ? 'hidden' : 'visible')};
     transform: ${({ $isMobile, $isOpen }) => ($isMobile && !$isOpen ? 'translate3d(-17.5rem, 0, 0)' : 'translate3d(0, 0, 0)')};
-    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), height 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.25s;
-    align-self: flex-start;
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.25s;
 
     ${({ $isMobile }) => $isMobile && `
+        top: 0;
         left: 0;
         bottom: 0;
     `}
 
     .fr-sidemenu {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
         padding: 0;
         margin: 0;
     }
 
-    .fr-sidemenu__inner {
+    /* liste seule défilante entre le bouton de repli et le bouton « Générer un rapport » */
+    .fr-sidemenu .fr-sidemenu__inner {
+        flex: 1 1 0%;
+        min-height: 0;
+        height: auto;
+        overflow-y: auto;
         padding: 0 0 1rem;
+        margin: 0;
         box-shadow: none;
     }
-`;
-
-const NavContainer = styled.div`
-    flex: 1 1 0%;
-    overflow-y: auto;
-    min-height: 0;
 `;
 
 const NavbarHeader = styled.div`
@@ -131,30 +137,10 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
     const dispatch = useDispatch();
     const isOpen = useSelector(selectIsNavbarOpen);
     const { isMobile } = useWindowSize();
-    const [navbarHeight, setNavbarHeight] = useState<string>('100vh');
 
     const shouldDisplayDownloads = landData.has_conso
 
     const isActive = (url?: string) => location.pathname === url;
-
-    // Calcul dynamique de la hauteur selon le scroll
-    useEffect(() => {
-        if (isMobile) {
-            setNavbarHeight('100vh');
-            return;
-        }
-
-        const updateHeight = () => {
-            // Tant que l'en-tête DSFR est visible, la navigation laisse sa place ; ensuite elle prend 100vh
-            const headerHeight = document.querySelector('header.fr-header')?.getBoundingClientRect().height ?? 0;
-            const visibleHeader = Math.max(0, headerHeight - window.scrollY);
-            setNavbarHeight(visibleHeader > 0 ? `calc(100vh - ${Math.round(visibleHeader)}px)` : '100vh');
-        };
-
-        updateHeight();
-        window.addEventListener('scroll', updateHeight, { passive: true });
-        return () => window.removeEventListener('scroll', updateHeight);
-    }, [isMobile]);
 
     // responsive
     useEffect(() => {
@@ -173,73 +159,71 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
     return (
         <>
             {isMobile && <Overlay $isOpen={isOpen} onClick={() => dispatch(toggleNavbar())} />}
-            <Container $isOpen={isOpen} $isMobile={isMobile} $height={navbarHeight}>
-                <NavbarHeader>
-                    <ButtonToggleNavbar />
-                </NavbarHeader>
-                <NavContainer>
-                    <nav className="fr-sidemenu" aria-label="Menu du diagnostic" id="menu-diagnostic" tabIndex={-1}>
-                        <div className="fr-sidemenu__inner">
-                            {/* data-fr-group="false" : les groupes restent ouverts ensemble, comme avant */}
-                            <ul className="fr-sidemenu__list" data-fr-group="false">
-                                {navbar?.menuItems.map((menu, index) => {
-                                    const groupId = `sidemenu-groupe-${index}`;
-                                    const isGroupActive = !!menu.subMenu?.some((item) => isActive(item.url));
-                                    return (
-                                        <li
-                                            key={menu.label}
-                                            className={`fr-sidemenu__item${isActive(menu.url) || isGroupActive ? ' fr-sidemenu__item--active' : ''}`}
-                                        >
-                                            {menu.url ? (
-                                                <Link
-                                                    className="fr-sidemenu__link"
-                                                    to={menu.url}
-                                                    aria-current={isActive(menu.url) ? 'page' : undefined}
-                                                    onClick={() => isMobile && dispatch(toggleNavbar())}
+            <Container $isOpen={isOpen} $isMobile={isMobile}>
+                <nav className="fr-sidemenu fr-sidemenu--sticky-full-height" aria-label="Menu du diagnostic" id="menu-diagnostic" tabIndex={-1}>
+                    <NavbarHeader>
+                        <ButtonToggleNavbar />
+                    </NavbarHeader>
+                    <div className="fr-sidemenu__inner">
+                        {/* data-fr-group="false" : les groupes restent ouverts ensemble, comme avant */}
+                        <ul className="fr-sidemenu__list" data-fr-group="false">
+                            {navbar?.menuItems.map((menu, index) => {
+                                const groupId = `sidemenu-groupe-${index}`;
+                                const isGroupActive = !!menu.subMenu?.some((item) => isActive(item.url));
+                                return (
+                                    <li
+                                        key={menu.label}
+                                        className={`fr-sidemenu__item${isActive(menu.url) || isGroupActive ? ' fr-sidemenu__item--active' : ''}`}
+                                    >
+                                        {menu.url ? (
+                                            <Link
+                                                className="fr-sidemenu__link"
+                                                to={menu.url}
+                                                aria-current={isActive(menu.url) ? 'page' : undefined}
+                                                onClick={() => isMobile && dispatch(toggleNavbar())}
+                                            >
+                                                {menu.label}
+                                            </Link>
+                                        ) : (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    className="fr-sidemenu__btn"
+                                                    aria-expanded="true"
+                                                    aria-controls={groupId}
                                                 >
                                                     {menu.label}
-                                                </Link>
-                                            ) : (
-                                                <>
-                                                    <button
-                                                        type="button"
-                                                        className="fr-sidemenu__btn"
-                                                        aria-expanded="true"
-                                                        aria-controls={groupId}
-                                                    >
-                                                            {menu.label}
-                                                    </button>
-                                                    {menu.subMenu && (
-                                                        <div className="fr-collapse fr-collapse--expanded" id={groupId}>
-                                                            <MenuItems
-                                                                items={menu.subMenu}
-                                                                isActive={isActive}
-                                                                isMobile={isMobile}
-                                                                onToggleNavbar={() => dispatch(toggleNavbar())}
-                                                            />
-                                                        </div>
-                                                    )}
-                                                </>
-                                            )}
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        </div>
-                    </nav>
-                </NavContainer>
-                {shouldDisplayDownloads && urls.downloads && (
-                    <div className="fr-p-2w">
-                        <Button
-                            to={urls.downloads}
-                            icon="fr-icon-download-line"
-                            iconPosition="right"
-                            className="fr-btn--fluid"
-                        >
-                            Générer un rapport
-                        </Button>
+                                                </button>
+                                                {menu.subMenu && (
+                                                    <div className="fr-collapse fr-collapse--expanded" id={groupId}>
+                                                        <MenuItems
+                                                            items={menu.subMenu}
+                                                            isActive={isActive}
+                                                            isMobile={isMobile}
+                                                            onToggleNavbar={() => dispatch(toggleNavbar())}
+                                                        />
+                                                    </div>
+                                                )}
+                                            </>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     </div>
-                )}
+                    {shouldDisplayDownloads && urls.downloads && (
+                        <div className="fr-p-2w">
+                            <Button
+                                to={urls.downloads}
+                                icon="fr-icon-download-line"
+                                iconPosition="right"
+                                className="fr-btn--fluid"
+                            >
+                                Générer un rapport
+                            </Button>
+                        </div>
+                    )}
+                </nav>
             </Container>
         </>
     );
