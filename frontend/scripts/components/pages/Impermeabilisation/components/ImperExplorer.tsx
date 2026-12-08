@@ -44,7 +44,7 @@ export const ImperExplorer: React.FC = () => {
           }}
         />{" "}
         <strong>Formations herbacées</strong> est considéré comme{" "}
-        <strong style={{ color: "#2A9D8F" }}>non imperméabilisé</strong>.
+        <strong className="fr-text-default--success">non imperméabilisé</strong>.
       </p>
       <OcsgeObjectMap landData={landData} mode="imper" />
     </>
