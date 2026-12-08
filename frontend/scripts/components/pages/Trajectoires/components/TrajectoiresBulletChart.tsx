@@ -139,7 +139,7 @@ const LegendItemRow = styled.div`
 const LegendDot = styled.span<{ $color: string; $isMarker?: boolean }>`
   width: ${({ $isMarker }) => ($isMarker ? "4px" : "12px")};
   height: 12px;
-  border-radius: ${({ $isMarker }) => ($isMarker ? "2px" : "3px")};
+  border-radius: 0;
   background: ${({ $color }) => $color};
   flex-shrink: 0;
 `;

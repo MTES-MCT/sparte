@@ -152,10 +152,10 @@ const SourceText = styled.span`
 const StatusBadge = styled.span<{ $status: "success" | "pending" | "waiting" }>`
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
   font-size: 0.75rem;
   font-weight: 500;
-  padding: 4px 8px;
+  padding: 0.25rem 0.5rem;
   border-radius: 0;
   margin: 0.5rem 0;
   flex-wrap: wrap;
@@ -244,8 +244,7 @@ const InheritedNotice = styled.div`
   gap: 0.75rem;
   padding: 1rem;
   background: var(--background-contrast-error);
-  border-left: 3px solid var(--border-plain-error);
-  border-radius: 0 4px 4px 0;
+  border-left: 0.25rem solid var(--border-plain-error);
   margin-top: 1rem;
   margin-bottom: 1rem;
 
