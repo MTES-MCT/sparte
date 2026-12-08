@@ -54,7 +54,8 @@ class SignupForm(AntispamFormMixin, forms.ModelForm):
         self.fields["accept_privacy"].label = mark_safe(
             (
                 "En validant mon inscription, j'accepte la "
-                f'<a href="{privacy_url}" target="_blank" rel="noopener">'
+                f'<a href="{privacy_url}" target="_blank" rel="noopener" '
+                'title="politique de confidentialité - nouvelle fenêtre">'
                 "politique de confidentialité</a>"
             )
         )

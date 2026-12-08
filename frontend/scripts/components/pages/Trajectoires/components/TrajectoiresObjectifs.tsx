@@ -157,6 +157,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
                       href={parentDocument.document_url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      title={`${sourceDocument.nom_document} - nouvelle fenêtre`}
                     >
                       {sourceDocument.nom_document}
                     </a>
@@ -169,6 +170,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
                       href={currentDocument.document_url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      title={`${currentDocument.nom_document} - nouvelle fenêtre`}
                     >
                       {currentDocument.nom_document}
                     </a>

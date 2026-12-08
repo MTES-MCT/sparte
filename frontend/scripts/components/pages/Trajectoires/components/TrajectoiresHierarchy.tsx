@@ -352,6 +352,7 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
                           href={parentItem.document_url}
                           target="_blank"
                           rel="noopener noreferrer"
+                          title={`${parentItem.nom_document} - nouvelle fenêtre`}
                         >
                           {parentItem.nom_document}
                         </a>

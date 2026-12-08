@@ -257,7 +257,7 @@ export const OcsgeDiffSidePanel: React.FC<OcsgeDiffSidePanelProps> = ({
 						<p className="fr-text--xs fr-mb-0">
 							{seuilText(oldByMatrix, isPositive)}
 							{" "}
-							<a target="_blank" rel="noopener noreferrer" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048465959#:~:text=Enfin%2C%20sont%20int%C3%A9gr%C3%A9s,agronomique%20du%20sol.">seuils d&apos;interprétation</a>.
+							<a target="_blank" rel="noopener noreferrer" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048465959#:~:text=Enfin%2C%20sont%20int%C3%A9gr%C3%A9s,agronomique%20du%20sol." title="seuils d'interprétation - nouvelle fenêtre">seuils d&apos;interprétation</a>.
 						</p>
 					</div>
 				)}

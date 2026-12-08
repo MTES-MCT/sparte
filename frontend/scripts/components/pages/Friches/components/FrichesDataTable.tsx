@@ -179,7 +179,7 @@ export const FrichesDataTable: React.FC = () => {
           href={`https://cartofriches.cerema.fr/cartofriches/?site=${friche.site_id}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="fr-text--xs"
+          className="fr-text--xs" title="Plus de détails sur cette friche - nouvelle fenêtre"
         >
           Plus de détails sur cette friche
         </a>

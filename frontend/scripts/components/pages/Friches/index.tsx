@@ -40,7 +40,7 @@ const FrichesContent: React.FC = () => {
                 résidentiels ou des équipements. On estime que ces sites
                 pourraient représenter en France entre 90 000 et 150 000
                 hectares d'espaces inemployés.
-                Le site <a href="https://cartofriches.cerema.fr/cartofriches/" target="_blank" rel="noopener noreferrer">Cartofriches</a> recense plus de 20 500 friches représentant 61 000 hectares en 2026.
+                Le site <a href="https://cartofriches.cerema.fr/cartofriches/" target="_blank" rel="noopener noreferrer" title="Cartofriches - nouvelle fenêtre">Cartofriches</a> recense plus de 20 500 friches représentant 61 000 hectares en 2026.
               </p>
             </>
           ),
@@ -65,7 +65,7 @@ const FrichesContent: React.FC = () => {
                 <a
                   href="https://artificialisation.biodiversitetousvivants.fr/cartofriches/observatoires-locaux"
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer" title="observatoires locaux - nouvelle fenêtre"
                 >
                   observatoires locaux
                 </a>
@@ -73,7 +73,7 @@ const FrichesContent: React.FC = () => {
                 <a
                   href="https://cartofriches.cerema.fr/cartofriches/"
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer" title="Contribuer à la donnée sur les friches - nouvelle fenêtre"
                 >
                   Contribuer à la donnée sur les friches
                 </a>

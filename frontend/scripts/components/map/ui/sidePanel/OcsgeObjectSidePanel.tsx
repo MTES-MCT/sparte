@@ -188,7 +188,7 @@ export const OcsgeObjectSidePanel: React.FC<OcsgeObjectSidePanelProps> = ({
 				{mode === "artif" && isArtifBySeuil && (
 					<div className="fr-alert fr-alert--warning fr-alert--sm">
 						<p className="fr-text--xs fr-mb-0">
-							Classé artificialisé par les <a target="_blank" rel="noopener noreferrer" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048465959#:~:text=Enfin%2C%20sont%20int%C3%A9gr%C3%A9s,agronomique%20du%20sol.">seuils d'interprétation</a>, et non par la matrice OCS GE.
+							Classé artificialisé par les <a target="_blank" rel="noopener noreferrer" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048465959#:~:text=Enfin%2C%20sont%20int%C3%A9gr%C3%A9s,agronomique%20du%20sol." title="seuils d'interprétation - nouvelle fenêtre">seuils d'interprétation</a>, et non par la matrice OCS GE.
 						</p>
 					</div>
 				)}

@@ -47,7 +47,8 @@ export const ExternalServiceTile: React.FC<ExternalServiceTileProps> = ({
             linkProps={{
                 href,
                 target: '_blank',
-                rel: 'noopener noreferrer external'
+                rel: 'noopener noreferrer external',
+                title: `${title} - nouvelle fenêtre`,
             }}
             title={title}
             desc={description}

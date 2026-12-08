@@ -448,7 +448,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                 <ScotHint onMouseDown={(e) => e.preventDefault()}>
                     Vous ne trouvez pas un SCoT ? Les SCoT sont intégrés automatiquement à partir des documents
                     publiés sur le{' '}
-                    <a href={GPU_URL} target="_blank" rel="noopener noreferrer">Géoportail de l’urbanisme</a>.
+                    <a href={GPU_URL} target="_blank" rel="noopener noreferrer" title="Géoportail de l’urbanisme - nouvelle fenêtre">Géoportail de l’urbanisme</a>.
                     Si un SCoT n’y est pas encore publié, rapprochez-vous de sa structure porteuse : il sera ajouté
                     à Mon Diag Artif lors de la prochaine mise à jour des données.
                 </ScotHint>

@@ -19,7 +19,13 @@ const ExternalLink: React.FC<{ href: string; children: React.ReactNode }> = ({
   href,
   children,
 }) => (
-  <a rel="noopener noreferrer" target="_blank" href={href}>
+  <a
+    rel="noopener noreferrer"
+    target="_blank"
+    href={href}
+    // Lien en nouvelle fenêtre signalé : « [intitulé] - nouvelle fenêtre » (RGAA 13.2)
+    title={`${React.Children.toArray(children).filter((c) => typeof c === "string" || typeof c === "number").join("").replace(/\s+/g, " ").trim()} - nouvelle fenêtre`}
+  >
     {children}
   </a>
 );

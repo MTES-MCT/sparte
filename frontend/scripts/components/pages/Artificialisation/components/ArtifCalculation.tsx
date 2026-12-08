@@ -45,7 +45,7 @@ export const ArtifCalculation: React.FC = () => {
           <a
             target="_blank"
             rel="noopener noreferrer"
-            href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048465959#:~:text=Enfin%2C%20sont%20int%C3%A9gr%C3%A9s,agronomique%20du%20sol."
+            href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048465959#:~:text=Enfin%2C%20sont%20int%C3%A9gr%C3%A9s,agronomique%20du%20sol." title="décret du 27 novembre 2023 - nouvelle fenêtre"
           >
             décret du 27 novembre 2023
           </a>
@@ -70,7 +70,7 @@ export const ArtifCalculation: React.FC = () => {
             className="fr-link fr-text--sm"
             target="_blank"
             rel="noopener noreferrer"
-            href="https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/analyse-lartificialisation-des-sols-et-autres-indicateurs"
+            href="https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/analyse-lartificialisation-des-sols-et-autres-indicateurs" title="https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/analyse-lartificialisation-des-sols-et-autres-indicateurs - nouvelle fenêtre"
           >
             https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/analyse-lartificialisation-des-sols-et-autres-indicateurs
           </a>
@@ -86,7 +86,7 @@ export const ArtifCalculation: React.FC = () => {
               className="fr-link fr-text--sm fr-ml-1w"
               target="_blank"
               rel="noopener noreferrer"
-              href="https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/photovoltaique"
+              href="https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/photovoltaique" title="En savoir plus sur les installations photovoltaïques - nouvelle fenêtre"
             >
               En savoir plus
             </a>
@@ -97,7 +97,7 @@ export const ArtifCalculation: React.FC = () => {
               className="fr-link fr-text--sm fr-ml-1w"
               target="_blank"
               rel="noopener noreferrer"
-              href="https://artificialisation.developpement-durable.gouv.fr/exemption-des-parcs-et-jardins-publics"
+              href="https://artificialisation.developpement-durable.gouv.fr/exemption-des-parcs-et-jardins-publics" title="En savoir plus sur l’exemption des parcs et jardins publics - nouvelle fenêtre"
             >
               En savoir plus
             </a>

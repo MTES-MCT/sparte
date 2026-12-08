@@ -61,7 +61,7 @@ const DetailsFricheByZonageType: React.FC = () => (
       <a
         href="https://outil2amenagement.cerema.fr/outils/linventaire-des-zones-dactivites-economiques-izae"
         target="_blank"
-        rel="noopener noreferrer"
+        rel="noopener noreferrer" title="En savoir plus sur l’inventaire des zones d’activités économiques - nouvelle fenêtre"
       >
         En savoir plus
       </a>
