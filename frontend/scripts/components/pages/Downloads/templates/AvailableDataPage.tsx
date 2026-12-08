@@ -52,8 +52,8 @@ const PeriodItem = styled.div<{ $available?: boolean }>`
     display: flex;
     flex-direction: column;
     padding: 1.5rem 2rem;
-    background: ${props => props.$available ? 'white' : '#f8f8f8'};
-    border: 1px solid ${props => props.$available ? '#e5e5e5' : '#ddd'};
+    background: ${props => props.$available ? 'var(--background-default-grey)' : 'var(--background-alt-grey)'};
+    border: 1px solid var(--border-default-grey);
     border-radius: 0;
     flex-wrap: nowrap;
     gap: 1rem;

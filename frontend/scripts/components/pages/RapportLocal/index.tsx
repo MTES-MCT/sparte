@@ -70,7 +70,7 @@ const IndicatorTile: React.FC<IndicatorTileProps> = ({
           <span className="fr-text--bold fr-text--sm">
             Indicateur {isRequired ? "obligatoire" : "non obligatoire"}.
           </span>
-          <span className={isAvailable ? "text-default-success" : "text-muted"}>
+          <span className={isAvailable ? "fr-text-default--success" : "fr-text-mention--grey"}>
             {availabilityText}
           </span>
         </p>

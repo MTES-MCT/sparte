@@ -27,11 +27,8 @@ const CoverHeader = styled.div`
 const LogosContainer = styled.div`
     display: flex;
     justify-content: space-between;
-`;
-
-const RepubliqueLogo = styled.img`
-    height: 70px;
-    width: auto;
+    align-items: flex-start;
+    text-align: left;
 `;
 
 const MDALogo = styled(LogoMDA)`
@@ -45,7 +42,6 @@ const CoverTitle = styled.h1`
     color: var(--text-action-high-blue-france);
     margin: 5rem 0 1rem 0;
     line-height: 1.2;
-    letter-spacing: -0.02em;
     text-align: center;
 `;
 
@@ -71,7 +67,6 @@ const TerritoryName = styled.h2`
     color: var(--text-action-high-blue-france);
     margin: 1rem 0;
     line-height: 1.2;
-    letter-spacing: -0.02em;
     text-align: center;
 `;
 
@@ -112,7 +107,11 @@ const CoverPage: React.FC<CoverPageProps> = ({ landData, reportTitle, reportSubt
             <CoverContent>
                 <CoverHeader>
                     <LogosContainer>
-                        <RepubliqueLogo src="/static/img/republique-francaise-logo.svg" alt="République Française" />
+                        <p className="fr-logo fr-mb-0">
+                            République
+                            <br />
+                            Française
+                        </p>
                         <MDALogo />
                     </LogosContainer>
                 </CoverHeader>
@@ -124,8 +123,8 @@ const CoverPage: React.FC<CoverPageProps> = ({ landData, reportTitle, reportSubt
                         {landData.name}{landData.land_type !== "REGION" && ` (${landData.land_id})`}
                     </TerritoryName>
                     <TerritoryMeta>
-                        <span className="fr-tag fr-tag--blue fr-tag--sm">{landData.land_type_label}</span>
-                        <span className="fr-tag fr-tag--blue fr-tag--sm">{Math.round(landData.surface).toLocaleString('fr-FR')} ha</span>
+                        <span className="fr-tag fr-tag--sm">{landData.land_type_label}</span>
+                        <span className="fr-tag fr-tag--sm">{Math.round(landData.surface).toLocaleString('fr-FR')} ha</span>
                     </TerritoryMeta>
                 </CoverTerritory>
 
