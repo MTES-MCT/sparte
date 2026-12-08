@@ -1,10 +1,11 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { useGetChartConfigQuery } from '@services/api';
 import { LandDetailResultType, LogementVacantStatusEnum } from '@services/types/land';
 import LogementVacant from './index';
-import { ZLV_ARTICLE_URL } from './links';
+import { LOVAC_OPEN_DATA_URL, ZLV_ARTICLE_URL, ZLV_FIABILISATION_URL } from './links';
 
 /**
  * Les graphiques sont remplacés par une doublure : seuls leur identifiant, leurs sources
@@ -65,6 +66,9 @@ const renderPage = (overrides: Partial<LandDetailResultType> = {}) =>
             <LogementVacant landData={buildLandData(overrides)} />
         </MemoryRouter>,
     );
+
+/** Texte de la page sur une seule ligne, quelles que soient les balises qui le découpent. */
+const pageText = () => (document.body.textContent ?? '').replace(/\s+/g, ' ');
 
 /** Réponse du graphique du recensement : manière dont le territoire est recensé. */
 const mockRecensement = (custom?: { echelle: string; millesimes?: string[]; has_data?: boolean }) =>
@@ -223,6 +227,108 @@ describe('LogementVacant', () => {
             renderPage();
 
             expect(screen.queryByTestId('chart-dc_logement_vacant')).toBeNull();
+        });
+    });
+
+    /**
+     * Les définitions et le vocabulaire sont ceux de Zéro Logement Vacant ; là où les données de
+     * l'application s'en écartent (parc social, taux rapporté aux deux parcs), la page le dit.
+     */
+    describe('definitions and vocabulary of Zéro Logement Vacant', () => {
+        it('gives the vacancy duration of each housing stock next to its figure', () => {
+            renderPage();
+
+            expect(
+                screen.getByText('Logements du parc privé vacants depuis plus de deux ans (vacance structurelle)'),
+            ).toBeInTheDocument();
+            expect(
+                screen.getByText(
+                    'Logements des bailleurs sociaux vacants depuis plus de trois mois (vacance structurelle)',
+                ),
+            ).toBeInTheDocument();
+            expect(screen.getByText('Part du parc privé')).toBeInTheDocument();
+        });
+
+        it('defines structural vacancy, the fiscal definition and what is not counted', async () => {
+            renderPage();
+
+            await userEvent.click(screen.getByRole('button', { name: 'Ouvrir Définition' }));
+
+            const text = pageText();
+            expect(text).toContain(
+                'les logements du parc privé vacants depuis plus de deux ans sont dits « structurellement vacants »',
+            );
+            expect(text).toContain(
+                "s'oppose à la vacance conjoncturelle, qui est bénéfique au marché immobilier et permet la mobilité résidentielle des ménages",
+            );
+            expect(text).toContain('toutes durées de vacance confondues, est plus élevé');
+            expect(text).toContain(
+                "depuis plus de trois mois, d'après le répertoire RPLS. Ce seuil est propre à cette source",
+            );
+            expect(screen.getAllByRole('listitem')).toHaveLength(5);
+            expect(text).toContain('non occupé au 1er janvier de l\'année');
+            expect(text).toContain('vide de meubles, ce qui exclut les meublés de tourisme');
+        });
+
+        it('says that a vacant dwelling is not necessarily taxable', async () => {
+            renderPage();
+
+            await userEvent.click(screen.getByRole('button', { name: 'Ouvrir Définition' }));
+
+            expect(pageText()).toContain(
+                "Un logement fiscalement vacant, donc présent dans LOVAC, n'est pas pour autant taxable",
+            );
+        });
+
+        it('describes LOVAC as ZLV does: fiscal source, operational use, a single vintage', async () => {
+            renderPage();
+
+            await userEvent.click(screen.getByRole('button', { name: 'Ouvrir Données' }));
+
+            const text = pageText();
+            expect(text).toContain(
+                'issues de sources fiscales, plus précisément des déclarations des propriétaires dans « Gérer mes biens immobiliers » (GMBI)',
+            );
+            expect(text).toContain('destinées à un usage opérationnel');
+            expect(text).toContain('Seul le millésime 2024 de LOVAC est présenté');
+            expect(text).toContain('le millésime 2024 correspond donc au 1er janvier 2023');
+            expect(text).toContain(
+                "recensement de la population de l'INSEE (recensements de 2011, 2016 et 2022). Sa définition du logement vacant est différente",
+            );
+            expect(screen.getByRole('link', { name: 'data.gouv.fr' })).toHaveAttribute('href', LOVAC_OPEN_DATA_URL);
+            // L'exposant de « 1er » est séparé par une espace dans le nom accessible calculé par jsdom.
+            expect(
+                screen.getByRole('link', { name: /une photo figée de la situation au 1 ?er janvier de l'année N-1/ }),
+            ).toHaveAttribute('href', ZLV_FIABILISATION_URL);
+            expect(screen.getByRole('link', { name: 'Datafoncier' })).toHaveAttribute(
+                'href',
+                'https://datafoncier.cerema.fr/lovac',
+            );
+        });
+
+        it('says what the maps add up and what their rate relates to', () => {
+            renderPage();
+
+            const text = pageText();
+            expect(text).toContain(
+                'les logements du parc privé vacants depuis plus de deux ans (LOVAC) et ceux des bailleurs sociaux vacants depuis plus de trois mois (RPLS)',
+            );
+            expect(text).toContain("Le taux les rapporte à l'ensemble des logements de ces deux parcs");
+            expect(screen.getByTestId('chart-logement_vacant_map_percent')).toHaveTextContent(
+                '(logements du parc privé + logements des bailleurs sociaux)',
+            );
+        });
+
+        it('links every definition back to the article of Zéro Logement Vacant', async () => {
+            renderPage();
+
+            await userEvent.click(screen.getByRole('button', { name: 'Ouvrir Définition' }));
+
+            const links = screen.getAllByRole('link', {
+                name: 'Source : Zéro Logement Vacant, « Combien y a-t-il de logements vacants en France ? »',
+            });
+            expect(links.length).toBeGreaterThanOrEqual(2);
+            links.forEach((link) => expect(link).toHaveAttribute('href', ZLV_ARTICLE_URL));
         });
     });
 });

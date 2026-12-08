@@ -41,7 +41,7 @@ export const SOURCES_DETAILS: Record<string, { label: string; html: string }> = 
   },
   lovac: {
     label: 'LOVAC',
-    html: `Base Logements vacants du parc privé par commune, EPCI, département et Région (LOVAC) produite par le Cerema.`
+    html: `Base LOVAC des logements vacants du parc privé, produite chaque année par le Cerema à partir de sources fiscales et destinée à un usage opérationnel. Seuls les logements vacants depuis plus de deux ans, dits structurellement vacants, sont repris ici, pour un seul millésime : l'évolution d'une année sur l'autre est difficilement réalisable, en raison de ruptures statistiques entre les derniers millésimes. <a href='https://www.data.gouv.fr/datasets/61816c6e23197bb34835228e/' target='_blank' rel='noopener'>Accéder aux données</a>`
   },
   ocsge: {
     label: 'OCS GE',

@@ -1,9 +1,13 @@
 """Tests for LogementVacant charts with required parameters validation."""
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, PropertyMock, patch
 
 from django.test import SimpleTestCase, TestCase
 
-from project.charts.urbanisme import LogementVacantTauxProgressionChart
+from project.charts.urbanisme import (
+    LogementVacantMapAbsolute,
+    LogementVacantMapPercent,
+    LogementVacantTauxProgressionChart,
+)
 from project.charts.urbanisme.LogementVacantMap import LogementVacantMapBase
 from public_data.models import LandModel
 from utils.schema import init_unmanaged_schema_for_tests
@@ -132,3 +136,51 @@ class LogementVacantSansSuiviAnnuelLovacTest(SimpleTestCase):
 
         self.assertIn("Taux de vacance structurelle (%) - millésime 2024", headers)
         self.assertIn("Total logements en vacance structurelle - millésime 2024", headers)
+
+
+class LogementVacantMapLabelsTest(SimpleTestCase):
+    """Libellés des cartes, sans base de données.
+
+    Les cartes additionnent deux parcs comptés selon deux durées de vacance : plus de 2 ans dans le
+    parc privé (la vacance structurelle au sens de Zéro Logement Vacant), plus de 3 mois dans le
+    parc social (RPLS). Légendes, infobulles et tableaux doivent donner la durée de chaque parc.
+    """
+
+    def build_options(self, chart_class):
+        land = Mock(spec=LandModel)
+        land.land_id = "01"
+        land.land_type = "DEPART"
+
+        with patch("project.charts.urbanisme.LogementVacantMap.LandGeoJSON.for_parent", return_value={}):
+            with patch.object(LogementVacantMapBase, "logement_vacant_data", new_callable=PropertyMock) as data:
+                with patch.object(LogementVacantMapBase, "actual_year", new_callable=PropertyMock) as year:
+                    data.return_value = []
+                    year.return_value = 2024
+                    return chart_class(land=land, params={"child_land_type": "COMM", "end_date": "2024"}).chart
+
+    def test_table_headers_give_the_vacancy_duration_of_each_stock(self):
+        fake_map = Mock(params={"child_land_type": "COMM"}, actual_year=2024, logement_vacant_data=[])
+
+        headers = LogementVacantMapBase.data_table.fget(fake_map)["headers"]
+
+        self.assertIn("Logements vacants de plus de 2 ans dans le parc privé", headers)
+        self.assertIn("Logements vacants de plus de 3 mois dans le parc des bailleurs sociaux", headers)
+
+    def test_rate_map_tooltip_gives_the_vacancy_duration_of_each_stock(self):
+        options = self.build_options(LogementVacantMapPercent)
+
+        self.assertEqual(options["title"]["text"], "Taux de vacance structurelle des communes (millésime 2024)")
+        tooltip = options["series"][0]["tooltip"]["pointFormat"]
+        self.assertIn("Parc privé (plus de 2 ans)", tooltip)
+        self.assertIn("Parc social (plus de 3 mois)", tooltip)
+
+    def test_count_map_legend_gives_the_vacancy_duration_of_each_stock(self):
+        options = self.build_options(LogementVacantMapAbsolute)
+
+        self.assertEqual(
+            options["title"]["text"],
+            "Nombre de logements en vacance structurelle des communes (millésime 2024)",
+        )
+        legend = [serie["name"] for serie in options["series"]]
+        self.assertIn("Parc privé (plus de 2 ans)", legend)
+        self.assertIn("Parc social (plus de 3 mois)", legend)

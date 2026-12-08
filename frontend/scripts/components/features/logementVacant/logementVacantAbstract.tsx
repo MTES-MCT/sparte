@@ -36,39 +36,39 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_NUL]: (
             <p className="fr-text--sm fr-mb-0">
-                Il n'y a actuellement <strong>aucun logement vacant</strong> sur le territoire de <strong>{name}</strong>.{" "}
+                D'après les dernières données intégrées, il n'y a <strong>aucun logement en vacance structurelle</strong> sur le territoire de <strong>{name}</strong>.{" "}
                 <strong>L'exploitation des logements vacants ne semble pas être un levier actionnable pour ce territoire.</strong>
             </p>
         ),
 
         [LogementVacantStatusEnum.GISEMENT_NUL_PARTIELLEMENT_SECRETISE]: (
             <p className="fr-text--sm fr-mb-0">
-                Dans les données disponibles, il n'y a actuellement{" "}
-                <strong>aucun logement vacant</strong> sur le territoire de <strong>{name}</strong>.{" "}
+                Dans les données disponibles, il n'y a{" "}
+                <strong>aucun logement en vacance structurelle</strong> sur le territoire de <strong>{name}</strong>.{" "}
                 <strong>L'exploitation des logements vacants ne semble pas être un levier actionnable, sous réserve des données manquantes.</strong>
             </p>
         ),
 
         [LogementVacantStatusEnum.GISEMENT_NUL_DANS_LE_SOCIAL_DONNEES_PRIVEES_INDISPONIBLES]: (
             <p className="fr-text--sm fr-mb-0">
-                Le parc social ne compte <strong>aucun logement vacant</strong> sur le territoire de <strong>{name}</strong>.{" "}
+                Le parc social ne compte <strong>aucun logement en vacance structurelle</strong> sur le territoire de <strong>{name}</strong>.{" "}
                 <strong>Il n'est pas possible de conclure pour le parc privé (données indisponibles).</strong>
             </p>
         ),
 
         [LogementVacantStatusEnum.GISEMENT_NUL_DANS_LE_PRIVE_DONNEES_SOCIALES_INDISPONIBLES]: (
             <p className="fr-text--sm fr-mb-0">
-                Le parc privé ne compte <strong>aucun logement vacant</strong> sur le territoire de <strong>{name}</strong>.{" "}
+                Le parc privé ne compte <strong>aucun logement en vacance structurelle</strong> sur le territoire de <strong>{name}</strong>.{" "}
                 <strong>Il n'est pas possible de conclure pour le parc social (données indisponibles).</strong>
             </p>
         ),
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_SOCIAL_ET_LE_PRIVE]: (
             <p className="fr-text--sm fr-mb-0">
-                Il y a actuellement{" "}
-                <strong>{logements_vacants_status_details.logements_vacants_parc_general} {pluralize(logements_vacants_status_details.logements_vacants_parc_general, "logement vacant")}</strong>{" "}
+                D'après les dernières données intégrées, il y a{" "}
+                <strong>{logements_vacants_status_details.logements_vacants_parc_general} {pluralize(logements_vacants_status_details.logements_vacants_parc_general, "logement")} en vacance structurelle</strong>{" "}
                 sur le territoire de <strong>{name}</strong>, soit{" "}
-                <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_general_percent })}%</strong> du parc total.{" "}
+                <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_general_percent })}%</strong> du parc total (privé et social).{" "}
                 Parmi eux, <strong>{logements_vacants_status_details.logements_vacants_parc_prive}</strong> dans le parc privé
                 et <strong>{logements_vacants_status_details.logements_vacants_parc_social}</strong> dans le parc social.{" "}
                 <strong>L'exploitation des logements vacants semble être un levier actionnable pour ce territoire.</strong>
@@ -78,17 +78,17 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_SOCIAL_ET_LE_PRIVE_PARTIELLEMENT_SECRETISE]: (
             <p className="fr-text--sm fr-mb-0">
                 D'après les données disponibles, il y a environ{" "}
-                <strong>{logements_vacants_status_details.logements_vacants_parc_general} {pluralize(logements_vacants_status_details.logements_vacants_parc_general, "logement vacant")}</strong>{" "}
+                <strong>{logements_vacants_status_details.logements_vacants_parc_general} {pluralize(logements_vacants_status_details.logements_vacants_parc_general, "logement")} en vacance structurelle</strong>{" "}
                 sur le territoire de <strong>{name}</strong>, soit{" "}
-                <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_general_percent })}%</strong> du parc total.{" "}
+                <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_general_percent })}%</strong> du parc total (privé et social).{" "}
                 <strong>L'exploitation des logements vacants semble être un levier actionnable pour ce territoire.</strong>
             </p>
         ),
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_SOCIAL]: (
             <p className="fr-text--sm fr-mb-0">
-                Il y a actuellement{" "}
-                <strong>{logements_vacants_status_details.logements_vacants_parc_social} {pluralize(logements_vacants_status_details.logements_vacants_parc_social ?? 0, "logement vacant")}</strong>{" "}
+                D'après les dernières données intégrées, il y a{" "}
+                <strong>{logements_vacants_status_details.logements_vacants_parc_social} {pluralize(logements_vacants_status_details.logements_vacants_parc_social ?? 0, "logement")} en vacance structurelle</strong>{" "}
                 dans le parc social sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_social_percent })}%</strong> du parc social.{" "}
                 <strong>L'exploitation des logements vacants du parc social semble être un levier actionnable pour ce territoire.</strong>
@@ -97,8 +97,8 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_SOCIAL_PARTIELLEMENT_SECRETISE]: (
             <p className="fr-text--sm fr-mb-0">
-                Il y a actuellement{" "}
-                <strong>{logements_vacants_status_details.logements_vacants_parc_social} {pluralize(logements_vacants_status_details.logements_vacants_parc_social ?? 0, "logement vacant")}</strong>{" "}
+                D'après les dernières données intégrées, il y a{" "}
+                <strong>{logements_vacants_status_details.logements_vacants_parc_social} {pluralize(logements_vacants_status_details.logements_vacants_parc_social ?? 0, "logement")} en vacance structurelle</strong>{" "}
                 dans le parc social sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_social_percent })}%</strong> du parc social.{" "}
                 <strong>L'exploitation des logements vacants du parc social semble être un levier actionnable pour ce territoire.</strong>
@@ -107,8 +107,8 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_SOCIAL_DONNEES_PRIVEES_INDISPONIBLES]: (
             <p className="fr-text--sm fr-mb-0">
-                Il y a actuellement{" "}
-                <strong>{logements_vacants_status_details.logements_vacants_parc_social} {pluralize(logements_vacants_status_details.logements_vacants_parc_social ?? 0, "logement vacant")}</strong>{" "}
+                D'après les dernières données intégrées, il y a{" "}
+                <strong>{logements_vacants_status_details.logements_vacants_parc_social} {pluralize(logements_vacants_status_details.logements_vacants_parc_social ?? 0, "logement")} en vacance structurelle</strong>{" "}
                 dans le parc social sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_social_percent })}%</strong> du parc social.{" "}
                 <strong>L'exploitation des logements vacants du parc social semble être un levier actionnable. Il n'est pas possible de conclure pour le parc privé (données indisponibles).</strong>
@@ -117,8 +117,8 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_PRIVE]: (
             <p className="fr-text--sm fr-mb-0">
-                Il y a actuellement{" "}
-                <strong>{logements_vacants_status_details.logements_vacants_parc_prive} {pluralize(logements_vacants_status_details.logements_vacants_parc_prive ?? 0, "logement vacant")}</strong>{" "}
+                D'après les dernières données intégrées, il y a{" "}
+                <strong>{logements_vacants_status_details.logements_vacants_parc_prive} {pluralize(logements_vacants_status_details.logements_vacants_parc_prive ?? 0, "logement")} en vacance structurelle</strong>{" "}
                 dans le parc privé sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_prive_percent })}%</strong> du parc privé.{" "}
                 <strong>L'exploitation des logements vacants du parc privé semble être un levier actionnable pour ce territoire.</strong>
@@ -128,7 +128,7 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_PRIVE_PARTIELLEMENT_SECRETISE]: (
             <p className="fr-text--sm fr-mb-0">
                 D'après les données disponibles, il y a environ{" "}
-                <strong>{logements_vacants_status_details.logements_vacants_parc_prive} {pluralize(logements_vacants_status_details.logements_vacants_parc_prive ?? 0, "logement vacant")}</strong>{" "}
+                <strong>{logements_vacants_status_details.logements_vacants_parc_prive} {pluralize(logements_vacants_status_details.logements_vacants_parc_prive ?? 0, "logement")} en vacance structurelle</strong>{" "}
                 dans le parc privé sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_prive_percent })}%</strong> du parc privé.{" "}
                 <strong>L'exploitation des logements vacants du parc privé semble être un levier actionnable (chiffres potentiellement sous-estimés).</strong>
@@ -137,8 +137,8 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
 
         [LogementVacantStatusEnum.GISEMENT_POTENTIEL_DANS_LE_PRIVE_DONNEES_SOCIALES_INDISPONIBLES]: (
             <p className="fr-text--sm fr-mb-0">
-                Il y a actuellement{" "}
-                <strong>{logements_vacants_status_details.logements_vacants_parc_prive} {pluralize(logements_vacants_status_details.logements_vacants_parc_prive ?? 0, "logement vacant")}</strong>{" "}
+                D'après les dernières données intégrées, il y a{" "}
+                <strong>{logements_vacants_status_details.logements_vacants_parc_prive} {pluralize(logements_vacants_status_details.logements_vacants_parc_prive ?? 0, "logement")} en vacance structurelle</strong>{" "}
                 dans le parc privé sur le territoire de <strong>{name}</strong>, soit{" "}
                 <strong>{formatNumber({ number: logements_vacants_status_details.logements_vacants_parc_prive_percent })}%</strong> du parc privé.{" "}
                 <strong>L'exploitation des logements vacants du parc privé semble être un levier actionnable. Il n'est pas possible de conclure pour le parc social (données indisponibles).</strong>
@@ -146,8 +146,24 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
         ),
     };
 
+    // Les deux parcs ne sont pas comptés selon la même durée de vacance, et seule celle du parc
+    // privé vient de Zéro Logement Vacant : le rappeler à côté de chaque décompte, pour ne pas
+    // laisser croire qu'il s'agit de tous les logements vacants.
+    const content = (
+        <>
+            {contentMap[logements_vacants_status]}
+            {logements_vacants_status !== LogementVacantStatusEnum.DONNEES_INDISPONIBLES && (
+                <p className="fr-text--xs fr-mb-0 fr-mt-1w">
+                    Vacance structurelle, telle qu'elle est comptée ici : logements vacants depuis plus de deux ans
+                    dans le parc privé (LOVAC), selon la définition de Zéro Logement Vacant, et depuis plus de trois
+                    mois dans le parc social (RPLS).
+                </p>
+            )}
+        </>
+    );
+
     if (contentOnly) {
-        return <>{contentMap[logements_vacants_status]}</>;
+        return content;
     }
 
     return (
@@ -158,7 +174,7 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
                         <i className="bi bi-lightning-charge text-primary fr-mr-1w" />
                         Les logements vacants : un levier actionnable pour la sobriété foncière
                     </h3>
-                    {contentMap[logements_vacants_status]}
+                    {content}
                     {link && (
                         <Button to={link} icon="bi bi-arrow-right" iconPosition="right" className="fr-mt-3w">
                             Accéder au détail des logements vacants

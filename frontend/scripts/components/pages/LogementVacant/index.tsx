@@ -13,7 +13,11 @@ import {
   LogementVacantMaps,
   LogementVacantExternalServices,
 } from "./components";
-import { ZLV_ARTICLE_URL } from "./links";
+import {
+  LOVAC_OPEN_DATA_URL,
+  ZLV_ARTICLE_URL,
+  ZLV_FIABILISATION_URL,
+} from "./links";
 
 interface LogementVacantProps {
   landData: LandDetailResultType;
@@ -27,40 +31,136 @@ const LogementVacantContent: React.FC = () => {
       <Triptych
         className="fr-mb-5w"
         definition={{
-          preview: "On distingue deux formes principales de vacance des logements : la vacance conjoncturelle, qui est de courte durée et nécessaire à la fluidité du marché du logement, et la vacance structurelle, qui pourrait se substituer à la construction neuve de logements, souvent génératrice d'artificialisation des sols et contre laquelle il est légitime de lutter.",
+          preview: "Zéro Logement Vacant appelle « structurellement vacants » les logements du parc privé vacants depuis plus de deux ans. Cette vacance structurelle s'oppose à la vacance conjoncturelle, bénéfique au marché immobilier.",
           content: (
             <>
               <p>
-                On distingue deux formes principales de vacance des logements :{" "}
-                <strong>la vacance conjoncturelle</strong>, qui est de courte
-                durée et liée à la fluidité du marché du logement, et{" "}
-                <strong>la vacance structurelle</strong>, de longue durée. 
-                Faire baisser cette dernière peut permettre de diminuer le besoin de construction de logements neufs,
-                qui génère souvent une artificialisation des sols.
+                Selon Zéro Logement Vacant, les logements du parc privé vacants
+                depuis plus de deux ans sont dits{" "}
+                <strong>« structurellement vacants »</strong>. La{" "}
+                <strong>vacance structurelle</strong> s'oppose à la{" "}
+                <strong>vacance conjoncturelle</strong>, qui est bénéfique au
+                marché immobilier et permet la mobilité résidentielle des
+                ménages.
               </p>
               <p>
-                Dans cette perspective, l'analyse proposée s'appuie sur une
-                définition différenciée selon le type de parc : sont ainsi pris
-                en compte les logements vacants depuis plus de deux ans dans le
-                parc privé et ceux inoccupés depuis plus de 3 mois dans le parc
-                des bailleurs sociaux.
+                Faire baisser la vacance structurelle peut permettre de
+                diminuer le besoin de construction de logements neufs, qui
+                génère souvent une artificialisation des sols.
+              </p>
+              <p>
+                Pour le parc privé, cette page ne compte donc que les logements
+                vacants depuis plus de deux ans. Le nombre total de logements
+                vacants de ce parc, toutes durées de vacance confondues, est
+                plus élevé : il n'est pas présenté ici.
+              </p>
+              <p>
+                Pour le parc des bailleurs sociaux, la page retient les
+                logements vacants depuis plus de trois mois, d'après le
+                répertoire RPLS. Ce seuil est propre à cette source : il ne
+                relève pas de la définition de Zéro Logement Vacant, qui porte
+                sur le parc privé.
+              </p>
+              <p>
+                D'après les données fiscales, dont est issue LOVAC, un logement
+                vacant est à la fois :
+              </p>
+              <ul>
+                <li>un local à usage d'habitation (appartement ou maison) ;</li>
+                <li>
+                  habitable, c'est-à-dire clos, couvert et pourvu des éléments
+                  de confort minimum (installation électrique, eau courante,
+                  équipement sanitaire) ;
+                </li>
+                <li>
+                  libre de toute occupation et non soumis à la taxe
+                  d'habitation, c'est-à-dire non occupé au 1<sup>er</sup>{" "}
+                  janvier de l'année ;
+                </li>
+                <li>non déclaré comme résidence secondaire ;</li>
+                <li>vide de meubles, ce qui exclut les meublés de tourisme.</li>
+              </ul>
+              <p>
+                Un logement fiscalement vacant, donc présent dans LOVAC, n'est
+                pas pour autant taxable : il peut être exonéré de la taxe sur
+                les logements vacants (TLV) ou de la taxe d'habitation sur les
+                logements vacants (THLV) si sa vacance est imputable à une
+                cause étrangère à la volonté du contribuable.
+              </p>
+              <p>
+                <a href={ZLV_ARTICLE_URL} target="_blank" rel="noopener noreferrer">
+                  Source : Zéro Logement Vacant, « Combien y a-t-il de
+                  logements vacants en France ? »
+                </a>
               </p>
             </>
           ),
         }}
         donnees={{
-          preview: "Les données sur la vacance des logements affichées sur cette page proviennent de la base LOVAC produite par le Cerema pour le parc privé, ainsi que de la base RPLS produite par le Ministère de la Transition Écologique (MTE), pour ce qui concerne le parc des bailleurs sociaux.",
+          preview: "Les chiffres de vacance structurelle proviennent de la base LOVAC, produite par le Cerema, pour le parc privé, et de la base RPLS, produite par le Ministère de la Transition Écologique (MTE), pour le parc des bailleurs sociaux. La tendance de long terme vient du recensement de la population de l'INSEE.",
           content: (
             <>
               <p>
-                Les données sur la vacance des logements affichées sur cette
-                page proviennent de la <strong>base LOVAC</strong> produite par
-                le Cerema pour le parc privé, ainsi que de la{" "}
-                <strong>base RPLS</strong> produite par le Ministère de la
-                Transition Écologique (MTE), pour ce qui concerne le parc des
-                bailleurs sociaux.
+                Les chiffres de vacance structurelle affichés sur cette page
+                proviennent de la <strong>base LOVAC</strong>, produite par le
+                Cerema, pour le parc privé, et de la{" "}
+                <strong>base RPLS</strong>, produite par le Ministère de la
+                Transition Écologique (MTE), pour le parc des bailleurs
+                sociaux.
               </p>
-              <p>Les données LOVAC détaillées sont disponibles sur <a href="https://datafoncier.cerema.fr/lovac" target="_blank" rel="noopener noreferrer">Datafoncier</a> pour les ayants droit (collectivités territoriales à fiscalité propre, services de l'État, Anah).</p>
+              <p>
+                Les données LOVAC sont issues de sources fiscales, plus
+                précisément des déclarations des propriétaires dans « Gérer
+                mes biens immobiliers » (GMBI). Produites chaque année et
+                destinées à un usage opérationnel, ce sont, selon Zéro
+                Logement Vacant, les données les plus précises et les plus
+                fiables dont disposent les collectivités pour lutter contre
+                les logements vacants à ce jour. GMBI n'ayant été mis en place
+                qu'en 2023, elles devraient devenir de plus en plus fiables
+                chaque année.
+              </p>
+              <p>
+                <strong>
+                  Seul le millésime {endYear} de LOVAC est présenté
+                </strong>{" "}
+                : c'est le plus récent intégré à cette page, et « l'évolution
+                de la vacance d'une année sur l'autre est difficilement
+                réalisable en raison de ruptures statistiques entre les
+                derniers millésimes ». Selon Zéro Logement Vacant, les données
+                LOVAC représentent{" "}
+                <a href={ZLV_FIABILISATION_URL} target="_blank" rel="noopener noreferrer">
+                  une photo figée de la situation au 1<sup>er</sup> janvier de
+                  l'année N-1
+                </a>{" "}
+                : le millésime {endYear} correspond donc au 1<sup>er</sup>{" "}
+                janvier {endYear - 1}.
+              </p>
+              <p>
+                La tendance de long terme s'appuie sur une autre source, le{" "}
+                <strong>recensement de la population</strong> de l'INSEE
+                (recensements de 2011, 2016 et 2022). Sa définition du logement
+                vacant est différente : elle est présentée à part et ne se
+                compare pas aux chiffres de LOVAC.
+              </p>
+              <p>
+                Les données LOVAC agrégées par commune, département et région
+                sont publiées sur{" "}
+                <a href={LOVAC_OPEN_DATA_URL} target="_blank" rel="noopener noreferrer">
+                  data.gouv.fr
+                </a>
+                . Les données détaillées sont disponibles sur{" "}
+                <a href="https://datafoncier.cerema.fr/lovac" target="_blank" rel="noopener noreferrer">
+                  Datafoncier
+                </a>{" "}
+                pour les ayants droit (collectivités territoriales à fiscalité
+                propre, services de l'État, Anah).
+              </p>
+              <p>
+                <a href={ZLV_ARTICLE_URL} target="_blank" rel="noopener noreferrer">
+                  Source : Zéro Logement Vacant, « Combien y a-t-il de
+                  logements vacants en France ? »
+                </a>
+              </p>
             </>
           ),
         }}

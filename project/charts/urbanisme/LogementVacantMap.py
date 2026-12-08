@@ -79,8 +79,8 @@ class LogementVacantMapBase(DiagnosticChart):
             AdminRef.get_label(self.params.get("child_land_type")),
             f"Taux de vacance structurelle (%) - millésime {self.actual_year}",
             f"Total logements en vacance structurelle - millésime {self.actual_year}",
-            "Logements vacants parc privé",
-            "Logements vacants parc social",
+            "Logements vacants de plus de 2 ans dans le parc privé",
+            "Logements vacants de plus de 3 mois dans le parc des bailleurs sociaux",
         ]
 
         return {
@@ -173,8 +173,8 @@ class LogementVacantMapPercent(LogementVacantMapBase):
                             "<b>{point.name}</b>:<br/>"
                             "Taux de vacance structurelle: {point.logements_vacants_parc_general_percent:,.2f} %<br/>"
                             "Total: {point.logements_vacants_parc_general:,.0f}<br/>"
-                            "Parc privé: {point.logements_vacants_parc_prive:,.0f}<br/>"
-                            "Parc social: {point.logements_vacants_parc_social:,.0f}"
+                            "Parc privé (plus de 2 ans): {point.logements_vacants_parc_prive:,.0f}<br/>"
+                            "Parc social (plus de 3 mois): {point.logements_vacants_parc_social:,.0f}"
                         ),
                     },
                 },
@@ -256,14 +256,14 @@ class LogementVacantMapAbsolute(LogementVacantMapBase):
                 },
                 {
                     "type": "mapbubble",
-                    "name": "Parc privé",
+                    "name": "Parc privé (plus de 2 ans)",
                     "data": [],
                     "color": LOGEMENT_VACANT_COLOR_PRIVE,
                     "showInLegend": True,
                 },
                 {
                     "type": "mapbubble",
-                    "name": "Parc social",
+                    "name": "Parc social (plus de 3 mois)",
                     "data": [],
                     "color": LOGEMENT_VACANT_COLOR_SOCIAL,
                     "showInLegend": True,
@@ -281,12 +281,12 @@ class LogementVacantMapAbsolute(LogementVacantMapBase):
                     },
                     "data": [
                         {
-                            "name": "Parc privé",
+                            "name": "Parc privé (plus de 2 ans)",
                             "y": d["logements_vacants_parc_prive"] or 0,
                             "color": LOGEMENT_VACANT_COLOR_PRIVE,
                         },
                         {
-                            "name": "Parc social",
+                            "name": "Parc social (plus de 3 mois)",
                             "y": d["logements_vacants_parc_social"] or 0,
                             "color": LOGEMENT_VACANT_COLOR_SOCIAL,
                         },
