@@ -217,7 +217,7 @@ const DetailSwatch = styled.div<{ $color: string }>`
   border-radius: 0;
   background: ${({ $color }) => $color};
   flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--raised-shadow);
 `;
 
 const DetailTitle = styled.div`

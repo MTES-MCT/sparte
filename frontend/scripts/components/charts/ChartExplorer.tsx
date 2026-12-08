@@ -12,7 +12,7 @@ import { downloadChartPng } from './downloadChartPng';
 const Overlay = styled.div<{ $isOpen: boolean }>`
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: rgba(22, 22, 22, 0.64);
     opacity: ${({ $isOpen }) => ($isOpen ? '1' : '0')};
     visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
     pointer-events: ${({ $isOpen }) => ($isOpen ? 'auto' : 'none')};
@@ -30,7 +30,7 @@ const Panel = styled.div<{ $isOpen: boolean }>`
     max-height: 90vh;
     background-color: var(--background-default-grey);
     border-radius: 0;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--lifted-shadow);
     display: flex;
     flex-direction: column;
     z-index: 1001;
@@ -165,15 +165,14 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
             >
                 <Header>
                     <Title>{chartTitle || 'Explorer les données'}</Title>
-                    <Button
+                    <button
                         type="button"
-                        variant="tertiary"
-                        icon="fr-icon-close-line"
+                        className="fr-btn--close fr-btn"
                         onClick={onClose}
-                        title="Fermer"
+                        title="Fermer la fenêtre modale"
                     >
                         Fermer
-                    </Button>
+                    </button>
                 </Header>
 
                 <Body>

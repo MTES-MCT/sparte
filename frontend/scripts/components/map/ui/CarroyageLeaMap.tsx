@@ -21,7 +21,7 @@ const LegendContainer = styled.div`
     border-radius: 0;
     font-size: 0.75rem;
     z-index: 1;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--raised-shadow);
 `;
 
 const LegendTitle = styled.div`
@@ -78,7 +78,7 @@ const OverlayLoader = styled.div`
     width: 40px;
     height: 40px;
     border: 4px solid var(--border-default-grey);
-    border-top-color: #6A6AF4;
+    border-top-color: var(--border-default-blue-france);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 

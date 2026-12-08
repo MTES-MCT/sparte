@@ -10,7 +10,7 @@ const Container = styled.div`
     text-align: center;
     max-width: 500px;
     margin: 48px auto;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--raised-shadow);
 `;
 
 const LoginLink = styled.a`
