@@ -48,7 +48,7 @@ const AnimationSide = styled.div`
 const AnimationBackground = styled.div`
   position: absolute;
   inset: 0;
-  background: linear-gradient(145deg, ${theme.colors.primary} 0%, ${theme.colors.primaryHover} 100%);
+  background: ${theme.colors.primary};
   clip-path: ellipse(48% 40% at 26% 85%);
   z-index: 0;
   max-width: 300px;
@@ -71,7 +71,6 @@ const AnimationWrapper = styled.div`
   width: 115%;
   max-width: 300px;
   height: auto;
-  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.2));
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -92,18 +91,12 @@ const ContentSide = styled.div`
 `;
 
 const Title = styled.h3`
-  font-size: clamp(1.25rem, 3vw, 1.6rem);
-  font-weight: ${theme.fontWeight.bold};
-  color: ${theme.colors.text};
   margin: 0 0 ${theme.spacing.xs} 0;
-  line-height: 1.3;
 `;
 
 const Subtitle = styled.p`
-  font-size: ${theme.fontSize.sm};
   color: ${theme.colors.textLight};
   margin: 0 0 ${theme.spacing.md} 0;
-  line-height: 1.6;
 `;
 
 const StarsContainer = styled.div`
@@ -114,12 +107,10 @@ const StarsContainer = styled.div`
 
 const Star = styled.button<{ $active: boolean; $animated: boolean }>`
   background: ${({ $active }) => ($active ? theme.colors.accentBg : theme.colors.backgroundAlt)};
-  border: 2px solid ${({ $active }) => ($active ? theme.colors.star : theme.colors.border)};
-  border-radius: ${theme.radius.default};
-  width: clamp(32px, 8vw, 42px);
-  height: clamp(32px, 8vw, 42px);
+  border: 1px solid ${({ $active }) => ($active ? theme.colors.star : theme.colors.border)};
+  width: 2.5rem;
+  height: 2.5rem;
   cursor: pointer;
-  font-size: clamp(0.85rem, 2.5vw, 1.1rem);
   color: ${({ $active }) => ($active ? theme.colors.star : theme.colors.textMuted)};
   transition: all 0.2s ease;
   display: flex;
@@ -152,24 +143,7 @@ const FormGroup = styled.div`
 `;
 
 const TextArea = styled.textarea`
-  width: 100%;
-  padding: ${theme.spacing.sm} ${theme.spacing.md};
-  background: ${theme.colors.backgroundAlt};
-  border: 1px solid ${theme.colors.border};
-  border-radius: ${theme.radius.default};
-  font-size: ${theme.fontSize.sm};
-  color: ${theme.colors.text};
   resize: none;
-  transition: border-color 0.2s ease;
-
-  &:focus {
-    outline: none;
-    border-color: ${theme.colors.primary};
-  }
-
-  &::placeholder {
-    color: ${theme.colors.textMuted};
-  }
 `;
 
 
@@ -266,13 +240,13 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
       <ContentSide className="fr-p-3w">
         {submitted ? (
           <>
-            <Title>Votre avis a bien été envoyé !</Title>
-            <Subtitle>Merci de contribuer à l'amélioration de l'outil.</Subtitle>
+            <Title className="fr-h4">Votre avis a bien été envoyé !</Title>
+            <Subtitle className="fr-text--sm">Merci de contribuer à l'amélioration de l'outil.</Subtitle>
           </>
         ) : (
           <>
-            <Title>Cette page vous a-t-elle été utile ?</Title>
-            <Subtitle>Aidez-nous à améliorer l'outil en partageant votre expérience.</Subtitle>
+            <Title className="fr-h4">Cette page vous a-t-elle été utile ?</Title>
+            <Subtitle className="fr-text--sm">Aidez-nous à améliorer l'outil en partageant votre expérience.</Subtitle>
 
             <StarsContainer>
               {[1, 2, 3, 4, 5].map((star) => (
@@ -285,19 +259,24 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
                   onMouseEnter={() => setHoveredRating(star)}
                   onMouseLeave={() => setHoveredRating(0)}
                   aria-label={`${star} étoile${star > 1 ? 's' : ''}`}
+                  aria-pressed={star <= rating}
                 >
-                  <i className={star <= displayRating ? 'bi bi-star-fill' : 'bi bi-star'} />
+                  <i className={star <= displayRating ? 'fr-icon-star-fill fr-icon--sm' : 'fr-icon-star-line fr-icon--sm'} />
                 </Star>
               ))}
             </StarsContainer>
 
-            <FormGroup>
+            <FormGroup className="fr-input-group">
+              <label className="fr-label fr-sr-only" htmlFor="feedback-comment">Un commentaire ? Une suggestion ?</label>
               <TextArea
+                id="feedback-comment"
+                className="fr-input"
+                rows={2}
                 placeholder="Un commentaire ? Une suggestion ?"
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
               />
-              <Button variant="primary" icon="bi bi-send" iconPosition="right" onClick={handleSubmit} disabled={rating === 0 || isLoading}>
+              <Button variant="primary" icon="fr-icon-send-plane-line" iconPosition="right" onClick={handleSubmit} disabled={rating === 0 || isLoading}>
                 {isLoading ? 'Envoi…' : 'Envoyer'}
               </Button>
             </FormGroup>

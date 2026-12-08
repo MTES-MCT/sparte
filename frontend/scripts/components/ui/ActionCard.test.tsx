@@ -14,7 +14,8 @@ describe('ActionCard', () => {
 
         const link = screen.getByRole('link', { name: /Rapport complet/ });
         expect(link).toHaveAttribute('href', '/telechargements/complet');
-        expect(link).toHaveTextContent('Toutes les données');
+        // tuile DSFR : la description est dans la tuile, hors du lien (fr-enlarge-link étend la zone cliquable)
+        expect(link.closest('.fr-tile')).toHaveTextContent('Toutes les données');
     });
 
     it('does not render a link when the card is disabled', () => {

@@ -10,12 +10,13 @@ export const ZONE_TYPE_COLORS: Record<string, string> = {
 
 const Badge = styled.span<{ $color: string }>`
 	display: inline-block;
-	padding: 2px 6px;
-	border-radius: 3px;
+	padding: 0 0.5rem;
+	border-radius: 0.25rem;
 	background-color: ${({ $color }) => $color};
-	color: white;
-	font-weight: 600;
-	font-size: 0.8rem;
+	/* texte foncé fixe : contraste suffisant (RGAA) sur les quatre couleurs de zones, en thème clair comme sombre */
+	color: #161616;
+	font-weight: 700;
+	font-size: 0.75rem;
 `;
 
 interface ZoneTypeBadgeProps {

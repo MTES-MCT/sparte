@@ -54,7 +54,7 @@ const MarkerDot = styled.div`
   height: 12px;
   border-radius: 50%;
   background: ${theme.colors.primary};
-  border: 2px solid white;
+  border: 2px solid var(--border-default-grey);
   box-shadow: 0 0 0 2px ${theme.colors.primaryBg};
 `;
 

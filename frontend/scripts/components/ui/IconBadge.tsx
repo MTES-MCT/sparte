@@ -36,8 +36,8 @@ const Wrapper = styled.div<{ $size: number; $variant: IconBadgeVariant }>`
   background: ${({ $variant }) => variantStyles[$variant].background};
   color: ${({ $variant }) => variantStyles[$variant].color};
 
-  i {
-    font-size: 45%;
+  i::before {
+    --icon-size: ${({ $size }) => Math.round($size * 0.5)}px;
   }
 `;
 

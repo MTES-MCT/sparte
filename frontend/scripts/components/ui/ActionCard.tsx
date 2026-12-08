@@ -1,9 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
-import { theme } from "@theme";
-import BaseCard from "@components/ui/BaseCard";
-import IconBadge from "@components/ui/IconBadge";
 
 interface ActionCardProps {
   icon?: string;
@@ -14,72 +11,31 @@ interface ActionCardProps {
   disabled?: boolean;
 }
 
-const Card = styled(BaseCard)<{ $interactive: boolean; $disabled?: boolean }>`
-border-radius: ${theme.radius.default};
-  && {
-    display: flex;
-    align-items: flex-start;
-    gap: ${theme.spacing.md};
-    padding: ${theme.spacing.lg};
-    background: ${theme.colors.background};
-    text-decoration: none;
-    text-align: left;
-    width: 100%;
-    font-family: inherit;
-    font-size: inherit;
-    border: 1px solid ${theme.colors.border};
-    cursor: ${({ $interactive, $disabled }) => ($disabled ? "not-allowed" : $interactive ? "pointer" : "default")};
-    opacity: ${({ $disabled }) => ($disabled ? 0.6 : 1)};
-    transition: all 0.2s ease;
-  }
-
-  &&:hover {
-    background: ${theme.colors.background};
-    ${({ $interactive, $disabled }) =>
-      $interactive && !$disabled &&
-      `
-        border-color: ${theme.colors.primary};
-        box-shadow: ${theme.shadow.lg};
-        transform: translateY(-2px);
-      `}
-  }
-`;
-
-const Content = styled.div`
-  flex: 1;
-  min-width: 0;
-`;
-
-const CardTitle = styled.span`
-  display: block;
-  font-size: ${theme.fontSize.md};
-  font-weight: ${theme.fontWeight.semibold};
-  color: ${theme.colors.text};
-  margin-bottom: 0.25rem;
-`;
-
-const CardDescription = styled.span`
-  display: block;
-  font-size: ${theme.fontSize.sm};
-  color: ${theme.colors.textLight};
-  line-height: 1.5;
-`;
-
-const Arrow = styled.div`
+/*
+Composant Tuile du DSFR, horizontale et de petite taille, cliquable sur toute sa surface
+(fr-enlarge-link pour un lien, fr-enlarge-button pour un bouton). L'icône DSFR de l'action
+occupe l'emplacement du pictogramme.
+*/
+const Pictogram = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  align-self: center;
-  color: ${theme.colors.primary};
-  font-size: 1rem;
-  opacity: 0;
-  transform: translateX(-8px);
-  transition: all 0.2s ease;
+  color: var(--text-action-high-blue-france);
+`;
 
-  ${Card}:hover & {
-    opacity: 1;
-    transform: translateX(0);
-  }
+const Tile = styled.div<{ $disabled: boolean }>`
+  height: 100%;
+  ${({ $disabled }) => $disabled && `
+    .fr-tile__title {
+      color: var(--text-disabled-grey);
+    }
+  `}
+`;
+
+const TitleButton = styled.button`
+  font: inherit;
+  color: inherit;
+  text-align: left;
 `;
 
 const ActionCard: React.FC<ActionCardProps> = ({
@@ -90,40 +46,46 @@ const ActionCard: React.FC<ActionCardProps> = ({
   onClick,
   disabled = false,
 }) => {
-  const interactive = !!(to || onClick) && !disabled;
+  const isLink = Boolean(to) && !disabled;
+  const isButton = !isLink && Boolean(onClick);
 
-  const content = (
-    <>
-      {icon && <IconBadge icon={icon} />}
-      <Content>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </Content>
-      {interactive && (
-        <Arrow>
-          <i className="bi bi-arrow-right" />
-        </Arrow>
+  const classes = [
+    "fr-tile",
+    "fr-tile--horizontal",
+    "fr-tile--sm",
+    isLink ? "fr-enlarge-link" : "",
+    isButton && !disabled ? "fr-enlarge-button" : "",
+    !isLink && !isButton ? "fr-tile--no-icon" : "",
+  ].filter(Boolean).join(" ");
+
+  let titleContent: React.ReactNode = title;
+  if (isLink) {
+    titleContent = <Link to={to as string}>{title}</Link>;
+  } else if (isButton) {
+    titleContent = (
+      <TitleButton type="button" onClick={disabled ? undefined : onClick} disabled={disabled}>
+        {title}
+      </TitleButton>
+    );
+  }
+
+  return (
+    <Tile className={classes} $disabled={disabled}>
+      <div className="fr-tile__body">
+        <div className="fr-tile__content">
+          <h3 className="fr-tile__title">{titleContent}</h3>
+          <p className="fr-tile__desc">{description}</p>
+        </div>
+      </div>
+      {icon && (
+        <div className="fr-tile__header">
+          <Pictogram className="fr-tile__pictogram">
+            <span className={`${icon} fr-icon--lg`} aria-hidden="true" />
+          </Pictogram>
+        </div>
       )}
-    </>
+    </Tile>
   );
-
-  if (to && !disabled) {
-    return (
-      <Card as={Link} to={to} $interactive>
-        {content}
-      </Card>
-    );
-  }
-
-  if (onClick) {
-    return (
-      <Card as="button" onClick={disabled ? undefined : onClick} $interactive={interactive} $disabled={disabled} disabled={disabled}>
-        {content}
-      </Card>
-    );
-  }
-
-  return <Card $interactive={false} $disabled={disabled}>{content}</Card>;
 };
 
 export default ActionCard;

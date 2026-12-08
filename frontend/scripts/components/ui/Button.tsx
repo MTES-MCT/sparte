@@ -1,7 +1,5 @@
 import React, { forwardRef } from "react";
 import { Link, LinkProps } from "react-router-dom";
-import styled, { css } from "styled-components";
-import { theme } from "@theme";
 
 type ButtonVariant = "primary" | "secondary" | "tertiary";
 type ButtonSize = "md" | "sm";
@@ -9,9 +7,12 @@ type ButtonSize = "md" | "sm";
 interface BaseProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /** Classe d'icône DSFR (fr-icon-*) */
   icon?: string;
   iconPosition?: "left" | "right";
+  /** Bouton tertiaire sans contour (fr-btn--tertiary-no-outline) */
   noBackground?: boolean;
+  /** Action en ligne, sans cadre ni marge : rendue comme un lien DSFR (fr-link) */
   noPadding?: boolean;
   children?: React.ReactNode;
   className?: string;
@@ -29,112 +30,39 @@ type ButtonAsLink = BaseProps &
 
 type ButtonProps = ButtonAsButton | ButtonAsLink;
 
-const sizeMap = {
-  md: css`
-    padding: 0.5rem 1rem;
-    font-size: ${theme.fontSize.sm};
-    gap: 0.5rem;
-  `,
-  sm: css`
-    padding: 0.375rem 0.75rem;
-    font-size: ${theme.fontSize.xs};
-    gap: 0.375rem;
-  `,
-};
-
-const variantMap = {
-  primary: css`
-    background: ${theme.button.primary.background};
-    color: ${theme.button.primary.color};
-
-    &:hover:not(:disabled) {
-      background: ${theme.button.primary.backgroundHover};
-      color: ${theme.button.primary.color};
+/**
+ * Bouton du DSFR (fr-btn et ses variantes secondaire, tertiaire, sm, icône à gauche ou à droite).
+ * Avec `noPadding`, l'action est rendue comme un lien DSFR (fr-link) : c'est l'usage
+ * des actions en ligne (fil d'Ariane d'exploration, « En savoir plus »).
+ */
+export const buttonClassName = ({
+  variant = "primary",
+  size = "md",
+  icon,
+  iconPosition = "left",
+  noBackground = false,
+  noPadding = false,
+  hasLabel = true,
+  className,
+}: BaseProps & { hasLabel?: boolean }): string => {
+  const classes: string[] = [];
+  if (noPadding) {
+    classes.push("fr-link");
+    if (size === "sm") classes.push("fr-link--sm");
+    if (icon) classes.push(icon, `fr-link--icon-${iconPosition}`);
+  } else {
+    classes.push("fr-btn");
+    if (variant === "secondary") classes.push("fr-btn--secondary");
+    if (variant === "tertiary") classes.push(noBackground ? "fr-btn--tertiary-no-outline" : "fr-btn--tertiary");
+    if (size === "sm") classes.push("fr-btn--sm");
+    if (icon) {
+      classes.push(icon);
+      if (hasLabel) classes.push(`fr-btn--icon-${iconPosition}`);
     }
-  `,
-  secondary: css`
-    border: 1px solid ${theme.button.secondary.border};
-
-    &:hover:not(:disabled) {
-      background: ${theme.button.secondary.backgroundHover};
-      border: 1px solid ${theme.button.secondary.borderHover};
-    }
-  `,
-  tertiary: css`
-    background: ${theme.button.tertiary.background};
-    color: ${theme.button.tertiary.color};
-
-    &:hover:not(:disabled) {
-      background: ${theme.button.tertiary.backgroundHover};
-    }
-  `,
-};
-
-const baseStyles = css<{
-  $variant: ButtonVariant;
-  $size: ButtonSize;
-  $noBackground?: boolean;
-  $noPadding?: boolean;
-}>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: inherit;
-  font-weight: ${theme.fontWeight.medium};
-  text-decoration: none;
-  border: none;
-  border-radius: ${theme.radius.default};
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-
-  ${({ $size, $noPadding }) =>
-    $noPadding
-      ? css`
-          padding: 0;
-          gap: 0.25rem;
-        `
-      : sizeMap[$size]}
-
-  ${({ $variant }) => variantMap[$variant]}
-
-  ${({ $noBackground }) =>
-    $noBackground &&
-    css`
-      background: transparent;
-
-      &:hover:not(:disabled) {
-        background: transparent;
-        text-decoration: underline;
-      }
-    `}
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
   }
-
-  i {
-    font-size: 1.1em;
-  }
-`;
-
-const StyledButton = styled.button<{
-  $variant: ButtonVariant;
-  $size: ButtonSize;
-  $noBackground?: boolean;
-  $noPadding?: boolean;
-}>`
-  ${baseStyles}
-`;
-
-const StyledLink = styled(Link)<{
-  $variant: ButtonVariant;
-  $size: ButtonSize;
-  $noBackground?: boolean;
-  $noPadding?: boolean;
-}>`
-  ${baseStyles}
-`;
+  if (className) classes.push(className);
+  return classes.join(" ");
+};
 
 const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>((props, ref) => {
   const {
@@ -148,37 +76,33 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>((p
     className,
   } = props;
 
-  const content = (
-    <>
-      {icon && iconPosition === "left" && <i className={icon} aria-hidden="true" />}
-      {children}
-      {icon && iconPosition === "right" && <i className={icon} aria-hidden="true" />}
-    </>
-  );
-
-  const styleProps = {
-    $variant: variant,
-    $size: size,
-    $noBackground: noBackground,
-    $noPadding: noPadding,
-  };
+  const classes = buttonClassName({
+    variant,
+    size,
+    icon,
+    iconPosition,
+    noBackground,
+    noPadding,
+    hasLabel: children !== undefined && children !== null && children !== false,
+    className,
+  });
 
   if ("to" in props && props.to) {
-    const { to, variant: _, size: __, icon: ___, iconPosition: ____, noBackground: _____, noPadding: ______, ...linkProps } =
+    const { to, variant: _, size: __, icon: ___, iconPosition: ____, noBackground: _____, noPadding: ______, className: _______, ...linkProps } =
       props as ButtonAsLink;
     return (
-      <StyledLink to={to} ref={ref as React.Ref<HTMLAnchorElement>} className={className} {...styleProps} {...linkProps}>
-        {content}
-      </StyledLink>
+      <Link to={to} ref={ref as React.Ref<HTMLAnchorElement>} className={classes} {...linkProps}>
+        {children}
+      </Link>
     );
   }
 
-  const { variant: _, size: __, icon: ___, iconPosition: ____, noBackground: _____, noPadding: ______, ...buttonProps } =
+  const { variant: _, size: __, icon: ___, iconPosition: ____, noBackground: _____, noPadding: ______, className: _______, ...buttonProps } =
     props as ButtonAsButton;
   return (
-    <StyledButton ref={ref as React.Ref<HTMLButtonElement>} className={className} {...styleProps} {...buttonProps}>
-      {content}
-    </StyledButton>
+    <button ref={ref as React.Ref<HTMLButtonElement>} className={classes} {...buttonProps}>
+      {children}
+    </button>
   );
 });
 

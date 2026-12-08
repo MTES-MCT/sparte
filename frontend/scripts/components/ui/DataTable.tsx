@@ -21,53 +21,15 @@ interface DataTableProps<T> {
     tooltipFields?: (keyof T)[];
 }
 
-const SortableHeader = styled.th<{ $isSortable?: boolean; $sortDirection?: 'asc' | 'desc' | null }>`
-    cursor: ${props => props.$isSortable ? 'pointer' : 'default'};
-    position: relative;
-    min-width: ${props => props.$isSortable ? '120px' : '100px'};
-    padding-right: ${props => props.$isSortable ? '2.5rem' : '0.75rem'} !important;
+const HeaderCell = styled.th`
     white-space: nowrap;
-    font-size: 0.75rem !important;
-    
-    ${props => props.$isSortable && `
-        &:hover {
-            background-color: var(--background-contrast-grey-hover);
-        }
-        
-        &::after {
-            content: "↕";
-            position: absolute;
-            right: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            opacity: 0.5;
-            font-size: 0.7rem;
-            pointer-events: none;
-            z-index: 0;
-        }
-        
-        ${props.$sortDirection === 'asc' && `
-            &::after {
-                content: "↑";
-                opacity: 1;
-            }
-        `}
-        
-        ${props.$sortDirection === 'desc' && `
-            &::after {
-                content: "↓";
-                opacity: 1;
-            }
-        `}
-    `}
 `;
 
 const TableCell = styled.td`
-    max-width: 220px !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-    font-size: 0.75rem !important;
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 `;
 
 const NoDataMessage = styled.div`
@@ -89,27 +51,40 @@ export function DataTable<T>({
     tooltipFields
 }: DataTableProps<T>) {
     const renderTableStructure = (children: React.ReactNode) => (
-        <div className={`fr-table fr-table--bordered fr-table--no-caption ${className}`} style={{ fontSize: '0.75rem' }}>
+        <div className={`fr-table fr-table--sm fr-table--bordered fr-table--no-caption ${className}`}>
             <div className="fr-table__wrapper">
                 <div className="fr-table__container">
                     <div className="fr-table__content">
                         <table>
-                            {caption && <caption style={{ fontSize: '0.75rem' }}>{caption}</caption>}
+                            {caption && <caption>{caption}</caption>}
                             <thead>
                                 <tr>
-                                    {columns.map((column) => (
-                                        <SortableHeader
-                                            key={String(column.key)}
-                                            scope="col"
-                                            $isSortable={column.sortable}
-                                            $sortDirection={sortField === column.key ? sortDirection : null}
-                                            onClick={() => column.sortable && onSort?.(column.key)}
-                                            className={column.key === 'actions' ? 'fr-cell--fixed' : undefined}
-                                            role={column.key === 'actions' ? 'columnheader' : undefined}
-                                        >
-                                            {column.label}
-                                        </SortableHeader>
-                                    ))}
+                                    {columns.map((column) => {
+                                        const direction = sortField === column.key ? sortDirection : undefined;
+                                        return (
+                                            <HeaderCell
+                                                key={String(column.key)}
+                                                scope="col"
+                                                aria-sort={column.sortable ? (direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : 'none') : undefined}
+                                                className={column.key === 'actions' ? 'fr-cell--fixed' : undefined}
+                                            >
+                                                {column.sortable ? (
+                                                    <div className="fr-cell--sort">
+                                                        <span className="fr-cell__title">{column.label}</span>
+                                                        <button
+                                                            type="button"
+                                                            className={`${direction ? `fr-btn--sort-${direction}` : 'fr-btn--sort'} fr-btn fr-btn--sm`}
+                                                            onClick={() => onSort?.(column.key)}
+                                                        >
+                                                            Trier
+                                                        </button>
+                                                    </div>
+                                                ) : (
+                                                    column.label
+                                                )}
+                                            </HeaderCell>
+                                        );
+                                    })}
                                 </tr>
                             </thead>
                             <tbody>

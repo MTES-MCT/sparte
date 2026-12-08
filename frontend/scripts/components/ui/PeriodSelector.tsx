@@ -1,6 +1,5 @@
-import React, { useRef, useState } from "react";
+import React, { useId } from "react";
 import styled from "styled-components";
-import { theme } from "@theme";
 
 interface PeriodSelectorProps {
   startYear: number;
@@ -14,94 +13,32 @@ interface PeriodSelectorProps {
    * Avec 1, une fin en 2024 s'affiche 2025 : la période s'arrête au 1er janvier 2025.
    */
   endYearOffset?: number;
-  /** Préfixe des dates affichées dans les boutons, par ex. « 1er janv. ». */
+  /** Préfixe des dates affichées, par ex. « 1er janv. ». */
   datePrefix?: string;
-  /** Intitulé affiché en tête des listes d'années, par ex. « Au 1er janvier ». */
+  /** Conservé pour compatibilité : les listes déroulantes DSFR affichent la date complète. */
   dropdownCaption?: React.ReactNode;
 }
 
+/*
+Choix d'une période : deux listes déroulantes du DSFR (fr-select), début et fin.
+Les années impossibles (fin avant début) sont désactivées, comme dans l'ancien sélecteur.
+*/
 const Wrapper = styled.div`
   display: inline-flex;
   align-items: center;
-  position: relative;
-`;
+  gap: 0.5rem;
 
-const YearButton = styled.button<{ $active?: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.375rem 0.75rem;
-  font-size: ${theme.fontSize.xs};
-  font-family: inherit;
-  font-weight: ${theme.fontWeight.medium};
-  border: 1px solid ${theme.button.secondary.border};
-  border-radius: ${theme.radius.default};
-  background: transparent;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-  min-width: 3.5rem;
-  text-align: center;
+  .fr-select-group {
+    margin-bottom: 0;
+  }
 
-  &:hover {
-    background: ${theme.button.secondary.backgroundHover};
-    border-color: ${theme.button.secondary.borderHover};
+  .fr-select {
+    margin-top: 0;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    font-size: 0.875rem;
   }
 `;
-
-const Dash = styled.span`
-  padding: 0 0.25rem;
-  color: ${theme.colors.textMuted};
-  font-size: ${theme.fontSize.xs};
-`;
-
-const Dropdown = styled.div`
-  position: absolute;
-  top: calc(100% + 4px);
-  background: ${theme.colors.background};
-  border: 1px solid ${theme.colors.border};
-  border-radius: ${theme.radius.default};
-  box-shadow: ${theme.shadow.lg};
-  z-index: 1000;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 0.375rem;
-  width: max-content;
-  max-width: 200px;
-`;
-
-const DropdownCaption = styled.p`
-  flex-basis: 100%;
-  margin: 0 0 0.25rem;
-  padding: 0.125rem 0.25rem;
-  font-size: ${theme.fontSize.xs};
-  color: ${theme.colors.textMuted};
-`;
-
-const YearOption = styled.button<{ $selected?: boolean; $disabled?: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.3rem 0.5rem;
-  font-size: ${theme.fontSize.xs};
-  font-family: inherit;
-  font-weight: ${({ $selected }) => $selected ? theme.fontWeight.semibold : theme.fontWeight.medium};
-  border: none;
-  border-radius: 4px;
-  cursor: ${({ $disabled }) => $disabled ? "not-allowed" : "pointer"};
-  opacity: ${({ $disabled }) => $disabled ? 0.35 : 1};
-  background: ${({ $selected }) => $selected ? theme.colors.primary : "transparent"};
-  color: ${({ $selected }) => $selected ? theme.button.primary.color : "inherit"};
-  transition: background 0.12s ease;
-  min-width: 2.75rem;
-
-  &:hover:not(:disabled) {
-    background: ${({ $selected, $disabled }) =>
-      $disabled ? "transparent" : $selected ? theme.colors.primaryHover : theme.button.secondary.backgroundHover};
-  }
-`;
-
-type OpenDropdown = "start" | "end" | null;
 
 const PeriodSelector: React.FC<PeriodSelectorProps> = ({
   startYear,
@@ -112,87 +49,48 @@ const PeriodSelector: React.FC<PeriodSelectorProps> = ({
   onEndYearChange,
   endYearOffset = 0,
   datePrefix,
-  dropdownCaption,
 }) => {
-  const formatButton = (year: number) => (datePrefix ? `${datePrefix} ${year}` : String(year));
-  const [open, setOpen] = useState<OpenDropdown>(null);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-
+  const id = useId();
+  const format = (year: number) => (datePrefix ? `${datePrefix} ${year}` : String(year));
   const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i);
 
-  const handleBlur = (e: React.FocusEvent) => {
-    if (!wrapperRef.current?.contains(e.relatedTarget as Node)) {
-      setOpen(null);
-    }
-  };
-
-  const handleToggle = (which: OpenDropdown) => {
-    setOpen((prev) => (prev === which ? null : which));
-  };
-
   return (
-    <Wrapper ref={wrapperRef} onBlur={handleBlur}>
-      <YearButton onClick={() => handleToggle("start")} aria-label={`Début de la période : ${formatButton(startYear)}`}>
-        {formatButton(startYear)}
-        <i className="bi bi-chevron-down" style={{ fontSize: "0.6em", marginLeft: 4 }} />
-      </YearButton>
-
-      <Dash>–</Dash>
-
-      <YearButton onClick={() => handleToggle("end")} aria-label={`Fin de la période : ${formatButton(endYear + endYearOffset)}`}>
-        {formatButton(endYear + endYearOffset)}
-        <i className="bi bi-chevron-down" style={{ fontSize: "0.6em", marginLeft: 4 }} />
-      </YearButton>
-
-      {open === "start" && (
-        <Dropdown style={{ right: 0 }}>
-          {dropdownCaption && <DropdownCaption>{dropdownCaption}</DropdownCaption>}
-          {years.map((year) => {
-            const disabled = year >= endYear;
-            return (
-              <YearOption
-                key={year}
-                $selected={year === startYear}
-                $disabled={disabled}
-                disabled={disabled}
-                onClick={() => {
-                  if (!disabled) {
-                    onStartYearChange(year);
-                    setOpen(null);
-                  }
-                }}
-              >
-                {year}
-              </YearOption>
-            );
-          })}
-        </Dropdown>
-      )}
-
-      {open === "end" && (
-        <Dropdown style={{ right: 0 }}>
-          {dropdownCaption && <DropdownCaption>{dropdownCaption}</DropdownCaption>}
-          {years.map((year) => {
-            const disabled = year <= startYear;
-            return (
-              <YearOption
-                key={year}
-                $selected={year === endYear}
-                $disabled={disabled}
-                disabled={disabled}
-                onClick={() => {
-                  if (!disabled) {
-                    onEndYearChange(year);
-                    setOpen(null);
-                  }
-                }}
-              >
-                {year + endYearOffset}
-              </YearOption>
-            );
-          })}
-        </Dropdown>
-      )}
+    <Wrapper>
+      <div className="fr-select-group">
+        <label className="fr-label fr-sr-only" htmlFor={`${id}-debut`}>
+          Début de la période
+        </label>
+        <select
+          className="fr-select"
+          id={`${id}-debut`}
+          value={startYear}
+          onChange={(e) => onStartYearChange(Number(e.target.value))}
+        >
+          {years.map((year) => (
+            <option key={year} value={year} disabled={year >= endYear}>
+              {format(year)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <span aria-hidden="true">–</span>
+      <div className="fr-select-group">
+        <label className="fr-label fr-sr-only" htmlFor={`${id}-fin`}>
+          Fin de la période
+        </label>
+        <select
+          className="fr-select"
+          id={`${id}-fin`}
+          value={endYear}
+          onChange={(e) => onEndYearChange(Number(e.target.value))}
+        >
+          {years.map((year) => (
+            <option key={year} value={year} disabled={year <= startYear}>
+              {format(year + endYearOffset)}
+            </option>
+          ))}
+        </select>
+      </div>
     </Wrapper>
   );
 };

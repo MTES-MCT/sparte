@@ -40,7 +40,7 @@ const LoaderWrapper = styled.div`
 `;
 
 const LoaderContainer = styled.div<{ size: number }>`
-    color: darkblue;
+    color: var(--background-action-high-blue-france);
     width: ${({ size }) => size}px;
     height: ${({ size }) => size * 0.566}px; /* Garder la proportion */
     --d: radial-gradient(farthest-side, currentColor 90%, #0000);
@@ -56,7 +56,11 @@ interface LoaderProps {
 }
 
 const Loader: React.FC<LoaderProps> = ({ size = 53, wrap = true }) => {
-    const content = <LoaderContainer size={size} />;
+    const content = (
+        <LoaderContainer size={size} role="status">
+            <span className="fr-sr-only">Chargement en cours</span>
+        </LoaderContainer>
+    );
 
     return wrap ? (
         <LoaderWrapper>

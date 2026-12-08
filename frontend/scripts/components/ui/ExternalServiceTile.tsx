@@ -30,12 +30,6 @@ const StyledTile = styled(Tile)`
         width: auto !important;
         max-width: 30% !important;
     }
-
-    .fr-tile__desc {
-        font-size: 0.8rem;
-        line-height: 1.2rem;
-        margin-top: 0.8rem;
-    }
 `;
 
 export const ExternalServiceTile: React.FC<ExternalServiceTileProps> = ({

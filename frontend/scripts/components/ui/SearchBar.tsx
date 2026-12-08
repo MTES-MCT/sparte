@@ -37,19 +37,21 @@ const defaultBehavior = (territory: LandDetailResultType) => {
 }
 
 
-const primaryColor = '#313178';
-const activeColor = '#4318FF';
-const secondaryColor = '#a1a1f8';
+// Jetons DSFR : texte, texte actif (bleu France), mention, couleur de focus
+const primaryColor = 'var(--text-default-grey)';
+const activeColor = 'var(--text-action-high-blue-france)';
+const secondaryColor = 'var(--text-mention-grey)';
 const focusColor = '#0a76f6';
 
 const SearchContainer = styled.div<{ $useHighZIndex: boolean }>`
     display: flex;
     align-items: center;
     width: 100%;
-    border: 1px solid #d5d9de;
-    border-radius: 6px;
+    /* habillage du champ de saisie DSFR (fr-input) */
+    border-radius: 0.25rem 0.25rem 0 0;
     padding: 0.5rem;
-    background: #fff;
+    background: var(--background-contrast-grey);
+    box-shadow: inset 0 -2px 0 0 var(--border-plain-grey);
     position: relative;
     z-index: ${({ $useHighZIndex }) => ($useHighZIndex ? '1001' : '10')};
 
@@ -59,7 +61,7 @@ const SearchContainer = styled.div<{ $useHighZIndex: boolean }>`
     }
 `;
 
-const Icon = styled.i`
+const Icon = styled.span`
     color: ${primaryColor};
     margin: 0 0.5rem;
 `;
@@ -74,7 +76,7 @@ const InputWrapper = styled.div`
 const Input = styled.input`
     flex-grow: 1;
     border: none;
-    font-size: 0.9em;
+    font-size: 1rem;
     color: ${primaryColor};
     background: transparent;
     width: 100%;
@@ -84,7 +86,7 @@ const Input = styled.input`
     }
 
     &::placeholder {
-        color: #9ca3af;
+        color: var(--text-mention-grey);
     }
 `;
 
@@ -93,8 +95,8 @@ const AnimatedPlaceholder = styled.span<{ $visible: boolean }>`
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 0.9em;
-    color: #9ca3af;
+    font-size: 1rem;
+    color: var(--text-mention-grey);
     pointer-events: none;
     white-space: nowrap;
     overflow: hidden;
@@ -121,9 +123,9 @@ const ResultsContainer = styled.div<{ $useHighZIndex: boolean; $position: "below
     ${({ $position }) => $position === "above" ? "bottom: 120%;" : "top: 120%;"}
     left: 0;
     right: 0;
-    background: white;
-    border: 1px solid #d5d9de;
-    border-radius: 6px;
+    background: var(--background-default-grey);
+    border: 1px solid var(--border-default-grey);
+    border-radius: 0;
     max-height: 30vh;
     overflow-y: auto;
     z-index: ${({ $useHighZIndex }) => ($useHighZIndex ? '1002' : '11')};
@@ -141,49 +143,42 @@ const Overlay = styled.div<{ $visible: boolean }>`
 `;
 
 const ResultItem = styled.div<{ $disabled: boolean; $active: boolean }>`
-    padding: 0.5rem;
-    font-size: 0.9em;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
     cursor: ${({ $disabled }) => ($disabled ? 'not-allowed' : 'pointer')};
     transition: background 0.3s ease, color 0.3s ease;
     color: ${({ $active }) => ($active ? activeColor : primaryColor)};
-    background: ${({ $active }) => ($active ? '#f4f7fe' : 'transparent')};
+    background: ${({ $active }) => ($active ? 'var(--background-alt-blue-france)' : 'transparent')};
 
     &:not(:last-child) {
-        border-bottom: 1px solid #EBEBEC;
+        border-bottom: 1px solid var(--border-default-grey);
     }
 
     &:hover {
-        background: #f4f7fe;
+        background: var(--background-alt-blue-france);
         color: ${activeColor};
     }
 `;
 
 const TerritoryTitle = styled.div`
     display: flex;
-    align-otems: center;
+    align-items: center;
     justify-content: space-between;
+    gap: 0.5rem;
     font-weight: 500;
 `;
 
 const TerritoryDetails = styled.div`
-    font-size: 0.8em;
+    font-size: 0.75rem;
     color: ${secondaryColor};
     display: flex;
     justify-content: space-between;
     width: 100%;
 `;
 
-const Badge = styled.p`
-    font-size:  0.8em;
-    font-weight: 400;
-    background: #e3e3fd;
-    color: ${primaryColor};
-    text-transform: none;
-`;
-
 const NoResultsMessage = styled.div`
     padding: 0.5rem;
-    font-size: 0.9em;
+    font-size: 0.875rem;
     color: ${secondaryColor};
     text-align: center;
 `;
@@ -191,13 +186,12 @@ const NoResultsMessage = styled.div`
 const ScotHint = styled.p`
     margin: 0;
     padding: 0.5rem;
-    font-size: 0.8em;
-    line-height: 1.4;
-    color: #666;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--text-mention-grey);
 `;
 
 const Label = styled.label`
-    font-size: 0.85em;
     margin-bottom: 0.5rem;
 `;
 
@@ -371,9 +365,9 @@ const SearchBar: React.FC<SearchBarProps> = ({
     return (
         <>
             {!disableOverlay && <Overlay $visible={isFocused} />}
-            {label && <Label htmlFor={resolvedInputId}>{label}</Label>}
+            {label && <Label className="fr-label" htmlFor={resolvedInputId}>{label}</Label>}
             <SearchContainer ref={searchContainerRef} $useHighZIndex={!disableOverlay} onBlur={handleBlur}>
-                <Icon className="bi bi-search" aria-hidden="true" />
+                <Icon className="fr-icon-search-line" aria-hidden="true" />
                 <InputWrapper>
                     <Input
                         id={resolvedInputId}
@@ -419,12 +413,12 @@ const SearchBar: React.FC<SearchBarProps> = ({
                                             <div>
                                                 <TerritoryTitle>
                                                     <div>{territory.name}</div>
-                                                    <Badge className="fr-badge">{territory.land_type_label}</Badge>
+                                                    <p className="fr-badge fr-badge--sm fr-mb-0">{territory.land_type_label}</p>
                                                 </TerritoryTitle>
                                                 <TerritoryDetails>
                                                     <div>Code INSEE: {territory.land_id}</div>
                                                     {isDisabled && 
-                                                        <div><i className="bi bi-info-circle fr-mr-1w" aria-hidden="true"></i>Données indisponibles: Territoire supprimé en 2024</div>
+                                                        <div><i className="fr-icon-info-line fr-icon--sm fr-mr-1w" aria-hidden="true"></i>Données indisponibles: Territoire supprimé en 2024</div>
                                                     }
                                                 </TerritoryDetails>
                                             </div>

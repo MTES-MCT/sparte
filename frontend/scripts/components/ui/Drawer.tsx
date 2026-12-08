@@ -1,19 +1,25 @@
-import React, { useEffect, ReactNode } from 'react';
+import React, { useEffect, useId, useRef, ReactNode } from 'react';
 import styled from 'styled-components';
-import Button from '@components/ui/Button';
 
+/*
+Panneau latéral d'aide. Le DSFR 1.15 n'a pas de composant « tiroir » : le panneau reprend
+l'habillage de la modale DSFR (fond, élévation, voile, bouton « Fermer » fr-btn--close)
+et son comportement (rôle dialog, fermeture par Échap, focus sur le bouton de fermeture).
+*/
 const DrawerContainer = styled.div<{ $isOpen: boolean }>`
     position: fixed;
     top: 0;
     right: 0;
-    max-width: 620px;
+    width: 100%;
+    max-width: 40rem;
     height: 100%;
-    background-color: #fff;
-    box-shadow: rgba(0, 0, 0, 0.2) 0px 8px 10px -5px, rgba(0, 0, 0, 0.14) 0px 16px 24px 2px, rgba(0, 0, 0, 0.12) 0px 6px 30px 5px;
-    padding: 1rem 2rem;
+    background-color: var(--background-lifted-grey);
+    box-shadow: var(--lifted-shadow);
+    padding: 1rem 2rem 2rem;
     overflow-y: auto;
     transform: ${({ $isOpen }) => ($isOpen ? 'translateX(0)' : 'translateX(100%)')};
-    transition: transform 0.3s ease-in-out;
+    visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
+    transition: transform 0.3s ease-in-out, visibility 0.3s;
     z-index: 1001;
 `;
 
@@ -23,18 +29,13 @@ const ButtonContainer = styled.div`
 `;
 
 const DrawerTitle = styled.h4`
-    margin-top: 1rem;
-    font-size: 1em;
-    background: #f4f7fe;
-    border-radius: 6px;
-    padding: 1rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-`;
-
-const Icon = styled.i`
-    color: #2B3674;
+    gap: 1rem;
+    margin: 1rem 0 1.5rem;
+    padding: 1rem;
+    background: var(--background-alt-blue-france);
 `;
 
 const Overlay = styled.div<{ $isOpen: boolean }>`
@@ -43,7 +44,7 @@ const Overlay = styled.div<{ $isOpen: boolean }>`
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.2);
+    background-color: rgba(22, 22, 22, 0.64);
     opacity: ${({ $isOpen }) => ($isOpen ? '1' : '0')};
     visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
     transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
@@ -58,9 +59,13 @@ interface DrawerProps {
 }
 
 const Drawer: React.FC<DrawerProps> = ({ isOpen, title, children, onClose }) => {
+    const titleId = useId();
+    const closeRef = useRef<HTMLButtonElement>(null);
+
     useEffect(() => {
         if (isOpen) {
             document.body.style.overflow = 'hidden';
+            closeRef.current?.focus();
         } else {
             document.body.style.overflow = 'auto';
         }
@@ -69,23 +74,40 @@ const Drawer: React.FC<DrawerProps> = ({ isOpen, title, children, onClose }) => 
         };
     }, [isOpen]);
 
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') onClose();
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [isOpen, onClose]);
+
     return (
         <>
             <Overlay $isOpen={isOpen} onClick={onClose} />
-            <DrawerContainer $isOpen={isOpen}>
+            <DrawerContainer
+                $isOpen={isOpen}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                aria-hidden={!isOpen}
+            >
                 <ButtonContainer>
-                    <Button
+                    <button
+                        ref={closeRef}
                         type="button"
-                        variant="tertiary" noBackground noPadding
-                        icon="bi bi-x-lg"
-                        onClick={onClose}
+                        className="fr-btn--close fr-btn"
                         title="Fermer la fenêtre modale"
-                        aria-controls="fr-modal-1"
+                        onClick={onClose}
                     >
                         Fermer
-                    </Button>
+                    </button>
                 </ButtonContainer>
-                <DrawerTitle>{title}<Icon className="bi bi-info-circle" /></DrawerTitle>
+                <DrawerTitle id={titleId} className="fr-h6">
+                    {title}
+                    <span className="fr-icon-info-line fr-text-title--blue-france" aria-hidden="true" />
+                </DrawerTitle>
                 <div>{children}</div>
             </DrawerContainer>
         </>
