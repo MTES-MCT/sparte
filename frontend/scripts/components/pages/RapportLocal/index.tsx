@@ -101,7 +101,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
   const urls = buildUrls(landData.land_type_slug, landData.slug);
   
   return (
-    <div className="fr-p-3w">
+    <div className="fr-container--fluid fr-p-3w">
       <CallToAction
         className="fr-mb-7w"
         title="Besoin d'aide pour réaliser un rapport triennal d’artificialisation des sols ?"
