@@ -12,6 +12,14 @@ Page autonome : Django la rend sans contexte de requête, elle ne doit dépendre
         {% render_bundle 'main' 'css' %}
     </head>
     <body>
+        <div class="fr-skiplinks">
+            <nav role="navigation" aria-label="Accès rapide" class="fr-container">
+                <ul class="fr-skiplinks__list">
+                    <li><a class="fr-link" href="#contenu">Contenu</a></li>
+                    <li><a class="fr-link" href="#footer">Pied de page</a></li>
+                </ul>
+            </nav>
+        </div>
         <header role="banner" class="fr-header">
             <div class="fr-header__body">
                 <div class="fr-container">
