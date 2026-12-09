@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import DEFAULT_VALUE_DECIMALS
+from project.charts.periods import chart_subtitle, ocsge_years
 from public_data.models import LandImperStockIndex
 
 
@@ -53,22 +54,22 @@ class ImperSyntheseChart(DiagnosticChart):
             }
         ]
 
+    title = "Évolution du stock de surfaces imperméabilisées"
+
     @property
-    def title(self):
-        if self.land.is_interdepartemental:
-            first_index = self.data.first().millesime_index
-            last_index = self.data.last().millesime_index
-            return f"Evolution du stock de surfaces imperméabilisées de {self.land.name} entre le millesime n°{first_index} et le millesime n°{last_index}"  # noqa: E501
-        else:
-            first_year = self.data.first().years[0]
-            last_year = self.data.last().years[-1]
-            return f"Evolution du stock de surfaces imperméabilisées de {self.land.name} entre {first_year} et {last_year}"  # noqa: E501
+    def period_label(self):
+        """Années du premier et du dernier millésime (« 2019 – 2022 »), jamais leurs numéros internes."""
+        first, last = self.data.first(), self.data.last()
+        if not first:
+            return ""
+        return ocsge_years(self.land, first.millesime_index, last.millesime_index)
 
     @property
     def param(self):
         return {
             "chart": {"type": "bar"},
             "title": {"text": self.title},
+            "subtitle": chart_subtitle(self.land.name, self.period_label),
             "xAxis": {
                 "categories": self.years,
                 "title": {"text": None},

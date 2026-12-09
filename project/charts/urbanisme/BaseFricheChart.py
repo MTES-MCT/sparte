@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import DEFAULT_VALUE_DECIMALS
+from project.charts.periods import chart_subtitle
 from public_data.models import BaseLandFriche
 
 
@@ -72,6 +73,7 @@ class BaseFricheChart(DiagnosticChart):
     def param(self):
         return super().param | {
             "title": {"text": self.title},
+            "subtitle": chart_subtitle(self.land.name),
             "series": self.series,
             "chart": {"type": "pie"},
             "tooltip": {

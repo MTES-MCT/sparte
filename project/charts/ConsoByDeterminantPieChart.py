@@ -1,6 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import CEREMA_CREDITS
-from project.charts.periods import chart_subtitle, conso_period_short
+from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from public_data.domain.containers import PublicDataContainer
 
 
@@ -8,6 +8,8 @@ class ConsoByDeterminantPieChart(DiagnosticChart):
     """
     Graphique en secteurs de consommation totale par destination (habitat, activité, mixte etc.)
     """
+
+    title = "Consommation d'espaces par destination"
 
     required_params = ["start_date", "end_date"]
     name = "determinant overview"
@@ -49,7 +51,7 @@ class ConsoByDeterminantPieChart(DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "pie"},
-            "title": {"text": "Consommation d'espaces par destination"},
+            "title": {"text": self.title},
             "subtitle": chart_subtitle(
                 self.land.name, conso_period_short(self.params["start_date"], self.params["end_date"])
             ),
@@ -118,9 +120,11 @@ class ConsoByDeterminantPieChartExport(ConsoByDeterminantPieChart):
         return super().param | {
             "credits": CEREMA_CREDITS,
             "title": {
-                "text": (
-                    f"Destinations de la consommation d'ENAF de {self.land.name}"
-                    f" ({conso_period_short(self.params['start_date'], self.params['end_date'])}, en ha)"
+                "text": export_title(
+                    self.title,
+                    self.land.name,
+                    conso_period_short(self.params["start_date"], self.params["end_date"]),
+                    "en ha",
                 )
             },
             "subtitle": {"text": ""},
