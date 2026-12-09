@@ -1,4 +1,9 @@
 from project.charts.base_project_chart import DiagnosticChart
+from project.charts.mixins.NationalMapChartMixin import (
+    IN_HECTARES,
+    NationalMapChartMixin,
+    period_range,
+)
 from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.domain.containers import PublicDataContainer
 
@@ -177,3 +182,17 @@ class PopulationConsoProgressionChart(DiagnosticChart):
             "rows": rows,
             "boldFirstColumn": True,
         }
+
+
+class PopulationConsoProgressionChartNationalMap(NationalMapChartMixin, PopulationConsoProgressionChart):
+    """Graphique complémentaire de la carte nationale : seuls le titre et le sous-titre changent."""
+
+    national_map_title = "Consommation d'ENAF et population, par année"
+
+    @property
+    def national_map_period(self):
+        return period_range(self.params["start_date"], self.params["end_date"])
+
+    @property
+    def national_map_subtitle(self):
+        return f"{IN_HECTARES} par année et en nombre d'habitants aux recensements"
