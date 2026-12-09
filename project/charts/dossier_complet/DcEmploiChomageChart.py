@@ -1,7 +1,7 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import INSEE_CREDITS
-from project.charts.periods import chart_subtitle
 from project.charts.mixins.NationalMapChartMixin import NationalMapChartMixin
+from project.charts.periods import chart_subtitle
 from public_data.models import LandDcActiviteChomage
 
 

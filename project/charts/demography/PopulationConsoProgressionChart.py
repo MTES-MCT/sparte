@@ -1,10 +1,10 @@
 from project.charts.base_project_chart import DiagnosticChart
-from project.charts.periods import chart_subtitle, conso_period_short
 from project.charts.mixins.NationalMapChartMixin import (
     IN_HECTARES,
     NationalMapChartMixin,
     period_range,
 )
+from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.domain.containers import PublicDataContainer
 
 CENSUS_YEARS = {2011, 2016, 2022}

@@ -6,12 +6,11 @@ from project.charts.constants import (
     DESARTIFICIALISATION_COLOR,
     OCSGE_CREDITS,
 )
-from project.charts.ocsge_titles import OcsgeFluxTitleMixin
 from project.charts.mixins.NationalMapChartMixin import (
     NationalMapChartMixin,
     flux_subtitle,
 )
-from public_data.models.administration import AdminRef, LandModel
+from project.charts.ocsge_titles import OcsgeFluxTitleMixin
 from public_data.models.artificialisation import LandArtifFlux, LandArtifFluxIndex
 
 

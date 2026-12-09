@@ -1,11 +1,11 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import CEREMA_CREDITS
-from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from project.charts.mixins.NationalMapChartMixin import (
     IN_HECTARES,
     NationalMapChartMixin,
     period_range,
 )
+from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from public_data.domain.containers import PublicDataContainer
 
 

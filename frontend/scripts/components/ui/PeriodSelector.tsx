@@ -233,7 +233,8 @@ const PeriodSelector: React.FC<PeriodSelectorProps> = ({
       </YearButton>
 
       {open === "start" && (
-        <Dropdown style={dropdownStyle}>
+        <YearList style={dropdownStyle}>
+          {presetList}
           {dropdownCaption && <DropdownCaption>{dropdownCaption}</DropdownCaption>}
           {years.map((year) => {
             const disabled = year >= endYear;
@@ -258,7 +259,8 @@ const PeriodSelector: React.FC<PeriodSelectorProps> = ({
       )}
 
       {open === "end" && (
-        <Dropdown style={dropdownStyle}>
+        <YearList style={dropdownStyle}>
+          {presetList}
           {dropdownCaption && <DropdownCaption>{dropdownCaption}</DropdownCaption>}
           {years.map((year) => {
             const disabled = year <= startYear;

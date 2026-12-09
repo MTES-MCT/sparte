@@ -4,12 +4,12 @@ from project.charts.constants import (
     CONSOMMATION_TOTALE_COLOR,
     INSEE_CREDITS,
 )
-from project.charts.periods import chart_subtitle, conso_period_short
 from project.charts.mixins.NationalMapChartMixin import (
     IN_HECTARES,
     NationalMapChartMixin,
     period_range,
 )
+from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.models import LandConso, LandDcMenages
 
 

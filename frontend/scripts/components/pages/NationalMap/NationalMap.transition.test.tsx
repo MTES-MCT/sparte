@@ -694,7 +694,7 @@ describe('changement de période', () => {
     const from2012: NationalMapIndicators = { ...CONSO_FRANCE_BY_REGION, start_year: 2012 };
 
     const chooseStartYear = (year: number): void => {
-        fireEvent.click(screen.getByRole('button', { name: 'Année de début' }));
+        fireEvent.click(screen.getByRole('button', { name: /^Début de la période/ }));
         fireEvent.click(screen.getByRole('button', { name: String(year) }));
     };
 
@@ -737,7 +737,7 @@ describe('périodes prédéfinies du sélecteur de période', () => {
     const overDecade: NationalMapIndicators = { ...CONSO_FRANCE_BY_REGION, end_year: 2020 };
 
     const openYears = (bound: 'début' | 'fin'): void => {
-        fireEvent.click(screen.getByRole('button', { name: `Année de ${bound}` }));
+        fireEvent.click(screen.getByRole('button', { name: bound === 'début' ? /^Début de la période/ : /^Fin de la période/ }));
     };
     const presetsGroup = (): HTMLElement | null => screen.queryByRole('group', { name: 'Périodes prédéfinies' });
     const presets = (): [string, string, string][] =>

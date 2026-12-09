@@ -4,12 +4,12 @@ from project.charts.constants import (
     DEFAULT_VALUE_DECIMALS,
     LEGEND_NAVIGATION_EXPORT,
 )
-from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from project.charts.mixins.NationalMapChartMixin import (
     IN_HECTARES,
     NationalMapChartMixin,
     period_range,
 )
+from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from project.utils import add_total_line_column
 from public_data.domain.containers import PublicDataContainer
 

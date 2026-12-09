@@ -6,13 +6,13 @@ from project.charts.constants import (
     LEGEND_NAVIGATION_EXPORT,
     OCSGE_CREDITS,
 )
-from project.charts.ocsge_titles import OcsgeStockTitleMixin
 from project.charts.mixins.NationalMapChartMixin import (
     NBSP,
     NationalMapChartMixin,
     at_millesimes_text,
     millesime_years,
 )
+from project.charts.ocsge_titles import OcsgeStockTitleMixin
 from public_data.models import (
     LandArtifStockCouvertureComposition,
     LandArtifStockCouvertureCompositionIndex,

@@ -1,6 +1,5 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import DEFAULT_VALUE_DECIMALS, OCSGE_CREDITS
-from project.charts.periods import chart_subtitle, export_title, ocsge_years
 from project.charts.mixins.NationalMapChartMixin import (
     NBSP,
     NationalMapChartMixin,
@@ -8,6 +7,7 @@ from project.charts.mixins.NationalMapChartMixin import (
     millesime_tick,
     millesime_years,
 )
+from project.charts.periods import chart_subtitle, export_title, ocsge_years
 from public_data.models import LandArtifStockIndex
 
 

@@ -1,11 +1,11 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import DEFAULT_VALUE_DECIMALS
-from project.charts.periods import chart_subtitle, conso_period_short
 from project.charts.mixins.NationalMapChartMixin import (
     IN_HECTARES,
     NationalMapChartMixin,
     period_range,
 )
+from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.models import LandConso
 
 
