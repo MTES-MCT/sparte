@@ -84,6 +84,7 @@ En local, un S3 compatible (versitygw) tourne dans Docker sur le port 7070.
 | `AWS_S3_REGION_NAME` | Région S3 | `us-east-1` |
 | `AWS_S3_ENDPOINT_URL` | URL du endpoint S3 | `http://s3:7070` |
 | `AWS_LOCATION` | Préfixe dans le bucket (évite les collisions entre instances) | `local` |
+| `AWS_S3_USE_PROXY` | `1` fait transiter les tuiles vectorielles et GeoJSON du bucket Airflow par le proxy Django `/s3/…` (plateformes où le bucket n'est pas joignable depuis le navigateur, ex. IGN-MUT). L'accès S3 est signé avec `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` si renseignées, anonyme sinon | `0` |
 | `LOCAL_FILE_DIRECTORY` | Répertoire local pour les fichiers (shapefiles, etc.) | `public_data/local_data` |
 
 ## Email
