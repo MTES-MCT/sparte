@@ -9,7 +9,7 @@ export const APP_DEFAULTS = {
 
 export const ORTHOPHOTO_TILES_URL = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=HR.ORTHOIMAGERY.ORTHOPHOTOS&tilematrixset=PM&TileMatrix={z}&TileCol={x}&TileRow={y}&format=image%2Fjpeg&style=normal";
 
-export const OSM_TILES_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+export const PLAN_IGN_TILES_URL = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&tilematrixset=PM&TileMatrix={z}&TileCol={x}&TileRow={y}&format=image%2Fpng&style=normal";
 
 // Bornes des colonnes conso_<année> présentes dans les tuiles carroyage LEA.
 // Millésime 2011-2025 du Cerema : conso_2011 … conso_2024.

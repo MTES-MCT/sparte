@@ -1,6 +1,8 @@
 import json
 
+from csp.decorators import csp_replace
 from django.db import connection
+from django.utils.decorators import method_decorator
 from django.views.generic import TemplateView
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -56,6 +58,14 @@ class SearchLandApiView(GenericViewSet):
         return Response(data=output)
 
 
+# Les pages d'export sont rendues par le serveur d'export (Puppeteer) qui y accède en HTTP
+# interne au cluster : avec upgrade-insecure-requests, Chromium upgraderait les
+# sous-ressources (CSS, JS, API) vers un HTTPS inexistant sur le Service Kubernetes, les
+# requêtes resteraient pendantes et la génération du PDF expirerait (navigation timeout).
+csp_allow_internal_http = method_decorator(csp_replace({"upgrade-insecure-requests": False}), name="dispatch")
+
+
+@csp_allow_internal_http
 class RapportCompletView(TemplateView):
     template_name = "public_data/rapport_complet.html"
 
@@ -69,6 +79,7 @@ class RapportCompletView(TemplateView):
         return super().get_context_data(**kwargs)
 
 
+@csp_allow_internal_http
 class RapportDraftView(TemplateView):
     template_name = "public_data/rapport_draft.html"
 
@@ -81,9 +92,11 @@ class RapportDraftView(TemplateView):
         return super().get_context_data(**kwargs)
 
 
+@csp_allow_internal_http
 class PdfHeaderView(TemplateView):
     template_name = "public_data/pdf_header.html"
 
 
+@csp_allow_internal_http
 class PdfFooterView(TemplateView):
     template_name = "public_data/pdf_footer.html"

@@ -9,8 +9,8 @@ from django.test import SimpleTestCase, TestCase, modify_settings, override_sett
 from config.cache_backends import build_caches
 from config.csp import (
     CRISP_HELPDESK,
+    GEOPLATEFORME_TILES,
     MATOMO,
-    OSM_TILES,
     WEBPACK_DEV_SERVER,
     WEBPACK_DEV_SERVER_WS,
     build_csp_directives,
@@ -222,12 +222,13 @@ class ContentSecurityPolicyTests(TestCase):
 
         self.assertIn("blob:", directives["img-src"])
 
-    def test_openstreetmap_tiles_are_allowed(self) -> None:
-        # Fond de plan des cartes : tuiles demandées en fetch par MapLibre (connect-src) ou en image (img-src)
+    def test_geoplateforme_tiles_are_allowed(self) -> None:
+        # Fonds de plan des cartes (Plan IGN, orthophotos) : tuiles demandées en fetch par MapLibre
+        # (connect-src) ou en image (img-src)
         directives = build_csp_directives(local=False, **HTTPS_SOURCES)
 
-        self.assertIn(OSM_TILES, directives["connect-src"])
-        self.assertIn(OSM_TILES, directives["img-src"])
+        self.assertIn(GEOPLATEFORME_TILES, directives["connect-src"])
+        self.assertIn(GEOPLATEFORME_TILES, directives["img-src"])
 
     def test_matomo_tracking_pixel_is_allowed(self) -> None:
         # Balise <noscript> de utils/matomo_code.html et requêtes de matomo.js émises en image
@@ -264,20 +265,20 @@ class CacheSettingsTests(SimpleTestCase):
     """`USE_REDIS=0` doit couper tout accès à Redis sans casser le code qui appelle le cache."""
 
     def test_redis_cache_is_used_when_an_url_is_given(self) -> None:
-        caches = build_caches(redis_url="redis://redis:6379/0")
+        caches = build_caches(redis_url="redis://redis:6379/0", redis_password="your_redis_password")
 
         self.assertEqual(caches["default"]["BACKEND"], "django_redis.cache.RedisCache")
         self.assertEqual(caches["default"]["LOCATION"], "redis://redis:6379/0")
 
     def test_no_redis_is_configured_without_url(self) -> None:
-        caches = build_caches(redis_url=None)
+        caches = build_caches(redis_url=None, redis_password=None)
 
         self.assertEqual(caches, {"default": {"BACKEND": "config.cache_backends.RedisDummyCache"}})
 
     def test_cache_calls_made_by_the_code_work_without_redis(self) -> None:
         from django.core.cache import caches
 
-        with override_settings(CACHES=build_caches(redis_url=None)):
+        with override_settings(CACHES=build_caches(redis_url=None, redis_password=None)):
             cache = caches["default"]
             cache.set("chart:x", {"a": 1}, timeout=60)
             # rien n'est gardé : chaque lecture est un défaut de cache

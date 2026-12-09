@@ -53,6 +53,7 @@ Prérequis : [Bitwarden CLI](https://bitwarden.com/help/cli/) (`bw`) installé (
 | `DEBUG` | Activer le mode debug Django | `1` |
 | `ALLOWED_HOSTS` | Hôtes autorisés à se connecter | `127.0.0.1,localhost,django,host.docker.internal` |
 | `DOMAIN_URL` | URL de l'application | `http://localhost:8080/` |
+| `FAQ_URL` | URL du centre d'aide, utilisée notamment dans l'en-tête et le pied de page | `https://aide.mondiagartif.beta.gouv.fr/fr/` |
 
 ## Base de données
 
@@ -84,18 +85,25 @@ En local, un S3 compatible (versitygw) tourne dans Docker sur le port 7070.
 | `AWS_S3_REGION_NAME` | Région S3 | `us-east-1` |
 | `AWS_S3_ENDPOINT_URL` | URL du endpoint S3 | `http://s3:7070` |
 | `AWS_LOCATION` | Préfixe dans le bucket (évite les collisions entre instances) | `local` |
+| `AWS_S3_USE_PROXY` | `1` fait transiter les tuiles vectorielles et GeoJSON du bucket Airflow par le proxy Django `/s3/…` (plateformes où le bucket n'est pas joignable depuis le navigateur, ex. IGN-MUT). L'accès S3 est signé avec `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` si renseignées, anonyme sinon | `0` |
 | `LOCAL_FILE_DIRECTORY` | Répertoire local pour les fichiers (shapefiles, etc.) | `public_data/local_data` |
 
 ## Email
 
 | Variable | Description | Valeur par défaut |
 |----------|-------------|-------------------|
-| `EMAIL_ENGINE` | Backend d'envoi : `local` (fichiers) ou `sendinblue` | `local` |
-| `API_KEY_SENDINBLUE` | Clé API Sendinblue (Brevo) | `ASK_A_MAINTAINER` |
-| `EMAIL_SMTP_KEY` | Clé SMTP Sendinblue | `ASK_A_MAINTAINER` |
-| `EMAIL_HOST_USER` | Adresse email de l'expéditeur SMTP | `YOUR_EMAIL` |
-| `DEFAULT_FROM_EMAIL` | Adresse email par défaut pour les envois | `YOUR_EMAIL` |
+| `EMAIL_ENGINE` | Backend d'envoi : `local` (fichiers), `smtp` ou `sendinblue` (API Brevo en HTTPS sur le port 443) | `local` |
+| `API_KEY_SENDINBLUE` | Clé API Brevo v3 (et non clé SMTP), requise pour `sendinblue` | Aucune |
+| `MAIL_SERVER` | Serveur SMTP utilisé par `smtp` | `smtp-relay.brevo.com` |
+| `MAIL_PORT` | Port du serveur SMTP utilisé par `smtp` | `587` |
+| `EMAIL_SMTP_KEY` | Mot de passe SMTP utilisé par `smtp` | _(vide)_ |
+| `EMAIL_HOST_USER` | Identifiant SMTP utilisé par `smtp` | Aucun |
+| `DEFAULT_FROM_EMAIL` | Adresse email par défaut pour les envois (expéditeur vérifié dans Brevo) | `johndoe@email.com` |
 | `EMAIL_FILE_PATH` | Répertoire de stockage des emails en mode `local` | `emails/` |
+
+Avec `sendinblue`, les emails Django et les messages utilisant des modèles Brevo
+utilisent la même clé API. La réponse de l'API confirme la mise en file d'attente ;
+la livraison doit être vérifiée dans les journaux Brevo.
 
 ## Crisp (chat support)
 
@@ -215,38 +223,16 @@ Airflow se connecte à plusieurs bases de données pour les pipelines DBT.
 | `DBT_DB_PORT` | Port | `ASK_A_MAINTAINER` |
 | `DBT_DB_SCHEMA` | Schéma | `public` |
 
-### Dev (Django local)
+### Site (base applicative)
 
 | Variable | Description | Valeur par défaut |
 |----------|-------------|-------------------|
-| `DEV_DB_NAME` | Nom de la base | `synthese` |
-| `DEV_DB_USER` | Utilisateur | `postgres` |
-| `DEV_DB_PASSWORD` | Mot de passe | `postgres` |
-| `DEV_DB_HOST` | Hôte | `host.docker.internal` |
-| `DEV_DB_PORT` | Port | `5432` |
-| `DEV_DB_SCHEMA` | Schéma | `public` |
-
-### Staging
-
-| Variable | Description | Valeur par défaut |
-|----------|-------------|-------------------|
-| `STAGING_DB_NAME` | Nom de la base | `ASK_A_MAINTAINER` |
-| `STAGING_DB_USER` | Utilisateur | `ASK_A_MAINTAINER` |
-| `STAGING_DB_PASSWORD` | Mot de passe | `ASK_A_MAINTAINER` |
-| `STAGING_DB_HOST` | Hôte | `ASK_A_MAINTAINER` |
-| `STAGING_DB_PORT` | Port | `ASK_A_MAINTAINER` |
-| `STAGING_DB_SCHEMA` | Schéma | `public` |
-
-### Production
-
-| Variable | Description | Valeur par défaut |
-|----------|-------------|-------------------|
-| `PROD_DB_NAME` | Nom de la base | `ASK_A_MAINTAINER` |
-| `PROD_DB_USER` | Utilisateur | `ASK_A_MAINTAINER` |
-| `PROD_DB_PASSWORD` | Mot de passe | `ASK_A_MAINTAINER` |
-| `PROD_DB_HOST` | Hôte | `ASK_A_MAINTAINER` |
-| `PROD_DB_PORT` | Port | `ASK_A_MAINTAINER` |
-| `PROD_DB_SCHEMA` | Schéma | `public` |
+| `SITE_DB_NAME` | Nom de la base | `synthese` |
+| `SITE_DB_USER` | Utilisateur | `postgres` |
+| `SITE_DB_PASSWORD` | Mot de passe | `postgres` |
+| `SITE_DB_HOST` | Hôte | `host.docker.internal` |
+| `SITE_DB_PORT` | Port | `5432` |
+| `SITE_DB_SCHEMA` | Schéma | `public` |
 
 ## Notifications
 

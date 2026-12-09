@@ -1,6 +1,17 @@
 import type { MenuItem } from '@services/types/project';
 
-const FAQ_URL = "https://aide.mondiagartif.beta.gouv.fr/fr/";
+declare global {
+    interface Window {
+        FAQ_URL?: string;
+    }
+}
+
+function getFaqUrl(): string {
+    if (window.FAQ_URL === undefined) {
+        throw new Error("URL du centre d'aide absente de la configuration.");
+    }
+    return window.FAQ_URL;
+}
 
 export type ProjectUrls = {
     synthese: string;
@@ -77,7 +88,7 @@ export function buildFooter() {
         { label: "Accessibilité: Non conforme", url: "/accessibilite" },
         { label: "Mentions légales", url: "/mentions-legales" },
         { label: "Données personnelles", url: "/confidentialit%C3%A9" },
-        { label: "Centre d'aide", url: FAQ_URL, target: "_blank" },
+        { label: "Centre d'aide", url: getFaqUrl(), target: "_blank" },
         { label: "Contactez-nous", url: "/contact" },
     ];
     return { menuItems };
@@ -85,7 +96,7 @@ export function buildFooter() {
 
 export function buildHeader(isAuthenticated: boolean) {
     const menuItems: MenuItem[] = [
-        { label: "Centre d'aide", url: FAQ_URL, target: "_blank", shouldDisplay: true },
+        { label: "Centre d'aide", url: getFaqUrl(), target: "_blank", shouldDisplay: true },
         {
             label: "Mon compte",
             shouldDisplay: isAuthenticated,
