@@ -12,6 +12,7 @@ from .ImperByCouverturePieChart import ImperByCouverturePieChart
 
 
 class ImperByUsagePieChart(ImperByCouverturePieChart):
+    title = "Surfaces imperméabilisées par usage"
     name = "Impermeabilisation usage and usage pie chart"
     by_departement_klass = LandImperStockUsageComposition
     by_index_klass = LandImperStockUsageCompositionIndex
@@ -65,7 +66,7 @@ class ImperByUsagePieChart(ImperByCouverturePieChart):
     @property
     def param(self):
         return super().param | {
-            "title": {"text": f"Surfaces imperméables par usage {self.title_end}"},
+            **self.ocsge_title_param,
             "series": self.series,
             "chart": {"type": "pie"},
             "tooltip": {
@@ -93,13 +94,10 @@ class ImperByUsagePieChart(ImperByCouverturePieChart):
 
 class ImperUsagePieChartExport(ImperByUsagePieChart):
     @property
-    def title_end(self):
-        return f"sur le territoire de {self.land.name} {super().title_end}"
-
-    @property
     def param(self):
         return super().param | {
             "credits": OCSGE_CREDITS,
+            **self.ocsge_export_title_param(),
             "legend": {
                 **super().param["legend"],
                 "navigation": LEGEND_NAVIGATION_EXPORT,

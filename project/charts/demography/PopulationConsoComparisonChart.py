@@ -4,6 +4,12 @@ from functools import cached_property
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import HIGHLIGHT_COLOR, INSEE_CREDITS
 from project.charts.mixins.ComparisonChartMixin import ComparisonChartMixin
+from project.charts.periods import (
+    chart_subtitle,
+    conso_period_short,
+    export_title,
+    first_january,
+)
 from public_data.domain.containers import PublicDataContainer
 
 logger = logging.getLogger(__name__)
@@ -33,7 +39,7 @@ class PopulationConsoComparisonChart(ComparisonChartMixin, DiagnosticChart):
         start_date = int(self.params["start_date"])
         end_date = int(self.params["end_date"])
 
-        comparison_lands = self._get_comparison_lands()
+        comparison_lands = self.comparison_lands
 
         # Get stats for all lands
         consommation_stats = PublicDataContainer.consommation_stats_service().get_by_lands(
@@ -115,12 +121,11 @@ class PopulationConsoComparisonChart(ComparisonChartMixin, DiagnosticChart):
                 },
             },
             "credits": {"enabled": False},
-            "title": {
-                "text": (
-                    f"Consommation d'espaces au regard de l'évolution de la population de {self.land.name} "
-                    f"et des territoires de comparaison ({self.params['start_date']} - {self.params['end_date']})"
-                )
-            },
+            "title": {"text": "Consommation d'ENAF au regard de l'évolution de la population"},
+            "subtitle": chart_subtitle(
+                self.compared_territories_label,
+                conso_period_short(self.params["start_date"], self.params["end_date"]),
+            ),
             "xAxis": {
                 "gridLineWidth": 1,
                 "title": {"text": "Évolution démographique (%)"},
@@ -133,10 +138,11 @@ class PopulationConsoComparisonChart(ComparisonChartMixin, DiagnosticChart):
             },
             "tooltip": {
                 "pointFormat": (
-                    "Consommation relative à la surface : <span class='fr-text--bold'>{point.y:.4f} %%</span><br />"
+                    "Consommation d'ENAF relative à la surface : "
+                    "<span class='fr-text--bold'>{point.y:.4f} %%</span><br />"
                     "Évolution démographique : <span class='fr-text--bold'>{point.x} %%</span><br />"
                     "Population totale (%s) : <span class='fr-text--bold'>{point.z} hab</span>"
-                    % self.params["end_date"]
+                    % first_january(self.params["end_date"])
                 ),
             },
             "series": self.series,
@@ -147,9 +153,9 @@ class PopulationConsoComparisonChart(ComparisonChartMixin, DiagnosticChart):
         """Generate data table showing consumption and population by territory."""
         headers = [
             "Territoire",
-            "Consommation relative à la surface (%)",
+            "Consommation d'ENAF relative à la surface (%)",
             "Évolution démographique (%)",
-            f"Population {self.params['end_date']} (hab)",
+            f"Population au {first_january(self.params['end_date'])} (hab)",
         ]
         rows = []
 
@@ -192,4 +198,12 @@ class PopulationConsoComparisonChartExport(PopulationConsoComparisonChart):
         return super().param | {
             "credits": INSEE_CREDITS,
             "chart": {"type": "bubble", "height": 500},
+            "title": {
+                "text": export_title(
+                    "Consommation d'ENAF au regard de l'évolution de la population",
+                    self.compared_territories_label,
+                    conso_period_short(self.params["start_date"], self.params["end_date"]),
+                )
+            },
+            "subtitle": {"text": ""},
         }

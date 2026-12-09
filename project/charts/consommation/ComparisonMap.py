@@ -8,8 +8,10 @@ from project.charts.constants import (
     LEGEND_NAVIGATION_EXPORT,
     MAP_NAVIGATION_EXPORT,
     MAP_NORTH_INDICATOR,
+    map_export_title,
 )
 from project.charts.mixins.ComparisonChartMixin import ComparisonChartMixin
+from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from public_data.models import AdminRef, LandConsoStats
 
 
@@ -47,7 +49,7 @@ class ComparisonMap(ComparisonChartMixin, DiagnosticChart):
                             Utiliser len(self.lands) pour compter les éléments.
                             Utiliser un dict pour lookup par land_id.
         """
-        return self._get_comparison_lands()
+        return self.comparison_lands
 
     @property
     def start_year(self):
@@ -130,8 +132,8 @@ class ComparisonMap(ComparisonChartMixin, DiagnosticChart):
         headers = [
             "Territoire",
             "Type",
-            f"Consommation relative à la surface (%) - {self.start_year} à {self.end_year}",
-            f"Consommation totale (ha) - {self.start_year} à {self.end_year}",
+            f"Consommation d'ENAF relative à la surface (%) - {conso_period_short(self.start_year, self.end_year)}",
+            f"Consommation d'ENAF totale (ha) - {conso_period_short(self.start_year, self.end_year)}",
             "Habitat (ha)",
             "Activité (ha)",
             "Mixte (ha)",
@@ -162,6 +164,20 @@ class ComparisonMap(ComparisonChartMixin, DiagnosticChart):
             ],
         }
 
+    title = "Consommation d'ENAF totale et relative à la surface"
+
+    @staticmethod
+    def color_axis_bounds(values):
+        """Bornes de l'échelle de couleur. Avec une seule valeur (un territoire sans territoire de comparaison,
+        ou des valeurs toutes égales), l'échelle part de zéro : sans écart entre ses bornes, Highcharts
+        n'en calcule pas les graduations et affiche la valeur brute (« 1.1998843263691485 »)."""
+        if not values:
+            return 0, 1
+        low, high = min(values), max(values)
+        if low == high:
+            return 0, high or 1
+        return low, high
+
     @property
     def param(self):
         geojson = json.loads(
@@ -170,20 +186,19 @@ class ComparisonMap(ComparisonChartMixin, DiagnosticChart):
 
         # Filter out territories with no data
         data_with_values = [d for d in self.data if d["total_conso_ha"] > 0]
+        color_min, color_max = self.color_axis_bounds([d["conso_density_percent"] for d in data_with_values])
 
         return super().param | {
             "chart": {
                 "map": geojson,
             },
-            "title": {
-                "text": (
-                    f"Consommation d'espaces NAF de {self.land.name} et des territoires de comparaison "
-                    f"({self.start_year} à {self.end_year})"
-                )
-            },
+            "title": {"text": self.title},
+            "subtitle": chart_subtitle(
+                self.compared_territories_label, conso_period_short(self.start_year, self.end_year)
+            ),
             "mapNavigation": {"enabled": len(self.lands) > 20},
             "legend": {
-                "title": {"text": "Consommation relative à la surface (%)"},
+                "title": {"text": "Consommation d'ENAF relative à la surface (%)"},
                 "backgroundColor": "#ffffff",
                 "bubbleLegend": {
                     "enabled": True,
@@ -197,14 +212,14 @@ class ComparisonMap(ComparisonChartMixin, DiagnosticChart):
                 },
             },
             "colorAxis": {
-                "min": min([d["conso_density_percent"] for d in data_with_values]) if data_with_values else 0,
-                "max": max([d["conso_density_percent"] for d in data_with_values]) if data_with_values else 1,
+                "min": color_min,
+                "max": color_max,
                 "minColor": "#FFFFFF",
                 "maxColor": "#6a6af4",
             },
             "series": [
                 {
-                    "name": "Consommation relative à la surface",
+                    "name": "Consommation d'ENAF relative à la surface",
                     "colorKey": "conso_density_percent",
                     "data": [
                         {
@@ -236,12 +251,12 @@ class ComparisonMap(ComparisonChartMixin, DiagnosticChart):
                         "valueDecimals": 1,
                         "pointFormat": (
                             "<b>{point.name}</b>:<br/>"
-                            "Consommation relative à la surface: {point.conso_density_percent:,.2f} %<br/>"
+                            "Consommation d'ENAF relative à la surface : {point.conso_density_percent:,.2f} %<br/>"
                         ),
                     },
                 },
                 {
-                    "name": "Consommation totale",
+                    "name": "Consommation d'ENAF totale",
                     "type": "mapbubble",
                     "data": [
                         {
@@ -269,7 +284,8 @@ class ComparisonMap(ComparisonChartMixin, DiagnosticChart):
                     "tooltip": {
                         "valueDecimals": 1,
                         "pointFormat": (
-                            "<b>{point.name}</b>:<br/>" "Consommation totale: {point.total_conso_ha:,.1f} ha<br/>"
+                            "<b>{point.name}</b>:<br/>"
+                            "Consommation d'ENAF totale : {point.total_conso_ha:,.1f} ha<br/>"
                         ),
                     },
                 },
@@ -288,5 +304,10 @@ class ComparisonMapExport(ComparisonMap):
                 **super().param.get("legend", {}),
                 "navigation": LEGEND_NAVIGATION_EXPORT,
             },
+            "title": map_export_title(
+                export_title(
+                    self.title, self.compared_territories_label, conso_period_short(self.start_year, self.end_year)
+                )
+            ),
             "subtitle": MAP_NORTH_INDICATOR,
         }

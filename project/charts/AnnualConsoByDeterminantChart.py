@@ -4,6 +4,7 @@ from project.charts.constants import (
     DEFAULT_VALUE_DECIMALS,
     LEGEND_NAVIGATION_EXPORT,
 )
+from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from project.utils import add_total_line_column
 from public_data.domain.containers import PublicDataContainer
 
@@ -12,6 +13,9 @@ class AnnualConsoByDeterminantChart(DiagnosticChart):
     """
     Graphique en barre de consommation annuelle par destination (habitat, activité, mixte etc.)
     """
+
+    # « Évolution annuelle » distingue ce graphique en barres du camembert « Consommation d'espaces par destination ».
+    title = "Évolution annuelle de la consommation d'espaces par destination"
 
     required_params = ["start_date", "end_date"]
     name = "determinant per year"
@@ -66,9 +70,10 @@ class AnnualConsoByDeterminantChart(DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "column"},
-            "title": {
-                "text": f"Évolution annuelle de la consommation d'espaces par destination à {self.land.name} ({self.params['start_date']} - {self.params['end_date']})"  # noqa: E501
-            },
+            "title": {"text": self.title},
+            "subtitle": chart_subtitle(
+                self.land.name, conso_period_short(self.params["start_date"], self.params["end_date"])
+            ),
             "yAxis": {
                 "title": {"text": "Consommation d'espaces (en ha)"},
                 "stackLabels": {"enabled": True, "format": "{total:,.2f}"},
@@ -162,9 +167,12 @@ class AnnualConsoByDeterminantChartExport(AnnualConsoByDeterminantChart):
             },
             "credits": CEREMA_CREDITS,
             "title": {
-                "text": (
-                    f"Consommation annuelle d'espaces NAF par destination de {self.land.name}"
-                    f" entre {self.params['start_date']} et {self.params['end_date']} (en ha)"
+                "text": export_title(
+                    self.title,
+                    self.land.name,
+                    conso_period_short(self.params["start_date"], self.params["end_date"]),
+                    "en ha",
                 )
             },
+            "subtitle": {"text": ""},
         }

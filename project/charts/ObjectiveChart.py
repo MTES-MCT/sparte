@@ -5,7 +5,16 @@ from project.charts.constants import (
     DEFAULT_POINT_FORMAT,
     DEFAULT_VALUE_DECIMALS,
 )
+from project.charts.periods import (
+    chart_subtitle,
+    export_title,
+    first_january,
+    year_span,
+)
 from public_data.models import LandConso
+
+TRAJECTORY_TITLE = "Trajectoire de consommation d'ENAF"
+TRAJECTORY_PERIOD = year_span(first_january(2021), first_january(2031))
 
 
 class ObjectiveChart(DiagnosticChart):
@@ -67,7 +76,7 @@ class ObjectiveChart(DiagnosticChart):
 
     @property
     def conso_2011_2020(self) -> float:
-        """Calcule la consommation cumulée 2011-2020 en hectares."""
+        """Calcule la consommation cumulée du 1er janvier 2011 au 1er janvier 2021 en hectares."""
         conso_data = LandConso.objects.filter(
             land_id=self.land.land_id,
             land_type=self.land.land_type,
@@ -93,15 +102,16 @@ class ObjectiveChart(DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": ""},
+            "title": {"text": TRAJECTORY_TITLE},
+            "subtitle": chart_subtitle(self.land.name, TRAJECTORY_PERIOD),
             "yAxis": [
                 {
-                    "title": {"text": "Consommation cumulée (en ha)"},
+                    "title": {"text": "Consommation d'ENAF cumulée (en ha)"},
                     "labels": {"format": "{value} Ha"},
                     "opposite": True,
                 },
                 {
-                    "title": {"text": "Consommation annualisée"},
+                    "title": {"text": "Consommation d'ENAF annuelle (en ha)"},
                     "labels": {"format": "{value} Ha"},
                     "min": 0,
                 },
@@ -110,7 +120,14 @@ class ObjectiveChart(DiagnosticChart):
                 "type": "category",
                 "categories": [str(i) for i in range(2021, 2031)],
             },
-            "legend": {"layout": "horizontal", "align": "center", "verticalAlign": "bottom", "symbolRadius": 0},
+            "legend": {
+                "layout": "horizontal",
+                "align": "center",
+                "verticalAlign": "bottom",
+                "symbolRadius": 0,
+                # Les libellés longs passent à la ligne au lieu d'être tronqués en mobile.
+                "itemStyle": {"textOverflow": None},
+            },
             "plotOptions": {"column": {"borderRadius": 0}, "line": {"marker": {"enabled": False}}},
             "tooltip": {
                 "headerFormat": DEFAULT_HEADER_FORMAT,
@@ -142,28 +159,28 @@ class ObjectiveChart(DiagnosticChart):
 
         series = [
             {
-                "name": "Consommation annuelle réelle",
+                "name": "Consommation d'ENAF annuelle réelle",
                 "yAxis": 1,
                 "data": list(),
                 "color": "#D9D9D9",
                 "zIndex": 3,
             },
             {
-                "name": "Consommation cumulée réelle",
+                "name": "Consommation d'ENAF cumulée réelle",
                 "data": list(),
                 "type": "line",
                 "color": "#b5b5b5",
                 "zIndex": 6,
             },
             {
-                "name": f"Consommation annualisée selon objectif {reference_label}",
+                "name": f"Consommation d'ENAF annualisée selon objectif {reference_label}",
                 "yAxis": 1,
                 "data": list(),
                 "color": color_bar,
                 "zIndex": 2,
             },
             {
-                "name": f"Consommation cumulée selon objectif {reference_label}",
+                "name": f"Consommation d'ENAF cumulée selon objectif {reference_label}",
                 "data": list(),
                 "type": "line",
                 "dashStyle": "ShortDash",
@@ -176,14 +193,14 @@ class ObjectiveChart(DiagnosticChart):
             series.extend(
                 [
                     {
-                        "name": f"Consommation annualisée selon objectif personnalisé ({target_custom}%)",
+                        "name": f"Consommation d'ENAF annualisée selon objectif personnalisé ({target_custom}%)",
                         "yAxis": 1,
                         "data": list(),
                         "color": "#d8ccff",  # Violet clair (purpleBorder)
                         "zIndex": 1,
                     },
                     {
-                        "name": f"Consommation cumulée selon objectif personnalisé ({target_custom}%)",
+                        "name": f"Consommation d'ENAF cumulée selon objectif personnalisé ({target_custom}%)",
                         "data": list(),
                         "type": "line",
                         "dashStyle": "Dash",
@@ -271,17 +288,17 @@ class ObjectiveChart(DiagnosticChart):
 
         headers = [
             "Année",
-            "Consommation annuelle réelle (ha)",
-            "Consommation cumulée réelle (ha)",
-            f"Consommation annualisée selon objectif {reference_label} (ha)",
-            f"Consommation cumulée selon objectif {reference_label} (ha)",
+            "Consommation d'ENAF annuelle réelle (ha)",
+            "Consommation d'ENAF cumulée réelle (ha)",
+            f"Consommation d'ENAF annualisée selon objectif {reference_label} (ha)",
+            f"Consommation d'ENAF cumulée selon objectif {reference_label} (ha)",
         ]
 
         if has_custom_target:
             headers.extend(
                 [
-                    f"Consommation annualisée selon objectif personnalisé ({target_custom}%) (ha)",
-                    f"Consommation cumulée selon objectif personnalisé ({target_custom}%) (ha)",
+                    f"Consommation d'ENAF annualisée selon objectif personnalisé ({target_custom}%) (ha)",
+                    f"Consommation d'ENAF cumulée selon objectif personnalisé ({target_custom}%) (ha)",
                 ]
             )
 
@@ -324,8 +341,7 @@ class ObjectiveChartExport(ObjectiveChart):
     @property
     def param(self):
         return super().param | {
-            "title": {
-                "text": f"Trajectoire de consommation d'espaces NAF à {self.land.name} entre 2021 et 2031 (en ha)"
-            },
+            "title": {"text": export_title(TRAJECTORY_TITLE, self.land.name, TRAJECTORY_PERIOD, "en ha")},
+            "subtitle": {"text": ""},
             "credits": CEREMA_CREDITS,
         }

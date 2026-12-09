@@ -15,6 +15,11 @@ from django.db.models import Sum
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import HIGHLIGHT_COLOR, INSEE_CREDITS
 from project.charts.mixins.ComparisonChartMixin import ComparisonChartMixin
+from project.charts.periods import (
+    chart_subtitle,
+    conso_period_short,
+    with_definite_article,
+)
 from public_data.models import LandConso, LandDcPopulation
 
 logger = logging.getLogger(__name__)
@@ -30,7 +35,7 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
       - indicator_model
       - indicator_name: str
       - conso_field: str ("habitat", "activite", "total")
-      - conso_label: str
+      - conso_subject: str (« Consommation d'ENAF pour l'habitat »)
       - start_field_11, end_field_16, start_field_16, end_field_22
       - x_axis_label: str
     """
@@ -41,7 +46,7 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
     indicator_name = ""
     indicator_unit = "%"
     conso_field = "habitat"
-    conso_label = "Consommation habitat relative à la surface (%)"
+    conso_subject = "Consommation d'ENAF pour l'habitat"
     start_field_11 = ""
     end_field_16 = ""
     start_field_16 = ""
@@ -51,6 +56,15 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
     @property
     def name(self):
         return f"dc {self.indicator_name} conso comparison " f"{self.params['start_date']}-{self.params['end_date']}"
+
+    @property
+    def conso_label(self):
+        """Libellé de l'axe et de l'infobulle, avec son unité ; le titre n'en reprend que le sujet."""
+        return f"{self.conso_subject} relative à la surface (%)"
+
+    @property
+    def title_subject(self):
+        return f"{self.conso_subject} au regard de {with_definite_article(self.indicator_name)}"
 
     def _get_period_fields(self):
         end_date = int(self.params["end_date"])
@@ -71,7 +85,7 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
     def data(self):
         start_date = int(self.params["start_date"])
         end_date = int(self.params["end_date"])
-        comparison_lands = self._get_comparison_lands()
+        comparison_lands = self.comparison_lands
 
         land_ids = [land.land_id for land in comparison_lands]
 
@@ -81,7 +95,7 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
                 land_id__in=land_ids,
                 land_type__in=[land.land_type for land in comparison_lands],
                 year__gte=start_date,
-                year__lt=end_date,
+                year__lte=end_date,
             )
             .values("land_id")
             .annotate(total_conso=Sum(self.conso_field))
@@ -171,14 +185,11 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
                 },
             },
             "credits": INSEE_CREDITS,
-            "title": {
-                "text": (
-                    f"{self.conso_label} au regard de "
-                    f"{self.indicator_name.lower()} de {self.land.name} "
-                    f"et des territoires de comparaison "
-                    f"({self.params['start_date']} - {self.params['end_date']})"
-                )
-            },
+            "title": {"text": self.title_subject},
+            "subtitle": chart_subtitle(
+                self.compared_territories_label,
+                conso_period_short(self.params["start_date"], self.params["end_date"]),
+            ),
             "xAxis": {
                 "gridLineWidth": 1,
                 "title": {"text": self.x_axis_label},

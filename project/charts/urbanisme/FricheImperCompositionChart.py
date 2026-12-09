@@ -6,6 +6,7 @@ from project.charts.constants import (
     NON_IMPERMEABLE_COLOR,
     OCSGE_CARTOFRICHES_CREDITS,
 )
+from project.charts.periods import export_title
 from public_data.models import LandFriche
 from public_data.models.urbanisme import LandFricheStatut
 
@@ -92,7 +93,7 @@ class FricheImperCompositionChart(DiagnosticChart):
     @property
     def param(self):
         return super().param | {
-            "title": {"text": "Surfaces imperméables des friches sans projet"},
+            "title": {"text": "Surfaces imperméabilisées des friches sans projet"},
             "series": self.series,
             "chart": {"type": "pie"},
             "tooltip": {
@@ -131,14 +132,13 @@ class FricheImperCompositionChartExport(FricheImperCompositionChart):
         if not all_years:
             return ""
 
-        sorted_years = sorted(all_years)
-        years_str = ", ".join(str(year) for year in sorted_years)
-        return f" ({years_str})"
+        return ", ".join(str(year) for year in sorted(all_years))
 
     @property
     def param(self):
-        years_text = self.get_years_text()
-        title_text = f"Surfaces imperméables des friches sans projet sur le territoire de {self.land.name}{years_text}"
+        title_text = export_title(
+            "Surfaces imperméabilisées des friches sans projet", self.land.name, self.get_years_text()
+        )
         return super().param | {
             "title": {"text": title_text},
             "credits": OCSGE_CARTOFRICHES_CREDITS,

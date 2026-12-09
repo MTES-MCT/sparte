@@ -5,6 +5,7 @@ from project.charts.constants import (
     DEFAULT_POINT_FORMAT,
     DEFAULT_VALUE_DECIMALS,
 )
+from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from project.utils import add_total_line_column
 from public_data.domain.containers import PublicDataContainer
 from public_data.models import AdminRef, LandModel
@@ -12,6 +13,7 @@ from public_data.models.consommation import LandConso
 
 
 class AnnualTotalConsoChart(DiagnosticChart):
+    title = "Consommation annuelle d'ENAF"
     required_params = ["start_date", "end_date"]
     name = "conso communes"
 
@@ -48,10 +50,11 @@ class AnnualTotalConsoChart(DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "column", "height": 280},
-            "title": {
-                "text": f"Consommation annuelle d'espaces NAF - {self.land.name} ({self.params['start_date']} - {self.params['end_date']})"  # noqa: E501
-            },
-            "yAxis": {"title": {"text": "Consommation d'espaces NAF (ha)"}},
+            "title": {"text": self.title},
+            "subtitle": chart_subtitle(
+                self.land.name, conso_period_short(self.params["start_date"], self.params["end_date"])
+            ),
+            "yAxis": {"title": {"text": "Consommation d'ENAF (ha)"}},
             "xAxis": {"type": "category"},
             "tooltip": {
                 "headerFormat": DEFAULT_HEADER_FORMAT,
@@ -347,11 +350,14 @@ class AnnualTotalConsoChartExport(AnnualTotalConsoChart):
     def param(self):
         return super().param | {
             "title": {
-                "text": (
-                    f"Consommation d'espaces NAF à {self.land.name} "
-                    f"entre {self.params['start_date']} et {self.params['end_date']} (en ha)"
+                "text": export_title(
+                    self.title,
+                    self.land.name,
+                    conso_period_short(self.params["start_date"], self.params["end_date"]),
+                    "en ha",
                 )
             },
+            "subtitle": {"text": ""},
             "credits": CEREMA_CREDITS,
             "plotOptions": {
                 "column": {

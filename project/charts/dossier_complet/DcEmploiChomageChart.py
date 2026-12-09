@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import INSEE_CREDITS
+from project.charts.periods import chart_subtitle
 from public_data.models import LandDcActiviteChomage
 
 
@@ -21,7 +22,8 @@ class DcEmploiChomageChart(DiagnosticChart):
 
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": f"Activité et chômage (15-64 ans) - {self.land.name}"},
+            "title": {"text": "Activité et chômage (15-64 ans)"},
+            "subtitle": chart_subtitle(self.land.name),
             "credits": INSEE_CREDITS,
             "xAxis": {"categories": ["2011", "2016", "2022"]},
             "yAxis": {"title": {"text": "Population 15-64 ans"}},

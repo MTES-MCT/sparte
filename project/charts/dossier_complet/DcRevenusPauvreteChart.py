@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import INSEE_CREDITS
+from project.charts.periods import chart_subtitle
 from public_data.models import LandDcRevenusPauvrete
 
 
@@ -21,7 +22,7 @@ class DcRevenusPauvreteChart(DiagnosticChart):
 
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": f"Revenus et pauvreté - {self.land.name}"},
+            "title": {"text": "Revenus et pauvreté"},
             "credits": INSEE_CREDITS,
             "xAxis": {
                 "categories": [
@@ -47,15 +48,16 @@ class DcRevenusPauvreteChart(DiagnosticChart):
                     "color": "#6A6AF4",
                 },
             ],
-            "subtitle": {
-                "text": (
+            "subtitle": chart_subtitle(
+                self.land.name,
+                note=(
                     f"Taux de pauvreté : {d.taux_pauvrete:.1f}% | "
                     f"Part des ménages imposés : {d.part_menages_imposes:.1f}% | "
                     f"Rapport interdécile (D9/D1) : {d.rapport_interdecile:.1f}"
                 )
                 if d.taux_pauvrete is not None
-                else "",
-            },
+                else None,
+            ),
         }
 
     @property

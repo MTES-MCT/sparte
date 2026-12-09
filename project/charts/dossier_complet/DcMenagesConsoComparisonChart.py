@@ -1,3 +1,4 @@
+from project.charts.periods import conso_period_short, export_title
 from public_data.models import LandDcMenages
 
 from .DcConsoComparisonBubbleChart import DcConsoComparisonBubbleChart
@@ -7,7 +8,7 @@ class DcMenagesConsoComparisonChart(DcConsoComparisonBubbleChart):
     indicator_model = LandDcMenages
     indicator_name = "Évolution du nombre de ménages"
     conso_field = "habitat"
-    conso_label = "Consommation habitat relative à la surface (%)"
+    conso_subject = "Consommation d'ENAF pour l'habitat"
     start_field_11 = "menages_11"
     end_field_16 = "menages_16"
     start_field_16 = "menages_16"
@@ -16,4 +17,15 @@ class DcMenagesConsoComparisonChart(DcConsoComparisonBubbleChart):
 
 
 class DcMenagesConsoComparisonChartExport(DcMenagesConsoComparisonChart):
-    pass
+    @property
+    def param(self):
+        return super().param | {
+            "title": {
+                "text": export_title(
+                    self.title_subject,
+                    self.compared_territories_label,
+                    conso_period_short(self.params["start_date"], self.params["end_date"]),
+                )
+            },
+            "subtitle": {"text": ""},
+        }

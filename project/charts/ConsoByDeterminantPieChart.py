@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import CEREMA_CREDITS
+from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from public_data.domain.containers import PublicDataContainer
 
 
@@ -7,6 +8,8 @@ class ConsoByDeterminantPieChart(DiagnosticChart):
     """
     Graphique en secteurs de consommation totale par destination (habitat, activité, mixte etc.)
     """
+
+    title = "Consommation d'espaces par destination"
 
     required_params = ["start_date", "end_date"]
     name = "determinant overview"
@@ -48,9 +51,10 @@ class ConsoByDeterminantPieChart(DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "pie"},
-            "title": {
-                "text": f"Consommation d'espaces par destination à {self.land.name} ({self.params['start_date']} - {self.params['end_date']})",  # noqa: E501
-            },
+            "title": {"text": self.title},
+            "subtitle": chart_subtitle(
+                self.land.name, conso_period_short(self.params["start_date"], self.params["end_date"])
+            ),
             "tooltip": {"enabled": False},
             "plotOptions": {
                 "pie": {
@@ -79,7 +83,7 @@ class ConsoByDeterminantPieChart(DiagnosticChart):
 
         headers = [
             "Destination",
-            f"Consommation d'espaces NAF (ha) {self.params['start_date']}-{self.params['end_date']}",
+            f"Consommation d'ENAF (ha) {conso_period_short(self.params['start_date'], self.params['end_date'])}",
         ]
 
         rows = [
@@ -116,11 +120,14 @@ class ConsoByDeterminantPieChartExport(ConsoByDeterminantPieChart):
         return super().param | {
             "credits": CEREMA_CREDITS,
             "title": {
-                "text": (
-                    f"Destinations de la consommation d'espaces NAF de {self.land.name}"
-                    f" entre {self.params['start_date']} et {self.params['end_date']} (en ha)"
+                "text": export_title(
+                    self.title,
+                    self.land.name,
+                    conso_period_short(self.params["start_date"], self.params["end_date"]),
+                    "en ha",
                 )
             },
+            "subtitle": {"text": ""},
             "plotOptions": {
                 "pie": {
                     "allowPointSelect": False,
