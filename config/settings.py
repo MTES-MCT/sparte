@@ -574,8 +574,13 @@ ORTHOPHOTO_URL = (
     "&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg"
     "&TILECOL={x}&TILEROW={y}&TILEMATRIX={z}"
 )
-OPENSTREETMAP_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-OPENSTREETMAP_ATTRIBUTION = "© OpenStreetMap"
+PLAN_IGN_URL = (
+    "https://data.geopf.fr/wmts?"
+    "REQUEST=GetTile&SERVICE=WMTS&VERSION=1.0.0&TILEMATRIXSET=PM"
+    "&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png"
+    "&TILECOL={x}&TILEROW={y}&TILEMATRIX={z}"
+)
+PLAN_IGN_ATTRIBUTION = "© IGN"
 
 # MATTERMOST SETTINGS
 
@@ -661,7 +666,7 @@ CRISP_API_KEY = env.str("CRISP_API_KEY", default="")
 
 X_FRAME_OPTIONS = "SAMEORIGIN"
 
-# Allow Referer header for cross-origin requests (required by OSM tile servers)
+# Allow Referer header for cross-origin requests (required by some tile servers)
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
 XS_SHARING_ALLOWED_METHODS = ["POST", "GET", "OPTIONS", "PUT", "DELETE"]

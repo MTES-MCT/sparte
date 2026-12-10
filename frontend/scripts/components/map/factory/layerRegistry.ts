@@ -16,7 +16,7 @@ import { OcsgeFrichesImpermeableLayer } from "../layers/ocsgeFrichesImpermeableL
 import { OcsgeFrichesArtificialLayer } from "../layers/ocsgeFrichesArtificialLayer";
 import { CarroyageLeaLayer } from "../layers/carroyageLeaLayer";
 import { CarroyageLeaOutlineLayer } from "../layers/carroyageLeaOutlineLayer";
-import { OsmLayer } from "../layers/osmLayer";
+import { PlanIgnLayer } from "../layers/planIgnLayer";
 import { ZonageUrbanismeLayer } from "../layers/zonageUrbanismeLayer";
 import type { LayerConfig, ImpermeabilisationLayerConfig, ArtificialisationLayerConfig, ZonageUrbanismeLayerConfig } from "../types/builder";
 import type { LandDetailResultType } from "@services/types/land";
@@ -103,7 +103,7 @@ const layerRegistry: Record<string, LayerFactory> = {
     },
     "carroyage-lea": (_cfg, landData) => new CarroyageLeaLayer(landData),
     "carroyage-lea-outline": (_cfg, landData) => new CarroyageLeaOutlineLayer(landData),
-    "osm": () => new OsmLayer(),
+    "plan-ign": () => new PlanIgnLayer(),
     "orthophoto-overlay": () => new OrthophotoOverlayLayer(),
     "zonage-urbanisme": (cfg, landData) => {
         const config = cfg as ZonageUrbanismeLayerConfig;
