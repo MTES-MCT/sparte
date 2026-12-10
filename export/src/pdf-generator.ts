@@ -1,4 +1,5 @@
 import puppeteer, { Page } from 'puppeteer';
+import { sanitizeForLog } from './log-sanitize';
 
 interface ExportOptions {
     url: string;
@@ -9,7 +10,7 @@ interface ExportOptions {
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 async function fetchTemplate(url: string): Promise<string> {
-    console.log(`Fetching template from: ${url}`);
+    console.log(`Fetching template from: ${sanitizeForLog(url)}`);
     const response = await fetch(url);
     if (!response.ok) {
         throw new Error(`Failed to fetch template from ${url}: ${response.statusText}`);
