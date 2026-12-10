@@ -1,7 +1,5 @@
 import re
-from unittest import mock
 
-import requests
 from csp.utils import build_policy
 from django.conf import settings
 from django.template import Context, Template
@@ -16,7 +14,6 @@ from config.csp import (
     WEBPACK_DEV_SERVER_WS,
     build_csp_directives,
 )
-from home.models import ContactForm
 
 
 class HomeTests(TestCase):
@@ -163,92 +160,34 @@ class SitemapTests(TestCase):
 
 MESSAGES_SETTINGS = {
     "MESSAGES_WIDGET_ACTIVATED": True,
-    "MESSAGES_WIDGET_API": "https://messages.example/api/v1.0/inbound/widget/",
-    "MESSAGES_WIDGET_CHANNEL": "canal-de-test",
     "TEAM_EMAIL": "equipe@example.org",
 }
 
 
 @override_settings(**MESSAGES_SETTINGS)
 class ContactViewTests(TestCase):
-    """La page de contact est un formulaire du site, transmis à Messages côté serveur."""
+    """La page de contact renvoie vers la fenêtre Messages du site, sans formulaire ni Crisp."""
 
-    def _messages_response(self, status_code=200, payload=None):
-        response = mock.Mock(status_code=status_code, ok=status_code < 400)
-        response.json.return_value = {"success": True} if payload is None else payload
-        return response
-
-    def _post(self, **data):
-        return self.client.post(
-            "/contact",
-            {"email": "personne@example.org", "content": "Bonjour,\nune question."} | data,
-        )
-
-    def test_page_shows_the_form_without_crisp(self) -> None:
+    def test_page_offers_the_messages_window_and_the_team_email(self) -> None:
         response = self.client.get("/contact")
         self.assertEqual(response.status_code, 200)
         content = response.content.decode()
         self.assertNotIn("plugins.crisp.chat", content)
         self.assertNotIn("<iframe", content)
-        self.assertIn('name="email"', content)
-        self.assertIn('name="content"', content)
-        self.assertIn("csrfmiddlewaretoken", content)
-
-    @override_settings(MESSAGES_WIDGET_ACTIVATED=False)
-    def test_page_gives_the_team_email_when_messages_is_off(self) -> None:
-        response = self.client.get("/contact")
-        self.assertEqual(response.status_code, 200)
-        content = response.content.decode()
         self.assertNotIn('name="content"', content)
+        self.assertIn("data-open-messages", content)
         self.assertIn("mailto:equipe@example.org", content)
 
-    @mock.patch("home.services.requests.post")
-    def test_message_is_delivered_to_messages(self, post) -> None:
-        post.return_value = self._messages_response()
-        response = self._post()
-        self.assertRedirects(response, "/contact", fetch_redirect_response=False)
-        post.assert_called_once()
-        args, kwargs = post.call_args
-        self.assertEqual(args[0], "https://messages.example/api/v1.0/inbound/widget/deliver/")
-        self.assertEqual(kwargs["json"], {"email": "personne@example.org", "textBody": "Bonjour,\nune question."})
-        self.assertEqual(kwargs["headers"]["X-Channel-ID"], "canal-de-test")
-        self.assertEqual(kwargs["headers"]["Referer"], "http://testserver/contact")
-        self.assertIsNotNone(kwargs["timeout"])
-        contact_form = ContactForm.objects.get()
-        self.assertEqual(contact_form.status, ContactForm.StatusChoices.SUCCESS)
-        followed = self.client.get("/contact")
-        self.assertContains(followed, "Merci pour votre message")
-
-    @mock.patch("home.services.requests.post")
-    def test_refused_message_is_marked_failed_and_form_is_kept(self, post) -> None:
-        post.return_value = self._messages_response(400, {"detail": "Invalid email format"})
-        response = self._post()
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "n&#x27;a pas pu être envoyé")
-        self.assertContains(response, "une question.")
-        self.assertEqual(ContactForm.objects.get().status, ContactForm.StatusChoices.FAILED)
-
-    @mock.patch("home.services.requests.post")
-    def test_unreachable_messages_is_marked_failed(self, post) -> None:
-        post.side_effect = requests.Timeout()
-        response = self._post()
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(ContactForm.objects.get().status, ContactForm.StatusChoices.FAILED)
-
-    @mock.patch("home.services.requests.post")
-    def test_invalid_form_is_not_sent(self, post) -> None:
-        response = self._post(email="pas-une-adresse")
-        self.assertEqual(response.status_code, 200)
-        post.assert_not_called()
-        self.assertFalse(ContactForm.objects.exists())
-
     @override_settings(MESSAGES_WIDGET_ACTIVATED=False)
-    @mock.patch("home.services.requests.post")
-    def test_nothing_is_sent_when_messages_is_off(self, post) -> None:
-        response = self._post()
-        self.assertRedirects(response, "/contact", fetch_redirect_response=False)
-        post.assert_not_called()
-        self.assertFalse(ContactForm.objects.exists())
+    def test_page_only_gives_the_team_email_when_messages_is_off(self) -> None:
+        response = self.client.get("/contact")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Nous écrire")
+        self.assertContains(response, "mailto:equipe@example.org")
+
+    def test_post_is_not_allowed(self) -> None:
+        response = self.client.post("/contact", {"email": "personne@example.org", "content": "Bonjour"})
+        self.assertEqual(response.status_code, 405)
 
 
 CSP_MIDDLEWARE = "config.middlewares.ForceNonceCSPMiddleware"

@@ -1,31 +1,17 @@
 {% extends "index.html" %}
 
-{% load crispy_forms_tags %}
-
-{% block pagetitle %}Formulaire de contact{% endblock pagetitle %}
+{% block pagetitle %}Nous contacter{% endblock pagetitle %}
 
 {% block content %}
-<div class="fr-container">
+<div class="fr-container fr-my-6w">
     <div class="fr-grid-row fr-grid-row--center">
         <div class="fr-col-12 fr-col-md-8 fr-col-lg-6">
-            <h1>Envoyez-nous un message</h1>
-            {% if contact_form_activated %}
-                <p>Une question, une remarque ? Écrivez-nous : nous vous répondrons par e-mail dans les meilleurs délais.</p>
-                <form action="" method="post">
-                    {% csrf_token %}
-                    <div class="fr-form-group">
-                        {{ form.email|as_crispy_field }}
-                    </div>
-                    <div class="fr-form-group">
-                        {{ form.content|as_crispy_field }}
-                    </div>
-                    <button class="fr-btn" type="submit">Envoyer</button>
-                </form>
-            {% else %}
-                <div class="fr-alert fr-alert--info">
-                    <p>Le formulaire de contact est momentanément indisponible. Vous pouvez nous écrire à <a href="mailto:{{ team_email }}">{{ team_email }}</a>.</p>
-                </div>
+            <h1>Nous contacter</h1>
+            {% if messages_widget_activated %}
+                <p>Une question, une remarque ? Écrivez-nous dans la fenêtre « Une question, une remarque ? », accessible depuis le bouton en bas à droite de chaque page : nous vous répondrons par e-mail dans les meilleurs délais.</p>
+                <p><button class="fr-btn" type="button" data-open-messages>Nous écrire</button></p>
             {% endif %}
+            <p>Vous pouvez aussi nous écrire à <a href="mailto:{{ team_email }}">{{ team_email }}</a>.</p>
         </div>
     </div>
 </div>

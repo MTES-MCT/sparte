@@ -17,6 +17,20 @@
         "script": "{{ MESSAGES_WIDGET_SCRIPT_SRC }}",
         "widget": "feedback",
     }]);
+    // Les liens et boutons marqués data-open-messages (« Contactez-nous », page de contact)
+    // ouvrent la fenêtre Messages ; si le widget n'est pas chargé, le lien est suivi normalement.
+    document.addEventListener("click", function (event) {
+        var trigger = event.target.closest("[data-open-messages]");
+        var loader = document.getElementById("lasuite-widget-loader-shadow");
+        var button = loader && loader.shadowRoot && loader.shadowRoot.querySelector("button");
+        if (!trigger || !button) {
+            return;
+        }
+        event.preventDefault();
+        if (!button.classList.contains("opened")) {
+            button.click();
+        }
+    });
 </script>
 {% else %}
 <!-- Messages widget is not activated, see MESSAGES_WIDGET_ACTIVATED environment variable -->
