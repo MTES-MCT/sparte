@@ -1,8 +1,9 @@
 # See https://pre-commit.com for more information
 # See https://pre-commit.com/hooks.html for more hooks
 
+# package-lock.json échappe à l'exclusion des .json : Trivy doit voir ses changements.
 exclude: >-
-  ^.*\.(js|jsx|ts|tsx|css|scss|html|json|md|mdx|graphql|gql|
+  ^(?!(.*/)?package-lock\.json$).*\.(js|jsx|ts|tsx|css|scss|html|json|md|mdx|graphql|gql|
   png|jpe?g|gif|ico|tif?f|bmp|svg|eps|raw|cr2|nef|orf|sr2|webp|
   shp|shx|dbf|prj|sbn|sbx|fbn|fbx|ain|aih|ixs|mxs|atx|shp.xml|
   cpg|qix|fix|gix|six|prj.xml|sbn.xml|sbx.xml|shp.html|shp.xml|
@@ -52,3 +53,20 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+    -   id: trivy
+        name: trivy
+        # Vulnérabilités des dépendances verrouillées et configuration Docker, par
+        # l'image officielle de Trivy : rien à installer sur le poste, hormis Docker.
+        # Ne se déclenche que si un de ces fichiers change : une CVE publiée entre-temps
+        # ne bloque pas les commits qui n'y touchent pas. La CI saute ce crochet (SKIP
+        # dans pr.yml), car elle lance pre-commit sur tous les fichiers.
+        # La base de vulnérabilités (1,8 Go) est gardée dans un volume Docker partagé
+        # entre tous les dépôts et worktrees, d'où l'exécution en root dans le conteneur.
+        # Les constats acceptés sont listés et motivés dans .trivyignore.yaml.
+        language: docker_image
+        entry: >-
+          -u 0:0 -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.77.0 fs
+          --scanners vuln,misconfig --severity HIGH,CRITICAL --ignore-unfixed
+          --ignorefile .trivyignore.yaml --exit-code 1 --skip-dirs node_modules .
+        pass_filenames: false
+        files: (^|/)(Pipfile\.lock|package-lock\.json|requirements[^/]*\.txt|Dockerfile[^/]*|docker-compose[^/]*\.yml|\.trivyignore\.yaml)$
