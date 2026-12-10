@@ -27,17 +27,20 @@ app.get('/api/export', async (req, res) => {
         return;
     }
 
+    let urls: { url: string; headerUrl: string; footerUrl: string };
     try {
-        validateUrlHost(url);
-        validateUrlHost(headerUrl);
-        validateUrlHost(footerUrl);
+        urls = {
+            url: validateUrlHost(url),
+            headerUrl: validateUrlHost(headerUrl),
+            footerUrl: validateUrlHost(footerUrl),
+        };
     } catch (error: any) {
         res.status(403).json({ error: 'Forbidden', message: error.message });
         return;
     }
 
     try {
-        const pdfBuffer = await exportToPdf({ url, headerUrl, footerUrl });
+        const pdfBuffer = await exportToPdf(urls);
 
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', `attachment; filename="export-${Date.now()}.pdf"`);
