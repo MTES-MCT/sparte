@@ -61,7 +61,7 @@ jobs:
           ASTRO_SHA256: 6f6317c7eaf56b94992bbbe77b2e0024f5f0d9bf2615cd907bbbc49b4da1d4f5
         run: |
           archive="astro_${ASTRO_VERSION}_linux_amd64.tar.gz"
-          curl -fsSL -o "$RUNNER_TEMP/$archive" "https://github.com/astronomer/astro-cli/releases/download/v${ASTRO_VERSION}/$archive"
+          curl --proto '=https' --proto-redir '=https' -fsSL -o "$RUNNER_TEMP/$archive" "https://github.com/astronomer/astro-cli/releases/download/v${ASTRO_VERSION}/$archive"
           echo "$ASTRO_SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" astro
           sudo install -m 0755 "$RUNNER_TEMP/astro" /usr/local/bin/astro
