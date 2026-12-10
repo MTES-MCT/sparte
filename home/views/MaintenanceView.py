@@ -18,14 +18,14 @@ class MaintenanceView(StandAloneMixin, HtmxRedirectMixin, TemplateView):
     def get_redirect_url(self):
         next_url = self.request.GET.get("next", "/")
 
-        if not url_has_allowed_host_and_scheme(
+        if url_has_allowed_host_and_scheme(
             url=next_url,
             allowed_hosts={self.request.get_host()},
             require_https=self.request.is_secure(),
         ):
-            next_url = "/"
+            return next_url
 
-        return next_url
+        return "/"
 
     def get(self, request, *args, **kwargs):
         if not settings.MAINTENANCE_MODE:

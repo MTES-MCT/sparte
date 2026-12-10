@@ -1,4 +1,5 @@
 from django.http import HttpResponsePermanentRedirect
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import DetailView
 
 from public_data.models import AdminRef
@@ -34,7 +35,13 @@ class DiagnosticBaseView(DetailView):
             prefix = f"/diagnostic/{land_type}/{land_slug}"
             prefix_len = len(prefix)
             suffix = request.path[prefix_len:]
-            return HttpResponsePermanentRedirect(f"/diagnostic/{land_type}/{self.object.slug}{suffix}")
+            canonical_path = f"/diagnostic/{land_type}/{self.object.slug}{suffix}"
+            if url_has_allowed_host_and_scheme(
+                url=canonical_path,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return HttpResponsePermanentRedirect(canonical_path)
         context = self.get_context_data(object=self.object)
         return self.render_to_response(context)
 
