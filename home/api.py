@@ -6,7 +6,6 @@ from rest_framework.permissions import AllowAny
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.viewsets import GenericViewSet
 
-from crisp.services import send_feedback_to_crisp
 from home.models import PageFeedback
 from public_data.models.administration import AdminRef, LandModel
 from utils.antispam import AntispamSerializerMixin
@@ -20,8 +19,6 @@ class FeedbackThrottle(AnonRateThrottle):
 
 
 class PageFeedbackSerializer(AntispamSerializerMixin, serializers.ModelSerializer):
-    crisp_session_id = serializers.CharField(required=False, allow_blank=True, write_only=True)
-
     class Meta:
         model = PageFeedback
         fields = [
@@ -32,7 +29,6 @@ class PageFeedbackSerializer(AntispamSerializerMixin, serializers.ModelSerialize
             "land_id",
             "land_name",
             "page_name",
-            "crisp_session_id",
         ]
 
     def validate_land_type(self, value):
@@ -58,10 +54,6 @@ class PageFeedbackSerializer(AntispamSerializerMixin, serializers.ModelSerialize
             raise serializers.ValidationError("Territoire introuvable.")
 
         return data
-
-    def create(self, validated_data):
-        validated_data.pop("crisp_session_id", None)
-        return super().create(validated_data)
 
 
 def notify_mattermost(instance: PageFeedback):
@@ -91,16 +83,5 @@ class PageFeedbackViewSet(GenericViewSet, CreateModelMixin):
 
     def perform_create(self, serializer):
         user = self.request.user if self.request.user.is_authenticated else None
-        crisp_session_id = serializer.validated_data.get("crisp_session_id") or None
         instance = serializer.save(user=user)
         notify_mattermost(instance)
-        send_feedback_to_crisp(
-            rating=instance.rating,
-            comment=instance.comment,
-            page_name=instance.page_name,
-            land_name=instance.land_name,
-            land_type=instance.land_type,
-            page_url=instance.page_url,
-            user_email=user.email if user else None,
-            crisp_session_id=crisp_session_id,
-        )
