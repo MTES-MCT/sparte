@@ -4,6 +4,8 @@ on:
     branches:
       - "staging"
 
+permissions: {}
+
 jobs:
   deploy:
     name: Deploy

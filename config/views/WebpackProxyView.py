@@ -1,8 +1,11 @@
+import logging
 import urllib.error
 import urllib.request
 
 from django.http import HttpResponse
 from django.views import View
+
+logger = logging.getLogger(__name__)
 
 
 class WebpackProxyView(View):
@@ -21,5 +24,6 @@ class WebpackProxyView(View):
                 content = response.read()
                 content_type = response.headers.get("Content-Type", "application/octet-stream")
                 return HttpResponse(content, content_type=content_type)
-        except urllib.error.URLError as e:
-            return HttpResponse(f"Erreur proxy webpack: {e}", status=502)
+        except urllib.error.URLError:
+            logger.exception("Erreur proxy webpack pour %s", frontend_url)
+            return HttpResponse("Erreur proxy webpack", status=502)

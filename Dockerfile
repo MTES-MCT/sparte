@@ -5,12 +5,12 @@ LABEL vendor="Innov & Code"
 
 # Setup GDAL
 RUN apt update
-RUN apt install -y binutils libproj-dev gdal-bin libgdal-dev
+RUN apt install -y --no-install-recommends binutils libproj-dev gdal-bin libgdal-dev
 
 # upgrade pip
-RUN pip install --upgrade pip
-RUN pip install debugpy -t /tmp
-RUN pip install pipenv
+RUN pip install --only-binary :all: pip==26.3.1
+RUN pip install --only-binary :all: debugpy==1.8.22 -t /tmp
+RUN pip install --only-binary :all: pipenv==2026.10.5
 
 RUN mkdir -p /app
 
