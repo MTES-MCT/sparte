@@ -37,7 +37,7 @@ class DiagnosticBaseView(DetailView):
             suffix = request.path[prefix_len:]
             canonical_path = f"/diagnostic/{land_type}/{self.object.slug}{suffix}"
             if url_has_allowed_host_and_scheme(
-                url=canonical_path,
+                canonical_path,
                 allowed_hosts={request.get_host()},
                 require_https=request.is_secure(),
             ):

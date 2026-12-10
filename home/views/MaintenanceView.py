@@ -19,7 +19,7 @@ class MaintenanceView(StandAloneMixin, HtmxRedirectMixin, TemplateView):
         next_url = self.request.GET.get("next", "/")
 
         if url_has_allowed_host_and_scheme(
-            url=next_url,
+            next_url,
             allowed_hosts={self.request.get_host()},
             require_https=self.request.is_secure(),
         ):
