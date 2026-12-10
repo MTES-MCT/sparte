@@ -10,7 +10,6 @@ from django.test import SimpleTestCase, TestCase, modify_settings, override_sett
 
 from config.cache_backends import build_caches
 from config.csp import (
-    CRISP_HELPDESK,
     MATOMO,
     OSM_TILES,
     WEBPACK_DEV_SERVER,
@@ -328,11 +327,11 @@ class ContentSecurityPolicyTests(TestCase):
 
         self.assertIn(MATOMO, directives["img-src"])
 
-    def test_crisp_helpdesk_frame_is_allowed(self) -> None:
-        # Les articles du centre d'aide ouverts depuis la messagerie Crisp s'affichent dans un cadre
-        directives = build_csp_directives(local=False, **HTTPS_SOURCES)
+    def test_crisp_is_no_longer_allowed(self) -> None:
+        # Le support passe par Messages (La Suite) : plus aucun domaine Crisp dans la politique
+        policy = build_policy(config=build_csp_directives(local=False, **HTTPS_SOURCES))
 
-        self.assertIn(CRISP_HELPDESK, directives["frame-src"])
+        self.assertNotIn("crisp", policy)
 
     def test_report_uri_is_added_only_when_configured(self) -> None:
         report_uri = "https://sentry.example.org/api/21/security/?sentry_key=abc"

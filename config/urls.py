@@ -64,7 +64,6 @@ urlpatterns += [
     path("diagnostic/", include("project.urls")),
     path("api/", include("project.api_urls")),
     path("fancy-cache", include("fancy_cache.urls")),
-    path("crisp/", include("crisp.urls")),
     path(
         "exports/rapport-complet/<str:land_type>/<str:land_id>", RapportCompletView.as_view(), name="rapport_complet"
     ),
