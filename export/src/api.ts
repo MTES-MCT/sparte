@@ -7,9 +7,16 @@ const app = express();
 
 const PORT = process.env.PORT;
 
-// Activer CORS pour permettre les requêtes depuis le frontend
+// Le serveur d'export n'est appelé que par Django, de serveur à serveur : aucun
+// navigateur n'a besoin d'en-têtes CORS. Des origines peuvent être autorisées
+// via CORS_ALLOWED_ORIGINS (liste séparée par des virgules) ; vide par défaut.
+const corsAllowedOrigins = (process.env.CORS_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
 app.use(cors({
-    origin: true,
+    origin: corsAllowedOrigins,
     credentials: true,
 }));
 
