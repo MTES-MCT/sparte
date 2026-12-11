@@ -4,7 +4,7 @@ dependency-injector
 py7zr==1.1.4
 requests>=2.33.0
 # Authentification OAuth GitHub (webserver_config.py) : FAB est un provider optionnel en Airflow 3
-apache-airflow-providers-fab==3.10.1
+apache-airflow-providers-fab==3.12.0
 dbt-core==1.12.6
 dbt-postgres==1.11.0
 astronomer-cosmos==1.15.1
