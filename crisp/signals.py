@@ -1,4 +1,4 @@
-from utils.mattermost import Crisp
+from utils.tchap import Tchap
 
 
 def format_message(instance):
@@ -21,7 +21,7 @@ def on_notification_save(
     message_is_sent_by_user = message_is_sent and message_is_from_user
 
     if created and message_is_sent_by_user and message_is_text:
-        notification = Crisp(msg=format_message(instance))
+        notification = Tchap(msg=format_message(instance))
         notification.send()
 
     return instance

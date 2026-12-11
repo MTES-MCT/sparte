@@ -577,19 +577,25 @@ ORTHOPHOTO_URL = (
 OPENSTREETMAP_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 OPENSTREETMAP_ATTRIBUTION = "© OpenStreetMap"
 
-# MATTERMOST SETTINGS
+# TCHAP SETTINGS
 
-# the webhook needs to be generated in mattermost and is linked to a active account
-MATTERMOST_URL = env.str("MATTERMOST_WEBHOOK", default=None)
-MATTER_DEV_CHANNEL = env.str("MATTER_DEV_CHANNEL", default="startup-sparte-dev")
+# Notifications internes envoyées par un compte bot via l'API client-serveur Matrix
+# (voir utils/tchap.py). Sans ces trois variables, les notifications sont ignorées.
+TCHAP_HOMESERVER_URL = env.str("TCHAP_HOMESERVER_URL", default="")
+TCHAP_ACCESS_TOKEN = env.str("TCHAP_ACCESS_TOKEN", default="")
+TCHAP_ROOM_ID = env.str("TCHAP_ROOM_ID", default="")
+# Salon des alertes, facultatif : retombe sur TCHAP_ROOM_ID
+TCHAP_ALERT_ROOM_ID = env.str("TCHAP_ALERT_ROOM_ID", default="") or TCHAP_ROOM_ID
 
 # ALERT DIAGNOSTICS BLOCKED
 
 ALERT_DIAG_MEDIUM = env.str("ALERT_DIAG_MEDIUM", default="both")
-if ALERT_DIAG_MEDIUM not in ["mattermost", "email", "both"]:
+if ALERT_DIAG_MEDIUM == "mattermost":
+    # Ancienne valeur, encore acceptée en lecture
+    ALERT_DIAG_MEDIUM = "tchap"
+if ALERT_DIAG_MEDIUM not in ["tchap", "email", "both"]:
     raise ImproperlyConfigured("ALERT_DIAG_MEDIUM needs to be correctly set")
 ALERT_DIAG_EMAIL_RECIPIENTS = env.list("ALERT_DIAG_EMAIL_RECIPIENTS", default=[])
-ALERT_DIAG_MATTERMOST_RECIPIENTS = env.list("ALERT_DIAG_MATTERMOST_RECIPIENTS", default=[])
 
 # LOGGING SETTINGS
 
