@@ -20,8 +20,6 @@ __all__ = [
     "PopulationConsoProgressionChart",
     "PopulationConsoComparisonChart",
     "PopulationConsoComparisonChartExport",
-    "LogementVacantAutorisationLogementRatioProgressionChart",
-    "LogementVacantConsoProgressionChart",
     "LogementVacantMapPercent",
     "LogementVacantMapAbsolute",
     "ArtifByCouverturePieChart",
@@ -120,12 +118,6 @@ from .urbanisme.FricheTypeChart import FricheTypeChart
 from .urbanisme.FricheZonageEnvironnementalChart import FricheZonageEnvironnementalChart
 from .urbanisme.FricheZonageTypeChart import FricheZonageTypeChart
 from .urbanisme.FricheZoneActiviteChart import FricheZoneActiviteChart
-from .urbanisme.LogementVacantAutorisationLogementRatioProgressionChart import (
-    LogementVacantAutorisationLogementRatioProgressionChart,
-)
-from .urbanisme.LogementVacantConsoProgressionChart import (
-    LogementVacantConsoProgressionChart,
-)
 from .urbanisme.LogementVacantMap import (
     LogementVacantMapAbsolute,
     LogementVacantMapPercent,

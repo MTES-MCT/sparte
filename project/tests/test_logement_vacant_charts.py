@@ -1,13 +1,14 @@
 """Tests for LogementVacant charts with required parameters validation."""
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, PropertyMock, patch
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
 from project.charts.urbanisme import (
-    LogementVacantAutorisationLogementRatioProgressionChart,
-    LogementVacantConsoProgressionChart,
+    LogementVacantMapAbsolute,
+    LogementVacantMapPercent,
     LogementVacantTauxProgressionChart,
 )
+from project.charts.urbanisme.LogementVacantMap import LogementVacantMapBase
 from public_data.models import LandModel
 from utils.schema import init_unmanaged_schema_for_tests
 
@@ -77,118 +78,160 @@ class LogementVacantTauxProgressionChartTest(BaseLogementVacantChartTestCase):
         self.assertIn("end_date", str(context.exception))
 
 
-class LogementVacantConsoProgressionChartTest(BaseLogementVacantChartTestCase):
-    """Tests for LogementVacantConsoProgressionChart."""
+class LogementVacantSansSuiviAnnuelLovacTest(SimpleTestCase):
+    """Sans base de données (services simulés).
 
-    @patch("public_data.domain.containers.PublicDataContainer.consommation_progression_service")
-    @patch("public_data.domain.containers.PublicDataContainer.logement_vacant_progression_service")
-    def test_chart_initialization_with_valid_params(self, mock_lv_service, mock_conso_service):
-        """Test that chart initializes with valid params."""
-        mock_lv_progression = Mock()
-        mock_lv_progression.logement_vacant = []
-        mock_lv_service.return_value.get_by_land.return_value = mock_lv_progression
+    Zéro Logement Vacant : « L'évolution de la vacance d'une année sur l'autre est difficilement
+    réalisable en raison de ruptures statistiques entre les derniers millésimes » de LOVAC.
+    Aucun graphique ne doit donc présenter le parc privé année par année ; seul le parc des
+    bailleurs sociaux (RPLS), que cette phrase ne concerne pas, garde une série annuelle.
+    https://zerologementvacant.beta.gouv.fr/blog-et-actualites/combien-logements-vacants-france/
+    """
 
-        mock_conso_progression = Mock()
-        mock_conso_progression.consommation = []
-        mock_conso_service.return_value.get_by_land.return_value = mock_conso_progression
+    params = {"start_date": "2020", "end_date": "2024"}
 
-        chart = LogementVacantConsoProgressionChart(land=self.mock_land, params=self.params)
+    def setUp(self):
+        self.land = Mock(spec=LandModel)
+        self.land.name = "Ain"
+        self.land.has_logements_vacants_social = True
 
-        self.assertEqual(chart.land, self.mock_land)
-        self.assertEqual(chart.params, self.params)
+        patcher = patch("public_data.domain.containers.PublicDataContainer.logement_vacant_progression_service")
+        self.addCleanup(patcher.stop)
+        patcher.start().return_value.get_by_land.return_value = Mock(
+            logement_vacant=[
+                Mock(logements_vacants_parc_prive_percent=prive, logements_vacants_parc_social_percent=social)
+                for prive, social in [(4.11, 1.37), (4.18, 2.11), (4.02, 1.83), (4.0, 1.2), (3.7, 1.13)]
+            ]
+        )
 
-    def test_chart_initialization_missing_params(self):
-        """Test that chart raises ValueError when required params are missing."""
-        params = {"start_date": "2019"}
+    def test_annual_chart_only_follows_social_housing(self):
+        chart = LogementVacantTauxProgressionChart(land=self.land, params=self.params)
 
-        with self.assertRaises(ValueError) as context:
-            LogementVacantConsoProgressionChart(land=self.mock_land, params=params)
+        self.assertEqual(
+            [serie["name"] for serie in chart.chart["series"]],
+            ["Taux de vacance de plus de 3 mois dans le parc des bailleurs sociaux"],
+        )
+        self.assertEqual(chart.chart["series"][0]["data"], [1.37, 2.11, 1.83, 1.2, 1.13])
+        self.assertIn("bailleurs sociaux", chart.chart["title"]["text"])
 
-        self.assertIn("Missing required parameters: end_date", str(context.exception))
+    def test_annual_table_has_no_private_housing_row(self):
+        table = LogementVacantTauxProgressionChart(land=self.land, params=self.params).data_table
 
+        self.assertEqual(table["headers"], ["Année", "2020", "2021", "2022", "2023", "2024"])
+        self.assertEqual(len(table["rows"]), 1)
+        self.assertNotIn("parc privé", table["rows"][0]["data"][0])
 
-class LogementVacantAutorisationLogementRatioProgressionChartTest(BaseLogementVacantChartTestCase):
-    """Tests for LogementVacantAutorisationLogementRatioProgressionChart."""
+    def test_annual_chart_is_empty_without_social_housing_data(self):
+        self.land.has_logements_vacants_social = False
 
-    @patch("public_data.domain.containers.PublicDataContainer.autorisation_logement_progression_service")
-    def test_chart_initialization_with_valid_params(self, mock_service):
-        """Test that chart initializes with valid params."""
-        mock_progression = Mock()
-        mock_item = Mock()
-        mock_item.percent_autorises_on_vacants_parc_general = 75.5
-        mock_progression.autorisation_logement = [mock_item]
-        mock_progression.get_last_year_autorisation_logement.return_value = mock_item
-        mock_service.return_value.get_by_land.return_value = mock_progression
+        chart = LogementVacantTauxProgressionChart(land=self.land, params=self.params)
 
-        chart = LogementVacantAutorisationLogementRatioProgressionChart(land=self.mock_land, params=self.params)
+        self.assertEqual(chart.chart["series"], [])
+        self.assertEqual(chart.data_table["rows"], [])
 
-        self.assertEqual(chart.land, self.mock_land)
-        self.assertEqual(chart.params, self.params)
+    def test_maps_name_the_vintage_they_show(self):
+        fake_map = Mock(params={"child_land_type": "COMM"}, actual_year=2024, logement_vacant_data=[])
+        fake_map.lands.values_list.return_value = []
 
-    def test_chart_initialization_missing_params(self):
-        """Test that chart raises ValueError when required params are missing."""
-        params = {}
+        headers = LogementVacantMapBase.data_table.fget(fake_map)["headers"]
 
-        with self.assertRaises(ValueError) as context:
-            LogementVacantAutorisationLogementRatioProgressionChart(land=self.mock_land, params=params)
-
-        self.assertIn("Missing required parameters", str(context.exception))
+        self.assertIn("Taux de vacance (%) – millésime 2024", headers)
+        self.assertIn("Logements vacants – millésime 2024", headers)
 
 
-class LogementVacantChartIntegrationTest(BaseLogementVacantChartTestCase):
-    """Integration tests to ensure all logement vacant charts work together."""
+class LogementVacantMapLabelsTest(SimpleTestCase):
+    """Libellés des cartes, sans base de données.
 
-    @patch("public_data.domain.containers.PublicDataContainer.consommation_progression_service")
-    @patch("public_data.domain.containers.PublicDataContainer.logement_vacant_progression_service")
-    @patch("public_data.domain.containers.PublicDataContainer.autorisation_logement_progression_service")
-    def test_all_charts_can_be_instantiated(self, mock_auto_service, mock_lv_service, mock_conso_service):
-        """Test that all logement vacant charts can be created without errors."""
-        mock_auto_progression = Mock()
-        mock_auto_item = Mock()
-        mock_auto_item.logements_autorises = 100
-        mock_auto_item.percent_autorises_on_parc_general = 1.5
-        mock_auto_item.percent_autorises_on_vacants_parc_general = 75.5
-        mock_auto_progression.autorisation_logement = [mock_auto_item]
-        mock_auto_progression.get_last_year_autorisation_logement.return_value = mock_auto_item
-        mock_auto_service.return_value.get_by_land.return_value = mock_auto_progression
+    Les cartes additionnent deux parcs comptés selon deux durées de vacance : plus de 2 ans dans le
+    parc privé (LOVAC, comme Zéro Logement Vacant), plus de 3 mois dans le
+    parc social (RPLS). Légendes, infobulles et tableaux doivent donner la durée de chaque parc.
+    """
 
-        mock_lv_progression = Mock()
-        mock_lv_progression.logement_vacant = []
-        mock_lv_service.return_value.get_by_land.return_value = mock_lv_progression
+    def build_options(self, chart_class, child_land_type="COMM", logement_vacant_data=()):
+        land = Mock(spec=LandModel)
+        land.land_id = "01"
+        land.land_type = "DEPART"
+        land.name = "Ain"
 
-        mock_conso_progression = Mock()
-        mock_conso_progression.consommation = []
-        mock_conso_service.return_value.get_by_land.return_value = mock_conso_progression
+        with patch("project.charts.urbanisme.LogementVacantMap.LandGeoJSON.for_parent", return_value={}):
+            with patch.object(LogementVacantMapBase, "logement_vacant_data", new_callable=PropertyMock) as data:
+                with patch.object(LogementVacantMapBase, "actual_year", new_callable=PropertyMock) as year:
+                    with patch.object(LogementVacantMapBase, "lands", new_callable=PropertyMock) as lands:
+                        data.return_value = list(logement_vacant_data)
+                        year.return_value = 2024
+                        lands.return_value.values_list.return_value = [("200069193", "CC de la Dombes")]
+                        return chart_class(
+                            land=land, params={"child_land_type": child_land_type, "end_date": "2024"}
+                        ).chart
 
-        charts_to_test = [
-            LogementVacantTauxProgressionChart,
-            LogementVacantConsoProgressionChart,
-            LogementVacantAutorisationLogementRatioProgressionChart,
-        ]
+    def test_table_headers_give_the_vacancy_duration_of_each_stock(self):
+        fake_map = Mock(params={"child_land_type": "COMM"}, actual_year=2024, logement_vacant_data=[])
+        fake_map.lands.values_list.return_value = []
 
-        for chart_class in charts_to_test:
-            with self.subTest(chart=chart_class.__name__):
-                chart = chart_class(land=self.mock_land, params=self.params)
-                self.assertIsNotNone(chart)
-                self.assertEqual(chart.land, self.mock_land)
-                self.assertEqual(chart.params, self.params)
+        headers = LogementVacantMapBase.data_table.fget(fake_map)["headers"]
 
-    @patch("public_data.domain.containers.PublicDataContainer.consommation_progression_service")
-    @patch("public_data.domain.containers.PublicDataContainer.logement_vacant_progression_service")
-    @patch("public_data.domain.containers.PublicDataContainer.autorisation_logement_progression_service")
-    def test_all_charts_reject_invalid_params(self, mock_auto_service, mock_lv_service, mock_conso_service):
-        """Test that all charts reject invalid (missing) parameters."""
-        invalid_params = {}
+        self.assertIn("Logements vacants de plus de 2 ans dans le parc privé", headers)
+        self.assertIn("Logements vacants de plus de 3 mois dans le parc des bailleurs sociaux", headers)
 
-        charts_to_test = [
-            LogementVacantTauxProgressionChart,
-            LogementVacantConsoProgressionChart,
-            LogementVacantAutorisationLogementRatioProgressionChart,
-        ]
+    def test_rate_map_tooltip_gives_the_vacancy_duration_of_each_stock(self):
+        options = self.build_options(LogementVacantMapPercent)
 
-        for chart_class in charts_to_test:
-            with self.subTest(chart=chart_class.__name__):
-                with self.assertRaises(ValueError) as context:
-                    chart_class(land=self.mock_land, params=invalid_params)
+        self.assertEqual(options["title"]["text"], "Taux de vacance des communes")
+        self.assertEqual(options["subtitle"]["text"], "Ain, 2024")
+        tooltip = options["series"][0]["tooltip"]["pointFormat"]
+        self.assertIn("Parc privé (plus de 2 ans)", tooltip)
+        self.assertIn("Parc social (plus de 3 mois)", tooltip)
 
-                self.assertIn("Missing required parameters", str(context.exception))
+    def test_count_map_legend_gives_the_vacancy_duration_of_each_stock(self):
+        options = self.build_options(LogementVacantMapAbsolute)
+
+        self.assertEqual(options["title"]["text"], "Nombre de logements vacants des communes")
+        self.assertEqual(options["subtitle"]["text"], "Ain, 2024")
+        legend = [serie["name"] for serie in options["series"]]
+        self.assertIn("Parc privé (plus de 2 ans)", legend)
+        self.assertIn("Parc social (plus de 3 mois)", legend)
+
+    def test_titles_do_not_pluralize_acronyms(self):
+        """« des EPCI », « des SCoT » : un sigle ne prend pas de « s »."""
+        for child_land_type, expected in [
+            ("EPCI", "des EPCI"),
+            ("SCOT", "des SCoT"),
+            ("DEPART", "des départements"),
+        ]:
+            with self.subTest(child_land_type=child_land_type):
+                options = self.build_options(LogementVacantMapPercent, child_land_type=child_land_type)
+
+                self.assertTrue(options["title"]["text"].endswith(expected))
+
+    def test_tooltips_and_table_are_written_the_french_way(self):
+        """Virgule décimale et espaces insécables : Highcharts et Python écriraient « 2.86 » et « 1,234 »."""
+        point = {
+            "land_id": "200069193",
+            "logements_vacants_parc_general": 1234,
+            "logements_vacants_parc_general_percent": 2.857,
+            "logements_vacants_parc_prive": 1200,
+            "logements_vacants_parc_social": 34,
+            "taux_label": "2,86",
+            "total_label": "1\u202f234",
+            "prive_label": "1\u202f200",
+            "social_label": "34",
+            "secretise": False,
+        }
+
+        rate_map = self.build_options(LogementVacantMapPercent, child_land_type="EPCI", logement_vacant_data=[point])
+        self.assertIn("{point.taux_label}\u00a0%", rate_map["series"][0]["tooltip"]["pointFormat"])
+
+        count_map = self.build_options(LogementVacantMapAbsolute, child_land_type="EPCI", logement_vacant_data=[point])
+        pie = count_map["_pieSeries"][0]
+        self.assertIn("1\u202f234", pie["tooltip"]["headerFormat"])
+        self.assertIn("{point.part_label}\u00a0%", pie["tooltip"]["pointFormat"])
+        self.assertEqual(
+            [(s["y_label"], s["part_label"]) for s in pie["data"]], [("1\u202f200", "97,2"), ("34", "2,8")]
+        )
+
+        fake_map = Mock(params={"child_land_type": "EPCI"}, actual_year=2024, logement_vacant_data=[point])
+        fake_map.lands.values_list.return_value = [("200069193", "CC de la Dombes")]
+        table = LogementVacantMapBase.data_table.fget(fake_map)
+        self.assertFalse(table["formatCells"])
+        self.assertEqual(table["rows"][0]["name"], "200069193")
+        self.assertEqual(table["rows"][0]["data"], ["CC de la Dombes", "2,86", "1\u202f234", "1\u202f200", "34"])

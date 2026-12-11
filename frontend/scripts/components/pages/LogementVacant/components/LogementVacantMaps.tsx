@@ -13,8 +13,15 @@ export const LogementVacantMaps: React.FC = () => {
   return (
     <div className="fr-mb-7w">
       <h2 className="fr-h4 fr-mb-3w">
-        Cartes de la vacance structurelle des logements
+        Cartes des logements vacants (LOVAC et RPLS)
       </h2>
+      <p className="fr-text--sm fr-mb-3w">
+        Ces cartes réunissent les logements du parc privé vacants depuis plus
+        de deux ans (LOVAC) et ceux des bailleurs sociaux vacants depuis plus
+        de trois mois (RPLS). Le taux les rapporte à l'ensemble des logements
+        de ces deux parcs : il ne se compare pas à un taux de vacance du seul
+        parc privé.
+      </p>
 
       {childLandTypes.length > 1 && (
         <div className="fr-mb-3w">
@@ -46,7 +53,17 @@ export const LogementVacantMaps: React.FC = () => {
             showDataTable={true}
             isMap={true}
             sources={["lovac", "rpls"]}
-          />
+          >
+            <div>
+              <h6 className="fr-mb-0">Calcul</h6>
+              <p className="fr-text--xs fr-mb-0">
+                Taux de vacance = (logements du parc privé vacants
+                depuis plus de deux ans + logements des bailleurs sociaux
+                vacants depuis plus de trois mois) / (logements du parc privé +
+                logements des bailleurs sociaux)
+              </p>
+            </div>
+          </GenericChart>
         </div>
         <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
           <GenericChart

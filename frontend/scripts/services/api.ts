@@ -205,14 +205,6 @@ export const djangoApi = createApi({
 				};
 			},
 		}),
-		getLogementVacantAutorisationStats: builder.query({
-			query: ({ land_type, land_id, end_date }) => {
-				const queryParams = new URLSearchParams({
-					end_date: end_date.toString()
-				})
-				return `/api/logementvacantautorisationstats/${land_type}/${land_id}?${queryParams}`
-			},
-		}),
 		getUserLandPreference: builder.query<
 			UserLandPreferenceResultType,
 			{ land_type: string; land_id: string }
@@ -407,7 +399,6 @@ const {
 	useGetLandPopDensityQuery,
 	useGetSocioEconomicStatsQuery,
 	useGetSimilarTerritoriesQuery,
-	useGetLogementVacantAutorisationStatsQuery,
 	useGetCarroyageBoundsQuery,
 	useGetCarroyageDestinationConfigQuery,
 	useGetLandChildrenGeomQuery,
@@ -445,7 +436,6 @@ export {
 	useGetLandFrichesQuery,
 	useGetLandGeomQuery,
 	useGetLandChildrenGeomQuery,
-	useGetLogementVacantAutorisationStatsQuery,
 	useGetCarroyageBoundsQuery,
 	useGetCarroyageDestinationConfigQuery,
 	useStartExportPdfMutation,

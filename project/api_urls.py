@@ -93,6 +93,7 @@ from project.charts.dossier_complet import (
     DcLogementConstructionChart,
     DcLogementMap,
     DcLogementParcChart,
+    DcLogementVacantChart,
     DcLogementVacantMap,
     DcLogementVsConsoChart,
     DcMenagesConsoComparisonChart,
@@ -136,8 +137,6 @@ from project.charts.urbanisme import (
     FricheZonageEnvironnementalChart,
     FricheZonageTypeChart,
     FricheZoneActiviteChart,
-    LogementVacantAutorisationLogementRatioProgressionChart,
-    LogementVacantConsoProgressionChart,
     LogementVacantMapAbsolute,
     LogementVacantMapPercent,
     LogementVacantTauxProgressionChart,
@@ -185,7 +184,6 @@ from public_data.models import (
     LandSocioEconomicStatsViewset,
     NearestTerritoriesViewset,
 )
-from public_data.models.urbanisme import LogementVacantAutorisationStatsViewset
 from utils.antispam import generate_token
 
 app_name = "api"
@@ -301,8 +299,6 @@ def get_chart_klass_or_404(chart_id):
         "territorialisation_depassement_2031_map": TerritorialisationDepassement2031Map,
         "territorialisation_taux_atteinte_2031_map": TerritorialisationTauxAtteinte2031Map,
         # Logement vacant charts
-        "logement_vacant_conso_progression_chart": LogementVacantConsoProgressionChart,
-        "logement_vacant_autorisation_ratio_progression_chart": LogementVacantAutorisationLogementRatioProgressionChart,  # noqa E501
         "logement_vacant_taux_progression_chart": LogementVacantTauxProgressionChart,
         "logement_vacant_map_percent": LogementVacantMapPercent,
         "logement_vacant_map_absolute": LogementVacantMapAbsolute,
@@ -310,6 +306,7 @@ def get_chart_klass_or_404(chart_id):
         "dc_population_evolution": DcPopulationEvolutionChart,
         "dc_population_pyramid": DcPopulationPyramidChart,
         "dc_logement_parc": DcLogementParcChart,
+        "dc_logement_vacant": DcLogementVacantChart,
         "dc_logement_construction": DcLogementConstructionChart,
         "dc_menages_evolution": DcMenagesEvolutionChart,
         "dc_emploi_chomage": DcEmploiChomageChart,
@@ -408,11 +405,6 @@ urlpatterns = [
         name="toggle-favorite",
     ),
     path("chart/<str:id>/<str:land_type>/<str:land_id>", chart_view, name="chart"),
-    path(
-        "logementvacantautorisationstats/<str:land_type>/<str:land_id>",
-        LogementVacantAutorisationStatsViewset.as_view(),
-        name="logementvacantautorisationstats",
-    ),
     path("landartifstock/", LandArtifStockViewset.as_view(), name="artifstock"),
     path("landimperstock/", LandImperStockViewset.as_view(), name="imperstock"),
     path("landartifstockindex/", LandArtifStockIndexViewset.as_view(), name="artifstockindex"),
