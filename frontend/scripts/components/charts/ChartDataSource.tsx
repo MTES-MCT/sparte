@@ -29,7 +29,7 @@ export const SOURCES_DETAILS: Record<string, { label: string; html: string }> = 
   },
   insee_logement: {
     label: 'INSEE',
-    html: `Recensements de la population de 2011, 2016 et 2022 produits et diffusés par l'INSEE (base «&nbsp;Dossier complet&nbsp;») : ensemble des logements et logements vacants au sens du recensement.`
+    html: `Recensements de la population de 2011, 2016 et 2022 produits et diffusés par l'INSEE (base «&nbsp;Dossier complet&nbsp;») : ensemble des logements et logements vacants recensés.`
   },
   majic: {
     label: 'Cerema',
@@ -41,7 +41,7 @@ export const SOURCES_DETAILS: Record<string, { label: string; html: string }> = 
   },
   lovac: {
     label: 'LOVAC',
-    html: `Base LOVAC des logements vacants du parc privé, produite chaque année par le Cerema à partir de sources fiscales et destinée à un usage opérationnel. Seuls les logements vacants depuis plus de deux ans, dits structurellement vacants, sont repris ici, pour un seul millésime : l'évolution d'une année sur l'autre est difficilement réalisable, en raison de ruptures statistiques entre les derniers millésimes. <a href='https://www.data.gouv.fr/datasets/61816c6e23197bb34835228e/' target='_blank' rel='noopener'>Accéder aux données</a>`
+    html: `Base LOVAC des logements vacants du parc privé, produite chaque année par le Cerema à partir de sources fiscales et destinée à un usage opérationnel. Un millésime décrit la situation au 1<sup>er</sup> janvier de l'année précédente. Seuls les logements vacants depuis plus de deux ans sont repris ici, pour un seul millésime : des ruptures statistiques entre les derniers millésimes rendent difficile le suivi d'une année sur l'autre. <a href='https://www.data.gouv.fr/datasets/61816c6e23197bb34835228e/' target='_blank' rel='noopener'>Accéder aux données</a>`
   },
   ocsge: {
     label: 'OCS GE',
@@ -49,7 +49,7 @@ export const SOURCES_DETAILS: Record<string, { label: string; html: string }> = 
   },
   rpls: {
     label: 'RPLS',
-    html: `Répertoire des logements locatifs des bailleurs sociaux (RPLS) produit par le Ministère de la Transition écologique.`
+    html: `Répertoire des logements locatifs des bailleurs sociaux (RPLS), tenu par le service statistique du ministère de la Transition écologique (SDES). Un millésime décrit le parc au 1<sup>er</sup> janvier de l'année.`
   },
   cartofriches: {
     label: 'Cartofriches',

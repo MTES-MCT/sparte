@@ -13,7 +13,9 @@ interface ExternalServiceTileProps {
 
 const StyledTile = styled(Tile)`
     .fr-tile__header {
-        min-height: 30%;
+        /* Hauteur fixe, et non 30 % de la tuile : calculé sur la hauteur étirée de la rangée, le
+           pourcentage repoussait le texte de la tuile la plus longue sous l'icône de lien. */
+        min-height: 4.5rem;
         display: flex;
         justify-content: center;
         align-items: center;

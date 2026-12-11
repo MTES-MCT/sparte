@@ -131,22 +131,23 @@ class LogementVacantSansSuiviAnnuelLovacTest(SimpleTestCase):
 
     def test_maps_name_the_vintage_they_show(self):
         fake_map = Mock(params={"child_land_type": "COMM"}, actual_year=2024, logement_vacant_data=[])
+        fake_map.lands.values_list.return_value = []
 
         headers = LogementVacantMapBase.data_table.fget(fake_map)["headers"]
 
-        self.assertIn("Taux de vacance structurelle (%) - millésime 2024", headers)
-        self.assertIn("Total logements en vacance structurelle - millésime 2024", headers)
+        self.assertIn("Taux de vacance (%) – millésime 2024", headers)
+        self.assertIn("Logements vacants – millésime 2024", headers)
 
 
 class LogementVacantMapLabelsTest(SimpleTestCase):
     """Libellés des cartes, sans base de données.
 
     Les cartes additionnent deux parcs comptés selon deux durées de vacance : plus de 2 ans dans le
-    parc privé (la vacance structurelle au sens de Zéro Logement Vacant), plus de 3 mois dans le
+    parc privé (LOVAC, comme Zéro Logement Vacant), plus de 3 mois dans le
     parc social (RPLS). Légendes, infobulles et tableaux doivent donner la durée de chaque parc.
     """
 
-    def build_options(self, chart_class):
+    def build_options(self, chart_class, child_land_type="COMM", logement_vacant_data=()):
         land = Mock(spec=LandModel)
         land.land_id = "01"
         land.land_type = "DEPART"
@@ -154,12 +155,17 @@ class LogementVacantMapLabelsTest(SimpleTestCase):
         with patch("project.charts.urbanisme.LogementVacantMap.LandGeoJSON.for_parent", return_value={}):
             with patch.object(LogementVacantMapBase, "logement_vacant_data", new_callable=PropertyMock) as data:
                 with patch.object(LogementVacantMapBase, "actual_year", new_callable=PropertyMock) as year:
-                    data.return_value = []
-                    year.return_value = 2024
-                    return chart_class(land=land, params={"child_land_type": "COMM", "end_date": "2024"}).chart
+                    with patch.object(LogementVacantMapBase, "lands", new_callable=PropertyMock) as lands:
+                        data.return_value = list(logement_vacant_data)
+                        year.return_value = 2024
+                        lands.return_value.values_list.return_value = [("200069193", "CC de la Dombes")]
+                        return chart_class(
+                            land=land, params={"child_land_type": child_land_type, "end_date": "2024"}
+                        ).chart
 
     def test_table_headers_give_the_vacancy_duration_of_each_stock(self):
         fake_map = Mock(params={"child_land_type": "COMM"}, actual_year=2024, logement_vacant_data=[])
+        fake_map.lands.values_list.return_value = []
 
         headers = LogementVacantMapBase.data_table.fget(fake_map)["headers"]
 
@@ -169,7 +175,7 @@ class LogementVacantMapLabelsTest(SimpleTestCase):
     def test_rate_map_tooltip_gives_the_vacancy_duration_of_each_stock(self):
         options = self.build_options(LogementVacantMapPercent)
 
-        self.assertEqual(options["title"]["text"], "Taux de vacance structurelle des communes (millésime 2024)")
+        self.assertEqual(options["title"]["text"], "Taux de vacance des communes (millésime 2024)")
         tooltip = options["series"][0]["tooltip"]["pointFormat"]
         self.assertIn("Parc privé (plus de 2 ans)", tooltip)
         self.assertIn("Parc social (plus de 3 mois)", tooltip)
@@ -179,8 +185,53 @@ class LogementVacantMapLabelsTest(SimpleTestCase):
 
         self.assertEqual(
             options["title"]["text"],
-            "Nombre de logements en vacance structurelle des communes (millésime 2024)",
+            "Nombre de logements vacants des communes (millésime 2024)",
         )
         legend = [serie["name"] for serie in options["series"]]
         self.assertIn("Parc privé (plus de 2 ans)", legend)
         self.assertIn("Parc social (plus de 3 mois)", legend)
+
+    def test_titles_do_not_pluralize_acronyms(self):
+        """« des EPCI », « des SCoT » : un sigle ne prend pas de « s »."""
+        for child_land_type, expected in [
+            ("EPCI", "des EPCI "),
+            ("SCOT", "des SCoT "),
+            ("DEPART", "des départements "),
+        ]:
+            with self.subTest(child_land_type=child_land_type):
+                options = self.build_options(LogementVacantMapPercent, child_land_type=child_land_type)
+
+                self.assertIn(expected, options["title"]["text"])
+
+    def test_tooltips_and_table_are_written_the_french_way(self):
+        """Virgule décimale et espaces insécables : Highcharts et Python écriraient « 2.86 » et « 1,234 »."""
+        point = {
+            "land_id": "200069193",
+            "logements_vacants_parc_general": 1234,
+            "logements_vacants_parc_general_percent": 2.857,
+            "logements_vacants_parc_prive": 1200,
+            "logements_vacants_parc_social": 34,
+            "taux_label": "2,86",
+            "total_label": "1\u202f234",
+            "prive_label": "1\u202f200",
+            "social_label": "34",
+            "secretise": False,
+        }
+
+        rate_map = self.build_options(LogementVacantMapPercent, child_land_type="EPCI", logement_vacant_data=[point])
+        self.assertIn("{point.taux_label}\u00a0%", rate_map["series"][0]["tooltip"]["pointFormat"])
+
+        count_map = self.build_options(LogementVacantMapAbsolute, child_land_type="EPCI", logement_vacant_data=[point])
+        pie = count_map["_pieSeries"][0]
+        self.assertIn("1\u202f234", pie["tooltip"]["headerFormat"])
+        self.assertIn("{point.part_label}\u00a0%", pie["tooltip"]["pointFormat"])
+        self.assertEqual(
+            [(s["y_label"], s["part_label"]) for s in pie["data"]], [("1\u202f200", "97,2"), ("34", "2,8")]
+        )
+
+        fake_map = Mock(params={"child_land_type": "EPCI"}, actual_year=2024, logement_vacant_data=[point])
+        fake_map.lands.values_list.return_value = [("200069193", "CC de la Dombes")]
+        table = LogementVacantMapBase.data_table.fget(fake_map)
+        self.assertFalse(table["formatCells"])
+        self.assertEqual(table["rows"][0]["name"], "200069193")
+        self.assertEqual(table["rows"][0]["data"], ["CC de la Dombes", "2,86", "1\u202f234", "1\u202f200", "34"])

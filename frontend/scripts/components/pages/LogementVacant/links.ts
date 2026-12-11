@@ -21,3 +21,19 @@ export const ZLV_FIABILISATION_URL =
  * région), cité par l'article. Lien par identifiant : l'adresse lisible change à chaque millésime.
  */
 export const LOVAC_OPEN_DATA_URL = "https://www.data.gouv.fr/datasets/61816c6e23197bb34835228e/";
+
+/**
+ * Page LOVAC du portail Datafoncier du Cerema : données LOVAC détaillées par logement, celles qui
+ * alimentent Zéro Logement Vacant, réservées aux collectivités territoriales à fiscalité propre,
+ * aux services de l'État et à l'Anah, sur demande d'accès (la même que pour Zéro Logement Vacant,
+ * d'après le jeu de données LOVAC de data.gouv.fr).
+ */
+export const DATAFONCIER_LOVAC_URL = "https://datafoncier.cerema.fr/lovac";
+
+/**
+ * Présentation du répertoire des logements locatifs des bailleurs sociaux (RPLS) par le SDES,
+ * qui le tient : déclaration annuelle obligatoire des bailleurs sociaux, situation au 1er janvier.
+ */
+export const RPLS_SDES_URL =
+  "https://www.statistiques.developpement-durable.gouv.fr/repertoire-des-logements-locatifs-des-bailleurs-sociaux-rpls";
+

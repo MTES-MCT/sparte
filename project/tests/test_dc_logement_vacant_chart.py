@@ -1,4 +1,4 @@
-"""Graphique des logements vacants au sens du recensement (INSEE), sans base de données.
+"""Graphique des logements vacants d'après le recensement (INSEE), sans base de données.
 
 D'après Zéro Logement Vacant, le recensement permet « d'analyser l'évolution de la vacance dans le
 temps long », avec des précautions qui dépendent de la taille des communes : enquête portant sur
@@ -64,7 +64,9 @@ class DcLogementVacantChartTest(SimpleTestCase):
         options, table = build_chart()
 
         self.assertEqual(len(options["series"]), 1)
-        self.assertEqual(options["series"][0]["name"], "Part des logements vacants au sens du recensement")
+        self.assertEqual(
+            options["series"][0]["name"], "Part des logements vacants d'après le recensement de la population (INSEE)"
+        )
         self.assertIn("INSEE", options["credits"]["text"])
         texts = " ".join([options["title"]["text"], options["series"][0]["name"], *table["headers"]]).lower()
         self.assertNotIn("lovac", texts)
@@ -78,6 +80,8 @@ class DcLogementVacantChartTest(SimpleTestCase):
             ["Recensement", "Logements vacants", "Ensemble des logements", "Part des logements vacants (%)"],
         )
         self.assertEqual(table["rows"][2]["data"], ["2022", "26\u202f280", "334\u202f271", "7,9"])
+        # Le tableau affiche ces cellules telles quelles : un effectif de 13 ne devient pas \u00ab 13,00 \u00bb.
+        self.assertFalse(table["formatCells"])
 
     def test_scale_small_commune_is_surveyed_exhaustively(self):
         options, _ = build_chart(land_type="COMM", land_id="01001", populations=(780, 767, 859))

@@ -1,7 +1,7 @@
 from django.utils.functional import cached_property
 
 from project.charts.base_project_chart import DiagnosticChart
-from project.charts.constants import INSEE_CREDITS
+from project.charts.constants import INSEE_CREDITS, LOGEMENT_VACANT_RECENSEMENT_COLOR
 from project.charts.periods import chart_subtitle
 from public_data.models import AdminRef, LandDcLogement, LandDcPopulation
 
@@ -18,7 +18,7 @@ def _format_part(value) -> str:
 
 class DcLogementVacantChart(DiagnosticChart):
     """
-    Part des logements vacants au sens du recensement de la population (INSEE), aux millésimes du
+    Part des logements vacants d'après le recensement de la population (INSEE), aux millésimes du
     recensement chargés dans l'application : 2011, 2016 et 2022.
 
     Ce graphique sert à lire la tendance de long terme, jamais à compter les logements à
@@ -35,7 +35,7 @@ class DcLogementVacantChart(DiagnosticChart):
 
     name = "dc logement vacant"
 
-    SERIES_NAME = "Part des logements vacants au sens du recensement"
+    SERIES_NAME = "Part des logements vacants d'après le recensement de la population (INSEE)"
     # Millésimes du recensement présents dans le dossier complet chargé : suffixe de colonne, année.
     MILLESIMES = (("11", "2011"), ("16", "2016"), ("22", "2022"))
     SEUIL_ECHANTILLON = 10_000
@@ -74,6 +74,20 @@ class DcLogementVacantChart(DiagnosticChart):
         return any(point["part"] is not None for point in self.points)
 
     @property
+    def dernier_recensement(self) -> dict | None:
+        """Dernier recensement disponible, affiché en tête de la section du recensement."""
+        disponibles = [point for point in self.points if point["part"] is not None]
+        if not disponibles:
+            return None
+        dernier = disponibles[-1]
+        return {
+            "year": dernier["year"],
+            "part": dernier["part"],
+            # Effectifs doublés pour Paris, Lyon et Marseille : seule la part est fiable.
+            "vacants": dernier["vacants"] if self.effectifs_affichables else None,
+        }
+
+    @property
     def effectifs_affichables(self) -> bool:
         return not (
             self.land.land_type == AdminRef.COMMUNE and self.land.land_id in self.COMMUNES_AUX_EFFECTIFS_DOUBLES
@@ -104,6 +118,7 @@ class DcLogementVacantChart(DiagnosticChart):
             "echelle": self.echelle,
             "millesimes": [year for _, year in self.MILLESIMES],
             "has_data": self.has_data,
+            "dernier_recensement": self.dernier_recensement,
         }
         if not self.has_data:
             return super().param | {"series": [], "custom": custom}
@@ -116,7 +131,7 @@ class DcLogementVacantChart(DiagnosticChart):
             "xAxis": {"categories": [point["year"] for point in self.points]},
             "yAxis": {
                 "title": {"text": "Part des logements vacants (%)"},
-                "labels": {"format": "{value} %"},
+                "labels": {"format": "{value}\u00a0%"},
             },
             "legend": {"enabled": False},
             "tooltip": {"shared": True},
@@ -125,8 +140,8 @@ class DcLogementVacantChart(DiagnosticChart):
                 {
                     "name": self.SERIES_NAME,
                     "data": [point["part"] for point in self.points],
-                    "color": "#6A6AF4",
-                    "tooltip": {"valueSuffix": " %", "valueDecimals": 1},
+                    "color": LOGEMENT_VACANT_RECENSEMENT_COLOR,
+                    "tooltip": {"valueSuffix": "\u00a0%", "valueDecimals": 1},
                 },
             ],
             "custom": custom,
@@ -150,4 +165,6 @@ class DcLogementVacantChart(DiagnosticChart):
             data.append(_format_part(point["part"]))
             rows.append({"name": point["year"], "data": data})
 
-        return {"headers": headers, "rows": rows, "boldFirstColumn": True}
+        # Cellules déjà en écriture française : sans « formatCells », le tableau écrirait « 13,00 »
+        # pour l'effectif d'une petite commune.
+        return {"headers": headers, "rows": rows, "boldFirstColumn": True, "formatCells": False}

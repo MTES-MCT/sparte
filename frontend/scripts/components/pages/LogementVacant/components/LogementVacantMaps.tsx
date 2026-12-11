@@ -13,7 +13,7 @@ export const LogementVacantMaps: React.FC = () => {
   return (
     <div className="fr-mb-7w">
       <h2 className="fr-h4 fr-mb-3w">
-        Cartes de la vacance structurelle des logements
+        Cartes des logements vacants (LOVAC et RPLS)
       </h2>
       <p className="fr-text--sm fr-mb-3w">
         Ces cartes réunissent les logements du parc privé vacants depuis plus
@@ -57,7 +57,7 @@ export const LogementVacantMaps: React.FC = () => {
             <div>
               <h6 className="fr-mb-0">Calcul</h6>
               <p className="fr-text--xs fr-mb-0">
-                Taux de vacance structurelle = (logements du parc privé vacants
+                Taux de vacance = (logements du parc privé vacants
                 depuis plus de deux ans + logements des bailleurs sociaux
                 vacants depuis plus de trois mois) / (logements du parc privé +
                 logements des bailleurs sociaux)

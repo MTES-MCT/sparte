@@ -4,6 +4,11 @@ import { LogementVacantAbstract } from "@components/features/logementVacant";
 import { formatNumber } from "@utils/formatUtils";
 import { useLogementVacantContext } from "../context/LogementVacantContext";
 
+/**
+ * Chiffres actionnables du territoire : parc privé (LOVAC) et parc des bailleurs sociaux (RPLS).
+ * Le chiffre du recensement de l'INSEE n'y figure pas : sa définition du logement vacant est
+ * différente, il est présenté à part, en tête de la section du recensement.
+ */
 export const LogementVacantKpiCards: React.FC = () => {
   const {
     name,
@@ -30,7 +35,7 @@ export const LogementVacantKpiCards: React.FC = () => {
       icon: "bi bi-percent",
       label: "Part du parc privé",
       value: hasPriveData
-        ? `${formatNumber({ number: logements_vacants_parc_prive_percent })} %`
+        ? `${formatNumber({ number: logements_vacants_parc_prive_percent, decimals: 2 })}\u00a0%`
         : "–",
     },
     {
@@ -48,7 +53,7 @@ export const LogementVacantKpiCards: React.FC = () => {
       icon: "bi bi-percent",
       label: "Part du parc social",
       value: hasSocialData
-        ? `${formatNumber({ number: logements_vacants_parc_social_percent })} %`
+        ? `${formatNumber({ number: logements_vacants_parc_social_percent, decimals: 2 })}\u00a0%`
         : "–",
     },
     {
@@ -64,7 +69,7 @@ export const LogementVacantKpiCards: React.FC = () => {
         <div className="fr-col-12 fr-col-lg-6">
           <Kpi
             icon="bi bi-house"
-            label="Logements du parc privé vacants depuis plus de deux ans (vacance structurelle)"
+            label="Logements du parc privé vacants depuis plus de deux ans, identifiés et mobilisables sur Zéro Logement Vacant"
             value={
               hasPriveData
                 ? formatNumber({ number: logements_vacants_parc_prive, decimals: 0 })
@@ -81,11 +86,13 @@ export const LogementVacantKpiCards: React.FC = () => {
         <div className="fr-col-12 fr-col-lg-6">
           <Kpi
             icon="bi bi-houses"
-            label="Logements des bailleurs sociaux vacants depuis plus de trois mois (vacance structurelle)"
+            label="Logements des bailleurs sociaux vacants depuis plus de trois mois"
             value={
+              // Sans chiffre, le territoire est absent du RPLS, qui recense tous les logements des
+              // bailleurs sociaux : il n'en compte aucun (ce n'est pas une donnée manquante).
               hasSocialData
                 ? formatNumber({ number: logements_vacants_parc_social, decimals: 0 })
-                : "Indisponible"
+                : "Aucun"
             }
             variant="default"
             badge={hasSocialData && logements_vacants_parc_social > 0 ? "Actionnable" : undefined}

@@ -1,7 +1,8 @@
 import React from "react";
 import { ExternalServiceTile } from "@components/ui/ExternalServiceTile";
 import zeroLogementVacantImage from "@images/logo_ZLV.png";
-import { ZLV_FIABILISATION_URL, ZLV_PLATEFORME_URL } from "../links";
+import datafoncierImage from "@images/logo-datafoncier.png";
+import { DATAFONCIER_LOVAC_URL, RPLS_SDES_URL, ZLV_PLATEFORME_URL } from "../links";
 
 export const LogementVacantExternalServices: React.FC = () => {
   return (
@@ -22,11 +23,20 @@ export const LogementVacantExternalServices: React.FC = () => {
         </div>
         <div className="fr-col-12 fr-col-lg-6">
           <ExternalServiceTile
-            imageUrl={zeroLogementVacantImage}
-            imageAlt="Logo de Zéro Logement Vacant"
-            title="Fiabilisez les données LOVAC de votre territoire grâce à Zéro Logement Vacant"
-            description="Les données LOVAC peuvent être fiabilisées par les collectivités : campagne auprès des propriétaires pour confirmer ou infirmer l'occupation des logements, collaboration avec les élus locaux, arpentage."
-            href={`${ZLV_FIABILISATION_URL}?src=mda`}
+            imageUrl={datafoncierImage}
+            imageAlt="Logo du Cerema et de Datafoncier"
+            title="Accédez aux données LOVAC détaillées, source de Zéro Logement Vacant"
+            description="Le Cerema diffuse sur Datafoncier les données LOVAC détaillées par logement, celles qui alimentent Zéro Logement Vacant. Elles sont réservées aux collectivités territoriales à fiscalité propre, aux services de l'État et à l'Anah, après une demande d'accès, la même que pour Zéro Logement Vacant."
+            href={`${DATAFONCIER_LOVAC_URL}?src=mda`}
+          />
+        </div>
+        <div className="fr-col-12 fr-col-lg-6">
+          <ExternalServiceTile
+            imageUrl="/static/img/republique-francaise-logo.svg"
+            imageAlt="Logo de la République française"
+            title="Consultez le répertoire RPLS des logements des bailleurs sociaux"
+            description="Le SDES présente le répertoire des logements locatifs des bailleurs sociaux, que ceux-ci renseignent chaque année. Ses données détaillées, logement par logement et géolocalisées, sont en accès libre ; elles ne disent pas si un logement est vacant."
+            href={RPLS_SDES_URL}
           />
         </div>
       </div>

@@ -62,7 +62,7 @@ class LogementVacantTauxProgressionChart(DiagnosticChart):
                 "type": "column",
                 "data": self._get_data()["data_parc_social_percent"],
                 "color": LOGEMENT_VACANT_COLOR_SOCIAL,
-                "tooltip": {"valueSuffix": " %", "valueDecimals": DEFAULT_VALUE_DECIMALS},
+                "tooltip": {"valueSuffix": "\u00a0%", "valueDecimals": DEFAULT_VALUE_DECIMALS},
             }
         ]
 
@@ -93,14 +93,14 @@ class LogementVacantTauxProgressionChart(DiagnosticChart):
 
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": "Évolution du taux de vacance dans le parc des bailleurs sociaux"},
+            "title": {"text": "Évolution du taux de vacance de plus de trois mois dans le parc des bailleurs sociaux"},
             "credits": {"enabled": False},
             "xAxis": {
                 "categories": [str(year) for year in data["years"]],
             },
             "yAxis": {
                 "title": {"text": "Taux de vacance de plus de 3 mois (%)"},
-                "labels": {"format": "{value} %"},
+                "labels": {"format": "{value}\u00a0%"},
             },
             "tooltip": {
                 "shared": True,

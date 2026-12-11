@@ -11,6 +11,16 @@ from public_data.models.administration import LandGeoJSON
 from public_data.models.urbanisme import LogementVacant
 
 
+def _entier(value) -> str:
+    """Effectif en écriture française (« 10 877 »), ou « - » s'il manque."""
+    return f"{value:,.0f}".replace(",", "\u202f") if value is not None else "-"
+
+
+def _decimal(value, decimals=2) -> str:
+    """Nombre décimal en écriture française (« 3,33 »), ou « - » s'il manque."""
+    return f"{value:.{decimals}f}".replace(".", ",") if value is not None else "-"
+
+
 class LogementVacantMapBase(DiagnosticChart):
     required_params = ["child_land_type", "end_date"]
 
@@ -22,11 +32,12 @@ class LogementVacantMapBase(DiagnosticChart):
         )
 
     @property
-    def formatted_child_land_type(self):
+    def formatted_child_land_types(self):
+        """Niveau des territoires enfants, au pluriel : « communes », mais « EPCI » et « SCoT »."""
         child_land_type = self.params.get("child_land_type")
         if child_land_type in [AdminRef.SCOT, AdminRef.EPCI]:
             return AdminRef.get_label(child_land_type)
-        return AdminRef.get_label(child_land_type).lower()
+        return f"{AdminRef.get_label(child_land_type).lower()}s"
 
     @cached_property
     def actual_year(self):
@@ -67,6 +78,11 @@ class LogementVacantMapBase(DiagnosticChart):
                 "logements_vacants_parc_general_percent": lv.logements_vacants_parc_general_percent,
                 "logements_vacants_parc_prive": lv.logements_vacants_parc_prive,
                 "logements_vacants_parc_social": lv.logements_vacants_parc_social,
+                # Libellés en écriture française pour les infobulles : Highcharts écrirait « 2.86 ».
+                "taux_label": _decimal(lv.logements_vacants_parc_general_percent),
+                "total_label": _entier(lv.logements_vacants_parc_general),
+                "prive_label": _entier(lv.logements_vacants_parc_prive),
+                "social_label": _entier(lv.logements_vacants_parc_social),
                 "secretise": land.logements_vacants_status == LandModel.LogementsVacantsStatus.DONNEES_INDISPONIBLES,
             }
             for land in self.lands
@@ -77,26 +93,29 @@ class LogementVacantMapBase(DiagnosticChart):
     def data_table(self):
         headers = [
             AdminRef.get_label(self.params.get("child_land_type")),
-            f"Taux de vacance structurelle (%) - millésime {self.actual_year}",
-            f"Total logements en vacance structurelle - millésime {self.actual_year}",
+            f"Taux de vacance (%) – millésime {self.actual_year}",
+            f"Logements vacants – millésime {self.actual_year}",
             "Logements vacants de plus de 2 ans dans le parc privé",
             "Logements vacants de plus de 3 mois dans le parc des bailleurs sociaux",
         ]
 
+        # Une seule requête pour les noms, plutôt qu'une par ligne.
+        names = dict(self.lands.values_list("land_id", "name"))
+
         return {
             "headers": headers,
             "boldFirstColumn": True,
+            # Cellules déjà en écriture française : le tableau les affiche telles quelles.
+            "formatCells": False,
             "rows": [
                 {
-                    "name": str(self.logement_vacant_data),
+                    "name": d["land_id"],
                     "data": [
-                        self.lands.get(land_id=d["land_id"]).name,
-                        round(d["logements_vacants_parc_general_percent"], 2)
-                        if d["logements_vacants_parc_general_percent"] is not None
-                        else None,
-                        d["logements_vacants_parc_general"],
-                        d["logements_vacants_parc_prive"],
-                        d["logements_vacants_parc_social"],
+                        names.get(d["land_id"], ""),
+                        _decimal(d["logements_vacants_parc_general_percent"]),
+                        _entier(d["logements_vacants_parc_general"]),
+                        _entier(d["logements_vacants_parc_prive"]),
+                        _entier(d["logements_vacants_parc_social"]),
                     ],
                 }
                 for d in self.logement_vacant_data
@@ -133,14 +152,11 @@ class LogementVacantMapPercent(LogementVacantMapBase):
                 "map": geojson,
             },
             "title": {
-                "text": (
-                    f"Taux de vacance structurelle des {self.formatted_child_land_type}s "
-                    f"(millésime {self.actual_year})"
-                )
+                "text": (f"Taux de vacance des {self.formatted_child_land_types} " f"(millésime {self.actual_year})")
             },
             "mapNavigation": {"enabled": True},
             "legend": {
-                "title": {"text": "Taux de vacance structurelle (%)"},
+                "title": {"text": "Taux de vacance (%)"},
                 "backgroundColor": "#ffffff",
                 "align": "right",
                 "verticalAlign": "middle",
@@ -155,7 +171,7 @@ class LogementVacantMapPercent(LogementVacantMapBase):
             },
             "series": [
                 {
-                    "name": "Taux de vacance structurelle",
+                    "name": "Taux de vacance",
                     "data": data_with_values,
                     "joinBy": ["land_id"],
                     "allAreas": False,
@@ -169,12 +185,14 @@ class LogementVacantMapPercent(LogementVacantMapBase):
                     },
                     "tooltip": {
                         "valueDecimals": 1,
+                        # Libellés déjà en écriture française (virgule décimale, espaces
+                        # insécables) : les formats de Highcharts écriraient « 2.86 ».
                         "pointFormat": (
-                            "<b>{point.name}</b>:<br/>"
-                            "Taux de vacance structurelle: {point.logements_vacants_parc_general_percent:,.2f} %<br/>"
-                            "Total: {point.logements_vacants_parc_general:,.0f}<br/>"
-                            "Parc privé (plus de 2 ans): {point.logements_vacants_parc_prive:,.0f}<br/>"
-                            "Parc social (plus de 3 mois): {point.logements_vacants_parc_social:,.0f}"
+                            "<b>{point.name}</b><br/>"
+                            "Taux de vacance\u00a0: {point.taux_label}\u00a0%<br/>"
+                            "Logements vacants\u00a0: {point.total_label}<br/>"
+                            "Parc privé (plus de 2 ans)\u00a0: {point.prive_label}<br/>"
+                            "Parc social (plus de 3 mois)\u00a0: {point.social_label}"
                         ),
                     },
                 },
@@ -190,7 +208,7 @@ class LogementVacantMapPercent(LogementVacantMapBase):
                     "borderColor": "#999999",
                     "borderWidth": 1,
                     "tooltip": {
-                        "pointFormat": ("<b>{point.name}</b>:<br/>" "Données indisponibles"),
+                        "pointFormat": "<b>{point.name}</b><br/>Données indisponibles",
                     },
                 },
             ],
@@ -204,9 +222,22 @@ class LogementVacantMapAbsolute(LogementVacantMapBase):
     def name(self):
         return f"logement vacant map absolute {self.actual_year}"
 
+    @staticmethod
+    def _pie_slice(name, value, total, color):
+        """Part d'un camembert, avec ses libellés d'infobulle en écriture française."""
+        y = value or 0
+        return {
+            "name": name,
+            "y": y,
+            "color": color,
+            "y_label": _entier(y),
+            "part_label": _decimal(y / total * 100, 1) if total else "-",
+        }
+
     @property
     def param(self):
         geojson = LandGeoJSON.for_parent(self.land.land_id, self.land.land_type, self.params.get("child_land_type"))
+        names = dict(self.lands.values_list("land_id", "name"))
 
         data_with_values = [
             d
@@ -221,7 +252,7 @@ class LogementVacantMapAbsolute(LogementVacantMapBase):
             "chart": {"map": geojson},
             "title": {
                 "text": (
-                    f"Nombre de logements en vacance structurelle des {self.formatted_child_land_type}s "
+                    f"Nombre de logements vacants des {self.formatted_child_land_types} "
                     f"(millésime {self.actual_year})"
                 )
             },
@@ -252,7 +283,7 @@ class LogementVacantMapAbsolute(LogementVacantMapBase):
                     "showInLegend": True,
                     "borderColor": "#999999",
                     "borderWidth": 1,
-                    "tooltip": {"pointFormat": "<b>{point.name}</b>:<br/>Données indisponibles"},
+                    "tooltip": {"pointFormat": "<b>{point.name}</b><br/>Données indisponibles"},
                 },
                 {
                     "type": "mapbubble",
@@ -272,7 +303,7 @@ class LogementVacantMapAbsolute(LogementVacantMapBase):
             "_pieSeries": [
                 {
                     "type": "pie",
-                    "name": self.lands.get(land_id=d["land_id"]).name,
+                    "name": names.get(d["land_id"], ""),
                     "zIndex": 6,
                     "size": 25,
                     "onPoint": {
@@ -280,27 +311,30 @@ class LogementVacantMapAbsolute(LogementVacantMapBase):
                         "z": d["logements_vacants_parc_general"],
                     },
                     "data": [
-                        {
-                            "name": "Parc privé (plus de 2 ans)",
-                            "y": d["logements_vacants_parc_prive"] or 0,
-                            "color": LOGEMENT_VACANT_COLOR_PRIVE,
-                        },
-                        {
-                            "name": "Parc social (plus de 3 mois)",
-                            "y": d["logements_vacants_parc_social"] or 0,
-                            "color": LOGEMENT_VACANT_COLOR_SOCIAL,
-                        },
+                        self._pie_slice(
+                            "Parc privé (plus de 2 ans)",
+                            d["logements_vacants_parc_prive"],
+                            d["logements_vacants_parc_general"],
+                            LOGEMENT_VACANT_COLOR_PRIVE,
+                        ),
+                        self._pie_slice(
+                            "Parc social (plus de 3 mois)",
+                            d["logements_vacants_parc_social"],
+                            d["logements_vacants_parc_general"],
+                            LOGEMENT_VACANT_COLOR_SOCIAL,
+                        ),
                     ],
                     "showInLegend": False,
                     "dataLabels": {"enabled": False},
                     "tooltip": {
+                        # Écriture française : Highcharts écrirait « 96.4% » et Python « 1,234 ».
                         "headerFormat": (
-                            f"<b>{self.lands.get(land_id=d['land_id']).name}</b><br/>"
-                            f"Total: {d['logements_vacants_parc_general']:,}<br/>"
+                            f"<b>{names.get(d['land_id'], '')}</b><br/>"
+                            f"Logements vacants\u00a0: {_entier(d['logements_vacants_parc_general'])}<br/>"
                         ),
                         "pointFormat": (
                             '<span style="color:{point.color}">●</span> '
-                            "{point.name}: <b>{point.y:,.0f}</b> ({point.percentage:.1f}%)"
+                            "{point.name}\u00a0: <b>{point.y_label}</b> ({point.part_label}\u00a0%)"
                         ),
                     },
                 }

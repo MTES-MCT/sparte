@@ -276,6 +276,7 @@ const GenericChart = ({
     boldLastColumn: chartOptions.data_table?.boldLastColumn,
     boldLastRow: chartOptions.data_table?.boldLastRow,
     formatFirstColumn: chartOptions.data_table?.formatFirstColumn,
+    formatCells: chartOptions.data_table?.formatCells,
   } : undefined
 
   const showFooter = !dataTableOnly && !hideDetails && (sources.length > 0 || effectiveShowDataTable);
