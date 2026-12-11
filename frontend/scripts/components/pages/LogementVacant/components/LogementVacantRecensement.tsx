@@ -44,7 +44,7 @@ interface ScaleNotice {
 /** « 2011, 2016 et 2022 » */
 const joinYears = (years: string[]): string =>
   years.length > 1
-    ? `${years.slice(0, -1).join(", ")} et ${years[years.length - 1]}`
+    ? `${years.slice(0, -1).join(", ")} et ${years.at(-1)}`
     : years.join("");
 
 /** « 10 000 » avec une espace insécable, pour que le nombre ne soit jamais coupé en fin de ligne. */
