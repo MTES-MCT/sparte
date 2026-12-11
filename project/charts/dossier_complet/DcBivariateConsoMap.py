@@ -14,6 +14,7 @@ from project.charts.constants import INSEE_CREDITS
 from project.charts.periods import (
     chart_subtitle,
     conso_period_short,
+    land_type_plural,
     with_definite_article,
 )
 from public_data.models import AdminRef, LandModel
@@ -171,10 +172,8 @@ class DcBivariateConsoMap(DiagnosticChart):
         return LandModel.objects.filter(key=epci_key).first() if epci_key else self.land
 
     @property
-    def formatted_child_land_type(self):
-        if self.child_land_type in [AdminRef.SCOT, AdminRef.EPCI]:
-            return AdminRef.get_label(self.child_land_type)
-        return AdminRef.get_label(self.child_land_type).lower()
+    def child_land_type_plural(self):
+        return land_type_plural(self.child_land_type)
 
     @cached_property
     def lands(self):
@@ -322,8 +321,10 @@ class DcBivariateConsoMap(DiagnosticChart):
         }
 
     def get_chart_title(self):
-        child_label = self.formatted_child_land_type
-        return f"Rythmes annuels de consommation et {self.indicator_name.lower()} des {child_label}s"
+        return (
+            f"Rythmes annuels de consommation d'ENAF et {self.indicator_name.lower()} "
+            f"des {self.child_land_type_plural}"
+        )
 
     def get_chart_territory(self):
         """Territoire affiché en sous-titre : pour une commune, la carte montre son territoire parent."""

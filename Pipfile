@@ -38,6 +38,7 @@ idna = ">=3.15"
 requests = ">=2.33.0"
 sqlparse = ">=0.6.0"
 urllib3 = ">=2.8.0"
+filelock = ">=4.3.0"
 
 [packages]
 boto3 = "*"

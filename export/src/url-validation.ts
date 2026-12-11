@@ -14,9 +14,12 @@ const ALLOWED_PROTOCOLS = ['http:', 'https:'];
 
 /**
  * Validate that the URL's host is in the allowed hosts list
+ * @returns the URL as normalized by the URL parser (tabs and line breaks
+ * removed, other control characters percent-encoded): the one fetch() and
+ * the browser actually load, and safe to write in the logs
  * @throws Error if the host is not allowed
  */
-export function validateUrlHost(url: string): void {
+export function validateUrlHost(url: string): string {
     const allowedHosts = getAllowedHosts();
 
     // If no allowed hosts configured, reject all requests for security
@@ -41,4 +44,6 @@ export function validateUrlHost(url: string): void {
     if (!allowedHosts.includes(hostname)) {
         throw new Error(`Host "${hostname}" is not in the allowed hosts list. Allowed hosts: ${allowedHosts.join(', ')}`);
     }
+
+    return parsedUrl.href;
 }

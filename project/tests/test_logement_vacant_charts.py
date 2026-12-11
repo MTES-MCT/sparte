@@ -151,6 +151,7 @@ class LogementVacantMapLabelsTest(SimpleTestCase):
         land = Mock(spec=LandModel)
         land.land_id = "01"
         land.land_type = "DEPART"
+        land.name = "Ain"
 
         with patch("project.charts.urbanisme.LogementVacantMap.LandGeoJSON.for_parent", return_value={}):
             with patch.object(LogementVacantMapBase, "logement_vacant_data", new_callable=PropertyMock) as data:
@@ -175,7 +176,8 @@ class LogementVacantMapLabelsTest(SimpleTestCase):
     def test_rate_map_tooltip_gives_the_vacancy_duration_of_each_stock(self):
         options = self.build_options(LogementVacantMapPercent)
 
-        self.assertEqual(options["title"]["text"], "Taux de vacance des communes (millésime 2024)")
+        self.assertEqual(options["title"]["text"], "Taux de vacance des communes")
+        self.assertEqual(options["subtitle"]["text"], "Ain, 2024")
         tooltip = options["series"][0]["tooltip"]["pointFormat"]
         self.assertIn("Parc privé (plus de 2 ans)", tooltip)
         self.assertIn("Parc social (plus de 3 mois)", tooltip)
@@ -183,10 +185,8 @@ class LogementVacantMapLabelsTest(SimpleTestCase):
     def test_count_map_legend_gives_the_vacancy_duration_of_each_stock(self):
         options = self.build_options(LogementVacantMapAbsolute)
 
-        self.assertEqual(
-            options["title"]["text"],
-            "Nombre de logements vacants des communes (millésime 2024)",
-        )
+        self.assertEqual(options["title"]["text"], "Nombre de logements vacants des communes")
+        self.assertEqual(options["subtitle"]["text"], "Ain, 2024")
         legend = [serie["name"] for serie in options["series"]]
         self.assertIn("Parc privé (plus de 2 ans)", legend)
         self.assertIn("Parc social (plus de 3 mois)", legend)
@@ -194,14 +194,14 @@ class LogementVacantMapLabelsTest(SimpleTestCase):
     def test_titles_do_not_pluralize_acronyms(self):
         """« des EPCI », « des SCoT » : un sigle ne prend pas de « s »."""
         for child_land_type, expected in [
-            ("EPCI", "des EPCI "),
-            ("SCOT", "des SCoT "),
-            ("DEPART", "des départements "),
+            ("EPCI", "des EPCI"),
+            ("SCOT", "des SCoT"),
+            ("DEPART", "des départements"),
         ]:
             with self.subTest(child_land_type=child_land_type):
                 options = self.build_options(LogementVacantMapPercent, child_land_type=child_land_type)
 
-                self.assertIn(expected, options["title"]["text"])
+                self.assertTrue(options["title"]["text"].endswith(expected))
 
     def test_tooltips_and_table_are_written_the_french_way(self):
         """Virgule décimale et espaces insécables : Highcharts et Python écriraient « 2.86 » et « 1,234 »."""

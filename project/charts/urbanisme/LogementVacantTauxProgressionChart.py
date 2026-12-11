@@ -3,6 +3,7 @@ from project.charts.constants import (
     DEFAULT_VALUE_DECIMALS,
     LOGEMENT_VACANT_COLOR_SOCIAL,
 )
+from project.charts.periods import chart_subtitle, year_span
 from public_data.domain.containers import PublicDataContainer
 
 
@@ -94,6 +95,7 @@ class LogementVacantTauxProgressionChart(DiagnosticChart):
         return super().param | {
             "chart": {"type": "column"},
             "title": {"text": "Évolution du taux de vacance de plus de trois mois dans le parc des bailleurs sociaux"},
+            "subtitle": chart_subtitle(self.land.name, year_span(self.params["start_date"], self.params["end_date"])),
             "credits": {"enabled": False},
             "xAxis": {
                 "categories": [str(year) for year in data["years"]],
