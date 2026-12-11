@@ -32,7 +32,7 @@ from .file_handling import (
     TmpPathGenerator,
     XLSXFileIngestor,
 )
-from .notification import MattermostNotificationService
+from .notification import TchapNotificationService
 
 
 def db_str_for_ogr2ogr(dbname: str, user: str, password: str, host: str, port: int) -> str:
@@ -292,7 +292,8 @@ class DomainContainer(containers.DeclarativeContainer):
     )
 
     notification = providers.Factory(
-        provides=MattermostNotificationService,
-        mattermost_webhook_url=os.getenv("MATTERMOST_WEBHOOK_URL"),
-        channel=os.getenv("MATTERMOST_CHANNEL"),
+        provides=TchapNotificationService,
+        homeserver_url=os.getenv("TCHAP_HOMESERVER_URL"),
+        access_token=os.getenv("TCHAP_ACCESS_TOKEN"),
+        room_id=os.getenv("TCHAP_ROOM_ID"),
     )
