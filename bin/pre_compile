@@ -1,13 +1,35 @@
 #!/bin/sh
 
+# Annonce le début du déploiement dans le salon Tchap de l'équipe (API client-serveur Matrix).
+# Sans TCHAP_HOMESERVER_URL, TCHAP_ACCESS_TOKEN ou TCHAP_ROOM_ID, l'annonce est ignorée.
+# Ne fait jamais échouer le déploiement et n'affiche jamais le jeton.
+
+if [ -z "$TCHAP_HOMESERVER_URL" ] || [ -z "$TCHAP_ACCESS_TOKEN" ] || [ -z "$TCHAP_ROOM_ID" ]; then
+  echo "Tchap n'est pas configuré : annonce du déploiement ignorée."
+  exit 0
+fi
+
+MESSAGE="${APP} début du déploiement."
 PAYLOAD=$(cat <<EOF
 {
-  "text": "${APP} début du déploiement.",
-  "channel": "${MATTER_DEV_CHANNEL}"
+  "msgtype": "m.text",
+  "body": "${MESSAGE}"
 }
 EOF
 )
 
-echo "Sending message to Mattermost: $PAYLOAD"
+# Identifiant de salon encodé pour l'URL (!opaque:serveur) et identifiant de transaction unique
+ROOM_ID_ENCODED=$(printf '%s' "$TCHAP_ROOM_ID" | sed -e 's/!/%21/g' -e 's/:/%3A/g')
+TXN_ID="pre-compile-$(date +%s)-$$"
+URL="${TCHAP_HOMESERVER_URL%/}/_matrix/client/v3/rooms/${ROOM_ID_ENCODED}/send/m.room.message/${TXN_ID}"
 
-curl -i -X POST -H 'Content-Type: application/json' -d "$PAYLOAD" "$MATTERMOST_WEBHOOK"
+echo "Envoi du message sur Tchap : $MESSAGE"
+
+curl -sS -o /dev/null -w "Réponse Tchap : HTTP %{http_code}\n" --max-time 10 \
+  -X PUT \
+  -H "Authorization: Bearer ${TCHAP_ACCESS_TOKEN}" \
+  -H 'Content-Type: application/json' \
+  -d "$PAYLOAD" \
+  "$URL" || echo "Échec de l'envoi du message sur Tchap."
+
+exit 0

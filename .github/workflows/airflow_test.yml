@@ -50,9 +50,6 @@ jobs:
       PROD_DB_PORT: ${{ secrets.DBT_DB_PORT }}
       PROD_DB_SCHEMA: ${{ secrets.DBT_DB_SCHEMA }}
 
-      MATTERMOST_WEBHOOK_URL: ${{ secrets.MATTERMOST_WEBHOOK_URL }}
-      MATTERMOST_CHANNEL: ${{ secrets.MATTERMOST_CHANNEL }}
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Astro CLI (version épinglée, somme de contrôle vérifiée)

@@ -401,7 +401,7 @@ def ocsge():  # noqa: C901
         return 'cd "${AIRFLOW_HOME}/include/sql/sparte" && dbt build -s ' + dbt_select
 
     @task.python(trigger_rule="all_done")
-    def log_to_mattermost(**context):
+    def log_to_tchap(**context):
         config = context["params"]["config"]
         dbt_build = "Oui" if context["params"]["dbt_build"] else "Non"
         refresh_source = "Oui" if context["params"]["refresh_source"] else "Non"
@@ -424,7 +424,7 @@ def ocsge():  # noqa: C901
     delete_dw = delete_previously_loaded_data_in_dw()
     loaded_date = ingest_ocsge(path=path)
     dbt_run_ocsge_result = dbt_run_ocsge()
-    log = log_to_mattermost()
+    log = log_to_tchap()
 
     (
         url

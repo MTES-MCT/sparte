@@ -35,7 +35,7 @@ graph TB
     subgraph External
         SIB[Brevo]
         CR[Crisp]
-        MT[Mattermost]
+        MT[Tchap]
         MO[Matomo]
         MB[Metabase]
         SN[Sentry]
@@ -77,7 +77,7 @@ graph TB
 ### Services externes
 - **Brevo** : envoi d'emails transactionnels (SMTP) et gestion de contacts (API)
 - **Crisp** : chat support avec webhooks bidirectionnels
-- **Mattermost** : notifications internes (déploiements, alertes, connexions admin)
+- **Tchap** : notifications internes par un compte bot via l'API Matrix (déploiements, alertes, connexions admin)
 - **Matomo** : analytique web (optionnel, stats.beta.gouv.fr)
 - **Metabase** : tableaux de bord statistiques (hébergé sur Scalingo)
 - **Highcharts** : génération de graphiques ; l'export PNG se fait entièrement dans le navigateur (module `offline-exporting`), sans serveur d'export et sans repli vers export.highcharts.com. Le module peut tenter de charger `canvg.js` depuis code.highcharts.com en cas de canvas « tainted » (SVG contenant une image d'une autre origine, ce qu'aucun graphique du projet ne fait) : ce domaine est volontairement absent de la CSP, l'export échoue alors silencieusement plutôt que de charger un script tiers
@@ -98,10 +98,10 @@ Le projet est organisé en applications Django :
 | `users/` | Utilisateurs (modèle custom basé sur email), profils, inscription/connexion |
 | `home/` | Pages statiques, contact, newsletter, NPS, robots.txt, health check |
 | `carto/` | Cartographie (réservé pour extensions futures) |
-| `crisp/` | Webhooks Crisp, forwarding vers Mattermost, envoi de feedback |
+| `crisp/` | Webhooks Crisp, forwarding vers Tchap, envoi de feedback |
 | `oidc/` | Authentification ProConnect via OpenID Connect |
 | `highcharts/` | Classe de base pour les graphiques Highcharts |
-| `utils/` | Utilitaires partagés : emails, Mattermost, anti-spam, couleurs, Excel, cache |
+| `utils/` | Utilitaires partagés : emails, Tchap, anti-spam, couleurs, Excel, cache |
 | `brevo/` | Intégration Brevo (migrations) |
 
 ### Modèles de données principaux
@@ -199,7 +199,7 @@ Points d'entrée dans `project/api_urls.py` et `project/api_views/` :
 
 | DAG | Schedule | Description |
 |---|---|---|
-| `ingest_ocsge` | `@once` | Pipeline principal : téléchargement 7z → chargement staging → tests dbt → transformation → notification Mattermost |
+| `ingest_ocsge` | `@once` | Pipeline principal : téléchargement 7z → chargement staging → tests dbt → transformation → notification Tchap |
 | `create_all_vector_tiles_france` | `@once` | Orchestrateur : déclenche la génération de 7 types de tuiles pour tous les départements |
 | `create_ocsge_vector_tiles` | `@once` | PMTiles occupation_du_sol (SQL → GeoJSON sur S3 → tippecanoe → PMTiles sur S3) |
 | `create_ocsge_artif_diff_vector_tiles` | `@once` | PMTiles différences d'artificialisation (ZAN) |
@@ -275,7 +275,7 @@ Points d'entrée dans `project/api_urls.py` et `project/api_views/` :
 - **Export** : `SQLToCSVOnS3Handler`, `SQLToGeoJsonOnS3Handler`, `SQLToGeopackageOnS3Handler`, `SQLToGeojsonSeqOnS3Handler`
 - **S3** : `S3Handler` (opérations génériques)
 - **data.gouv.fr** : `DataGouvHandler`, `S3ToDataGouvHandler`
-- **Notifications** : `MattermostNotificationService`
+- **Notifications** : `TchapNotificationService`
 
 ### Flux de données
 ```mermaid
@@ -502,7 +502,7 @@ Architecture sophistiquée avec :
 
 **Procfile** (Scalingo) :
 - `web` : `gunicorn` via `bin/start.sh` (9 workers, 180s timeout)
-- `postdeploy` : `bin/post_deploy_hook.sh` (migrations, clear cache, notification Mattermost)
+- `postdeploy` : `bin/post_deploy_hook.sh` (migrations, clear cache, notification Tchap)
 
 ### Commandes Make
 
@@ -524,7 +524,7 @@ Architecture sophistiquée avec :
 ## Monitoring et Logging
 - **Sentry** (sentry.incubateur.net) : monitoring des erreurs en production avec intégration Django et Redis
 - **Logs applicatifs** : niveaux configurables via `LOGGING_LEVEL`, log de chaque requête entrante avec timing
-- **Mattermost** : alertes de déploiement, connexions admin, erreurs critiques, changements de données OCS GE
+- **Tchap** : alertes de déploiement, connexions admin, erreurs critiques, changements de données OCS GE
 - **Matomo** : analytique web (optionnel, stats.beta.gouv.fr)
 - **Metabase** : tableaux de bord statistiques et KPIs
 
@@ -576,7 +576,7 @@ Architecture sophistiquée avec :
 - Logs détaillés des requêtes avec timing (`LogIncomingRequest`)
 - Historisation des modifications avec django-simple-history
 - Monitoring des erreurs avec Sentry
-- Notifications Mattermost pour connexions admin et événements critiques
+- Notifications Tchap pour connexions admin et événements critiques
 - Feedback utilisateur : NPS, formulaire de contact, feedback par page
 
 ## Processus de développement

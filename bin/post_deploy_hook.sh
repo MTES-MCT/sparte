@@ -9,4 +9,4 @@ export PROJ_LIB=/build/${REQUEST_ID}/.apt/usr/share/proj
 python manage.py migrate users
 python manage.py migrate
 python manage.py clear_cache
-python manage.py mattermost --msg "${APP} déploiement quasiment terminé, ${DOMAIN_URL}" --channel "${MATTER_DEV_CHANNEL}"
+python manage.py tchap --msg "${APP} déploiement quasiment terminé, ${DOMAIN_URL}"

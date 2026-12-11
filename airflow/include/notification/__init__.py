@@ -1,4 +1,4 @@
 from .BaseNotificationService import BaseNotificationService
-from .MattermostNotificationService import MattermostNotificationService
+from .TchapNotificationService import TchapNotificationService
 
-__all__ = ["BaseNotificationService", "MattermostNotificationService"]
+__all__ = ["BaseNotificationService", "TchapNotificationService"]

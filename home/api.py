@@ -10,7 +10,7 @@ from crisp.services import send_feedback_to_crisp
 from home.models import PageFeedback
 from public_data.models.administration import AdminRef, LandModel
 from utils.antispam import AntispamSerializerMixin
-from utils.mattermost import Mattermost
+from utils.tchap import Tchap
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +64,7 @@ class PageFeedbackSerializer(AntispamSerializerMixin, serializers.ModelSerialize
         return super().create(validated_data)
 
 
-def notify_mattermost(instance: PageFeedback):
+def notify_tchap(instance: PageFeedback):
     stars = "⭐" * instance.rating + "☆" * (5 - instance.rating)
     user_label = instance.user.email if instance.user else "Anonyme"
     comment = instance.comment or "—"
@@ -78,9 +78,9 @@ def notify_mattermost(instance: PageFeedback):
         f"**Commentaire :** {comment}"
     )
     try:
-        Mattermost(msg=msg, channel="sparte-crisp").send()
+        Tchap(msg=msg).send()
     except Exception:
-        logger.exception("Échec de l'envoi de la notification Mattermost pour le feedback %s", instance.pk)
+        logger.exception("Échec de l'envoi de la notification Tchap pour le feedback %s", instance.pk)
 
 
 class PageFeedbackViewSet(GenericViewSet, CreateModelMixin):
@@ -93,7 +93,7 @@ class PageFeedbackViewSet(GenericViewSet, CreateModelMixin):
         user = self.request.user if self.request.user.is_authenticated else None
         crisp_session_id = serializer.validated_data.get("crisp_session_id") or None
         instance = serializer.save(user=user)
-        notify_mattermost(instance)
+        notify_tchap(instance)
         send_feedback_to_crisp(
             rating=instance.rating,
             comment=instance.comment,
