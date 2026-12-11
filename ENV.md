@@ -125,10 +125,12 @@ En local, un S3 compatible (versitygw) tourne dans Docker sur le port 7070.
 
 | Variable | Description | Valeur par défaut |
 |----------|-------------|-------------------|
-| `MATTERMOST_WEBHOOK` | URL du webhook Mattermost | _(webhook par défaut)_ |
-| `ALERT_DIAG_MEDIUM` | Canal d'alerte diagnostics bloqués : `mattermost`, `email`, `both` | `both` |
+| `TCHAP_HOMESERVER_URL` | Serveur Matrix du compte bot Tchap (ex. `https://matrix.agent.<domaine>.tchap.gouv.fr`) | _(vide : notifications ignorées)_ |
+| `TCHAP_ACCESS_TOKEN` | Jeton d'accès du compte bot | _(vide)_ |
+| `TCHAP_ROOM_ID` | Identifiant du salon des notifications (`!xxx:serveur`) | _(vide)_ |
+| `TCHAP_ALERT_ROOM_ID` | Salon des alertes de diagnostics bloqués, facultatif | `TCHAP_ROOM_ID` |
+| `ALERT_DIAG_MEDIUM` | Canal d'alerte diagnostics bloqués : `tchap`, `email`, `both` (`mattermost` encore lu comme `tchap`) | `both` |
 | `ALERT_DIAG_EMAIL_RECIPIENTS` | Destinataires email des alertes | `YOUR_EMAIL` |
-| `ALERT_DIAG_MATTERMOST_RECIPIENTS` | Destinataire Mattermost (`@user` ou `~channel`) | `@YOUR_MATTERMOST_USERNAME` |
 
 ## Sécurité
 
@@ -252,8 +254,9 @@ Airflow se connecte à plusieurs bases de données pour les pipelines DBT.
 
 | Variable | Description | Valeur par défaut |
 |----------|-------------|-------------------|
-| `MATTERMOST_WEBHOOK_URL` | URL du webhook Mattermost | `ASK_A_MAINTAINER` |
-| `MATTERMOST_CHANNEL` | Canal ou utilisateur Mattermost | `@YOUR_MATTERMOST_USERNAME` |
+| `TCHAP_HOMESERVER_URL` | Serveur Matrix du compte bot Tchap | _(vide : notifications ignorées)_ |
+| `TCHAP_ACCESS_TOKEN` | Jeton d'accès du compte bot | _(vide)_ |
+| `TCHAP_ROOM_ID` | Identifiant du salon des notifications (`!xxx:serveur`) | _(vide)_ |
 
 ## Data.gouv
 
