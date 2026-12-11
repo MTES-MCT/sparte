@@ -2,7 +2,6 @@ from unittest import mock
 
 import requests
 from include.notification import TchapNotificationService
-from include.notification.TchapNotificationService import markdown_to_html
 
 
 def make_service(**kwargs):
@@ -13,14 +12,6 @@ def make_service(**kwargs):
     }
     params.update(kwargs)
     return TchapNotificationService(**params)
-
-
-def test_markdown_to_html_handles_ocsge_message():
-    message = "\n### Calcul terminé\n- Jeu de donnée : **occupation**\n- Année(s) : 2021, 2024\n"
-    assert markdown_to_html(message) == (
-        "<h3>Calcul terminé</h3><ul><li>Jeu de donnée : <strong>occupation</strong></li>"
-        "<li>Année(s) : 2021, 2024</li></ul>"
-    )
 
 
 @mock.patch("include.notification.TchapNotificationService.requests.put")
@@ -36,12 +27,8 @@ def test_send_puts_matrix_message(put):
     kwargs = put.call_args.kwargs
     assert kwargs["headers"] == {"Authorization": "Bearer jeton-secret"}
     assert kwargs["timeout"] == 10
-    assert kwargs["json"] == {
-        "msgtype": "m.text",
-        "body": "### Titre\n- a",
-        "format": "org.matrix.custom.html",
-        "formatted_body": "<h3>Titre</h3><ul><li>a</li></ul>",
-    }
+    # Texte brut seulement : la conversion HTML est propre au site.
+    assert kwargs["json"] == {"msgtype": "m.text", "body": "### Titre\n- a"}
 
 
 @mock.patch("include.notification.TchapNotificationService.requests.put")
