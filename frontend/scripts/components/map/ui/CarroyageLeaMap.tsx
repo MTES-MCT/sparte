@@ -451,32 +451,32 @@ export const CarroyageLeaMap: React.FC<CarroyageLeaMapProps> = ({
 
     const config = useMemo(() => defineMapConfig({
         sources: [
-            { type: "osm" },
+            { type: "plan-ign" },
             { type: "emprise" },
             { type: "carroyage-lea" }
         ],
         layers: [
-            { type: "osm" },
+            { type: "plan-ign" },
             { type: "carroyage-lea" },
             { type: "carroyage-lea-outline" },
             { type: "emprise" }
         ],
         controlGroups: [
             {
-                id: "osm-group",
+                id: "plan-ign-group",
                 label: "Fond de carte",
-                description: "OpenStreetMap",
+                description: "Plan IGN",
                 controls: [
                     {
-                        id: "osm-visibility",
+                        id: "plan-ign-visibility",
                         type: "visibility",
-                        targetLayers: ["osm-layer"],
+                        targetLayers: ["plan-ign-layer"],
                         defaultValue: true
                     },
                     {
-                        id: "osm-opacity",
+                        id: "plan-ign-opacity",
                         type: "opacity",
-                        targetLayers: ["osm-layer"],
+                        targetLayers: ["plan-ign-layer"],
                         defaultValue: 1
                     }
                 ]

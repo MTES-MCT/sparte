@@ -9,8 +9,8 @@ from django.test import SimpleTestCase, TestCase, modify_settings, override_sett
 from config.cache_backends import build_caches
 from config.csp import (
     CRISP_HELPDESK,
+    GEOPLATEFORME_TILES,
     MATOMO,
-    OSM_TILES,
     WEBPACK_DEV_SERVER,
     WEBPACK_DEV_SERVER_WS,
     build_csp_directives,
@@ -222,12 +222,13 @@ class ContentSecurityPolicyTests(TestCase):
 
         self.assertIn("blob:", directives["img-src"])
 
-    def test_openstreetmap_tiles_are_allowed(self) -> None:
-        # Fond de plan des cartes : tuiles demandées en fetch par MapLibre (connect-src) ou en image (img-src)
+    def test_geoplateforme_tiles_are_allowed(self) -> None:
+        # Fonds de plan des cartes (Plan IGN, orthophotos) : tuiles demandées en fetch par MapLibre
+        # (connect-src) ou en image (img-src)
         directives = build_csp_directives(local=False, **HTTPS_SOURCES)
 
-        self.assertIn(OSM_TILES, directives["connect-src"])
-        self.assertIn(OSM_TILES, directives["img-src"])
+        self.assertIn(GEOPLATEFORME_TILES, directives["connect-src"])
+        self.assertIn(GEOPLATEFORME_TILES, directives["img-src"])
 
     def test_matomo_tracking_pixel_is_allowed(self) -> None:
         # Balise <noscript> de utils/matomo_code.html et requêtes de matomo.js émises en image
