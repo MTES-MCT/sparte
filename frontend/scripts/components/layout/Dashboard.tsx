@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import { useGetLandQuery, useGetCurrentUserQuery, useGetUserLandPreferenceQuery } from '@services/api';
 import { buildUrls, buildNavbar, buildFooter, buildHeader } from '@utils/projectUrls';
 import { landTypeCodeToSlug } from '@utils/landUtils';
+import useAudienceTracking from '@hooks/useAudienceTracking';
 import useMatomoTracking from '@hooks/useMatomoTracking';
 import Footer from '@components/layout/Footer';
 import Header from '@components/layout/Header';
@@ -71,13 +72,24 @@ const Dashboard: React.FC<DashboardProps> = ({ landType, landId, landSlug }) => 
 
     const { ocsge_status, has_ocsge, has_friche, has_conso, consommation_correction_status, has_logements_vacants_prive, has_logements_vacants_social, logements_vacants_status } = landData || {};
 
+    // Pages dont le contenu n'est pas affiché pour ce territoire (mêmes conditions que
+    // `showPage` ci-dessous) : la mesure d'audience ne les compte pas comme consultées.
+    const unavailablePages = [
+        ...(has_conso ? [] : ['consommation', 'trajectoires', 'rapport-local']),
+        ...(has_ocsge ? [] : ['artificialisation', 'impermeabilisation']),
+        ...(has_logements_vacants_prive || has_logements_vacants_social ? [] : ['vacance-des-logements']),
+        ...(has_friche ? [] : ['friches']),
+        // Pas encore de route pour cette page dans le tableau de bord.
+        'residences-secondaires',
+    ];
+
     return (
         <>
             {landData && !isLoading && !error && (
                 <>
                     <Header header={header} />
                     <Router>
-                        <TrackingWrapper />
+                        <TrackingWrapper landType={landData.land_type} landId={landData.land_id} unavailablePages={unavailablePages} />
                         <ContentWrapper>
                             <Navbar navbar={navbar} urls={urls} landData={landData} />
                             <Main>
@@ -251,8 +263,14 @@ const Dashboard: React.FC<DashboardProps> = ({ landType, landId, landSlug }) => 
     );
 };
 
-const TrackingWrapper: React.FC = () => {
+const TrackingWrapper: React.FC<{ landType: string; landId: string; unavailablePages: string[] }> = ({
+    landType,
+    landId,
+    unavailablePages,
+}) => {
     useMatomoTracking();
+    // Mesure interne au site : pages de diagnostic vues et clics sur les liens externes.
+    useAudienceTracking({ land_type: landType, land_id: landId }, unavailablePages);
     return null; // Ce composant ne rend rien
 };
 

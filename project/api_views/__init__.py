@@ -1,3 +1,4 @@
+from .AudienceAPIView import RecordOutlinkClickAPIView, RecordPageViewAPIView
 from .ExportStartView import ExportStartView
 from .ExportStatusView import ExportStatusView
 from .RecordDownloadRequestAPIView import RecordDownloadRequestAPIView
@@ -13,6 +14,8 @@ __all__ = [
     "ExportStartView",
     "ExportStatusView",
     "RecordDownloadRequestAPIView",
+    "RecordOutlinkClickAPIView",
+    "RecordPageViewAPIView",
     "ReportDraftViewSet",
     "ToggleFavoriteAPIView",
     "UpdatePreferenceComparisonLandsAPIView",
