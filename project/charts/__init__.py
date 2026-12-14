@@ -21,6 +21,8 @@ __all__ = [
     "PopulationConsoComparisonChart",
     "PopulationConsoComparisonChartExport",
     "LogementVacantMapPercent",
+    "LogementVacantMapPrive",
+    "LogementVacantMapSocial",
     "LogementVacantMapAbsolute",
     "ArtifByCouverturePieChart",
     "ArtifByUsagePieChart",
@@ -121,4 +123,6 @@ from .urbanisme.FricheZoneActiviteChart import FricheZoneActiviteChart
 from .urbanisme.LogementVacantMap import (
     LogementVacantMapAbsolute,
     LogementVacantMapPercent,
+    LogementVacantMapPrive,
+    LogementVacantMapSocial,
 )

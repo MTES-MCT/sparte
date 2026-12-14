@@ -139,6 +139,8 @@ from project.charts.urbanisme import (
     FricheZoneActiviteChart,
     LogementVacantMapAbsolute,
     LogementVacantMapPercent,
+    LogementVacantMapPrive,
+    LogementVacantMapSocial,
     LogementVacantTauxProgressionChart,
 )
 from public_data.models import (
@@ -301,6 +303,8 @@ def get_chart_klass_or_404(chart_id):
         # Logement vacant charts
         "logement_vacant_taux_progression_chart": LogementVacantTauxProgressionChart,
         "logement_vacant_map_percent": LogementVacantMapPercent,
+        "logement_vacant_map_prive": LogementVacantMapPrive,
+        "logement_vacant_map_social": LogementVacantMapSocial,
         "logement_vacant_map_absolute": LogementVacantMapAbsolute,
         # Dossier complet INSEE charts
         "dc_population_evolution": DcPopulationEvolutionChart,

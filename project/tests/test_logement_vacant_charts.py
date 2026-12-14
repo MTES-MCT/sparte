@@ -1,4 +1,5 @@
 """Tests for LogementVacant charts with required parameters validation."""
+
 from unittest.mock import Mock, PropertyMock, patch
 
 from django.test import SimpleTestCase, TestCase
@@ -6,6 +7,8 @@ from django.test import SimpleTestCase, TestCase
 from project.charts.urbanisme import (
     LogementVacantMapAbsolute,
     LogementVacantMapPercent,
+    LogementVacantMapPrive,
+    LogementVacantMapSocial,
     LogementVacantTauxProgressionChart,
 )
 from project.charts.urbanisme.LogementVacantMap import LogementVacantMapBase
@@ -135,8 +138,8 @@ class LogementVacantSansSuiviAnnuelLovacTest(SimpleTestCase):
 
         headers = LogementVacantMapBase.data_table.fget(fake_map)["headers"]
 
-        self.assertIn("Taux de vacance (%) – millésime 2024", headers)
-        self.assertIn("Logements vacants – millésime 2024", headers)
+        self.assertIn("Taux de logements vacants actionnables (%) – millésime 2024", headers)
+        self.assertIn("Logements vacants actionnables – millésime 2024", headers)
 
 
 class LogementVacantMapLabelsTest(SimpleTestCase):
@@ -176,7 +179,7 @@ class LogementVacantMapLabelsTest(SimpleTestCase):
     def test_rate_map_tooltip_gives_the_vacancy_duration_of_each_stock(self):
         options = self.build_options(LogementVacantMapPercent)
 
-        self.assertEqual(options["title"]["text"], "Taux de vacance des communes")
+        self.assertEqual(options["title"]["text"], "Taux de logements vacants actionnables des communes")
         self.assertEqual(options["subtitle"]["text"], "Ain, 2024")
         tooltip = options["series"][0]["tooltip"]["pointFormat"]
         self.assertIn("Parc privé (plus de 2 ans)", tooltip)
@@ -190,6 +193,31 @@ class LogementVacantMapLabelsTest(SimpleTestCase):
         legend = [serie["name"] for serie in options["series"]]
         self.assertIn("Parc privé (plus de 2 ans)", legend)
         self.assertIn("Parc social (plus de 3 mois)", legend)
+
+    def test_private_and_social_maps_add_count_bubbles_and_say_they_are_actionable(self):
+        point = {
+            "land_id": "200069193",
+            "secretise": False,
+            "logements_vacants_parc_prive_percent": 2.1,
+            "logements_vacants_parc_social_percent": 0.0,
+            "logements_vacants_parc_prive": 120,
+            "logements_vacants_parc_social": 0,
+        }
+        for chart_class, title, count in [
+            (LogementVacantMapPrive, "Logements vacants actionnables du parc privé des communes", 120),
+            (LogementVacantMapSocial, "Logements vacants actionnables du parc social des communes", 0),
+        ]:
+            with self.subTest(chart_class=chart_class.__name__):
+                options = self.build_options(chart_class, logement_vacant_data=[point])
+
+                self.assertEqual(options["title"]["text"], title)
+                bubbles = [serie for serie in options["series"] if serie.get("type") == "mapbubble"]
+                self.assertEqual(len(bubbles), 1)
+                # Le nombre seul, sans aplat du taux.
+                self.assertNotIn("colorAxis", options)
+                self.assertNotIn("colorKey", options["series"][0])
+                # Pas de cercle pour un territoire sans logement vacant.
+                self.assertEqual([d["z"] for d in bubbles[0]["data"]], [count] if count else [])
 
     def test_titles_do_not_pluralize_acronyms(self):
         """« des EPCI », « des SCoT » : un sigle ne prend pas de « s »."""
