@@ -1,5 +1,9 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import CEREMA_CREDITS
+from project.charts.mixins.NationalMapChartMixin import (
+    IN_HECTARES,
+    NationalMapChartMixin,
+)
 from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from public_data.domain.containers import PublicDataContainer
 
@@ -139,3 +143,17 @@ class ConsoByDeterminantPieChartExport(ConsoByDeterminantPieChart):
                 }
             },
         }
+
+
+class ConsoByDeterminantPieChartNationalMap(NationalMapChartMixin, ConsoByDeterminantPieChart):
+    """Graphique complémentaire de la carte nationale : seuls le titre et le sous-titre changent."""
+
+    national_map_title = "Consommation d'espaces par destination"
+
+    @property
+    def national_map_period(self):
+        return conso_period_short(self.params["start_date"], self.params["end_date"])
+
+    @property
+    def national_map_unit(self):
+        return IN_HECTARES

@@ -4,6 +4,10 @@ from project.charts.constants import (
     DEFAULT_VALUE_DECIMALS,
     LEGEND_NAVIGATION_EXPORT,
 )
+from project.charts.mixins.NationalMapChartMixin import (
+    IN_HECTARES,
+    NationalMapChartMixin,
+)
 from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from project.utils import add_total_line_column
 from public_data.domain.containers import PublicDataContainer
@@ -176,3 +180,17 @@ class AnnualConsoByDeterminantChartExport(AnnualConsoByDeterminantChart):
             },
             "subtitle": {"text": ""},
         }
+
+
+class AnnualConsoByDeterminantChartNationalMap(NationalMapChartMixin, AnnualConsoByDeterminantChart):
+    """Graphique complémentaire de la carte nationale : seuls le titre et le sous-titre changent."""
+
+    national_map_title = "Évolution annuelle de la consommation d'espaces par destination"
+
+    @property
+    def national_map_period(self):
+        return conso_period_short(self.params["start_date"], self.params["end_date"])
+
+    @property
+    def national_map_unit(self):
+        return IN_HECTARES

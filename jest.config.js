@@ -21,6 +21,8 @@ module.exports = {
     '^@animations/(.*)$': '<rootDir>/frontend/assets/animations/$1',
     '^@images/(.*)$': '<rootDir>/frontend/images/$1',
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+    // Module ES seulement, que Jest ne sait pas lire : les tests n'ont pas besoin de ses fonds de carte
+    '^carte-facile$': '<rootDir>/frontend/scripts/__mocks__/carteFacile.ts',
   },
   testPathIgnorePatterns: ['/node_modules/', '<rootDir>/e2e/'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],

@@ -1,0 +1,74 @@
+models:
+  - name: artif_flux_carroyage_drom_commune
+    description: >
+      Surface artificialisée et surface désartificialisée entre les deux millésimes OCS GE de
+      chaque département d'outre-mer, par commune et par carreau de 1 km × 1 km tracé dans la
+      projection d'origine du territoire. Pendant, pour les DROM, de
+      `artif_flux_carroyage_commune`. Base du modèle
+      `for_vector_tiles_carroyage_artif_national_drom`. Les règles qui comparent ce modèle aux
+      flux des diagnostics et aux communes sont dans les tests singuliers
+      artif_flux_carroyage_drom_commune_*.
+    data_tests:
+      # Une ligne par commune et par carreau : un doublon compterait deux fois sa surface
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - commune_code
+              - x_km
+              - y_km
+    columns:
+      - name: commune_code
+        description: Code INSEE de la commune des objets de différence OCS GE.
+        data_type: character varying
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                field: code
+                to: ref('commune')
+      - name: departement
+        description: Département de livraison de l'OCS GE, celui de la commune.
+        data_type: character varying
+        data_tests:
+          - not_null
+      - name: year_old
+        description: Année du premier des deux millésimes OCS GE comparés.
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: year_new
+        description: Année du second des deux millésimes OCS GE comparés.
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: srid
+        description: Projection d'origine du territoire, dans laquelle la grille est tracée.
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: x_km
+        description: Coordonnée est du coin sud-ouest du carreau, en km dans la projection `srid`.
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: y_km
+        description: Coordonnée nord du coin sud-ouest du carreau, en km dans la projection `srid`.
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: flux_artif
+        description: >
+          Surface de la commune artificialisée entre les deux millésimes dans le carreau, en m²
+          (0 s'il n'y en a pas).
+        data_type: double precision
+        data_tests:
+          - not_null
+          - is_positive_number
+      - name: flux_desartif
+        description: >
+          Surface de la commune désartificialisée entre les deux millésimes dans le carreau,
+          en m² (0 s'il n'y en a pas).
+        data_type: double precision
+        data_tests:
+          - not_null
+          - is_positive_number

@@ -4,6 +4,10 @@ from project.charts.constants import (
     CONSOMMATION_TOTALE_COLOR,
     INSEE_CREDITS,
 )
+from project.charts.mixins.NationalMapChartMixin import (
+    IN_HECTARES,
+    NationalMapChartMixin,
+)
 from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.models import LandConso, LandDcMenages
 
@@ -129,3 +133,17 @@ class DcMenagesEvolutionChart(DiagnosticChart):
                 for c in conso_qs
             ],
         }
+
+
+class DcMenagesEvolutionChartNationalMap(NationalMapChartMixin, DcMenagesEvolutionChart):
+    """Graphique complémentaire de la carte nationale : seuls le titre et le sous-titre changent."""
+
+    national_map_title = "Évolution de la consommation d'espaces et du nombre de ménages"
+
+    @property
+    def national_map_period(self):
+        return conso_period_short(self.params["start_date"], self.params["end_date"])
+
+    @property
+    def national_map_unit(self):
+        return f"{IN_HECTARES} par année et en nombre de ménages aux recensements"

@@ -6,7 +6,13 @@ from project.charts.constants import (
     LEGEND_NAVIGATION_EXPORT,
     OCSGE_CREDITS,
 )
+from project.charts.mixins.NationalMapChartMixin import (
+    NationalMapChartMixin,
+    millesime_years,
+    millesimes_text,
+)
 from project.charts.ocsge_titles import OcsgeStockTitleMixin
+from project.charts.periods import NBSP
 from public_data.models import (
     LandArtifStockCouvertureComposition,
     LandArtifStockCouvertureCompositionIndex,
@@ -136,3 +142,18 @@ class ArtifByCouverturePieChartExport(ArtifByCouverturePieChart):
                 },
             },
         }
+
+
+class ArtifByCouverturePieChartNationalMap(NationalMapChartMixin, ArtifByCouverturePieChart):
+    """Graphique complémentaire de la carte nationale : seuls le titre et le sous-titre changent."""
+
+    national_map_title = "Surfaces artificialisées par type de couverture du sol"
+
+    @property
+    def national_map_period(self):
+        cover = self.data[0]
+        return millesimes_text([(cover.millesime_index, millesime_years(cover))])
+
+    @property
+    def national_map_unit(self):
+        return f"En{NBSP}% des surfaces artificialisées"

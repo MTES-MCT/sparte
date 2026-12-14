@@ -6,6 +6,11 @@ from project.charts.constants import (
     DESARTIFICIALISATION_COLOR,
     OCSGE_CREDITS,
 )
+from project.charts.mixins.NationalMapChartMixin import (
+    IN_HECTARES,
+    NationalMapChartMixin,
+    flux_period,
+)
 from project.charts.ocsge_titles import OcsgeFluxTitleMixin
 from public_data.models.artificialisation import LandArtifFlux, LandArtifFluxIndex
 
@@ -136,3 +141,17 @@ class ArtifNetFluxChartExport(ArtifNetFluxChart):
                 }
             },
         }
+
+
+class ArtifNetFluxChartNationalMap(NationalMapChartMixin, ArtifNetFluxChart):
+    """Graphique complémentaire de la carte nationale : seuls le titre et le sous-titre changent."""
+
+    national_map_title = "Artificialisation, désartificialisation et artificialisation nette"
+
+    @property
+    def national_map_period(self):
+        return flux_period(self.params["millesime_old_index"], self.params["millesime_new_index"], self.data)
+
+    @property
+    def national_map_unit(self):
+        return IN_HECTARES

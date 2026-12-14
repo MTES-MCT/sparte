@@ -1,0 +1,72 @@
+models:
+  - name: artif_flux_carroyage_commune
+    description: >
+      Surface artificialisée et surface désartificialisée entre les deux millésimes OCS GE de
+      chaque département, par commune et par carreau de 1 km × 1 km de la grille EPSG:3035 du
+      carroyage de la consommation d'espaces. Métropole seulement. Base du modèle
+      `for_vector_tiles_carroyage_artif_national`. Les règles qui comparent ce modèle aux flux
+      des diagnostics et aux communes sont dans les tests singuliers
+      artif_flux_carroyage_commune_*.
+    data_tests:
+      # Une ligne par commune et par carreau : un doublon compterait deux fois sa surface
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - commune_code
+              - north_km
+              - east_km
+    columns:
+      - name: commune_code
+        description: Code INSEE de la commune des objets de différence OCS GE.
+        data_type: character varying
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                field: code
+                to: ref('commune')
+      - name: departement
+        description: Département de livraison de l'OCS GE, celui de la commune.
+        data_type: character varying
+        data_tests:
+          - not_null
+      - name: year_old
+        description: Année du premier des deux millésimes OCS GE comparés.
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: year_new
+        description: Année du second des deux millésimes OCS GE comparés.
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: north_km
+        description: >
+          Coordonnée nord du coin sud-ouest du carreau, en km dans EPSG:3035 : le nombre qui
+          suit « N » dans l'identifiant « 1kmN<nord>E<est> » de la grille du Cerema.
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: east_km
+        description: >
+          Coordonnée est du coin sud-ouest du carreau, en km dans EPSG:3035 : le nombre qui
+          suit « E » dans l'identifiant « 1kmN<nord>E<est> » de la grille du Cerema.
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: flux_artif
+        description: >
+          Surface de la commune artificialisée entre les deux millésimes dans le carreau, en m²
+          (0 s'il n'y en a pas).
+        data_type: double precision
+        data_tests:
+          - not_null
+          - is_positive_number
+      - name: flux_desartif
+        description: >
+          Surface de la commune désartificialisée entre les deux millésimes dans le carreau,
+          en m² (0 s'il n'y en a pas).
+        data_type: double precision
+        data_tests:
+          - not_null
+          - is_positive_number
