@@ -1,15 +1,13 @@
 from django.conf import settings
-from django.views.generic import CreateView
-
-from home.models import ContactForm
+from django.views.generic import TemplateView
 
 
-class ContactView(CreateView):
-    model = ContactForm
+class ContactView(TemplateView):
+    """Page de contact : renvoie vers la fenêtre Messages du site, ou vers l'e-mail de l'équipe."""
+
     template_name = "home/contact.html"
-    success_url = "/"
-    fields = ["email", "content"]
 
     def get_context_data(self, **kwargs):
-        kwargs["crisp_website_id"] = settings.CRISP_WEBSITE_ID
+        kwargs["messages_widget_activated"] = settings.MESSAGES_WIDGET_ACTIVATED
+        kwargs["team_email"] = settings.TEAM_EMAIL
         return super().get_context_data(**kwargs)

@@ -34,7 +34,7 @@ graph TB
 
     subgraph External
         SIB[Brevo]
-        CR[Crisp]
+        MS[Messages ANCT]
         MT[Mattermost]
         MO[Matomo]
         MB[Metabase]
@@ -76,7 +76,7 @@ graph TB
 
 ### Services externes
 - **Brevo** : envoi d'emails transactionnels (SMTP) et gestion de contacts (API)
-- **Crisp** : chat support avec webhooks bidirectionnels
+- **Messages** (La Suite de l'ANCT) : support utilisateurs, via le widget de contact et le formulaire de la page `/contact`
 - **Mattermost** : notifications internes (déploiements, alertes, connexions admin)
 - **Matomo** : analytique web (optionnel, stats.beta.gouv.fr)
 - **Metabase** : tableaux de bord statistiques (hébergé sur Scalingo)
@@ -98,7 +98,7 @@ Le projet est organisé en applications Django :
 | `users/` | Utilisateurs (modèle custom basé sur email), profils, inscription/connexion |
 | `home/` | Pages statiques, contact, newsletter, NPS, robots.txt, health check |
 | `carto/` | Cartographie (réservé pour extensions futures) |
-| `crisp/` | Webhooks Crisp, forwarding vers Mattermost, envoi de feedback |
+| `crisp/` | Historique des notifications Crisp (ancien support), en lecture seule dans l'admin |
 | `oidc/` | Authentification ProConnect via OpenID Connect |
 | `highcharts/` | Classe de base pour les graphiques Highcharts |
 | `utils/` | Utilitaires partagés : emails, Mattermost, anti-spam, couleurs, Excel, cache |
@@ -172,7 +172,6 @@ Points d'entrée dans `project/api_urls.py` et `project/api_views/` :
 | `/diagnostic/` | Application principale |
 | `/api/` | API REST |
 | `/carte/` | Cartographie |
-| `/crisp/` | Webhooks Crisp |
 
 ## Architecture des données
 
@@ -544,7 +543,6 @@ Architecture sophistiquée avec :
    - Middleware d'authentification Django
    - Permissions granulaires basées sur les rôles (DGALN, etc.)
    - Protection des vues par LoginRequiredMixin
-   - Validation des tokens pour les webhooks Crisp
    - Accès conditionnel aux pages (résidences secondaires réservé DGALN)
 
 ### Protection des données
@@ -558,9 +556,9 @@ Architecture sophistiquée avec :
    - Politique définie dans `config/csp.py` au format django-csp 4 (`CONTENT_SECURITY_POLICY`), émise par `ForceNonceCSPMiddleware` (`USE_CSP`, mode observation `USE_CSP_REPORT_ONLY`)
    - Nonces pour les scripts inline
    - Sources configurées pour : scripts, styles, images, frames, connexions
-   - Autorisations spécifiques : Metabase, Matomo, Crisp, MapLibre tiles
+   - Autorisations spécifiques : Metabase, Matomo, Messages (La Suite), MapLibre tiles
    - Requêtes non HTTPS interdites hors environnement local : aucune source `http:`/`ws:`, directive `upgrade-insecure-requests` ; en local, le serveur de développement webpack et le S3 local (HTTP) sont tolérés
-   - Intégrité des sous-ressources (SRI) : les feuilles de style propres incluses via `{% sri_static %}` portent `integrity`/`crossorigin` quand `USE_SRI=1` ; les bundles webpack sont servis depuis la même origine ; les scripts tiers (Crisp, Matomo, widget Messages) sont des chargeurs non versionnés mis à jour par leurs éditeurs, qu'un hash d'intégrité casserait à chaque mise à jour, et restent cantonnés par la CSP
+   - Intégrité des sous-ressources (SRI) : les feuilles de style propres incluses via `{% sri_static %}` portent `integrity`/`crossorigin` quand `USE_SRI=1` ; les bundles webpack sont servis depuis la même origine ; les scripts tiers (Matomo, widget Messages) sont des chargeurs non versionnés mis à jour par leurs éditeurs, qu'un hash d'intégrité casserait à chaque mise à jour, et restent cantonnés par la CSP
 
 3. **Protection CSRF**
    - Middleware CSRF activé

@@ -2,10 +2,13 @@ from typing import Literal
 
 from django.db import models
 
-from .signals import on_notification_save
-
 
 class CrispWebhookNotification(models.Model):
+    """Historique des notifications reçues de Crisp, avant le passage du support à Messages.
+
+    Le webhook est retiré : la table n'est plus alimentée et reste consultable dans l'admin.
+    """
+
     event = models.CharField(max_length=255)
     timestamp = models.DateTimeField()
     data = models.JSONField()
@@ -46,6 +49,3 @@ class CrispWebhookNotification(models.Model):
 
     def __str__(self) -> str:
         return f"{self.event} - {self.timestamp}"
-
-
-models.signals.post_save.connect(on_notification_save, sender=CrispWebhookNotification)

@@ -8,7 +8,6 @@ from django.test import SimpleTestCase, TestCase, modify_settings, override_sett
 
 from config.cache_backends import build_caches
 from config.csp import (
-    CRISP_HELPDESK,
     MATOMO,
     OSM_TILES,
     WEBPACK_DEV_SERVER,
@@ -159,6 +158,38 @@ class SitemapTests(TestCase):
         self.assertIn("Sitemap: https://mondiagartif.beta.gouv.fr/sitemap.xml", response.content.decode())
 
 
+MESSAGES_SETTINGS = {
+    "MESSAGES_WIDGET_ACTIVATED": True,
+    "TEAM_EMAIL": "equipe@example.org",
+}
+
+
+@override_settings(**MESSAGES_SETTINGS)
+class ContactViewTests(TestCase):
+    """La page de contact renvoie vers la fenêtre Messages du site, sans formulaire ni Crisp."""
+
+    def test_page_offers_the_messages_window_and_the_team_email(self) -> None:
+        response = self.client.get("/contact")
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertNotIn("plugins.crisp.chat", content)
+        self.assertNotIn("<iframe", content)
+        self.assertNotIn('name="content"', content)
+        self.assertIn("data-open-messages", content)
+        self.assertIn("mailto:equipe@example.org", content)
+
+    @override_settings(MESSAGES_WIDGET_ACTIVATED=False)
+    def test_page_only_gives_the_team_email_when_messages_is_off(self) -> None:
+        response = self.client.get("/contact")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Nous écrire")
+        self.assertContains(response, "mailto:equipe@example.org")
+
+    def test_post_is_not_allowed(self) -> None:
+        response = self.client.post("/contact", {"email": "personne@example.org", "content": "Bonjour"})
+        self.assertEqual(response.status_code, 405)
+
+
 CSP_MIDDLEWARE = "config.middlewares.ForceNonceCSPMiddleware"
 HTTPS_SOURCES = {
     "media_url": "https://sparte.s3.fr-par.scw.cloud/media/",
@@ -235,11 +266,11 @@ class ContentSecurityPolicyTests(TestCase):
 
         self.assertIn(MATOMO, directives["img-src"])
 
-    def test_crisp_helpdesk_frame_is_allowed(self) -> None:
-        # Les articles du centre d'aide ouverts depuis la messagerie Crisp s'affichent dans un cadre
-        directives = build_csp_directives(local=False, **HTTPS_SOURCES)
+    def test_crisp_is_no_longer_allowed(self) -> None:
+        # Le support passe par Messages (La Suite) : plus aucun domaine Crisp dans la politique
+        policy = build_policy(config=build_csp_directives(local=False, **HTTPS_SOURCES))
 
-        self.assertIn(CRISP_HELPDESK, directives["frame-src"])
+        self.assertNotIn("crisp", policy)
 
     def test_report_uri_is_added_only_when_configured(self) -> None:
         report_uri = "https://sentry.example.org/api/21/security/?sentry_key=abc"

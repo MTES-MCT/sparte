@@ -528,10 +528,6 @@ if ENVIRONMENT != "local":
 # MATOMO
 MATOMO_ACTIVATE = env.bool("MATOMO_ACTIVATE", default=False)
 
-# CRISP
-CRISP_WEBSITE_ID = env.str("CRISP_WEBSITE_ID")
-CRISP_ACTIVATED = env.bool("CRISP_ACTIVATED", default=False)
-
 # MESSAGES (widget de feedback de l'ANCT, via La Suite)
 MESSAGES_WIDGET_ACTIVATED = env.bool("MESSAGES_WIDGET_ACTIVATED", default=False)
 MESSAGES_WIDGET_API = env.str("MESSAGES_WIDGET_API", default="https://support.incubateur.net/api/v1.0/inbound/widget/")
@@ -653,12 +649,6 @@ LOGGING = {
     },
 }
 
-# CRISP
-
-CRISP_WEBHOOK_SECRET_KEY = env.str("CRISP_WEBHOOK_SECRET_KEY")
-CRISP_API_IDENTIFIER = env.str("CRISP_API_IDENTIFIER", default="")
-CRISP_API_KEY = env.str("CRISP_API_KEY", default="")
-
 X_FRAME_OPTIONS = "SAMEORIGIN"
 
 # Allow Referer header for cross-origin requests (required by OSM tile servers)
@@ -673,7 +663,7 @@ XS_SHARING_ALLOWED_METHODS = ["POST", "GET", "OPTIONS", "PUT", "DELETE"]
 
 # App parameters (previously stored in database via django_app_parameter)
 MAINTENANCE_MODE = env.bool("MAINTENANCE_MODE", default=False)
-TEAM_EMAIL = env.str("TEAM_EMAIL", default="equipe@support.mondiagartif.beta.gouv.fr")
+TEAM_EMAIL = env.str("TEAM_EMAIL", default="contact@mondiagartif.beta.gouv.fr")
 METABASE_URL = env.str("METABASE_URL", default="https://sparte-metabase.osc-secnum-fr1.scalingo.io/")
 STATS_ENABLED = env.bool("STATS_ENABLED", default=False)
 STATS_HEIGHT = env.str("STATS_HEIGHT", default="5240")
