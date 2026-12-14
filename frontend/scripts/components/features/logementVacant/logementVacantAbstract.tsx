@@ -143,11 +143,9 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
             {contentMap[logements_vacants_status]}
             {logements_vacants_status !== LogementVacantStatusEnum.DONNEES_INDISPONIBLES && (
                 <p className="fr-text--xs fr-mb-0 fr-mt-1w">
-                    Logements vacants actionnables : logements identifiés dans LOVAC pour le parc privé (vacants
-                    depuis plus de deux ans, selon la définition de Zéro Logement Vacant) et dans le RPLS pour le
-                    parc social (vacants depuis plus de trois mois). Ils ne représentent qu'une partie des
-                    logements vacants estimés par l'INSEE lors du recensement de la population : un territoire
-                    peut compter des logements vacants sans en avoir d'actionnables.
+                    Logements vacants actionnables : vacants depuis plus de deux ans dans le parc privé (LOVAC,
+                    définition Zéro Logement Vacant), plus de trois mois dans le parc social (RPLS). Ce n'est
+                    qu'une partie des logements vacants recensés par l'INSEE.
                 </p>
             )}
         </>

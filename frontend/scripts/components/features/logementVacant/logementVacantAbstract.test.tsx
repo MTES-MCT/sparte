@@ -77,16 +77,15 @@ describe('LogementVacantAbstract', () => {
         });
 
         expect(text).toContain('Aucun logement vacant actionnable');
-        expect(text).toContain("un territoire peut compter des logements vacants sans en avoir d'actionnables");
+        expect(text).toContain("Ce n'est qu'une partie des logements vacants recensés par l'INSEE");
     });
 
     it.each(statusesWithACount)('defines actionable vacant dwellings and their two thresholds for « %s »', (status) => {
         const text = renderAbstract(status);
 
-        expect(text).toContain('Logements vacants actionnables : logements identifiés dans LOVAC');
-        expect(text).toContain(
-            "Ils ne représentent qu'une partie des logements vacants estimés par l'INSEE lors du recensement de la population",
-        );
+        expect(text).toContain('Logements vacants actionnables : vacants depuis plus de deux ans dans le parc privé (LOVAC');
+        expect(text).toContain('plus de trois mois dans le parc social (RPLS)');
+        expect(text).toContain("Ce n'est qu'une partie des logements vacants recensés par l'INSEE");
     });
 
     it.each(statusesWithACount)('does not present a dated figure as the current situation for « %s »', (status) => {
