@@ -71,7 +71,7 @@ describe('image exportée', () => {
     it('porte le libellé de l’indicateur en titre, et la zone, la maille et la période en sous-titre', () => {
         const image = exported(optionsOf(bretagne('conso_pct_surface')));
 
-        expect(image.title.text).toBe("Consommation d'ENAF (en pourcentage de la surface communale)");
+        expect(image.title.text).toBe("Consommation d'espaces (en pourcentage de la surface communale)");
         expect(image.subtitle.text).toBe('Bretagne · par département · de 2011 à 2024');
     });
 

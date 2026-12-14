@@ -7,7 +7,7 @@ import { ZONE_FRANCE, ZoneNames, availableScales, defaultScale, isValidZone, own
 
 // Rubriques du menu, dans l'ordre d'affichage ; une rubrique est désignée par son libellé
 export const LAYERS = [
-    "Visualiser la consommation d'ENAF",
+    "Visualiser la consommation d'espaces",
     'Visualiser les espaces artificialisés',
     "Visualiser l'artificialisation",
 ];

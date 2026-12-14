@@ -124,7 +124,7 @@ describe('textes', () => {
 
         expect(options.title.text).toBe('Un point par département');
         expect(options.title.align).toBe('left');
-        expect(options.subtitle.text).toBe("↑ Consommation annuelle pour l'habitat<br/>→ Évolution du nombre de ménages");
+        expect(options.subtitle.text).toBe("↑ Consommation d'espaces annuelle pour l'habitat<br/>→ Évolution du nombre de ménages");
         expect(options.accessibility.description).toBe('Nuage de points des départements.');
     });
 
@@ -222,7 +222,7 @@ describe('tableau de données', () => {
     ]);
 
     it('nomme ses colonnes comme les axes, unité comprise', () => {
-        expect(scatterTable(UNSORTED).headers).toEqual(['Territoire', "Consommation annuelle pour l'habitat (% par an)", 'Évolution du nombre de ménages (% par an)']);
+        expect(scatterTable(UNSORTED).headers).toEqual(['Territoire', "Consommation d'espaces annuelle pour l'habitat (% par an)", 'Évolution du nombre de ménages (% par an)']);
     });
 
     it('donne une ligne par territoire, par ordre alphabétique français', () => {

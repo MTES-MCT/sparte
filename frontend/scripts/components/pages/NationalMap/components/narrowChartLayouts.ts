@@ -7,11 +7,11 @@
 // la légende des diagnostics ; l'image exportée depuis la colonne reprend la présentation
 // compacte. La fenêtre de détails montre le graphique du serveur.
 // Les textes suivent une règle unique, écrite au serveur avec la variante « carte nationale » de
-// chaque graphique (project/charts/mixins/NationalMapChartMixin.py) : le titre dit ce que le
-// graphique montre, dans les mots de sa ligne du menu, sans le territoire, nommé en tête de
-// page ; le sous-titre dit l'unité, puis la période ou les millésimes représentés. Le titre et le
-// sous-titre sont ceux du serveur ; ils ne sont complétés ou remplacés ici que là où le
-// graphique de la colonne ne montre pas la même chose que celui du serveur.
+// chaque graphique (project/charts/mixins/NationalMapChartMixin.py) : le titre ne dit que ce que
+// le graphique montre, dans les mots de sa ligne du menu ; le sous-titre, comme ceux du
+// diagnostic, nomme le territoire puis la période ou les millésimes représentés, et dit l'unité à
+// la ligne. Le titre et le sous-titre sont ceux du serveur ; ils ne sont complétés ou remplacés
+// ici que là où le graphique de la colonne ne montre pas la même chose que celui du serveur.
 // Les couleurs des destinations restent celles du serveur ; les graphiques de l'OCS GE prennent
 // celles des cartes d'artificialisation.
 import type * as Highcharts from 'highcharts';
@@ -72,22 +72,19 @@ export type ChartContext = {
     scope: string | null;
 };
 
-// Titre que le serveur donne au graphique, au format du diagnostic : « sujet - territoire (période) »
-const TITLE_SEPARATOR = ' - ';
-const serverTitle = (options: Highcharts.Options): string => options.title?.text ?? '';
-
-// Même titre avec un autre sujet : le territoire et la période du serveur sont gardés
-const retitled = (options: Highcharts.Options, subject: string): string => {
-    const title = serverTitle(options);
-    const cut = title.indexOf(TITLE_SEPARATOR);
-    return cut < 0 ? subject : subject + title.slice(cut);
-};
-
-// Sous-titre que le serveur donne au graphique : l'unité, puis les millésimes pour l'OCS GE
+// Sous-titre que le serveur donne au graphique : le territoire et la période (ou les millésimes
+// pour l'OCS GE), puis l'unité à la ligne
+const SUBTITLE_BREAK = '<br/>';
 const serverSubtitle = (options: Highcharts.Options): string => options.subtitle?.text ?? '';
 
 // Sous-titre du serveur suivi d'une précision ; sans lui, la précision seule
 const completed = (text: string, addition: string): string => (text ? `${text}, ${addition}` : addition);
+
+// Sous-titre du serveur dont l'unité est remplacée : le territoire et la période sont gardés
+const withUnit = (options: Highcharts.Options, unit: string): string => {
+    const located = serverSubtitle(options).split(SUBTITLE_BREAK)[0];
+    return located ? `${located}${SUBTITLE_BREAK}${unit}` : unit;
+};
 
 // Étiquettes des années, à l'horizontale
 const YEAR_LABELS: Highcharts.XAxisLabelsOptions = { rotation: 0, style: AXIS_LABEL_STYLE };
@@ -173,8 +170,8 @@ const YEARLY_BARS: NarrowLayout = () => ({
 });
 
 // Consommation par année d'une destination, devant le total. Le serveur n'a que le graphique de
-// toutes les destinations : le sujet du titre de celui-ci est écrit ici, à toute largeur, dans
-// les mots des cartes de la destination, et son sous-titre complète celui du serveur. `serie` : nom que
+// toutes les destinations : le titre de celui-ci est écrit ici, à toute largeur, dans les mots
+// des cartes de la destination, et son sous-titre complète l'unité de celui du serveur. `serie` : nom que
 // le serveur donne à la série de la destination.
 const destinationByYear = (serie: string, destination: GridDestination): ChartLayout => ({
     compose: (server) => {
@@ -183,7 +180,7 @@ const destinationByYear = (serie: string, destination: GridDestination): ChartLa
         if (focused === server) return server;
         return {
             ...focused,
-            title: { ...server.title, text: retitled(server, `Consommation d'ENAF ${GRID_DESTINATIONS[destination].complement}, par année`) },
+            title: { ...server.title, text: `Évolution annuelle de la consommation d'espaces ${GRID_DESTINATIONS[destination].complement}` },
             subtitle: { ...server.subtitle, text: completed(serverSubtitle(server), 'devant le total') },
         };
     },
@@ -195,7 +192,8 @@ const TOO_FEW_CENSUSES = 'moins de deux recensements sur cette période';
 
 // Consommation par année et grandeur de l'Insee aux recensements, sur le même tracé, comme dans
 // le diagnostic. Un titre d'axe prendrait une bande de la colonne : ils sont retirés, et le
-// sous-titre, qui remplace celui du serveur, dit l'unité, le dessin et l'axe de chaque grandeur.
+// sous-titre garde le territoire et la période du serveur, et dit à la ligne l'unité, le dessin et
+// l'axe de chaque grandeur.
 // `count` : ce que la grandeur de l'Insee dénombre.
 const consoOverInsee = (count: string): ChartLayout => ({
     compose: onTwoAxes,
@@ -207,7 +205,7 @@ const consoOverInsee = (count: string): ChartLayout => ({
                 ? `En hectares par année (barres, axe de gauche) et en ${count} aux recensements (courbe, axe de droite)`
                 : `En hectares par année${NBSP}; ${TOO_FEW_CENSUSES}`;
         return {
-            subtitle: subtitle(texts),
+            subtitle: subtitle(withUnit(options, texts)),
             xAxis: [yearAxis(options, MAX_YEAR_LABELS)],
             // Autant d'entrées que d'axes : Highcharts retirerait ceux qui manquent
             yAxis: axes.map(() => VALUE_AXIS),
@@ -253,10 +251,10 @@ const CHART_LAYOUTS = {
         }),
     },
     // Répartition : les parts sont lues dans la légende, les étiquettes autour du disque ne
-    // tiennent pas. Le sous-titre du serveur, qui annonce des hectares, est remplacé.
+    // tiennent pas. L'unité du sous-titre du serveur, des hectares, est remplacée.
     destination_share: {
-        narrow: () => ({
-            subtitle: subtitle(`En${NBSP}% de la consommation`),
+        narrow: (_context, options) => ({
+            subtitle: subtitle(withUnit(options, `En${NBSP}% de la consommation d'espaces`)),
             legend: {
                 labelFormatter(this: Highcharts.Point | Highcharts.Series) {
                     const share = (this as Highcharts.Point).percentage ?? 0;
@@ -276,8 +274,8 @@ const CHART_LAYOUTS = {
             credits: { enabled: false },
         }),
     },
-    // Deux barres : le flux entre elles, que le serveur écrit sur le tracé, complète le sous-titre,
-    // après un point-virgule (le sous-titre se termine par les années d'un millésime, entre parenthèses)
+    // Deux barres : le flux entre elles, que le serveur écrit sur le tracé, complète l'unité qui
+    // termine le sous-titre, après un point-virgule
     artif_share_by_millesime: {
         height: 260,
         compose: shareByMillesime,
@@ -299,7 +297,7 @@ const CHART_LAYOUTS = {
             plotOptions: { bar: { dataLabels: { style: BAR_LABEL_STYLE } } },
         }),
     },
-    // Trois barres, sous un titre de trois lignes et un sous-titre qui date deux millésimes : la
+    // Trois barres, sous un titre de deux lignes et un sous-titre qui date deux millésimes : la
     // hauteur d'un graphique par année, pour que le nom de chaque flux reste écrit en entier
     artif_and_desartif: {
         height: 300,
@@ -342,8 +340,8 @@ export const chartHeight = (chart: ComplementaryChart): number => layoutOf(chart
 const TEXT_ROOM = 130;
 
 // Hauteur qu'un graphique étroit doit avoir pour que son tracé garde celle que sa présentation
-// prévoit. Le titre nomme le territoire et la période : pour un nom long, il prend quatre lignes
-// dans la colonne, que le tracé perdrait. `base` : hauteur de l'emplacement ; la hauteur rendue
+// prévoit. Le sous-titre nomme le territoire et la période : pour un nom long, il prend plus de
+// lignes dans la colonne, que le tracé perdrait. `base` : hauteur de l'emplacement ; la hauteur rendue
 // ne lui est jamais inférieure.
 export const heightKeepingPlot = (base: number, chartHeightNow: number, plotHeight: number): number =>
     Math.max(base, Math.round(chartHeightNow + (base - TEXT_ROOM) - plotHeight));

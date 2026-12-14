@@ -1,4 +1,4 @@
-// Indicateurs de consommation d'ENAF de la carte nationale, d'après le premier tableau
+// Indicateurs de consommation d'espaces de la carte nationale, d'après le premier tableau
 // de https://github.com/MTES-MCT/sparte/issues/1621. Le jeton {{end}} des libellés est
 // remplacé par l'année qui suit le dernier millésime disponible (« 20XX » dans l'issue) :
 // « entre 2021 et 2025 » couvre du 1er janvier 2021 au 1er janvier 2025. Les identifiants
@@ -136,7 +136,7 @@ const griddedDestinationMap = (destination: GridDestination): Indicator => {
     const { option, complement } = GRID_DESTINATIONS[destination];
     return {
         id: `conso_${destination}_ha_gridded`,
-        label: `Consommation d'ENAF ${complement} (en hectares), données carroyées`,
+        label: `Consommation d'espaces ${complement} (en hectares), données carroyées`,
         description: `Nouvelles surfaces urbanisées ${complement}, sur la période sélectionnée, en carreaux de 1 km × 1 km (Hexagone et Corse).`,
         type: 'map',
         unit: 'ha',
@@ -160,7 +160,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     // Représentations relatives : part de la surface, densité au km², évolution, croisements de taux
     {
         id: 'conso_pct_surface',
-        label: "Consommation d'ENAF (en pourcentage de la surface communale)",
+        label: "Consommation d'espaces (en pourcentage de la surface communale)",
         menuLabel: 'En pourcentage de la surface',
         description: 'Nouvelles surfaces urbanisées sur la période sélectionnée, rapportées à la superficie du territoire.',
         type: 'map',
@@ -171,7 +171,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     },
     {
         id: 'conso_ha_gridded',
-        label: "Consommation d'ENAF (en hectares), données carroyées",
+        label: "Consommation d'espaces (en hectares), données carroyées",
         menuLabel: 'En hectares, données carroyées',
         description: 'Nouvelles surfaces urbanisées sur la période sélectionnée, en carreaux de 1 km × 1 km (Hexagone et Corse).',
         type: 'map',
@@ -185,7 +185,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     ...(Object.keys(GRID_DESTINATIONS) as GridDestination[]).map(griddedDestinationMap),
     {
         id: 'conso_evolution_between_periods',
-        label: "Évolution de la consommation d'ENAF (en pourcentage) entre 2011-2021 et 2021-{{end}}",
+        label: "Évolution de la consommation d'espaces (en pourcentage) entre 2011-2021 et 2021-{{end}}",
         menuLabel: 'Évolution entre 2011-2021 et 2021-{{end}}',
         description:
             '(Rythme annuel de la période 2 − rythme annuel de la période 1) / rythme annuel de la période 1, les deux périodes n’ayant pas la même durée.',
@@ -197,10 +197,10 @@ export const CONSO_INDICATORS: Indicator[] = [
     },
     {
         id: 'bivariate_activite_emplois',
-        label: "Rythme annuel de consommation pour l'activité et évolution des emplois",
+        label: "Rythme annuel de consommation d'espaces pour l'activité et évolution des emplois",
         menuLabel: 'Activité et emplois',
         description:
-            "Croise, pour chaque territoire, le rythme annuel de consommation d'ENAF à destination de l'activité et l'évolution du nombre d'emplois sur la période sélectionnée, classés chacun en trois niveaux.",
+            "Croise, pour chaque territoire, le rythme annuel de consommation d'espaces à destination de l'activité et l'évolution du nombre d'emplois sur la période sélectionnée, classés chacun en trois niveaux.",
         type: 'bivariate_map',
         usesPeriod: true,
         openingScales: BIVARIATE_OPENING_SCALES,
@@ -208,10 +208,10 @@ export const CONSO_INDICATORS: Indicator[] = [
     },
     {
         id: 'bivariate_habitat_menages',
-        label: "Rythme annuel de consommation pour l'habitat et évolution des ménages",
+        label: "Rythme annuel de consommation d'espaces pour l'habitat et évolution des ménages",
         menuLabel: 'Habitat et ménages',
         description:
-            "Croise, pour chaque territoire, le rythme annuel de consommation d'ENAF à destination de l'habitat et l'évolution du nombre de ménages sur la période sélectionnée, classés chacun en trois niveaux.",
+            "Croise, pour chaque territoire, le rythme annuel de consommation d'espaces à destination de l'habitat et l'évolution du nombre de ménages sur la période sélectionnée, classés chacun en trois niveaux.",
         type: 'bivariate_map',
         usesPeriod: true,
         openingScales: BIVARIATE_OPENING_SCALES,
@@ -219,10 +219,10 @@ export const CONSO_INDICATORS: Indicator[] = [
     },
     {
         id: 'bivariate_habitat_population',
-        label: "Rythme annuel de consommation pour l'habitat et évolution de la population",
+        label: "Rythme annuel de consommation d'espaces pour l'habitat et évolution de la population",
         menuLabel: 'Habitat et population',
         description:
-            "Croise, pour chaque territoire, le rythme annuel de consommation d'ENAF à destination de l'habitat et l'évolution de la population sur la période sélectionnée, classés chacun en trois niveaux.",
+            "Croise, pour chaque territoire, le rythme annuel de consommation d'espaces à destination de l'habitat et l'évolution de la population sur la période sélectionnée, classés chacun en trois niveaux.",
         type: 'bivariate_map',
         usesPeriod: true,
         openingScales: BIVARIATE_OPENING_SCALES,
@@ -231,7 +231,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     // Représentations absolues : hectares
     {
         id: 'conso_ha',
-        label: "Consommation d'ENAF (en hectares)",
+        label: "Consommation d'espaces (en hectares)",
         menuLabel: 'En hectares',
         description: 'Nouvelles surfaces urbanisées sur la période sélectionnée.',
         type: 'map',
@@ -239,7 +239,7 @@ export const CONSO_INDICATORS: Indicator[] = [
         decimals: 0,
         relative: {
             key: 'conso_pct_surface',
-            label: "Consommation d'ENAF (en pourcentage de la surface communale)",
+            label: "Consommation d'espaces (en pourcentage de la surface communale)",
             unit: '%',
             decimals: 2,
         },
@@ -248,7 +248,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     },
     {
         id: 'conso_habitat_ha',
-        label: "Consommation d'ENAF à destination de l'habitat (en hectares)",
+        label: "Consommation d'espaces à destination de l'habitat (en hectares)",
         menuLabel: "En hectares, pour l'habitat",
         description: 'Nouvelles surfaces urbanisées pour la destination « habitat », sur la période sélectionnée.',
         type: 'map',
@@ -257,7 +257,7 @@ export const CONSO_INDICATORS: Indicator[] = [
         destination: 'habitat',
         relative: {
             key: 'conso_habitat_pct_surface',
-            label: "Consommation d'ENAF à destination de l'habitat (en pourcentage de la surface communale)",
+            label: "Consommation d'espaces à destination de l'habitat (en pourcentage de la surface communale)",
             unit: '%',
             decimals: 2,
         },
@@ -266,7 +266,7 @@ export const CONSO_INDICATORS: Indicator[] = [
     },
     {
         id: 'conso_activite_ha',
-        label: "Consommation d'ENAF à destination de l'activité (en hectares)",
+        label: "Consommation d'espaces à destination de l'activité (en hectares)",
         menuLabel: "En hectares, pour l'activité",
         description: 'Nouvelles surfaces urbanisées pour la destination « activité », sur la période sélectionnée.',
         type: 'map',
@@ -275,7 +275,7 @@ export const CONSO_INDICATORS: Indicator[] = [
         destination: 'activite',
         relative: {
             key: 'conso_activite_pct_surface',
-            label: "Consommation d'ENAF à destination de l'activité (en pourcentage de la surface communale)",
+            label: "Consommation d'espaces à destination de l'activité (en pourcentage de la surface communale)",
             unit: '%',
             decimals: 2,
         },
@@ -292,45 +292,45 @@ export const CONSO_INDICATORS: Indicator[] = [
     },
     {
         id: 'conso_by_year_and_destination',
-        label: "Consommation d'ENAF (en hectares) par année et par destination",
+        label: "Évolution annuelle de la consommation d'espaces par destination (en hectares)",
         description: 'Nouvelles surfaces urbanisées par destination, année par année, entre le 1er janvier 2011 et le 1er janvier {{end}} (diagramme en barres).',
         type: 'chart',
     },
     {
         id: 'conso_habitat_by_year',
-        label: "Consommation d'ENAF à destination de l'habitat (en hectares), par année",
+        label: "Évolution annuelle de la consommation d'espaces à destination de l'habitat (en hectares)",
         description: 'Nouvelles surfaces urbanisées pour la destination « habitat », année par année sur la période sélectionnée, devant la consommation totale (diagramme en barres).',
         type: 'chart',
     },
     {
         id: 'conso_activite_by_year',
-        label: "Consommation d'ENAF à destination de l'activité (en hectares), par année",
+        label: "Évolution annuelle de la consommation d'espaces à destination de l'activité (en hectares)",
         description: 'Nouvelles surfaces urbanisées pour la destination « activité », année par année sur la période sélectionnée, devant la consommation totale (diagramme en barres).',
         type: 'chart',
     },
     {
         id: 'conso_by_year',
-        label: "Consommation d'ENAF (en hectares) par année depuis 2011 et rythme moyen des deux périodes",
+        label: "Évolution annuelle de la consommation d'espaces (en hectares) depuis 2011 et rythme moyen des deux périodes",
         description:
             'Nouvelles surfaces urbanisées année par année entre le 1er janvier 2011 et le 1er janvier {{end}}, avec la moyenne annuelle de chacune des deux périodes que la carte compare (diagramme en barres). Ne dépend pas de la période sélectionnée.',
         type: 'chart',
     },
     {
         id: 'destination_share',
-        label: "Répartition de la consommation d'ENAF par destination",
-        description: "Parts de chaque destination dans la consommation d'ENAF de la période sélectionnée (diagramme circulaire).",
+        label: "Consommation d'espaces par destination",
+        description: "Parts de chaque destination dans la consommation d'espaces de la période sélectionnée (diagramme circulaire).",
         type: 'chart',
     },
     {
         id: 'conso_and_population_by_year',
-        label: "Consommation d'ENAF (en hectares) et population, par année",
+        label: "Évolution de la consommation d'espaces (en hectares) et de la population",
         description:
             'Nouvelles surfaces urbanisées, au total et pour la destination « habitat », année par année sur la période sélectionnée, et population aux recensements de 2011, 2016 et 2022 (barres et courbe, l’une sous l’autre).',
         type: 'chart',
     },
     {
         id: 'conso_and_households_by_year',
-        label: "Consommation d'ENAF (en hectares) et nombre de ménages, par année",
+        label: "Évolution de la consommation d'espaces (en hectares) et du nombre de ménages",
         description:
             'Nouvelles surfaces urbanisées, au total et pour la destination « habitat », année par année sur la période sélectionnée, et nombre de ménages aux recensements de 2011, 2016 et 2022 (barres et courbe, l’une sous l’autre). Disponible pour une région, un département ou un EPCI.',
         type: 'chart',

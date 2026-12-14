@@ -48,12 +48,12 @@ export const scatterPoints = (count: number): ScatterPoint[] =>
 
 export const scatterModel = (points: ScatterPoint[], changes: Partial<ScatterModel> = {}): ScatterModel => ({
     title: 'Un point par département',
-    subtitle: "↑ Consommation annuelle pour l'habitat<br/>→ Évolution du nombre de ménages",
+    subtitle: "↑ Consommation d'espaces annuelle pour l'habitat<br/>→ Évolution du nombre de ménages",
     description: 'Nuage de points des départements.',
     method: 'Un point par département affiché.',
     filename: 'nuage-france-depart-bivariate_habitat_menages',
     x: { label: 'Évolution du nombre de ménages', unit: '% par an', min: 0, max: 2, thresholds: [0.5, 1] },
-    y: { label: "Consommation annuelle pour l'habitat", unit: '% par an', min: 0, max: 0.2, thresholds: [0.02, 0.03] },
+    y: { label: "Consommation d'espaces annuelle pour l'habitat", unit: '% par an', min: 0, max: 0.2, thresholds: [0.02, 0.03] },
     points,
     ...changes,
 });

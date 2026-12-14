@@ -3,7 +3,7 @@
 exports[`carte bivariée remet à Highcharts la couleur de la classe croisée de chaque territoire 1`] = `
 {
   "accessibility": {
-    "description": "Carte de la France entière par territoire, indicateur Rythme annuel de consommation pour l'habitat et évolution des ménages. Les régions d'outre-mer sont placées à gauche de l'Hexagone.",
+    "description": "Carte de la France entière par territoire, indicateur Rythme annuel de consommation d'espaces pour l'habitat et évolution des ménages. Les régions d'outre-mer sont placées à gauche de l'Hexagone.",
     "point": {
       "valueDescriptionFormat": "{point.name} : {point.valueText}",
     },
@@ -76,7 +76,7 @@ exports[`carte bivariée remet à Highcharts la couleur de la classe croisée de
           "fontSize": "20px",
           "fontWeight": "600",
         },
-        "text": "Rythme annuel de consommation pour l'habitat et évolution des ménages",
+        "text": "Rythme annuel de consommation d'espaces pour l'habitat et évolution des ménages",
       },
     },
     "enabled": false,
@@ -126,7 +126,7 @@ exports[`carte bivariée remet à Highcharts la couleur de la classe croisée de
           "legendKey": 2,
           "name": "Guyane",
           "value": 2,
-          "valueText": "Consommation annuelle pour l'habitat : 0,001 % par an<br/>Évolution du nombre de ménages : 2,52 % par an",
+          "valueText": "Consommation d'espaces annuelle pour l'habitat : 0,001 % par an<br/>Évolution du nombre de ménages : 2,52 % par an",
           "zone": "REGION_03",
         },
         {
@@ -135,7 +135,7 @@ exports[`carte bivariée remet à Highcharts la couleur de la classe croisée de
           "legendKey": 1,
           "name": "Mayotte",
           "value": 1,
-          "valueText": "Consommation annuelle pour l'habitat : 0,000 % par an<br/>Évolution du nombre de ménages : n.d. par an",
+          "valueText": "Consommation d'espaces annuelle pour l'habitat : 0,000 % par an<br/>Évolution du nombre de ménages : n.d. par an",
           "zone": "REGION_06",
         },
         {
@@ -144,7 +144,7 @@ exports[`carte bivariée remet à Highcharts la couleur de la classe croisée de
           "legendKey": 4,
           "name": "Île-de-France",
           "value": 4,
-          "valueText": "Consommation annuelle pour l'habitat : 0,026 % par an<br/>Évolution du nombre de ménages : 0,72 % par an",
+          "valueText": "Consommation d'espaces annuelle pour l'habitat : 0,026 % par an<br/>Évolution du nombre de ménages : 0,72 % par an",
           "zone": "REGION_11",
         },
         {
@@ -153,7 +153,7 @@ exports[`carte bivariée remet à Highcharts la couleur de la classe croisée de
           "legendKey": 7,
           "name": "Bretagne",
           "value": 7,
-          "valueText": "Consommation annuelle pour l'habitat : 0,041 % par an<br/>Évolution du nombre de ménages : 1,11 % par an",
+          "valueText": "Consommation d'espaces annuelle pour l'habitat : 0,041 % par an<br/>Évolution du nombre de ménages : 1,11 % par an",
           "zone": "REGION_53",
         },
         {
@@ -162,7 +162,7 @@ exports[`carte bivariée remet à Highcharts la couleur de la classe croisée de
           "legendKey": 4,
           "name": "Nouvelle-Aquitaine",
           "value": 4,
-          "valueText": "Consommation annuelle pour l'habitat : 0,028 % par an<br/>Évolution du nombre de ménages : 1,09 % par an",
+          "valueText": "Consommation d'espaces annuelle pour l'habitat : 0,028 % par an<br/>Évolution du nombre de ménages : 1,09 % par an",
           "zone": "REGION_75",
         },
         {
@@ -171,7 +171,7 @@ exports[`carte bivariée remet à Highcharts la couleur de la classe croisée de
           "legendKey": 4,
           "name": "Auvergne-Rhône-Alpes",
           "value": 4,
-          "valueText": "Consommation annuelle pour l'habitat : 0,025 % par an<br/>Évolution du nombre de ménages : 1,14 % par an",
+          "valueText": "Consommation d'espaces annuelle pour l'habitat : 0,025 % par an<br/>Évolution du nombre de ménages : 1,14 % par an",
           "zone": "REGION_84",
         },
         {
@@ -180,7 +180,7 @@ exports[`carte bivariée remet à Highcharts la couleur de la classe croisée de
           "legendKey": 2,
           "name": "Corse",
           "value": 2,
-          "valueText": "Consommation annuelle pour l'habitat : 0,018 % par an<br/>Évolution du nombre de ménages : 1,64 % par an",
+          "valueText": "Consommation d'espaces annuelle pour l'habitat : 0,018 % par an<br/>Évolution du nombre de ménages : 1,64 % par an",
           "zone": "REGION_94",
         },
       ],
@@ -629,7 +629,7 @@ exports[`carte en anneaux remet à Highcharts des territoires qui portent leurs 
 exports[`carte en aplat de couleur remet à Highcharts un point par territoire et les classes de couleurs 1`] = `
 {
   "accessibility": {
-    "description": "Carte de la France entière par territoire, indicateur Consommation d'ENAF (en pourcentage de la surface communale). Les régions d'outre-mer sont placées à gauche de l'Hexagone.",
+    "description": "Carte de la France entière par territoire, indicateur Consommation d'espaces (en pourcentage de la surface communale). Les régions d'outre-mer sont placées à gauche de l'Hexagone.",
     "point": {
       "valueDescriptionFormat": "{point.name} : {point.valueText}",
     },
@@ -736,7 +736,7 @@ exports[`carte en aplat de couleur remet à Highcharts un point par territoire e
           "fontSize": "20px",
           "fontWeight": "600",
         },
-        "text": "Consommation d'ENAF (en pourcentage de la surface communale)",
+        "text": "Consommation d'espaces (en pourcentage de la surface communale)",
       },
     },
     "enabled": false,

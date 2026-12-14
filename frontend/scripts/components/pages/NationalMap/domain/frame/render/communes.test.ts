@@ -67,7 +67,7 @@ describe('aplat des communes d’une zone nationale', () => {
         ]);
         expect(legend.counts).toEqual([3, 2, 1, 2, 1]);
         expect(legend).toMatchObject({
-            title: "Consommation d'ENAF (en pourcentage de la surface communale)",
+            title: "Consommation d'espaces (en pourcentage de la surface communale)",
             noDataCount: 4,
             landTypeLabel: 'Communes',
         });
@@ -182,7 +182,7 @@ describe('carte en hectares sur la vue dense', () => {
     it('dit dans le titre de la légende ce qui est dessiné, et dans la méthode où lire les hectares', () => {
         const legend = legendOf(HECTARES, 'classes');
 
-        expect(legend.title).toBe("Consommation d'ENAF (en pourcentage de la surface communale)");
+        expect(legend.title).toBe("Consommation d'espaces (en pourcentage de la surface communale)");
         expect(legend.method).toContain('Classes par seuils naturels (méthode de Jenks), calculées sur les communes affichées');
         expect(legend.method).toContain(
             "À l'échelle du pays, des cercles proportionnels par commune ne seraient pas lisibles : la carte représente la valeur rapportée à la surface de chaque commune, et les hectares sont donnés au survol",
@@ -282,7 +282,7 @@ describe('carte bivariée sur la vue dense', () => {
     });
 
     it('donne au survol les deux taux de la commune', () => {
-        expect(valueText(CROSSED, '35238')).toBe("Consommation annuelle pour l'habitat : 0,078 % par an<br/>Évolution du nombre de ménages : 1,02 % par an");
+        expect(valueText(CROSSED, '35238')).toBe("Consommation d'espaces annuelle pour l'habitat : 0,078 % par an<br/>Évolution du nombre de ménages : 1,02 % par an");
         expect(communes(CROSSED).describe('35238').legendKey).toBe(7);
     });
 

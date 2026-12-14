@@ -211,7 +211,7 @@ class BuildIndicatorsTest(TestCase):
         self.assertEqual(emplois["palette"], bilinear_palette(*PURPLE_CORNERS))
         self.assertEqual(emplois["conso_thresholds"], [0.3, 0.6])
         self.assertEqual(emplois["indic_thresholds"], [0.0, 2.0])
-        self.assertEqual(emplois["conso_label"], "Consommation annuelle pour l'activité")
+        self.assertEqual(emplois["conso_label"], "Consommation d'espaces annuelle pour l'activité")
         self.assertEqual(emplois["indicator_label"], "Évolution de l'emploi")
         self.assertEqual(emplois["indicator_unit"], "%")
         population = bivariate["bivariate_habitat_population"]

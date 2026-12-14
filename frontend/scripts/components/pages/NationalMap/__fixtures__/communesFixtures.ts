@@ -74,7 +74,7 @@ const HOUSEHOLDS: NationalMapBivariateMeta = {
     palette: ['#99d8c9', '#4ca092', '#00695c', '#be917e', '#9e9578', '#7e9a73', '#e34a33', '#f08b5e', '#fdcc8a'],
     conso_thresholds: [0.0086, 0.0276],
     indic_thresholds: [0.3828, 1.1364],
-    conso_label: "Consommation annuelle pour l'habitat",
+    conso_label: "Consommation d'espaces annuelle pour l'habitat",
     indicator_label: 'Évolution du nombre de ménages',
     indicator_unit: '%',
 };

@@ -105,14 +105,14 @@ export const ARTIF_FLUX_INDICATORS: Indicator[] = [
         source: 'ocsge',
         charts: FLUX_CHARTS,
     },
-    // Même grille que la consommation d'ENAF carroyée, en rythme annuel pour que les départements se
+    // Même grille que la consommation d'espaces carroyée, en rythme annuel pour que les départements se
     // comparent malgré des millésimes espacés de deux à cinq ans (voir domain/grid/artifFluxCells.ts)
     {
         id: 'artif_net_annual_ha_gridded',
         label: 'Rythme annuel d’artificialisation nette (en hectares par an), données carroyées',
         menuLabel: 'Artificialisation nette, données carroyées',
         description:
-            'Artificialisation nette (surfaces artificialisées moins surfaces désartificialisées) entre les deux derniers millésimes OCS GE de chaque département, divisée par le nombre d’années qui les séparent, en carreaux de 1 km × 1 km, les mêmes que ceux de la consommation d’ENAF carroyée dans l’Hexagone et en Corse, et des carreaux de même taille propres à chaque territoire dans les DROM.',
+            'Artificialisation nette (surfaces artificialisées moins surfaces désartificialisées) entre les deux derniers millésimes OCS GE de chaque département, divisée par le nombre d’années qui les séparent, en carreaux de 1 km × 1 km, les mêmes que ceux de la consommation d’espaces carroyée dans l’Hexagone et en Corse, et des carreaux de même taille propres à chaque territoire dans les DROM.',
         type: 'map',
         unit: 'ha/an',
         decimals: 2,

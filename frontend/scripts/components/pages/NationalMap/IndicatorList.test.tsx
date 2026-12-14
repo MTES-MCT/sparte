@@ -48,8 +48,8 @@ describe('lignes du menu', () => {
         const radio = screen.getByRole('radio', { name: 'En hectares' });
 
         expect(radio).toBe(radioOf('conso_ha'));
-        expect(radio).toHaveAccessibleDescription("Consommation d'ENAF (en hectares)");
-        expect(radio.closest('label')).toHaveAttribute('title', "Consommation d'ENAF (en hectares)");
+        expect(radio).toHaveAccessibleDescription("Consommation d'espaces (en hectares)");
+        expect(radio.closest('label')).toHaveAttribute('title', "Consommation d'espaces (en hectares)");
     });
 
     it('n’ajoute rien à une carte dont le libellé est déjà court', () => {
@@ -114,7 +114,7 @@ describe('ce que la ligne choisie dit de la carte dessinée', () => {
     it('en fait autant pour une carte en cercles proportionnels', () => {
         render(list('conso_ha', BY_COMMUNE));
 
-        expect(textOf('conso_ha')).toContain("À cette maille, la carte dessine : Consommation d'ENAF (en pourcentage de la surface communale)");
+        expect(textOf('conso_ha')).toContain("À cette maille, la carte dessine : Consommation d'espaces (en pourcentage de la surface communale)");
         expect(textOf('conso_ha')).toContain('des cercles proportionnels par commune ne seraient pas lisibles');
     });
 

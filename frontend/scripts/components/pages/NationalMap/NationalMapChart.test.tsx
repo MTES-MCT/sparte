@@ -153,7 +153,7 @@ describe('carte en aplat de couleur', () => {
     it('pose sur la carte la légende des classes de Jenks, avec leurs effectifs', () => {
         render(chartElement(CHOROPLETH));
 
-        expect(legendTitle()).toBe("Consommation d'ENAF (en pourcentage de la surface communale)");
+        expect(legendTitle()).toBe("Consommation d'espaces (en pourcentage de la surface communale)");
         expect(classRows()).toEqual(['Moins de 0,33 % (2)', 'De 0,33 à 0,53 % (1)', 'De 0,53 à 0,83 % (2)', 'De 0,83 à 0,94 % (1)', '0,94 % et plus (1)']);
         expect(legendMethod()).toBe(
             'Classes par seuils naturels (méthode de Jenks), calculées sur les territoires affichés. Une valeur égale à une borne appartient à la classe supérieure.',
@@ -240,7 +240,7 @@ describe('carte en cercles proportionnels', () => {
     it('pose sur la carte les cercles de référence, aux valeurs rondes', () => {
         render(chartElement(SYMBOLS));
 
-        expect(legendTitle()).toBe("Consommation d'ENAF (en hectares)");
+        expect(legendTitle()).toBe("Consommation d'espaces (en hectares)");
         expect(plain(within(legend()).getByRole('img').getAttribute('aria-label'))).toBe('Cercles de référence : 20 000 ha, 10 000 ha, 2 000 ha');
         expect(within(legend()).queryByText('Donnée non disponible')).toBeNull();
     });
@@ -316,19 +316,19 @@ describe('carte bivariée', () => {
     it('pose sur la carte la grille des neuf couleurs et le sens de ses deux axes', () => {
         render(chartElement(BIVARIATE));
 
-        expect(legendTitle()).toBe("Rythme annuel de consommation pour l'habitat et évolution des ménages");
-        expect(within(legend()).getByText("Consommation annuelle pour l'habitat (%)")).toBeInTheDocument();
+        expect(legendTitle()).toBe("Rythme annuel de consommation d'espaces pour l'habitat et évolution des ménages");
+        expect(within(legend()).getByText("Consommation d'espaces annuelle pour l'habitat (%)")).toBeInTheDocument();
         expect(within(legend()).getByText('Évolution du nombre de ménages (%)')).toBeInTheDocument();
         expect(cellButtons().map((cell) => cell.getAttribute('aria-label'))).toEqual([
-            "Consommation annuelle pour l'habitat parmi les plus faibles, évolution du nombre de ménages parmi les plus faibles",
-            "Consommation annuelle pour l'habitat parmi les plus faibles, évolution du nombre de ménages intermédiaire",
-            "Consommation annuelle pour l'habitat parmi les plus faibles, évolution du nombre de ménages parmi les plus élevées",
-            "Consommation annuelle pour l'habitat intermédiaire, évolution du nombre de ménages parmi les plus faibles",
-            "Consommation annuelle pour l'habitat intermédiaire, évolution du nombre de ménages intermédiaire",
-            "Consommation annuelle pour l'habitat intermédiaire, évolution du nombre de ménages parmi les plus élevées",
-            "Consommation annuelle pour l'habitat parmi les plus élevées, évolution du nombre de ménages parmi les plus faibles",
-            "Consommation annuelle pour l'habitat parmi les plus élevées, évolution du nombre de ménages intermédiaire",
-            "Consommation annuelle pour l'habitat parmi les plus élevées, évolution du nombre de ménages parmi les plus élevées",
+            "Consommation d'espaces annuelle pour l'habitat parmi les plus faibles, évolution du nombre de ménages parmi les plus faibles",
+            "Consommation d'espaces annuelle pour l'habitat parmi les plus faibles, évolution du nombre de ménages intermédiaire",
+            "Consommation d'espaces annuelle pour l'habitat parmi les plus faibles, évolution du nombre de ménages parmi les plus élevées",
+            "Consommation d'espaces annuelle pour l'habitat intermédiaire, évolution du nombre de ménages parmi les plus faibles",
+            "Consommation d'espaces annuelle pour l'habitat intermédiaire, évolution du nombre de ménages intermédiaire",
+            "Consommation d'espaces annuelle pour l'habitat intermédiaire, évolution du nombre de ménages parmi les plus élevées",
+            "Consommation d'espaces annuelle pour l'habitat parmi les plus élevées, évolution du nombre de ménages parmi les plus faibles",
+            "Consommation d'espaces annuelle pour l'habitat parmi les plus élevées, évolution du nombre de ménages intermédiaire",
+            "Consommation d'espaces annuelle pour l'habitat parmi les plus élevées, évolution du nombre de ménages parmi les plus élevées",
         ]);
     });
 
@@ -336,9 +336,9 @@ describe('carte bivariée', () => {
         render(chartElement(BIVARIATE));
 
         expect([...legend().querySelectorAll('details p span')].map((level) => plain(level.textContent))).toEqual([
-            "Consommation annuelle pour l'habitat parmi les plus faibles : [0, 0,019] %",
-            "Consommation annuelle pour l'habitat intermédiaire : ]0,019, 0,028] %",
-            "Consommation annuelle pour l'habitat parmi les plus élevées : ]0,028, 0,041] %",
+            "Consommation d'espaces annuelle pour l'habitat parmi les plus faibles : [0, 0,019] %",
+            "Consommation d'espaces annuelle pour l'habitat intermédiaire : ]0,019, 0,028] %",
+            "Consommation d'espaces annuelle pour l'habitat parmi les plus élevées : ]0,028, 0,041] %",
             'Évolution du nombre de ménages parmi les plus faibles : [+0,72, +0,67] %',
             'Évolution du nombre de ménages intermédiaire : ]+0,67, +1,14] %',
             'Évolution du nombre de ménages parmi les plus élevées : ]+1,14, +2,52] %',
@@ -391,9 +391,9 @@ describe('carte bivariée', () => {
 
         expect(cellButtons()).toHaveLength(9);
         expect([...legend().querySelectorAll('details p span')].map((level) => plain(level.textContent))).toEqual([
-            "Consommation annuelle pour l'habitat parmi les plus faibles",
-            "Consommation annuelle pour l'habitat intermédiaire",
-            "Consommation annuelle pour l'habitat parmi les plus élevées",
+            "Consommation d'espaces annuelle pour l'habitat parmi les plus faibles",
+            "Consommation d'espaces annuelle pour l'habitat intermédiaire",
+            "Consommation d'espaces annuelle pour l'habitat parmi les plus élevées",
             'Évolution du nombre de ménages parmi les plus faibles',
             'Évolution du nombre de ménages intermédiaire',
             'Évolution du nombre de ménages parmi les plus élevées',
@@ -414,12 +414,12 @@ describe('carte des données carroyées', () => {
             clickable: true,
             busy: false,
             exportInfo: {
-                title: "Consommation d'ENAF (en hectares), données carroyées",
+                title: "Consommation d'espaces (en hectares), données carroyées",
                 subtitle: 'France entière · carreaux de 1 km × 1 km · de 2011 à 2024',
                 filename: 'carte-france-conso_ha_gridded',
                 credits: 'Mon Diagnostic Artificialisation · données Cerema (fichiers fonciers)',
             },
-            ariaLabel: "Carte de la zone France entière, indicateur Consommation d'ENAF (en hectares), données carroyées, par carreau de 1 km × 1 km de 2011 à 2024.",
+            ariaLabel: "Carte de la zone France entière, indicateur Consommation d'espaces (en hectares), données carroyées, par carreau de 1 km × 1 km de 2011 à 2024.",
         });
         expect(plain(gridStub.props.render.cells.read({ conso_2011: 12500 }).valueText)).toBe('1,25 ha consommés dans ce carreau de 2011 à 2024');
         expect(gridStub.props.render.cells.texts.empty).toBe('Pas de consommation localisée dans ce carreau de 2011 à 2024');
@@ -428,7 +428,7 @@ describe('carte des données carroyées', () => {
     it('pose sur la carte la légende des classes fixes, exprimées par km², avec la période', () => {
         render(chartElement(GRID));
 
-        expect(legendTitle()).toBe("Consommation d'ENAF (en hectares), données carroyées");
+        expect(legendTitle()).toBe("Consommation d'espaces (en hectares), données carroyées");
         expect(within(legend()).getByText('Par km², de 2011 à 2024')).toBeInTheDocument();
         expect(classButtons().map((button) => plain(button.textContent))).toEqual(["Jusqu'à 0,1 ha", 'De 0,1 à 0,5 ha', 'De 0,5 à 1 ha', 'De 1 à 5 ha', 'Plus de 5 ha']);
         expect(legendMethod()).toMatch(/^Classes à bornes fixes.*blocs de 2 ou 5 km de côté, colorés selon leur moyenne par km²\.$/);
@@ -581,7 +581,7 @@ describe('carte des sols artificialisés par maille', () => {
         objectsDrawn(true);
         rerender(chartElement(GRID));
 
-        expect(legendTitle()).toBe("Consommation d'ENAF (en hectares), données carroyées");
+        expect(legendTitle()).toBe("Consommation d'espaces (en hectares), données carroyées");
         expect(classButtons()).toHaveLength(5);
     });
 
@@ -652,7 +652,7 @@ describe('messages de la carte', () => {
 
         expect(screen.getByRole('status')).toHaveTextContent("Les données de la carte n'ont pas pu être chargées.");
         expect(chartLayer()).toHaveStyle({ opacity: '0.5' });
-        expect(legendTitle()).toBe("Consommation d'ENAF (en pourcentage de la surface communale)");
+        expect(legendTitle()).toBe("Consommation d'espaces (en pourcentage de la surface communale)");
     });
 });
 
@@ -790,7 +790,7 @@ describe('relais vers la carte carroyée', () => {
 
         expect(chartStub.creations).toHaveLength(1);
         expect(chartLayer()).toHaveStyle({ opacity: '0.5' });
-        expect(legendTitle()).toBe("Consommation d'ENAF (en hectares)");
+        expect(legendTitle()).toBe("Consommation d'espaces (en hectares)");
         expect(screen.getByLabelText('Chiffres clés')).toHaveTextContent("Consommation d'espaces");
         expect(screen.getByRole('status')).toHaveTextContent('Chargement de la carte : Bretagne…');
         expect(gridStub.props.render).toBe(STAGED.staged.render);
@@ -837,7 +837,7 @@ describe('relais vers la carte carroyée', () => {
         expect(gridLayer()).toBe(preparedMap);
         expect(gridLayer()).toHaveStyle({ opacity: '1', 'pointer-events': 'auto' });
         expect(gridLayer()).not.toHaveAttribute('aria-hidden');
-        expect(legendTitle()).toBe("Consommation d'ENAF (en hectares), données carroyées");
+        expect(legendTitle()).toBe("Consommation d'espaces (en hectares), données carroyées");
         expect(footnote()).toMatch(/^Carroyage de 1 km/);
     });
 
@@ -896,14 +896,14 @@ describe('carte de toutes les communes du pays', () => {
 
         expect(chartStub.creations).toHaveLength(0);
         expect(communesStub.props).toMatchObject({ base: DENSE.frame.base, render: DENSE.frame.render, highlightedClass: null, busy: false });
-        expect(communesStub.props.ariaLabel).toBe("Carte de la France entière par commune, indicateur Consommation d'ENAF (en pourcentage de la surface communale). Les régions d'outre-mer sont placées à gauche de l'Hexagone.");
+        expect(communesStub.props.ariaLabel).toBe("Carte de la France entière par commune, indicateur Consommation d'espaces (en pourcentage de la surface communale). Les régions d'outre-mer sont placées à gauche de l'Hexagone.");
         expect(communesLayer()).toHaveStyle({ opacity: '1', 'pointer-events': 'auto' });
     });
 
     it('pose sur la carte la légende des classes et, dans la colonne, les chiffres clés et la note', () => {
         render(chartElement(DENSE));
 
-        expect(legendTitle()).toBe("Consommation d'ENAF (en pourcentage de la surface communale)");
+        expect(legendTitle()).toBe("Consommation d'espaces (en pourcentage de la surface communale)");
         expect(legendMethod()).toMatch(/^Classes par seuils naturels \(méthode de Jenks\), calculées sur les communes affichées/);
         expect(classRows().at(-1)).toBe('Donnée non disponible (4)');
         expect(screen.getByLabelText('Chiffres clés')).toHaveTextContent("Consommation d'espaces");
@@ -913,7 +913,7 @@ describe('carte de toutes les communes du pays', () => {
     it('dit dans la légende d’une carte en hectares ce qui est dessiné, et où lire les hectares', () => {
         render(chartElement(DENSE_IN_HECTARES));
 
-        expect(legendTitle()).toBe("Consommation d'ENAF (en pourcentage de la surface communale)");
+        expect(legendTitle()).toBe("Consommation d'espaces (en pourcentage de la surface communale)");
         expect(legendMethod()).toMatch(/des cercles proportionnels par commune ne seraient pas lisibles .* les hectares sont donnés au survol\.$/);
     });
 
@@ -1013,7 +1013,7 @@ describe('carte de toutes les communes du pays', () => {
             rerender(chartElement({ ...DENSE, pending: true }));
 
             // La légende de la vue affichée reste pendant le chargement
-            expect(legendTitle()).toBe("Consommation d'ENAF (en pourcentage de la surface communale)");
+            expect(legendTitle()).toBe("Consommation d'espaces (en pourcentage de la surface communale)");
 
             rerender(chartElement(CHOROPLETH));
 
@@ -1084,7 +1084,7 @@ describe('carte de toutes les communes du pays', () => {
             act(() => communesStub.reportStatus({ ready: true, notice: NOTICE }));
 
             expect(screen.getByRole('status')).toHaveTextContent(NOTICE);
-            expect(legendTitle()).toBe("Consommation d'ENAF (en pourcentage de la surface communale)");
+            expect(legendTitle()).toBe("Consommation d'espaces (en pourcentage de la surface communale)");
             expect(classRows()).toHaveLength(6);
             expect(screen.getByLabelText('Chiffres clés')).toHaveTextContent("Consommation d'espaces");
         });
@@ -1276,7 +1276,7 @@ describe('place réservée à la légende', () => {
             fireEvent.click(screen.getByRole('button', { name: 'Légende' }));
             rerender(chartElement(SYMBOLS));
 
-            expect(legendTitle()).toBe("Consommation d'ENAF (en hectares)");
+            expect(legendTitle()).toBe("Consommation d'espaces (en hectares)");
             expect(legendBand()).toBeNull();
         });
 
@@ -1339,7 +1339,7 @@ describe('place réservée à la légende', () => {
             render(chartElement(CHOROPLETH));
             fireEvent.click(screen.getByRole('button', { name: 'Légende' }));
 
-            expect(legendTitle()).toBe("Consommation d'ENAF (en pourcentage de la surface communale)");
+            expect(legendTitle()).toBe("Consommation d'espaces (en pourcentage de la surface communale)");
             expect(legendBand()).toBeNull();
             expect(legendSide()).toBeNull();
         });

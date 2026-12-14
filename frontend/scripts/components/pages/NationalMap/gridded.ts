@@ -1,4 +1,4 @@
-// Données carroyées de la carte nationale : consommation d'ENAF par carreau de 1 km × 1 km
+// Données carroyées de la carte nationale : consommation d'espaces par carreau de 1 km × 1 km
 // (Cerema), servie en tuiles vectorielles PMTiles et dessinée avec MapLibre.
 //
 // Deux familles de fichiers de tuiles :

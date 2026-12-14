@@ -18,7 +18,7 @@ const land = (index: number, consoRate: number | null, indicRate: number | null,
 });
 
 const crossingOf = (lands: CrossedLand[]): Crossing => ({
-    conso: { label: "Consommation annuelle pour l'habitat", thresholds: CONSO_THRESHOLDS },
+    conso: { label: "Consommation d'espaces annuelle pour l'habitat", thresholds: CONSO_THRESHOLDS },
     indic: { label: 'Évolution du nombre de ménages', thresholds: INDIC_THRESHOLDS },
     lands,
 });
@@ -36,6 +36,9 @@ const modelOf = (scatter: CrossedScatter | null): ScatterModel => {
     if (scatter?.kind !== 'points') throw new Error('nuage de points attendu');
     return scatter.model;
 };
+
+// Période de 2011 à 2024 incluses, telle que le sous-titre l'écrit
+const PERIOD_2011_2024 = '1er\u00a0janv.\u00a02011\u00a0– 1er\u00a0janv.\u00a02025';
 
 const subtitleLines = (scatter: CrossedScatter | null): string[] => modelOf(scatter).subtitle.split('<br/>');
 
@@ -121,19 +124,20 @@ describe('construction du nuage', () => {
         const { x, y } = modelOf(SCATTER);
 
         expect([x.label, x.unit]).toEqual(['Évolution du nombre de ménages', '% par an']);
-        expect([y.label, y.unit]).toEqual(["Consommation annuelle pour l'habitat", '% par an']);
+        expect([y.label, y.unit]).toEqual(["Consommation d'espaces annuelle pour l'habitat", '% par an']);
     });
 
-    it('dit dans son titre ce qu’est un point, à la maille affichée, puis le territoire et la période, comme les titres du serveur', () => {
-        expect(modelOf(SCATTER).title).toBe('Un point par département - Bretagne (2011 - 2024)');
-        expect(modelOf(scatterOf(context('REGION'), bivariate(LANDS))).title).toBe('Un point par région - Bretagne (2011 - 2024)');
-        expect(modelOf(scatterOf(context('COMM'), bivariate(LANDS))).title).toBe('Un point par commune - Bretagne (2011 - 2024)');
-        expect(modelOf(scatterOf(context('EPCI'), bivariate(LANDS))).title).toBe('Un point par EPCI - Bretagne (2011 - 2024)');
+    it('dit dans son titre ce qu’est un point, à la maille affichée, sans le territoire ni la période', () => {
+        expect(modelOf(SCATTER).title).toBe('Un point par département');
+        expect(modelOf(scatterOf(context('REGION'), bivariate(LANDS))).title).toBe('Un point par région');
+        expect(modelOf(scatterOf(context('COMM'), bivariate(LANDS))).title).toBe('Un point par commune');
+        expect(modelOf(scatterOf(context('EPCI'), bivariate(LANDS))).title).toBe('Un point par EPCI');
     });
 
-    it('dit en sous-titre ce que montre chaque axe, l’unité et le sens des tirets', () => {
+    it('dit en sous-titre le territoire et la période, comme les graphiques du serveur, puis ce que montre chaque axe, l’unité et le sens des tirets', () => {
         expect(subtitleLines(SCATTER)).toEqual([
-            "↑ Consommation annuelle pour l'habitat",
+            `Bretagne, ${PERIOD_2011_2024}`,
+            "↑ Consommation d'espaces annuelle pour l'habitat",
             '→ Évolution du nombre de ménages',
             'En % par an. Tirets : seuils des classes de la carte.',
         ]);
@@ -142,12 +146,12 @@ describe('construction du nuage', () => {
     it('suit la période de la carte affichée', () => {
         const single = scatterOf(context('DEPART', { startYear: 2023, endYear: 2023 }), bivariate(LANDS));
 
-        expect(modelOf(single).title).toBe('Un point par département - Bretagne (2023)');
+        expect(subtitleLines(single)[0]).toBe('Bretagne, 1er\u00a0janv.\u00a02023\u00a0– 1er\u00a0janv.\u00a02024');
     });
 
     it('se décrit pour les lecteurs d’écran', () => {
         expect(modelOf(SCATTER).description).toBe(
-            "Nuage de 12 points : un point par département. En abscisse, évolution du nombre de ménages ; en ordonnée, consommation annuelle pour l'habitat ; " +
+            "Nuage de 12 points : un point par département. En abscisse, évolution du nombre de ménages ; en ordonnée, consommation d'espaces annuelle pour l'habitat ; " +
                 'les deux en % par an, de 2011 à 2024. Chaque point a la couleur de son territoire sur la carte.',
         );
     });
@@ -156,7 +160,7 @@ describe('construction du nuage', () => {
         const { method } = modelOf(SCATTER);
 
         expect(method).toContain('Un point par département affiché, placé selon les deux taux que la carte croise');
-        expect(method).toContain("0,02 et 0,03 % par an pour consommation annuelle pour l'habitat, 0,5 et 1 % par an pour évolution du nombre de ménages");
+        expect(method).toContain("0,02 et 0,03 % par an pour consommation d'espaces annuelle pour l'habitat, 0,5 et 1 % par an pour évolution du nombre de ménages");
         expect(method).toContain('ramenés au bord du graphique');
     });
 
@@ -173,7 +177,7 @@ describe('étendue des axes', () => {
         expect([x.min, x.max]).toEqual([0, 9.9]);
         expect([y.min, y.max]).toEqual([0, 0.99]);
         expect(points.every((point) => point.x === point.indicRate && point.y === point.consoRate)).toBe(true);
-        expect(subtitleLines(scatter)).toHaveLength(3);
+        expect(subtitleLines(scatter)).toHaveLength(4);
     });
 
     it('s’élargit aux seuils de la carte quand les territoires affichés ne les atteignent pas', () => {
@@ -212,8 +216,8 @@ describe('étendue des axes', () => {
         // Un seul taux dépasse, d'un seul côté : les territoires partagent leur évolution la plus faible
         const one = scatterOf(context(), bivariate([...Array.from({ length: 150 }, (_, index) => land(index, 0.01, 0.5)), land(150, 0.9, 0.5)]));
 
-        expect(subtitleLines(several)[3]).toBe('3 points hors cadre, ramenés au bord.');
-        expect(subtitleLines(one)[3]).toBe('1 point hors cadre, ramené au bord.');
+        expect(subtitleLines(several)[4]).toBe('3 points hors cadre, ramenés au bord.');
+        expect(subtitleLines(one)[4]).toBe('1 point hors cadre, ramené au bord.');
     });
 
     it('dit en sous-titre combien de territoires ne sont pas placés, faute d’un taux', () => {
@@ -221,7 +225,7 @@ describe('étendue des axes', () => {
         const several = scatterOf(context(), bivariate([...spread(12), land(12, 0, null, 1), land(13, null, 0.4, 1)]));
 
         expect(modelOf(one).points).toHaveLength(12);
-        expect(subtitleLines(one)[3]).toBe("1 territoire non placé, faute d'un des deux taux.");
-        expect(subtitleLines(several)[3]).toBe("2 territoires non placés, faute d'un des deux taux.");
+        expect(subtitleLines(one)[4]).toBe("1 territoire non placé, faute d'un des deux taux.");
+        expect(subtitleLines(several)[4]).toBe("2 territoires non placés, faute d'un des deux taux.");
     });
 });

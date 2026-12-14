@@ -125,7 +125,7 @@ describe('ce que le cadre dit de la vue', () => {
 
     it('nomme l’image exportée d’après la zone, la maille et l’indicateur, avec la période et les crédits de la source', () => {
         expect(bretagne('conso_pct_surface').exportMeta).toEqual({
-            title: "Consommation d'ENAF (en pourcentage de la surface communale)",
+            title: "Consommation d'espaces (en pourcentage de la surface communale)",
             subtitle: 'Bretagne · par département · de 2011 à 2024',
             filename: 'carte-region_53-depart-conso_pct_surface',
             credits: 'Mon Diagnostic Artificialisation · données Cerema (fichiers fonciers)',
@@ -162,7 +162,7 @@ describe('ce que le cadre dit de la vue', () => {
 
     it('décrit l’export d’une carte carroyée par ses carreaux, sans la maille des territoires', () => {
         expect(consoFrame('HEXAGONE', FRANCE_BY_REGION, 'conso_ha_gridded', CONSO_FRANCE_BY_REGION).exportMeta).toEqual({
-            title: "Consommation d'ENAF (en hectares), données carroyées",
+            title: "Consommation d'espaces (en hectares), données carroyées",
             subtitle: 'Hexagone · carreaux de 1 km × 1 km · de 2011 à 2024',
             filename: 'carte-hexagone-conso_ha_gridded',
             credits: 'Mon Diagnostic Artificialisation · données Cerema (fichiers fonciers)',
@@ -171,7 +171,7 @@ describe('ce que le cadre dit de la vue', () => {
 
     it('nomme la destination dans le titre et le fichier de l’export d’une carte carroyée', () => {
         expect(bretagne('conso_ferroviaire_ha_gridded').exportMeta).toEqual({
-            title: "Consommation d'ENAF à destination des voies ferrées (en hectares), données carroyées",
+            title: "Consommation d'espaces à destination des voies ferrées (en hectares), données carroyées",
             subtitle: 'Bretagne · carreaux de 1 km × 1 km · de 2011 à 2024',
             filename: 'carte-region_53-conso_ferroviaire_ha_gridded',
             credits: 'Mon Diagnostic Artificialisation · données Cerema (fichiers fonciers)',
@@ -180,14 +180,14 @@ describe('ce que le cadre dit de la vue', () => {
 
     it('décrit la carte aux lecteurs d’écran', () => {
         expect(buildFrame(france()).ariaLabel).toBe(
-            "Carte de la France entière par territoire, indicateur Consommation d'ENAF (en hectares). Les régions d'outre-mer sont placées à gauche de l'Hexagone.",
+            "Carte de la France entière par territoire, indicateur Consommation d'espaces (en hectares). Les régions d'outre-mer sont placées à gauche de l'Hexagone.",
         );
-        expect(bretagne('conso_ha').ariaLabel).toBe("Carte de la zone Bretagne par territoire, indicateur Consommation d'ENAF (en hectares).");
+        expect(bretagne('conso_ha').ariaLabel).toBe("Carte de la zone Bretagne par territoire, indicateur Consommation d'espaces (en hectares).");
         expect(bretagne('conso_ha_gridded').ariaLabel).toBe(
-            "Carte de la zone Bretagne, indicateur Consommation d'ENAF (en hectares), données carroyées, par carreau de 1 km × 1 km de 2011 à 2024.",
+            "Carte de la zone Bretagne, indicateur Consommation d'espaces (en hectares), données carroyées, par carreau de 1 km × 1 km de 2011 à 2024.",
         );
         expect(bretagne('conso_habitat_ha_gridded').ariaLabel).toBe(
-            "Carte de la zone Bretagne, indicateur Consommation d'ENAF à destination de l'habitat (en hectares), données carroyées, par carreau de 1 km × 1 km de 2011 à 2024.",
+            "Carte de la zone Bretagne, indicateur Consommation d'espaces à destination de l'habitat (en hectares), données carroyées, par carreau de 1 km × 1 km de 2011 à 2024.",
         );
     });
 
@@ -269,10 +269,11 @@ describe('nuage de points des territoires affichés par une carte bivariée', ()
     it('place les territoires de la carte affichée, avec la couleur et le texte que la carte leur donne', () => {
         const frame = twelve();
         if (frame.scatter?.kind !== 'points' || frame.render.renderer !== 'territory') throw new Error('nuage de points attendu');
-        const { points, title, x, y } = frame.scatter.model;
+        const { points, title, subtitle, x, y } = frame.scatter.model;
         const byLand = new Map(frame.render.points.map((point) => [point.land_id, point]));
 
-        expect(title).toBe('Un point par région - France entière (2011 - 2024)');
+        expect(title).toBe('Un point par région');
+        expect(subtitle.split('<br/>')[0]).toBe('France entière, 1er\u00a0janv.\u00a02011\u00a0– 1er\u00a0janv.\u00a02025');
         expect(points.map((point) => point.land_id)).toEqual(TWELVE_REGIONS);
         points.forEach((point) => {
             const { color, legendKey, valueText, name } = byLand.get(point.land_id);
@@ -431,17 +432,17 @@ describe('cadre de toutes les communes d’une zone nationale', () => {
         const frame = buildFrame(communes());
 
         expect(frame.exportMeta).toEqual({
-            title: "Consommation d'ENAF (en pourcentage de la surface communale)",
+            title: "Consommation d'espaces (en pourcentage de la surface communale)",
             subtitle: 'France entière · par commune · de 2011 à 2024',
             filename: 'carte-france-comm-conso_ha',
             credits: 'Mon Diagnostic Artificialisation · données Cerema (fichiers fonciers)',
             unitLabel: '%',
         });
         expect(frame.ariaLabel).toBe(
-            "Carte de la France entière par commune, indicateur Consommation d'ENAF (en pourcentage de la surface communale). Les régions d'outre-mer sont placées à gauche de l'Hexagone.",
+            "Carte de la France entière par commune, indicateur Consommation d'espaces (en pourcentage de la surface communale). Les régions d'outre-mer sont placées à gauche de l'Hexagone.",
         );
         expect(buildFrame(communes({ request: { ...BY_COMMUNE, zone: 'HEXAGONE' } })).ariaLabel).toBe(
-            "Carte de la zone Hexagone par commune, indicateur Consommation d'ENAF (en pourcentage de la surface communale).",
+            "Carte de la zone Hexagone par commune, indicateur Consommation d'espaces (en pourcentage de la surface communale).",
         );
     });
 });

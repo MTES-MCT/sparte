@@ -7,7 +7,7 @@ describe('withEndYear', () => {
     it('remplace le jeton par l’année qui suit le dernier millésime, dans le libellé, le libellé court du menu et la description', () => {
         const resolved = withEndYear(CONSO_INDICATORS, 2024);
 
-        expect(byId(resolved, 'conso_evolution_between_periods').label).toBe("Évolution de la consommation d'ENAF (en pourcentage) entre 2011-2021 et 2021-2025");
+        expect(byId(resolved, 'conso_evolution_between_periods').label).toBe("Évolution de la consommation d'espaces (en pourcentage) entre 2011-2021 et 2021-2025");
         expect(byId(resolved, 'conso_evolution_between_periods').menuLabel).toBe('Évolution entre 2011-2021 et 2021-2025');
         expect(byId(resolved, 'conso_by_year_and_destination').description).toBe(
             'Nouvelles surfaces urbanisées par destination, année par année, entre le 1er janvier 2011 et le 1er janvier 2025 (diagramme en barres).',
@@ -16,7 +16,7 @@ describe('withEndYear', () => {
 
     it('reste générique tant que le dernier millésime n’est pas connu', () => {
         expect(byId(withEndYear(CONSO_INDICATORS), 'conso_evolution_between_periods').label).toBe(
-            "Évolution de la consommation d'ENAF (en pourcentage) entre 2011-2021 et 2021-la dernière année disponible",
+            "Évolution de la consommation d'espaces (en pourcentage) entre 2011-2021 et 2021-la dernière année disponible",
         );
     });
 
@@ -80,12 +80,12 @@ describe('cartes carroyées par destination', () => {
 
     it('dit la destination dans le libellé et la description de chaque carte', () => {
         expect(byDestination.map((indicator) => indicator.label)).toEqual([
-            "Consommation d'ENAF à destination de l'habitat (en hectares), données carroyées",
-            "Consommation d'ENAF à destination de l'activité (en hectares), données carroyées",
-            "Consommation d'ENAF à destination mixte (en hectares), données carroyées",
-            "Consommation d'ENAF à destination des routes (en hectares), données carroyées",
-            "Consommation d'ENAF à destination des voies ferrées (en hectares), données carroyées",
-            "Consommation d'ENAF sans destination connue (en hectares), données carroyées",
+            "Consommation d'espaces à destination de l'habitat (en hectares), données carroyées",
+            "Consommation d'espaces à destination de l'activité (en hectares), données carroyées",
+            "Consommation d'espaces à destination mixte (en hectares), données carroyées",
+            "Consommation d'espaces à destination des routes (en hectares), données carroyées",
+            "Consommation d'espaces à destination des voies ferrées (en hectares), données carroyées",
+            "Consommation d'espaces sans destination connue (en hectares), données carroyées",
         ]);
         expect(byDestination[3].description).toBe(
             'Nouvelles surfaces urbanisées à destination des routes, sur la période sélectionnée, en carreaux de 1 km × 1 km (Hexagone et Corse).',

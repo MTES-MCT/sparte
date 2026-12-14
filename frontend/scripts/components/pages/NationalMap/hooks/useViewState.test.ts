@@ -77,7 +77,7 @@ describe('useViewState', () => {
 
         act(() => result.current.actions.changeZone('FRANCE'));
         act(() => result.current.actions.rememberNames({ REGION_53: 'Bretagne' }));
-        act(() => result.current.actions.toggleRubrique("Visualiser la consommation d'ENAF"));
+        act(() => result.current.actions.toggleRubrique("Visualiser la consommation d'espaces"));
 
         expect(writtenUrls()).toHaveLength(1);
         expect(result.current.state).toMatchObject({ names: { REGION_53: 'Bretagne' }, openRubrique: null });

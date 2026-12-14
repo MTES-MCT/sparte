@@ -62,7 +62,7 @@ describe('aplat de couleur', () => {
         expect(legend.classes.map((valueClass) => plain(valueClass.name))).toEqual(['Moins de 0,33 %', 'De 0,33 à 0,53 %', 'De 0,53 à 0,83 %', 'De 0,83 à 0,94 %', '0,94 % et plus']);
         expect(legend.counts).toEqual([2, 1, 2, 1, 1]);
         expect(legend).toMatchObject({
-            title: "Consommation d'ENAF (en pourcentage de la surface communale)",
+            title: "Consommation d'espaces (en pourcentage de la surface communale)",
             noDataCount: 0,
             landTypeLabel: 'Régions',
             method: 'Classes par seuils naturels (méthode de Jenks), calculées sur les territoires affichés. Une valeur égale à une borne appartient à la classe supérieure',
@@ -347,7 +347,7 @@ describe('carte bivariée', () => {
             zone: 'REGION_53',
             value: 7,
             color: '#f08b5e',
-            valueText: "Consommation annuelle pour l'habitat : 0,041 % par an<br/>Évolution du nombre de ménages : 1,11 % par an",
+            valueText: "Consommation d'espaces annuelle pour l'habitat : 0,041 % par an<br/>Évolution du nombre de ménages : 1,11 % par an",
             legendKey: 7,
         });
         expect(pointOf(BIVARIATE, '06').valueText).toContain('Évolution du nombre de ménages : n.d. par an');
@@ -379,7 +379,7 @@ describe('carte bivariée', () => {
         const render = territory(BIVARIATE);
         if (render.mode !== 'bivariate') throw new Error('rendu bivarié attendu');
 
-        expect(render.crossing.conso).toEqual({ label: "Consommation annuelle pour l'habitat", thresholds: [0.0189, 0.0276] });
+        expect(render.crossing.conso).toEqual({ label: "Consommation d'espaces annuelle pour l'habitat", thresholds: [0.0189, 0.0276] });
         expect(render.crossing.indic).toEqual({ label: 'Évolution du nombre de ménages', thresholds: [0.6706, 1.1359] });
     });
 
@@ -393,7 +393,7 @@ describe('carte bivariée', () => {
         expect(territory(BIVARIATE_WITHOUT_THRESHOLDS).points.map(({ color, valueText, legendKey }) => [color, valueText, legendKey])).toEqual(
             FRANCE_BY_REGION.geojson.features.map(() => ['#dcdcdc', 'Donnée non disponible', null]),
         );
-        expect(props).toMatchObject({ consoRanges: null, indicRanges: null, consoLabel: "Consommation annuelle pour l'habitat", indicName: 'Évolution du nombre de ménages' });
+        expect(props).toMatchObject({ consoRanges: null, indicRanges: null, consoLabel: "Consommation d'espaces annuelle pour l'habitat", indicName: 'Évolution du nombre de ménages' });
     });
 
     describe('bivariateLegendProps', () => {
@@ -466,7 +466,7 @@ describe('données carroyées', () => {
         const legend = legendOf(GRID, 'grid');
 
         expect(legend.classes.map((valueClass) => plain(valueClass.name))).toEqual(["Jusqu'à 0,1 ha", 'De 0,1 à 0,5 ha', 'De 0,5 à 1 ha', 'De 1 à 5 ha', 'Plus de 5 ha']);
-        expect(legend).toMatchObject({ title: "Consommation d'ENAF (en hectares), données carroyées", basis: 'Par km², de 2011 à 2024', noData: null, detail: null });
+        expect(legend).toMatchObject({ title: "Consommation d'espaces (en hectares), données carroyées", basis: 'Par km², de 2011 à 2024', noData: null, detail: null });
         expect(legend.method).toMatch(/^Classes à bornes fixes/);
         expect(legend.method).not.toMatch(/Seule la consommation/);
     });
@@ -504,7 +504,7 @@ describe('données carroyées', () => {
             const legend = legendOf(ROUTES, 'grid');
             const bounds = (classes: ValueClass[]) => classes.map(({ name, from, to }) => ({ name, from, to }));
 
-            expect(legend.title).toBe("Consommation d'ENAF à destination des routes (en hectares), données carroyées");
+            expect(legend.title).toBe("Consommation d'espaces à destination des routes (en hectares), données carroyées");
             expect(bounds(legend.classes)).toEqual(bounds(legendOf(GRID, 'grid').classes));
             expect(legend.classes.map(({ color }) => color)).toEqual(destinationPalette('route'));
             expect(legend.basis).toBe('Par km², de 2011 à 2024');

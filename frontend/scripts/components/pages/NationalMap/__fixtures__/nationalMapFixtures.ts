@@ -150,19 +150,19 @@ export const MAYOTTE_BY_EPCI = baseMapOf(
 const BIVARIATE_DESCRIPTIONS = {
     bivariate_activite_emplois: {
         palette: ['#b5b8d9', '#7f66af', '#4a1486', '#cc8186', '#b77585', '#a36985', '#e34a33', '#f0845c', '#fdbe85'],
-        conso_label: "Consommation annuelle pour l'activité",
+        conso_label: "Consommation d'espaces annuelle pour l'activité",
         indicator_label: "Évolution de l'emploi",
         indicator_unit: '%',
     },
     bivariate_habitat_menages: {
         palette: ['#99d8c9', '#4ca092', '#00695c', '#be917e', '#9e9578', '#7e9a73', '#e34a33', '#f08b5e', '#fdcc8a'],
-        conso_label: "Consommation annuelle pour l'habitat",
+        conso_label: "Consommation d'espaces annuelle pour l'habitat",
         indicator_label: 'Évolution du nombre de ménages',
         indicator_unit: '%',
     },
     bivariate_habitat_population: {
         palette: ['#74c476', '#3a9851', '#006d2c', '#ab8754', '#949157', '#7e9c5b', '#e34a33', '#f08b5e', '#fdcc8a'],
-        conso_label: "Consommation annuelle pour l'habitat",
+        conso_label: "Consommation d'espaces annuelle pour l'habitat",
         indicator_label: 'Évolution de la population',
         indicator_unit: '%',
     },

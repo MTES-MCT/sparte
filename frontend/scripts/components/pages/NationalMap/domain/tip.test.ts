@@ -30,12 +30,12 @@ describe('tipOf', () => {
     });
 
     it('garde les deux taux nommés d’une carte bivariée', () => {
-        const valueText = "Consommation annuelle pour l'habitat : 0,015 % par an<br/>Évolution du nombre de ménages : -0,02 % par an";
+        const valueText = "Consommation d'espaces annuelle pour l'habitat : 0,015 % par an<br/>Évolution du nombre de ménages : -0,02 % par an";
         expect(tipOf({ name: 'Indre', valueText, swatch: '#5ac8c8' })).toEqual({
             title: 'Indre',
             swatch: '#5ac8c8',
             measures: [
-                { label: "Consommation annuelle pour l'habitat", value: '0,015 % par an' },
+                { label: "Consommation d'espaces annuelle pour l'habitat", value: '0,015 % par an' },
                 { label: 'Évolution du nombre de ménages', value: '-0,02 % par an' },
             ],
             context: '',

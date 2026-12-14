@@ -23,7 +23,7 @@ describe('consommation et grandeur de l’Insee sur le même tracé', () => {
     // la consommation sur le second, à droite, et la consommation pour l'habitat rattachée au total
     const serverChart = (insee: (number | null)[] = CENSUSES): Highcharts.Options =>
         ({
-            title: { text: "Ménages et consommation d'espaces - Ille-et-Vilaine (2011 - 2024)" },
+            title: { text: "Évolution de la consommation d'espaces et du nombre de ménages" },
             xAxis: [{ categories: years(2011, 2024) }],
             yAxis: [
                 { title: { text: 'Nombre de ménages', style: { color: '#6A6AF4' } }, labels: { style: { color: '#6A6AF4' } } },

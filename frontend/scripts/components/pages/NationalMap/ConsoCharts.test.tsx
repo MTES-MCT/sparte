@@ -238,7 +238,9 @@ const changedProps = (before: ChartProps, after: ChartProps): string[] =>
     (Object.keys(after) as (keyof ChartProps)[]).filter((name) => !Object.is(before[name], after[name]));
 // Titre et sous-titre que le serveur donne à un graphique, dans sa variante « carte nationale »
 const SERVER_TITLE = 'Titre du serveur';
-const SERVER_SUBTITLE = 'Sous-titre du serveur';
+// Sous-titre du serveur : le territoire et la période, puis l'unité à la ligne
+const SERVER_LOCATED = 'Territoire et période du serveur';
+const SERVER_SUBTITLE = `${SERVER_LOCATED}<br/>Unité du serveur`;
 // Titre et sous-titre qu'un graphique étroit affiche d'une réponse du serveur : les siens, que la
 // colonne ne complète ou ne remplace que là où elle ne montre pas la même chose
 const narrowTexts = (id: string, server: Highcharts.Options = {}): string[] => {
@@ -294,12 +296,12 @@ describe('graphiques complémentaires', () => {
         expect(screen.getByText("Les graphiques de l'Hexagone seul ne sont pas disponibles : ceux de la France entière sont affichés.")).toBeInTheDocument();
     });
 
-    it('garde le titre et le sous-titre du serveur, sauf le sous-titre d’une répartition, lue en parts dans la colonne', () => {
+    it('garde le titre et le sous-titre du serveur, sauf l’unité d’une répartition, lue en parts dans la colonne', () => {
         answer({ land: NATION });
         render(chartsElement({ land: NATION }));
 
         expect(narrowTexts('chart_determinant_national_map')).toEqual([SERVER_TITLE, SERVER_SUBTITLE]);
-        expect(narrowTexts('pie_determinant_national_map')).toEqual([SERVER_TITLE, 'En\u00a0% de la consommation']);
+        expect(narrowTexts('pie_determinant_national_map')).toEqual([SERVER_TITLE, `${SERVER_LOCATED}<br/>En\u00a0% de la consommation d'espaces`]);
     });
 });
 
@@ -486,7 +488,7 @@ describe('graphiques de chaque carte de consommation', () => {
 
         expect(narrowTexts('population_conso_progression_chart_national_map')[0]).toBe(SERVER_TITLE);
         expect(narrowTexts('dc_menages_evolution_national_map')[0]).toBe(SERVER_TITLE);
-        expect(narrowTexts('chart_determinant_national_map', destinations)).toEqual(["Consommation d'ENAF à destination de l'activité, par année", `${SERVER_SUBTITLE}, devant le total`]);
+        expect(narrowTexts('chart_determinant_national_map', destinations)).toEqual(["Évolution annuelle de la consommation d'espaces à destination de l'activité", `${SERVER_SUBTITLE}, devant le total`]);
         expect(narrowTexts('dc_emploi_chomage_national_map')).toEqual([SERVER_TITLE, SERVER_SUBTITLE]);
         expect(narrowTexts('conso_annual_national_map')).toEqual([SERVER_TITLE, SERVER_SUBTITLE]);
     });

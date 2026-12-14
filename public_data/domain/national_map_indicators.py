@@ -37,7 +37,7 @@ CONSO_FIELDS = ("total",) + DESTINATIONS
 
 # Version du format de la réponse « indicateurs » : à incrémenter à chaque changement
 # de structure pour invalider les caches serveur.
-INDICATORS_FORMAT_VERSION = 4
+INDICATORS_FORMAT_VERSION = 5
 
 Period = tuple[int, int]
 # (conso_t1, conso_t2, indic_t1, indic_t2) : bornes hautes des deux premiers tertiles
@@ -68,14 +68,14 @@ BIVARIATES: dict[str, Bivariate] = {
         "emploi",
         "activite",
         ("#b5b8d9", "#4a1486", "#e34a33", "#fdbe85"),
-        "Consommation annuelle pour l'activité",
+        "Consommation d'espaces annuelle pour l'activité",
         "Évolution de l'emploi",
     ),
     "bivariate_habitat_menages": Bivariate(
         "menages",
         "habitat",
         ("#99d8c9", "#00695c", "#e34a33", "#fdcc8a"),
-        "Consommation annuelle pour l'habitat",
+        "Consommation d'espaces annuelle pour l'habitat",
         "Évolution du nombre de ménages",
     ),
     # dbt ne stocke pas ce couple tel quel : la vue croise le taux de consommation pour
@@ -84,7 +84,7 @@ BIVARIATES: dict[str, Bivariate] = {
         "population",
         "habitat",
         ("#74c476", "#006d2c", "#e34a33", "#fdcc8a"),
-        "Consommation annuelle pour l'habitat",
+        "Consommation d'espaces annuelle pour l'habitat",
         "Évolution de la population",
     ),
 }

@@ -225,7 +225,7 @@ describe('nuage de points des cartes bivariées', () => {
 
         expect(screen.queryAllByRole('checkbox')).toEqual([]);
         expect(within(screen.getByRole('complementary', { name: 'Menu de la carte nationale' })).queryByText(/graphiques/i)).toBeNull();
-        expect(scatter()).toBe('Un point par région - France entière (2011 - 2024), 12 points');
+        expect(scatter()).toBe('Un point par région, 12 points');
     });
 
     it('n’accompagne pas une autre carte', () => {
@@ -237,7 +237,7 @@ describe('nuage de points des cartes bivariées', () => {
     it('place les territoires de la carte affichée, sans rien demander au serveur', () => {
         openTwelveRegions();
 
-        expect(scatter()).toBe('Un point par région - France entière (2011 - 2024), 12 points');
+        expect(scatter()).toBe('Un point par région, 12 points');
         expect(mockPrefetchChart).not.toHaveBeenCalled();
     });
 
@@ -393,7 +393,7 @@ describe('vue chargée', () => {
         expect(selectedMap()).toBe('conso_pct_surface');
         expect(mapChoices()[0]).toBe('conso_pct_surface');
         expect(drawnLands()).toEqual(['Métropole de Lyon', 'Rennes Métropole']);
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF (en pourcentage de la surface communale)");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces (en pourcentage de la surface communale)");
         expect(chartStub.creations).toHaveLength(1);
     });
 
@@ -406,7 +406,7 @@ describe('vue chargée', () => {
         expect(scaleButton('Région')).toHaveAttribute('aria-pressed', 'true');
         expect(selectedMap()).toBe('conso_ha');
         expect(drawnLands()).toEqual(['Guyane', 'Mayotte', 'Île-de-France', 'Bretagne', 'Nouvelle-Aquitaine', 'Auvergne-Rhône-Alpes', 'Corse']);
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF (en hectares)");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces (en hectares)");
     });
 
     it('somme la consommation des territoires affichés et en donne le rythme annuel', () => {
@@ -475,7 +475,7 @@ describe('rubriques du menu', () => {
             'conso_activite_ha',
         ]);
         expect(screen.getByRole('radio', { name: 'Évolution entre 2011-2021 et 2021-2025' })).toHaveAccessibleDescription(
-            "Évolution de la consommation d'ENAF (en pourcentage) entre 2011-2021 et 2021-2025",
+            "Évolution de la consommation d'espaces (en pourcentage) entre 2011-2021 et 2021-2025",
         );
         expect(screen.queryAllByRole('checkbox')).toEqual([]);
         expect(charts()).toHaveLength(2);
@@ -518,15 +518,15 @@ describe('rubriques du menu', () => {
         openFranceByRegion();
         fireEvent.click(screen.getByRole('radio', { name: "En hectares, pour l'habitat" }));
         fireEvent.click(screen.getByRole('button', { name: 'Visualiser les espaces artificialisés' }));
-        fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'ENAF" }));
+        fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'espaces" }));
 
         expect(selectedMap()).toBe('conso_habitat_ha');
 
-        fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'ENAF" }));
+        fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'espaces" }));
 
         expect(screen.queryAllByRole('radio')).toEqual([]);
         expect(window.location.search).toContain('indicator=conso_habitat_ha');
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF à destination de l'habitat (en hectares)");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces à destination de l'habitat (en hectares)");
     });
 });
 
@@ -572,7 +572,7 @@ describe('changement de maille', () => {
 
         expect(drawnLands()).toEqual(["Côtes-d'Armor", 'Ille-et-Vilaine', 'Paris', 'Vaucluse']);
         expect(keyFigures()).toHaveTextContent("14 941 haConsommation d'espaces");
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF (en hectares)");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces (en hectares)");
         expect(screen.queryByRole('status')).toBeNull();
     });
 
@@ -821,7 +821,7 @@ describe('première carte d’une rubrique d’artificialisation', () => {
         fireEvent.click(screen.getByRole('button', { name: "Visualiser l'artificialisation" }));
 
         expect(selectedMap()).toBe('artif_net_annual_pct_surface');
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF (en hectares)");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces (en hectares)");
         expect(keyFigures().textContent).toBe(before.keyFigures);
         expect(charts()).toEqual(before.charts);
 
@@ -849,7 +849,7 @@ describe('carte des sols artificialisés par maille', () => {
 
         expect(window.location.search).toBe('?zone=FRANCE&scale=REGION&start=2011&end=2024&indicator=artif_soils');
         expect(soilsMap()).not.toBeNull();
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF (en hectares)");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces (en hectares)");
 
         act(() => gridStub.reportStatus({ ready: true }));
 
@@ -881,12 +881,12 @@ describe('carte des sols artificialisés par maille', () => {
         act(() => gridStub.reportStatus({ ready: true }));
         const created = gridStub.creations;
         // La rubrique de la consommation se rouvre sur sa dernière carte : les carreaux
-        fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'ENAF" }));
+        fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'espaces" }));
 
         expect(selectedMap()).toBe('conso_ha_gridded');
         expect(gridStub.creations).toBe(created);
         expect(gridStub.props.render.cells.file).toBe('carroyage_national.pmtiles');
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF (en hectares), données carroyées");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces (en hectares), données carroyées");
         expect(screen.queryByText(/^Chargement de la carte/)).toBeNull();
     });
 
@@ -920,7 +920,7 @@ describe('vers les données carroyées et retour', () => {
         expect(selectedMap()).toBe('conso_ha_gridded');
         expect(territoryMap()).not.toBeNull();
         expect(chartStub.creations).toHaveLength(1);
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF (en hectares)");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces (en hectares)");
         expect(keyFigures().textContent).toBe(before);
         expect(screen.getByRole('status')).toHaveTextContent('Chargement de la carte : France entière…');
         expect(gridMap()).not.toBeNull();
@@ -933,7 +933,7 @@ describe('vers les données carroyées et retour', () => {
         paintGridLands();
 
         expect(territoryMap()).toBeNull();
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF (en hectares), données carroyées");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces (en hectares), données carroyées");
         expect(screen.getByText(/^Carroyage de 1 km/)).toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent('Chargement des carreaux…');
     });
@@ -959,7 +959,7 @@ describe('vers les données carroyées et retour', () => {
         expect(territoryMap()).not.toBeNull();
         expect(chartStub.creations).toHaveLength(2);
         expect(gridMap()).toBeNull();
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF (en hectares)");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces (en hectares)");
     });
 
     it('prépare de nouveau la carte carroyée sous la carte affichée à la seconde entrée', () => {
@@ -1050,7 +1050,7 @@ describe('destinations des données carroyées', () => {
         expect(chartStub.creations).toHaveLength(1);
         // La même légende, à son emplacement, sous le titre de la destination
         expect(mapLegend()).toBe(legend);
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF à destination de l'habitat (en hectares), données carroyées");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces à destination de l'habitat (en hectares), données carroyées");
         expect(screen.queryByText(/^Chargement de la carte/)).toBeNull();
 
         fireEvent.click(destinationButton('Voies ferrées'));
@@ -1072,7 +1072,7 @@ describe('destinations des données carroyées', () => {
         expect(gridLine()).toBeChecked();
         expect(gridLine().closest('label')).toHaveTextContent(/^En hectares, données carroyées$/);
         expect(pressedDestinations()).toEqual(['Routes']);
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF à destination des routes (en hectares), données carroyées");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces à destination des routes (en hectares), données carroyées");
     });
 
     it('retrouve la dernière destination choisie en revenant sur la ligne du carroyage', () => {
@@ -1098,7 +1098,7 @@ describe('destinations des données carroyées', () => {
         expect(gridLine()).toBeChecked();
         expect(pressedDestinations()).toEqual(['Mixte']);
         expect(gridStub.props.render.cells.key).toBe('carroyage_lea.pmtiles|REGION_53|mixte');
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF à destination mixte (en hectares), données carroyées");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces à destination mixte (en hectares), données carroyées");
     });
 
     it('garde la destination quand la zone change', () => {
@@ -1187,7 +1187,7 @@ describe('toutes les communes d’une zone nationale', () => {
         paintCommunes();
 
         expect(mockServer.requested).toContain('values?amount=conso_ha&end_year=2024&key=conso_pct_surface&scale=COMM&start_year=2011');
-        expect(mapLegend()).toHaveTextContent("Consommation d'ENAF (en pourcentage de la surface communale)");
+        expect(mapLegend()).toHaveTextContent("Consommation d'espaces (en pourcentage de la surface communale)");
     });
 
     describe('depuis la carte par EPCI', () => {
@@ -1303,7 +1303,7 @@ describe('toutes les communes d’une zone nationale', () => {
         expect(exportButton()).toBeEnabled();
         fireEvent.click(exportButton());
         expect(communesStub.exports).toBe(1);
-        expect(communesStub.props.exportInfo).toMatchObject({ title: "Consommation d'ENAF (en pourcentage de la surface communale)", filename: 'carte-france-comm-conso_pct_surface' });
+        expect(communesStub.props.exportInfo).toMatchObject({ title: "Consommation d'espaces (en pourcentage de la surface communale)", filename: 'carte-france-comm-conso_pct_surface' });
         expect(communesStub.props.exportLegend.kind).toBe('rows');
 
         fireEvent.click(scaleButton('Département'));
@@ -1401,8 +1401,8 @@ describe('créations du graphique', () => {
 
     it('ne recrée rien quand on referme puis rouvre la rubrique de la carte affichée, dont les graphiques restent en place', () => {
         openFranceByRegion();
-        fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'ENAF" }));
-        fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'ENAF" }));
+        fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'espaces" }));
+        fireEvent.click(screen.getByRole('button', { name: "Visualiser la consommation d'espaces" }));
 
         expect(charts()).toHaveLength(2);
         expect(chartStub.creations).toHaveLength(1);

@@ -5,7 +5,7 @@ import { ChartContext, ComplementaryChart, chartHeight, heightKeepingPlot, withC
 // Présentation des graphiques complémentaires : ce que chacun dessine des options du serveur, et
 // la règle que Highcharts applique à un graphique étroit, lue telle qu'elle leur est ajoutée.
 
-// Vue d'une carte de la consommation : la période est dans le titre que donne le serveur
+// Vue d'une carte de la consommation : la période est dans le sous-titre que donne le serveur
 const PERIOD: ChartContext = { scope: null };
 
 // Vue d'une carte de l'OCS GE : le territoire que ses graphiques décrivent quand ce n'est pas
@@ -31,9 +31,11 @@ const ALL_CHARTS = [...CHARTS, ...OCSGE_CHARTS];
 // Vue d'essai d'un graphique
 const viewOf = (chart: ComplementaryChart): ChartContext => (OCSGE_CHARTS.includes(chart) ? OCSGE : PERIOD);
 
-// Titre et sous-titre que le serveur donne à un graphique, dans sa variante « carte nationale »
+// Titre et sous-titre que le serveur donne à un graphique, dans sa variante « carte nationale » :
+// le sous-titre nomme le territoire et la période, puis dit l'unité à la ligne
 const SERVER_TITLE = 'Titre du serveur';
-const SERVER_SUBTITLE = 'Sous-titre du serveur';
+const SERVER_LOCATED = 'Territoire et période du serveur';
+const SERVER_SUBTITLE = `${SERVER_LOCATED}<br/>Unité du serveur`;
 const SERVER_TEXTS: Highcharts.Options = { title: { text: SERVER_TITLE }, subtitle: { text: SERVER_SUBTITLE } };
 
 const years = (from: number, to: number): string[] => Array.from({ length: to - from + 1 }, (_, index) => String(from + index));
@@ -46,8 +48,8 @@ const censuses = (categories: string[]): (number | null)[] => categories.map((ye
 const householdsChart = (categories: string[] = years(2011, 2024), insee: (number | null)[] = censuses(categories)): Highcharts.Options => ({
     chart: { animation: false },
     accessibility: { enabled: false },
-    title: { text: "Consommation d'ENAF et nombre de ménages, par année" },
-    subtitle: { text: 'En hectares par année et en nombre de ménages aux recensements, de 2011 à 2024' },
+    title: { text: "Évolution de la consommation d'espaces et du nombre de ménages" },
+    subtitle: { text: 'Bretagne, 1er\u00a0janv.\u00a02011\u00a0– 1er\u00a0janv.\u00a02025<br/>En hectares par année et en nombre de ménages aux recensements' },
     legend: { layout: 'vertical', align: 'right', verticalAlign: 'middle', itemWidth: 200 },
     xAxis: [{ categories }],
     yAxis: [{ title: { text: 'Nombre de ménages' } }, { title: { text: "Consommation d'espaces (ha)" }, opposite: true }],
@@ -62,8 +64,8 @@ const householdsChart = (categories: string[] = years(2011, 2024), insee: (numbe
 
 // Graphique par destination tel que le serveur le décrit : six destinations empilées, puis le total
 const destinationsChart = (): Highcharts.Options => ({
-    title: { text: "Consommation d'ENAF par année et par destination" },
-    subtitle: { text: 'En hectares, de 2011 à 2024' },
+    title: { text: "Évolution annuelle de la consommation d'espaces par destination" },
+    subtitle: { text: 'Bretagne, 1er\u00a0janv.\u00a02011\u00a0– 1er\u00a0janv.\u00a02025<br/>En hectares' },
     colors: ['#6a6af4', '#8ecac7', '#eeb088', '#cab8ee', '#6b8abc', '#86cdf2'],
     xAxis: { type: 'category' },
     series: [
@@ -77,8 +79,8 @@ const destinationsChart = (): Highcharts.Options => ({
 const annualChart = (): Highcharts.Options => ({
     chart: { type: 'column', height: 280, animation: false },
     accessibility: { enabled: false },
-    title: { text: "Consommation d'ENAF par année" },
-    subtitle: { text: 'En hectares, de 2011 à 2024' },
+    title: { text: "Évolution annuelle de la consommation d'espaces" },
+    subtitle: { text: 'Bretagne, 1er\u00a0janv.\u00a02011\u00a0– 1er\u00a0janv.\u00a02025<br/>En hectares' },
     legend: { enabled: false },
     xAxis: { type: 'category', plotBands: [{ color: '#f5f5f5', from: -0.5, to: 9.5, label: { text: 'Période de référence de la loi Climat & Résilience' } }] },
     plotOptions: { series: { animation: false } },
@@ -195,8 +197,8 @@ describe('consommation par année et par destination', () => {
 
 describe('consommation par année d’une destination', () => {
     it.each<[ComplementaryChart, string, string, string]>([
-        ['conso_habitat_by_year', "Consommation d'ENAF à destination de l'habitat, par année", 'Habitat', '#6a6af4'],
-        ['conso_activite_by_year', "Consommation d'ENAF à destination de l'activité, par année", 'Activité', '#8ecac7'],
+        ['conso_habitat_by_year', "Évolution annuelle de la consommation d'espaces à destination de l'habitat", 'Habitat', '#6a6af4'],
+        ['conso_activite_by_year', "Évolution annuelle de la consommation d'espaces à destination de l'activité", 'Activité', '#8ecac7'],
     ])('réduit %s à la destination, de sa couleur parmi toutes, devant le total, et le dit à toute largeur', (chart, title, serie, color) => {
         const options = withChartLayout(chart, PERIOD)({ ...destinationsChart(), ...SERVER_TEXTS });
 
@@ -209,10 +211,11 @@ describe('consommation par année d’une destination', () => {
         expect(narrowTexts(chart, destinationsChart())).toEqual([title, `${SERVER_SUBTITLE}, devant le total`]);
     });
 
-    it('garde le territoire et la période du titre du serveur, au format du diagnostic', () => {
-        const server = { ...destinationsChart(), title: { text: "Consommation d'ENAF par année et par destination - Bretagne (2011 - 2024)" } };
+    it('garde le territoire et la période du sous-titre du serveur, au format du diagnostic', () => {
+        const options = withChartLayout('conso_habitat_by_year', PERIOD)(destinationsChart());
 
-        expect(withChartLayout('conso_habitat_by_year', PERIOD)(server).title.text).toBe("Consommation d'ENAF à destination de l'habitat, par année - Bretagne (2011 - 2024)");
+        expect(options.title.text).toBe("Évolution annuelle de la consommation d'espaces à destination de l'habitat");
+        expect(options.subtitle.text).toBe('Bretagne, 1er\u00a0janv.\u00a02011\u00a0– 1er\u00a0janv.\u00a02025<br/>En hectares, devant le total');
     });
 
     it('garde le titre du serveur quand il ne rend pas la série de la destination', () => {
@@ -237,17 +240,17 @@ describe('consommation par an et rythme moyen des deux périodes de référence'
 describe('consommation et grandeur de l’Insee sur le même tracé', () => {
     const rule = (categories: string[], insee?: (number | null)[]) => narrowRule('conso_and_households_by_year', householdsChart(categories, insee));
 
-    it('retire le titre de chaque axe et dit en sous-titre l’unité, le dessin et l’axe de chaque grandeur', () => {
+    it('retire le titre de chaque axe et dit en sous-titre, après le territoire et la période, l’unité, le dessin et l’axe de chaque grandeur', () => {
         const axes = rule(years(2011, 2024)).yAxis as Highcharts.YAxisOptions[];
 
         expect(axes.map((axis) => axis.title.text)).toEqual([undefined, undefined]);
         expect(narrowTexts('conso_and_households_by_year', householdsChart())).toEqual([
             SERVER_TITLE,
-            'En hectares par année (barres, axe de gauche) et en nombre de ménages aux recensements (courbe, axe de droite)',
+            `${SERVER_LOCATED}<br/>En hectares par année (barres, axe de gauche) et en nombre de ménages aux recensements (courbe, axe de droite)`,
         ]);
         expect(narrowTexts('conso_and_population_by_year', householdsChart())).toEqual([
             SERVER_TITLE,
-            "En hectares par année (barres, axe de gauche) et en nombre d'habitants aux recensements (courbe, axe de droite)",
+            `${SERVER_LOCATED}<br/>En hectares par année (barres, axe de gauche) et en nombre d'habitants aux recensements (courbe, axe de droite)`,
         ]);
     });
 
@@ -255,8 +258,8 @@ describe('consommation et grandeur de l’Insee sur le même tracé', () => {
         const server = householdsChart(years(2017, 2021));
 
         expect(narrowRule('conso_and_households_by_year', server).yAxis).toHaveLength(1);
-        expect(narrowTexts('conso_and_households_by_year', server)[1]).toBe('En hectares par année\u00a0; moins de deux recensements sur cette période');
-        expect(narrowTexts('conso_and_population_by_year', server)[1]).toBe('En hectares par année\u00a0; moins de deux recensements sur cette période');
+        expect(narrowTexts('conso_and_households_by_year', server)[1]).toBe(`${SERVER_LOCATED}<br/>En hectares par année\u00a0; moins de deux recensements sur cette période`);
+        expect(narrowTexts('conso_and_population_by_year', server)[1]).toBe(`${SERVER_LOCATED}<br/>En hectares par année\u00a0; moins de deux recensements sur cette période`);
     });
 
     it('décrit toujours un axe au moins, même sans réponse exploitable du serveur', () => {
@@ -383,7 +386,7 @@ describe('présentation appliquée par Highcharts', () => {
     describe('consommation et ménages', () => {
         const households = (categories?: string[]) => withChartLayout('conso_and_households_by_year', PERIOD)(householdsChart(categories));
         const SERIES = ['Consommation totale', 'Consommation habitat', 'Ménages'];
-        const NARROW = { title: "Consommation d'ENAF et nombre de ménages, par année", legend: SERIES, series: SERIES, sides: ['droite', 'gauche'], axisTitles: [undefined, undefined] as string[] };
+        const NARROW = { title: "Évolution de la consommation d'espaces et du nombre de ménages", legend: SERIES, series: SERIES, sides: ['droite', 'gauche'], axisTitles: [undefined, undefined] as string[] };
 
         // Place de chaque axe dans la zone de tracé, dans l'ordre du serveur : les ménages puis la
         // consommation, superposés. jsdom ne calcule aucune géométrie : seules les options sont lues.
@@ -527,7 +530,7 @@ describe('présentation appliquée par Highcharts', () => {
         it('affiche la légende des deux moyennes sous un titre court, à la hauteur de son emplacement', () => {
             drawAt(272, annual());
 
-            expect(drawn()).toMatchObject({ title: "Consommation d'ENAF par année", legend: LEGEND, series: LEGEND });
+            expect(drawn()).toMatchObject({ title: "Évolution annuelle de la consommation d'espaces", legend: LEGEND, series: LEGEND });
             expect(chart.chartHeight).toBe(300);
         });
 
@@ -535,7 +538,7 @@ describe('présentation appliquée par Highcharts', () => {
             drawAt(272, annual());
             chart.setSize(900, 500, false);
 
-            expect(drawn()).toMatchObject({ title: "Consommation d'ENAF par année", legend: LEGEND });
+            expect(drawn()).toMatchObject({ title: "Évolution annuelle de la consommation d'espaces", legend: LEGEND });
         });
     });
 });

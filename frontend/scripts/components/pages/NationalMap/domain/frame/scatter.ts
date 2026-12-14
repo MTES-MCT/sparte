@@ -1,6 +1,7 @@
 // Nuage de points d'une carte bivariée : la carte range ses territoires en neuf cases, le nuage
 // les place selon leurs deux taux. Il se construit du croisement que la carte dessine : mêmes
 // territoires, mêmes taux, mêmes seuils, mêmes couleurs.
+import { formatConsoYearEnd, formatFirstJanuary } from '@utils/formatUtils';
 import { getLandTypeLabel } from '@utils/landUtils';
 import { periodLabel } from '../../values';
 import { RATE_UNIT, formatRate } from './render/bivariate';
@@ -19,6 +20,14 @@ const TOO_MANY_LANDS = "Le nuage de points n'est pas dessiné pour l'ensemble de
 
 const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 const upperFirst = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+// Date insécable, comme dans les sous-titres du serveur : Highcharts ne la coupe pas
+const unbreakable = (date: string): string => date.replace(/ /g, '\u00a0');
+
+// « 1er janv. 2011 – 1er janv. 2025 » : les années de la période, du 1er janvier de la première
+// au 1er janvier qui suit la dernière, comme dans les sous-titres du serveur
+const periodSpan = ({ startYear, endYear }: { startYear: number; endYear: number }): string =>
+    `${unbreakable(formatFirstJanuary(startYear))}\u00a0– ${unbreakable(formatConsoYearEnd(endYear))}`;
 
 // Nom d'une maille au fil d'une phrase : un sigle garde ses capitales
 const scaleName = (scale: string): string => {
@@ -88,18 +97,18 @@ export const scatterOf = ({ base, indicator, period }: FrameContext, render: Fra
     }));
     const moved = points.filter((point) => point.x !== point.indicRate || point.y !== point.consoRate).length;
     const perLand = `un point par ${scaleName(base.scale)}`;
-    // « 2011 - 2024 », comme dans les titres du serveur, ou « 2023 » pour une seule année
-    const yearsOf = ({ startYear, endYear }: { startYear: number; endYear: number }): string => (startYear === endYear ? String(startYear) : `${startYear} - ${endYear}`);
-    const periodSuffix = period ? ` (${yearsOf(period)})` : '';
+    // Le territoire et la période, comme dans les sous-titres du serveur
+    const located = period ? `${base.title}, ${periodSpan(period)}` : base.title;
     const measured = RATE_UNIT + (period ? `, ${periodLabel(period.startYear, period.endYear)}` : '');
     return {
         kind: 'points',
         model: {
-            // Le titre dit ce qu'est un point, puis le territoire et la période, comme ceux des autres
-            // graphiques ; les deux taux sont nommés par les flèches de leurs axes, comme dans la
-            // légende de la carte
-            title: `${upperFirst(perLand)} - ${base.title}${periodSuffix}`,
+            // Le titre dit ce qu'est un point ; le sous-titre donne le territoire et la période,
+            // comme ceux des autres graphiques, puis nomme les deux taux par les flèches de leurs
+            // axes, comme dans la légende de la carte
+            title: upperFirst(perLand),
             subtitle: [
+                located,
                 `↑ ${y.label}`,
                 `→ ${x.label}`,
                 `En ${RATE_UNIT}. Tirets : seuils des classes de la carte.`,
