@@ -36,13 +36,6 @@ def build_map(rows, child_land_type="COMM", year=None):
 
 
 class DcLogementVacantMapTest(SimpleTestCase):
-    def test_counts_of_lyon_are_halved_and_its_share_unchanged(self):
-        """Commune et arrondissements sont additionnés dans les données chargées de Lyon."""
-        data, table, _ = build_map({"69123": ("Lyon", 56922, 637224)})
-
-        self.assertEqual(data, [{"land_id": "69123", "part": 8.9, "part_label": "8,9", "vacants_label": "28 461"}])
-        self.assertEqual(table["rows"][0]["data"], ["Lyon", "8,9", "28 461", "318 612"])
-
     def test_territory_without_vacant_dwelling_is_shown_at_zero(self):
         data, table, _ = build_map({"69279": ("Sathonay-Village", 0, 1200)})
 

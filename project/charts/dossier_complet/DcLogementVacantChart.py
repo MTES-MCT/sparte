@@ -39,10 +39,6 @@ class DcLogementVacantChart(DiagnosticChart):
     # Millésimes du recensement présents dans le dossier complet chargé : suffixe de colonne, année.
     MILLESIMES = (("11", "2011"), ("16", "2016"), ("22", "2022"))
     SEUIL_ECHANTILLON = 10_000
-    # Pour Paris, Lyon et Marseille, le dossier complet chargé additionne la commune et ses
-    # arrondissements : les effectifs y sont exactement doublés (Lyon : 637 224 logements chargés en
-    # 2022 pour 318 612 recensés). Ils sont divisés par deux ; les parts n'en changent pas.
-    COMMUNES_AUX_EFFECTIFS_DOUBLES = ("75056", "69123", "13055")
 
     @cached_property
     def logement(self):
@@ -63,21 +59,11 @@ class DcLogementVacantChart(DiagnosticChart):
         """Un point par millésime : effectifs du recensement et part des logements vacants (%)."""
         points = []
         for suffix, year in self.MILLESIMES:
-            vacants = self._effectif(f"logements_vacants_{suffix}")
-            logements = self._effectif(f"logements_{suffix}")
+            vacants = getattr(self.logement, f"logements_vacants_{suffix}", None)
+            logements = getattr(self.logement, f"logements_{suffix}", None)
             part = round(vacants / logements * 100, 1) if vacants is not None and logements else None
             points.append({"year": year, "vacants": vacants, "logements": logements, "part": part})
         return points
-
-    @property
-    def effectifs_doubles(self) -> bool:
-        return self.land.land_type == AdminRef.COMMUNE and self.land.land_id in self.COMMUNES_AUX_EFFECTIFS_DOUBLES
-
-    def _effectif(self, field: str):
-        value = getattr(self.logement, field, None)
-        if value is None or not self.effectifs_doubles:
-            return value
-        return value / 2
 
     @property
     def has_data(self) -> bool:

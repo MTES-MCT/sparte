@@ -5,6 +5,7 @@ temps long », avec des précautions qui dépendent de la taille des communes : 
 toute la population en dessous de 10 000 habitants, échantillon au-dessus.
 https://zerologementvacant.beta.gouv.fr/blog-et-actualites/combien-logements-vacants-france/
 """
+
 from unittest.mock import Mock, PropertyMock, patch
 
 from django.test import SimpleTestCase
@@ -109,23 +110,6 @@ class DcLogementVacantChartTest(SimpleTestCase):
                 options, _ = build_chart(land_type=land_type)
 
                 self.assertEqual(options["custom"]["echelle"], "regroupement_de_communes")
-
-    def test_counts_are_halved_for_communes_whose_loaded_counts_are_doubled(self):
-        """Paris, Lyon et Marseille : commune et arrondissements sont additionnés dans les données chargées."""
-        for land_id in ["75056", "69123", "13055"]:
-            with self.subTest(land_id=land_id):
-                options, table = build_chart(
-                    land_type="COMM",
-                    land_id=land_id,
-                    logements=(559085, 598577, 637225),
-                    vacants=(49644, 48917, 56922),
-                    populations=(982536, 1031390, 1041548),
-                )
-
-                self.assertEqual(options["series"][0]["data"], [8.9, 8.2, 8.9])
-                self.assertEqual(options["custom"]["dernier_recensement"]["vacants"], 28461)
-                self.assertEqual(table["rows"][2]["data"], ["2022", "28\u202f461", "318\u202f612", "8,9"])
-                self.assertEqual(options["custom"]["echelle"], "commune_plus_de_10000")
 
     def test_missing_vintage_is_left_empty(self):
         options, table = build_chart(logements=(None, 308491, 334271), vacants=(None, 24355, 26280))

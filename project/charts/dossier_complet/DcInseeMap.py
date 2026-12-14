@@ -222,8 +222,8 @@ class DcLogementVacantMap(DcInseeMap):
     Part des logements vacants des territoires enfants à un recensement (INSEE : 2011, 2016 ou 2022,
     paramètre « year », 2022 par défaut), en
     aplat : une part se compare d'un territoire à l'autre, un effectif non. Mêmes règles que le
-    graphique du recensement (DcLogementVacantChart) : effectifs de Paris, Lyon et Marseille
-    divisés par deux, territoire sans logement vacant compté à 0 et non comme une donnée manquante.
+    graphique du recensement (DcLogementVacantChart) : territoire sans logement vacant compté à 0 et
+    non comme une donnée manquante.
     """
 
     from public_data.models import LandDcLogement
@@ -258,16 +258,6 @@ class DcLogementVacantMap(DcInseeMap):
     def _colonnes(self, obj):
         suffix = self.MILLESIMES[self.year]
         return getattr(obj, f"logements_vacants_{suffix}", None), getattr(obj, f"logements_{suffix}", None)
-
-    def _effectifs(self, land_id, obj):
-        vacants, logements = self._colonnes(obj)
-        if (
-            self.child_land_type == AdminRef.COMMUNE
-            and land_id in DcLogementVacantChart.COMMUNES_AUX_EFFECTIFS_DOUBLES
-        ):
-            vacants = vacants / 2 if vacants is not None else None
-            logements = logements / 2 if logements is not None else None
-        return vacants, logements
 
     def get_indicator_value(self, obj):
         vacants, logements = self._colonnes(obj)
@@ -304,7 +294,7 @@ class DcLogementVacantMap(DcInseeMap):
             part = self.get_indicator_value(obj)
             if part is None:
                 continue
-            vacants, _ = self._effectifs(land_id, obj)
+            vacants, _ = self._colonnes(obj)
             result.append(
                 {
                     "land_id": land_id,
@@ -320,7 +310,7 @@ class DcLogementVacantMap(DcInseeMap):
         names = dict(self.lands.values_list("land_id", "name"))
         rows = []
         for land_id, obj in sorted(self.dc_data.items(), key=lambda item: names.get(item[0], item[0])):
-            vacants, logements = self._effectifs(land_id, obj)
+            vacants, logements = self._colonnes(obj)
             rows.append(
                 {
                     "name": land_id,
