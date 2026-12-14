@@ -5,7 +5,7 @@ import { useUpdatePreferenceTarget2031Mutation, useGetCurrentUserQuery } from "@
 import { getLandTypeLabel } from "@utils/landUtils";
 import { buildUrls, ProjectUrls } from "@utils/projectUrls";
 import { useAuthGuard } from "@hooks/useAuthGuard";
-import { TargetUnit, hectaresToReductionPercent, reductionPercentToHectares } from "./targetConversion";
+import { TargetUnit, hectaresToReductionPercent, reductionPercentToHectares, roundOneDecimal } from "./targetConversion";
 
 interface TrajectoiresContextValue {
   landData: LandDetailResultType;
@@ -123,7 +123,13 @@ export const TrajectoiresProvider: React.FC<TrajectoiresProviderProps> = ({
     allowedConso2021_2030 > 0 ? (consoProjetee2031 / allowedConso2021_2030) * 100 : 0;
   const depassement2031 = consoProjetee2031 - allowedConso2021_2030;
 
-  const targetCustom: number | null = preference?.target_2031 ?? null;
+  // Saisi en hectares, l'objectif fait foi en hectares : le taux en est recalculé exactement,
+  // sauf si la consommation 2011-2020 a depuis été révisée en dessous (repli sur le % enregistré).
+  const targetHectares: number | null = preference?.target_2031_hectares ?? null;
+  const targetCustom: number | null =
+    (targetHectares != null ? hectaresToReductionPercent(targetHectares, conso2011_2020) : null) ??
+    preference?.target_2031 ??
+    null;
   const hasCustomTarget = targetCustom != null;
   const allowedConsoCustom = hasCustomTarget ? conso2011_2020 * (1 - targetCustom / 100) : 0;
   const allowedConsoCustomPerYear = hasCustomTarget ? allowedConsoCustom / 10 : 0;
@@ -137,11 +143,16 @@ export const TrajectoiresProvider: React.FC<TrajectoiresProviderProps> = ({
 
   const openModal = useCallback(() => {
     guardedAction(() => {
-      setModalTargetUnit("percent");
-      setModalTargetInput(targetCustom != null ? String(targetCustom) : "");
+      if (targetHectares != null && conso2011_2020 > 0) {
+        setModalTargetUnit("hectares");
+        setModalTargetInput(String(targetHectares));
+      } else {
+        setModalTargetUnit("percent");
+        setModalTargetInput(targetCustom != null ? String(roundOneDecimal(targetCustom)) : "");
+      }
       setShowCustomTargetModal(true);
     });
-  }, [guardedAction, targetCustom]);
+  }, [guardedAction, targetHectares, conso2011_2020, targetCustom]);
 
   /** Changer d'unité convertit la valeur déjà saisie, pour ne pas la perdre. */
   const changeModalTargetUnit = (unit: TargetUnit) => {
@@ -152,7 +163,7 @@ export const TrajectoiresProvider: React.FC<TrajectoiresProviderProps> = ({
         setModalTargetInput(String(Math.round(reductionPercentToHectares(numValue, conso2011_2020) * 10) / 10));
       } else {
         const percent = hectaresToReductionPercent(numValue, conso2011_2020);
-        setModalTargetInput(percent != null ? String(percent) : "");
+        setModalTargetInput(percent != null ? String(roundOneDecimal(percent)) : "");
       }
     }
     setModalTargetUnit(unit);
@@ -171,7 +182,9 @@ export const TrajectoiresProvider: React.FC<TrajectoiresProviderProps> = ({
     } else {
       const numValue = Number.parseFloat(modalTargetInput);
       const percent = toReductionPercent(numValue);
-      if (percent != null) {
+      if (percent != null && modalTargetUnit === "hectares") {
+        updateTarget2031({ land_type, land_id, target_2031: roundOneDecimal(percent), target_2031_hectares: numValue });
+      } else if (percent != null) {
         updateTarget2031({ land_type, land_id, target_2031: percent });
       }
     }

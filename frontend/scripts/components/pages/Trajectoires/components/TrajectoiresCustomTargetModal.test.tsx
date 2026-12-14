@@ -28,13 +28,25 @@ const landData = {
 } as unknown as LandDetailResultType;
 
 const OpenModalButton = () => {
-    const { openModal } = useTrajectoiresContext();
-    return <button type="button" onClick={openModal}>Ouvrir</button>;
+    const { openModal, allowedConsoCustom } = useTrajectoiresContext();
+    return (
+        <>
+            <button type="button" onClick={openModal}>Ouvrir</button>
+            <output aria-label="Consommation personnalisée">{allowedConsoCustom}</output>
+        </>
+    );
 };
 
-const renderModal = async (target2031: number | null = null) => {
+const renderModal = async (
+    target2031: number | null = null,
+    target2031Hectares: number | null = null,
+    data: LandDetailResultType = landData,
+) => {
     render(
-        <TrajectoiresProvider landData={landData} preference={{ target_2031: target2031 } as never}>
+        <TrajectoiresProvider
+            landData={data}
+            preference={{ target_2031: target2031, target_2031_hectares: target2031Hectares } as never}
+        >
             <OpenModalButton />
             <TrajectoiresCustomTargetModal />
         </TrajectoiresProvider>,
@@ -72,14 +84,60 @@ describe('TrajectoiresCustomTargetModal', () => {
         expect(screen.getByLabelText('Taux de réduction')).toHaveValue(71.5);
     });
 
-    it('enregistre un objectif saisi en hectares sous forme de taux de réduction', async () => {
+    it('enregistre un objectif saisi en hectares avec son équivalent en %', async () => {
         await renderModal();
 
         await userEvent.click(screen.getByRole('button', { name: 'En hectares' }));
         await userEvent.type(screen.getByLabelText('Consommation maximale autorisée 2021-2030'), '50');
         await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
-        expect(mockUpdateTarget2031).toHaveBeenCalledWith({ land_type: 'COMM', land_id: '12345', target_2031: 75 });
+        expect(mockUpdateTarget2031).toHaveBeenCalledWith({
+            land_type: 'COMM',
+            land_id: '12345',
+            target_2031: 75,
+            target_2031_hectares: 50,
+        });
+    });
+
+    it("n'envoie pas d'hectares pour un objectif saisi en %", async () => {
+        await renderModal(null, 50);
+
+        await userEvent.click(screen.getByRole('button', { name: 'En %' }));
+        const input = screen.getByLabelText('Taux de réduction');
+        await userEvent.clear(input);
+        await userEvent.type(input, '60');
+        await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+        expect(mockUpdateTarget2031).toHaveBeenCalledWith({ land_type: 'COMM', land_id: '12345', target_2031: 60 });
+    });
+
+    it('se rouvre en hectares avec la valeur saisie', async () => {
+        await renderModal(75, 50);
+
+        expect(screen.getByRole('button', { name: 'En hectares' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByLabelText('Consommation maximale autorisée 2021-2030')).toHaveValue(50);
+    });
+
+    it('garde les hectares saisis même avec un taux enregistré arrondi', async () => {
+        const revised = {
+            ...landData,
+            conso_details: { ...landData.conso_details, conso_2011_2020: 460 },
+        } as LandDetailResultType;
+        await renderModal(73, 123, revised);
+
+        const value = Number(screen.getByLabelText('Consommation personnalisée').textContent);
+        expect(value).toBeCloseTo(123, 9);
+    });
+
+    it('revient au taux enregistré si la consommation 2011-2020 révisée est inférieure aux hectares saisis', async () => {
+        const revised = {
+            ...landData,
+            conso_details: { ...landData.conso_details, conso_2011_2020: 100 },
+        } as LandDetailResultType;
+        await renderModal(73, 123, revised);
+
+        const value = Number(screen.getByLabelText('Consommation personnalisée').textContent);
+        expect(value).toBeCloseTo(27, 9);
     });
 
     it("n'enregistre pas une consommation supérieure à celle de 2011-2020", async () => {

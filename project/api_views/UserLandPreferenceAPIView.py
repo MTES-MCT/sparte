@@ -1,4 +1,5 @@
 import logging
+import math
 
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -27,6 +28,7 @@ class UserLandPreferenceAPIView(APIView):
                 {
                     "is_favorited": False,
                     "target_2031": None,
+                    "target_2031_hectares": None,
                     "comparison_lands": [],
                     "is_main": False,
                 }
@@ -42,6 +44,7 @@ class UserLandPreferenceAPIView(APIView):
                 {
                     "is_favorited": True,
                     "target_2031": float(pref.target_2031) if pref.target_2031 is not None else None,
+                    "target_2031_hectares": pref.target_2031_hectares,
                     "comparison_lands": pref.comparison_lands,
                     "is_main": is_main,
                 }
@@ -51,6 +54,7 @@ class UserLandPreferenceAPIView(APIView):
                 {
                     "is_favorited": False,
                     "target_2031": None,
+                    "target_2031_hectares": None,
                     "comparison_lands": [],
                     "is_main": is_main,
                 }
@@ -76,15 +80,35 @@ class UpdatePreferenceTarget2031APIView(APIView):
         except (ValueError, TypeError):
             return Response({"success": False, "error": "target_2031 doit etre un nombre"}, status=400)
 
+        # Facultatif : renseigné si l'objectif a été saisi en hectares ; absent, il est effacé.
+        target_2031_hectares = request.data.get("target_2031_hectares")
+        hectares_value = None
+        if target_2031_hectares is not None:
+            try:
+                hectares_value = float(target_2031_hectares)
+            except (ValueError, TypeError):
+                return Response({"success": False, "error": "target_2031_hectares doit etre un nombre"}, status=400)
+            if not math.isfinite(hectares_value) or hectares_value < 0:
+                return Response(
+                    {"success": False, "error": "target_2031_hectares doit etre un nombre positif"}, status=400
+                )
+
         pref, _ = UserLandPreference.objects.get_or_create(
             user=request.user,
             land_type=land_type,
             land_id=land_id,
         )
         pref.target_2031 = target_value
-        pref.save(update_fields=["target_2031"])
+        pref.target_2031_hectares = hectares_value
+        pref.save(update_fields=["target_2031", "target_2031_hectares"])
 
-        return Response({"success": True, "target_2031": float(pref.target_2031)})
+        return Response(
+            {
+                "success": True,
+                "target_2031": float(pref.target_2031),
+                "target_2031_hectares": pref.target_2031_hectares,
+            }
+        )
 
 
 class UpdatePreferenceComparisonLandsAPIView(APIView):

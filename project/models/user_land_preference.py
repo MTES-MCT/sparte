@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.core.validators import MaxValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -19,6 +19,15 @@ class UserLandPreference(models.Model):
         null=True,
         blank=True,
         default=None,
+    )
+    target_2031_hectares = models.FloatField(
+        "Objectif 2031 saisi en hectares (consommation maximale 2021-2030)",
+        null=True,
+        blank=True,
+        default=None,
+        validators=[MinValueValidator(0)],
+        help_text="Renseigné si l'objectif a été saisi en hectares : il fait alors foi, "
+        "target_2031 n'est que son équivalent en % au moment de la saisie.",
     )
     comparison_lands = models.JSONField(
         "Territoires de comparaison",
