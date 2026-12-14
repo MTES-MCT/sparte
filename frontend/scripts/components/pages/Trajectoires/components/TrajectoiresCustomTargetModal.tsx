@@ -64,7 +64,7 @@ const getEquivalentText = (
   unit: TargetUnit,
   reference: number
 ): string | null => {
-  if (input === "" || !(reference > 0)) return null;
+  if (input === "" || !Number.isFinite(reference) || reference <= 0) return null;
   const value = Number.parseFloat(input);
   if (Number.isNaN(value)) return null;
   if (unit === "percent") {

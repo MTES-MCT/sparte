@@ -10,7 +10,8 @@ const roundOneDecimal = (value: number): number => Math.round(value * 10) / 10;
 
 /** Taux de réduction correspondant à une consommation maximale autorisée, ou null s'il sort de 0-100 %. */
 export const hectaresToReductionPercent = (hectares: number, reference: number): number | null => {
-  if (!(reference > 0) || !Number.isFinite(hectares) || hectares < 0 || hectares > reference) return null;
+  if (!Number.isFinite(reference) || reference <= 0) return null;
+  if (!Number.isFinite(hectares) || hectares < 0 || hectares > reference) return null;
   return roundOneDecimal((1 - hectares / reference) * 100);
 };
 

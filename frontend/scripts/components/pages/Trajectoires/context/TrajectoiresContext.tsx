@@ -81,7 +81,7 @@ export const TrajectoiresProvider: React.FC<TrajectoiresProviderProps> = ({
   const [updateTarget2031, { isLoading: isUpdating }] = useUpdatePreferenceTarget2031Mutation();
   const [showCustomTargetModal, setShowCustomTargetModal] = useState(false);
   const [modalTargetInput, setModalTargetInput] = useState<string>("");
-  const [modalTargetUnit, setModalTargetUnitState] = useState<TargetUnit>("percent");
+  const [modalTargetUnit, setModalTargetUnit] = useState<TargetUnit>("percent");
 
   const { data: currentUser } = useGetCurrentUserQuery();
   const isDGALNMember = currentUser?.groups?.includes("DGALN") ?? false;
@@ -137,14 +137,14 @@ export const TrajectoiresProvider: React.FC<TrajectoiresProviderProps> = ({
 
   const openModal = useCallback(() => {
     guardedAction(() => {
-      setModalTargetUnitState("percent");
+      setModalTargetUnit("percent");
       setModalTargetInput(targetCustom != null ? String(targetCustom) : "");
       setShowCustomTargetModal(true);
     });
   }, [guardedAction, targetCustom]);
 
   /** Changer d'unité convertit la valeur déjà saisie, pour ne pas la perdre. */
-  const setModalTargetUnit = (unit: TargetUnit) => {
+  const changeModalTargetUnit = (unit: TargetUnit) => {
     if (unit === modalTargetUnit) return;
     const numValue = Number.parseFloat(modalTargetInput);
     if (!Number.isNaN(numValue)) {
@@ -155,7 +155,14 @@ export const TrajectoiresProvider: React.FC<TrajectoiresProviderProps> = ({
         setModalTargetInput(percent != null ? String(percent) : "");
       }
     }
-    setModalTargetUnitState(unit);
+    setModalTargetUnit(unit);
+  };
+
+  /** Taux de réduction à enregistrer pour la saisie en cours, ou null si elle sort des bornes. */
+  const toReductionPercent = (numValue: number): number | null => {
+    if (modalTargetUnit === "hectares") return hectaresToReductionPercent(numValue, conso2011_2020);
+    if (Number.isNaN(numValue) || numValue < 0 || numValue > 100) return null;
+    return numValue;
   };
 
   const handleSaveCustomTarget = () => {
@@ -163,12 +170,7 @@ export const TrajectoiresProvider: React.FC<TrajectoiresProviderProps> = ({
       updateTarget2031({ land_type, land_id, target_2031: objectifReduction });
     } else {
       const numValue = Number.parseFloat(modalTargetInput);
-      const percent =
-        modalTargetUnit === "hectares"
-          ? hectaresToReductionPercent(numValue, conso2011_2020)
-          : !Number.isNaN(numValue) && numValue >= 0 && numValue <= 100
-            ? numValue
-            : null;
+      const percent = toReductionPercent(numValue);
       if (percent != null) {
         updateTarget2031({ land_type, land_id, target_2031: percent });
       }
@@ -216,7 +218,7 @@ export const TrajectoiresProvider: React.FC<TrajectoiresProviderProps> = ({
       modalTargetInput,
       setModalTargetInput,
       modalTargetUnit,
-      setModalTargetUnit,
+      setModalTargetUnit: changeModalTargetUnit,
       openModal,
       handleSaveCustomTarget,
       isUpdating,
