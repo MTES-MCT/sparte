@@ -1,5 +1,6 @@
 import re
 
+from csp.constants import NONCE, UNSAFE_EVAL, UNSAFE_INLINE
 from csp.utils import build_policy
 from django.conf import settings
 from django.template import Context, Template
@@ -215,6 +216,42 @@ class ContentSecurityPolicyTests(TestCase):
         self.assertIn("upgrade-insecure-requests", policy)
         self.assertNotIn("http:", policy)
         self.assertNotIn("ws:", policy)
+
+    def test_scripts_allow_neither_inline_code_nor_eval(self) -> None:
+        # Les rapports « inline » et « eval » reçus en production viennent d'extensions de navigateur
+        # et de robots : les scripts inline du site portent le nonce et aucun n'a besoin d'eval.
+        directives = build_csp_directives(local=False, **HTTPS_SOURCES)
+
+        for directive in ("default-src", "script-src"):
+            self.assertNotIn(UNSAFE_INLINE, directives[directive])
+            self.assertNotIn(UNSAFE_EVAL, directives[directive])
+        self.assertIn(NONCE, directives["script-src"])
+
+    def test_inline_scripts_of_templates_carry_the_nonce(self) -> None:
+        # Sans nonce, un <script> inline serait bloqué (script-src n'autorise pas 'unsafe-inline')
+        script_tag = re.compile(r"<script\b([^>]*)>", re.IGNORECASE)
+        not_executed = re.compile(r"\btype\s*=\s*[\"']application/(ld\+)?json", re.IGNORECASE)
+        template_files = [
+            path
+            for directory in (settings.BASE_DIR / "templates", *settings.BASE_DIR.glob("*/templates"))
+            for path in directory.glob("**/*.html")
+        ]
+        inline_scripts = [
+            (path, attributes)
+            for path in template_files
+            for attributes in script_tag.findall(path.read_text(encoding="utf-8"))
+            if not re.search(r"\bsrc\s*=", attributes) and not not_executed.search(attributes)
+        ]
+
+        self.assertNotEqual(inline_scripts, [])
+        self.assertEqual(
+            [
+                f"{path.relative_to(settings.BASE_DIR)}: <script{attributes}>"
+                for path, attributes in inline_scripts
+                if 'nonce="[NONCE_PLACEHOLDER]"' not in attributes
+            ],
+            [],
+        )
 
     def test_browser_generated_images_are_allowed(self) -> None:
         # L'export PNG des graphiques et cartes Highcharts charge l'image depuis une URL blob:
