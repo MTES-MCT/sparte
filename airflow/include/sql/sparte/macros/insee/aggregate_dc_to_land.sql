@@ -29,14 +29,14 @@
     '13209', '13210', '13211', '13212', '13213', '13214', '13215', '13216'
 ] -%}
 
+{#- Le dossier complet donne Paris, Lyon et Marseille deux fois : une ligne pour la commune entière
+    (75056, 69123, 13055) et une ligne par arrondissement. Les arrondissements sont donc écartés :
+    les additionner à la commune doublait tous ses effectifs (population de Paris à 4,2 millions). -#}
+{%- set arrondissements = paris + lyon + marseille -%}
+
 WITH base AS (
     SELECT
-        CASE
-            WHEN dc.codgeo IN ('{{ paris | join("', '") }}') THEN '75056'
-            WHEN dc.codgeo IN ('{{ lyon | join("', '") }}') THEN '69123'
-            WHEN dc.codgeo IN ('{{ marseille | join("', '") }}') THEN '13055'
-            ELSE dc.codgeo
-        END as codgeo,
+        dc.codgeo,
         commune.epci,
         commune.departement,
         commune.region,
@@ -46,9 +46,10 @@ WITH base AS (
         {%- endfor %}
     FROM {{ ref(source_model) }} as dc
     LEFT JOIN {{ ref('commune') }} as commune ON commune.code = dc.codgeo
+    WHERE dc.codgeo NOT IN ('{{ arrondissements | join("', '") }}')
 )
 
--- Communes (avec arrondissements agrégés dans les communes parentes)
+-- Communes
 SELECT
     codgeo as land_id,
     '{{ var("COMMUNE") }}' as land_type,
