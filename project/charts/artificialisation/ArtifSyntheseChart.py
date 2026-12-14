@@ -1,13 +1,12 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import DEFAULT_VALUE_DECIMALS, OCSGE_CREDITS
 from project.charts.mixins.NationalMapChartMixin import (
-    NBSP,
     NationalMapChartMixin,
-    at_millesimes_text,
     millesime_tick,
     millesime_years,
+    millesimes_text,
 )
-from project.charts.periods import chart_subtitle, export_title, ocsge_years
+from project.charts.periods import NBSP, chart_subtitle, export_title, ocsge_years
 from public_data.models import LandArtifStockIndex
 
 
@@ -289,5 +288,9 @@ class ArtifSyntheseChartNationalMap(NationalMapChartMixin, ArtifSyntheseChart):
         return [millesime_tick(index, years) for index, years in self.millesimes]
 
     @property
-    def national_map_subtitle(self):
-        return f"En{NBSP}% de la surface du territoire, {at_millesimes_text(self.millesimes)}"
+    def national_map_period(self):
+        return millesimes_text(self.millesimes)
+
+    @property
+    def national_map_unit(self):
+        return f"En{NBSP}% de la surface du territoire"

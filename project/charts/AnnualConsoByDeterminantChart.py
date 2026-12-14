@@ -7,7 +7,6 @@ from project.charts.constants import (
 from project.charts.mixins.NationalMapChartMixin import (
     IN_HECTARES,
     NationalMapChartMixin,
-    period_range,
 )
 from project.charts.periods import chart_subtitle, conso_period_short, export_title
 from project.utils import add_total_line_column
@@ -186,12 +185,12 @@ class AnnualConsoByDeterminantChartExport(AnnualConsoByDeterminantChart):
 class AnnualConsoByDeterminantChartNationalMap(NationalMapChartMixin, AnnualConsoByDeterminantChart):
     """Graphique complémentaire de la carte nationale : seuls le titre et le sous-titre changent."""
 
-    national_map_title = "Consommation d'ENAF par année et par destination"
+    national_map_title = "Évolution annuelle de la consommation d'espaces par destination"
 
     @property
     def national_map_period(self):
-        return period_range(self.params["start_date"], self.params["end_date"])
+        return conso_period_short(self.params["start_date"], self.params["end_date"])
 
     @property
-    def national_map_subtitle(self):
+    def national_map_unit(self):
         return IN_HECTARES

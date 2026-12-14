@@ -3,7 +3,6 @@ from project.charts.constants import DEFAULT_VALUE_DECIMALS
 from project.charts.mixins.NationalMapChartMixin import (
     IN_HECTARES,
     NationalMapChartMixin,
-    period_range,
 )
 from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.models import LandConso
@@ -98,13 +97,13 @@ class ConsoAnnualChart(DiagnosticChart):
 class ConsoAnnualChartNationalMap(NationalMapChartMixin, ConsoAnnualChart):
     """Graphique complémentaire de la carte nationale : seuls le titre et le sous-titre changent."""
 
-    national_map_title = "Consommation d'ENAF par année"
+    national_map_title = "Évolution annuelle de la consommation d'espaces"
 
     @property
     def national_map_period(self):
         # Toutes les années connues, quelle que soit la période choisie sur la carte
-        return period_range(self.data.first().year, self.data.last().year)
+        return conso_period_short(self.data.first().year, self.data.last().year)
 
     @property
-    def national_map_subtitle(self):
+    def national_map_unit(self):
         return IN_HECTARES

@@ -7,8 +7,9 @@ from project.charts.constants import (
     OCSGE_CREDITS,
 )
 from project.charts.mixins.NationalMapChartMixin import (
+    IN_HECTARES,
     NationalMapChartMixin,
-    flux_subtitle,
+    flux_period,
 )
 from project.charts.ocsge_titles import OcsgeFluxTitleMixin
 from public_data.models.artificialisation import LandArtifFlux, LandArtifFluxIndex
@@ -148,5 +149,9 @@ class ArtifNetFluxChartNationalMap(NationalMapChartMixin, ArtifNetFluxChart):
     national_map_title = "Artificialisation, désartificialisation et artificialisation nette"
 
     @property
-    def national_map_subtitle(self):
-        return flux_subtitle(self.params["millesime_old_index"], self.params["millesime_new_index"], self.data)
+    def national_map_period(self):
+        return flux_period(self.params["millesime_old_index"], self.params["millesime_new_index"], self.data)
+
+    @property
+    def national_map_unit(self):
+        return IN_HECTARES

@@ -116,6 +116,10 @@ class DcEmploiChomageChartNationalMap(NationalMapChartMixin, DcEmploiChomageChar
     national_map_title = "Emploi et chômage des 15-64 ans"
 
     @property
-    def national_map_subtitle(self):
+    def national_map_period(self):
         # Les trois recensements du graphique, quelle que soit la période choisie sur la carte
-        return "En nombre de personnes, aux recensements de 2011, 2016 et 2022"
+        return "recensements de 2011, 2016 et 2022"
+
+    @property
+    def national_map_unit(self):
+        return "En nombre de personnes"

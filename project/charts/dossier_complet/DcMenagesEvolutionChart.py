@@ -7,7 +7,6 @@ from project.charts.constants import (
 from project.charts.mixins.NationalMapChartMixin import (
     IN_HECTARES,
     NationalMapChartMixin,
-    period_range,
 )
 from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.models import LandConso, LandDcMenages
@@ -139,12 +138,12 @@ class DcMenagesEvolutionChart(DiagnosticChart):
 class DcMenagesEvolutionChartNationalMap(NationalMapChartMixin, DcMenagesEvolutionChart):
     """Graphique complémentaire de la carte nationale : seuls le titre et le sous-titre changent."""
 
-    national_map_title = "Consommation d'ENAF et nombre de ménages, par année"
+    national_map_title = "Évolution de la consommation d'espaces et du nombre de ménages"
 
     @property
     def national_map_period(self):
-        return period_range(self.params["start_date"], self.params["end_date"])
+        return conso_period_short(self.params["start_date"], self.params["end_date"])
 
     @property
-    def national_map_subtitle(self):
+    def national_map_unit(self):
         return f"{IN_HECTARES} par année et en nombre de ménages aux recensements"
