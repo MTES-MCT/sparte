@@ -28,8 +28,10 @@ jest.mock('@components/charts/GenericChart', () => ({
     ),
 }));
 /** Seule la description du recensement renvoyée avec le graphique est lue par la page. */
+const prefetchChartConfig = jest.fn();
 jest.mock('@services/api', () => ({
     useGetChartConfigQuery: jest.fn(),
+    djangoApi: { usePrefetch: () => prefetchChartConfig },
 }));
 jest.mock('@images/logo_ZLV.png', () => 'logo_ZLV.png');
 jest.mock('@images/logo-datafoncier.png', () => 'logo-datafoncier.png');
@@ -201,7 +203,7 @@ describe('LogementVacant', () => {
          * dont la définition du logement vacant est différente, vient ensuite. Chaque titre de
          * section nomme sa source.
          */
-        it('comes after the actionable figures, the social housing trend, the maps and the links to Zéro Logement Vacant', () => {
+        it('comes after the actionable figures, the maps, the social housing trend and the links to Zéro Logement Vacant', () => {
             renderPage();
 
             const census = screen.getByRole('heading', {
@@ -209,10 +211,11 @@ describe('LogementVacant', () => {
             });
             const actionable = [
                 screen.getByText('Logements des bailleurs sociaux vacants depuis plus de trois mois'),
+                screen.getByRole('heading', { name: 'Cartes des logements vacants actionnables (LOVAC et RPLS)' }),
+                // L'évolution du parc social vient sous les cartes.
                 screen.getByRole('heading', {
                     name: 'Évolution du taux de vacance de plus de trois mois dans le parc des bailleurs sociaux (RPLS)',
                 }),
-                screen.getByRole('heading', { name: 'Cartes des logements vacants (LOVAC et RPLS)' }),
                 // L'invitation à passer par Zéro Logement Vacant vient avant la tendance statistique.
                 screen.getByRole('heading', {
                     name: 'Pour aller plus loin dans votre démarche de remobilisation des logements vacants',
@@ -221,9 +224,47 @@ describe('LogementVacant', () => {
             actionable.forEach((element) =>
                 expect(element.compareDocumentPosition(census) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(),
             );
+            actionable.slice(0, -1).forEach((element, index) =>
+                expect(
+                    element.compareDocumentPosition(actionable[index + 1]) & Node.DOCUMENT_POSITION_FOLLOWING,
+                ).toBeTruthy(),
+            );
             // Les données détaillées de LOVAC et du RPLS restent en bas de page.
             const detailedData = screen.getByRole('heading', { name: 'Accéder aux données détaillées' });
             expect(census.compareDocumentPosition(detailedData) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        });
+
+        it('maps the census share of vacant dwellings of the child territories, and no LOVAC count map', () => {
+            renderPage();
+
+            const map = screen.getByTestId('chart-dc_logement_vacant_map');
+            expect(censusSection()).toContainElement(map);
+            expect(map).toHaveAttribute('data-sources', 'insee_logement');
+            expect(screen.queryByTestId('chart-logement_vacant_map_absolute')).toBeNull();
+        });
+
+        it('lets the census map switch between the census vintages, the latest first', async () => {
+            renderPage();
+
+            expect(
+                screen.getByRole('heading', { name: 'Carte de la part des logements vacants au recensement de 2022' }),
+            ).toBeInTheDocument();
+
+            await userEvent.click(screen.getByRole('button', { name: '2011' }));
+
+            expect(
+                screen.getByRole('heading', { name: 'Carte de la part des logements vacants au recensement de 2011' }),
+            ).toBeInTheDocument();
+        });
+
+        it('prefetches a census map year when its button is hovered', async () => {
+            renderPage();
+
+            await userEvent.hover(screen.getByRole('button', { name: '2016' }));
+
+            expect(prefetchChartConfig).toHaveBeenCalledWith(
+                expect.objectContaining({ id: 'dc_logement_vacant_map', year: '2016' }),
+            );
         });
 
         it('cites the INSEE census concepts as the source of the vacant dwelling definition', () => {
@@ -282,13 +323,9 @@ describe('LogementVacant', () => {
             const cards = section.children[3] as HTMLElement;
             expect(cards.children).toHaveLength(2);
             expect(cards.children[0]).toHaveTextContent(/7,9\s%/);
-            expect(cards.children[0]).toHaveTextContent(
-                'Part des logements vacants au recensement de 2022 (toutes durées de vacance)',
-            );
+            expect(cards.children[0]).toHaveTextContent('Part des logements vacants (INSEE, recensement de 2022)');
             expect(cards.children[1]).toHaveTextContent('26 280');
-            expect(cards.children[1]).toHaveTextContent(
-                'Logements vacants au recensement de 2022 (toutes durées de vacance)',
-            );
+            expect(cards.children[1]).toHaveTextContent('Logements vacants (INSEE, recensement de 2022)');
         });
 
         it('keeps the census figure out of the actionable figures at the top of the page', () => {
@@ -332,7 +369,7 @@ describe('LogementVacant', () => {
 
             renderPage();
 
-            expect(sectionText(censusSection())).toContain('Logement vacant au recensement de 2022');
+            expect(sectionText(censusSection())).toContain('Logement vacant (INSEE, recensement de 2022)');
         });
 
         it('shows no figure when the census is not loaded for the territory', () => {
@@ -340,7 +377,7 @@ describe('LogementVacant', () => {
 
             renderPage();
 
-            expect(sectionText(censusSection())).not.toContain('au recensement de 2022 (toutes durées de vacance)');
+            expect(sectionText(censusSection())).not.toContain('(INSEE, recensement de 2022)');
         });
 
         it.each([
@@ -499,12 +536,16 @@ describe('LogementVacant', () => {
 
             const text = pageText();
             expect(text).toContain(
-                'les logements du parc privé vacants depuis plus de deux ans (LOVAC) et ceux des bailleurs sociaux vacants depuis plus de trois mois (RPLS)',
+                'plus de deux ans dans le parc privé (LOVAC), plus de trois mois dans le parc des bailleurs sociaux (RPLS)',
             );
-            expect(text).toContain("Le taux les rapporte à l'ensemble des logements de ces deux parcs");
-            expect(screen.getByTestId('chart-logement_vacant_map_percent')).toHaveTextContent(
-                '(logements du parc privé + logements des bailleurs sociaux)',
-            );
+            expect(text).toContain("ce n'est pas une mesure statistique de la vacance totale, que donne le recensement plus bas");
+            expect(text).toContain('Les cercles donnent le nombre de logements de chaque territoire.');
+            // Une carte par parc, chacune avec sa source.
+            const prive = screen.getByTestId('chart-logement_vacant_map_prive');
+            const social = screen.getByTestId('chart-logement_vacant_map_social');
+            expect(prive).toHaveAttribute('data-sources', 'lovac');
+            expect(social).toHaveAttribute('data-sources', 'rpls');
+            expect(screen.queryByTestId('chart-logement_vacant_map_percent')).toBeNull();
         });
 
         /**

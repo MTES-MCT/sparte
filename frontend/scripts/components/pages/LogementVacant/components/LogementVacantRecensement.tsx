@@ -1,12 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import GenericChart from "@components/charts/GenericChart";
 import BaseCard from "@components/ui/BaseCard";
+import Button from "@components/ui/Button";
 import GuideContent from "@components/ui/GuideContent";
 import Kpi from "@components/ui/Kpi";
 import Notice from "@components/ui/Notice";
-import { useGetChartConfigQuery } from "@services/api";
-import { formatNumber, pluralize } from "@utils/formatUtils";
+import { djangoApi, useGetChartConfigQuery } from "@services/api";
+import { formatFirstJanuary, formatNumber, pluralize } from "@utils/formatUtils";
 import { useLogementVacantContext } from "../context/LogementVacantContext";
+import { ChildTypeButtons, SelectorGroup } from "./LogementVacantMaps";
 import { INSEE_DEFINITIONS_RECENSEMENT_URL, ZLV_ARTICLE_URL } from "../links";
 
 const CHART_ID = "dc_logement_vacant";
@@ -73,7 +75,7 @@ const buildScaleNotice = (
       };
     case "commune_plus_de_10000":
       return {
-        type: "warning",
+        type: "info",
         title: "Chiffres estimés par sondage.",
         description: `${name} compte plus de ${SEUIL} habitants : seule une partie de ses logements est recensée, et les chiffres sont estimés à partir de cet échantillon. Ils comportent donc une marge d'incertitude.`,
       };
@@ -100,29 +102,32 @@ const buildScaleNotice = (
 
 /**
  * Chiffres du dernier recensement, en tête de la section : la part, que suit le graphique, et à
- * côté le nombre de logements vacants. Le libellé rappelle la source et l'absence de durée de
- * vacance, pour ne pas les confondre avec les chiffres actionnables de LOVAC et du RPLS.
+ * côté le nombre de logements vacants. Même présentation que les autres chiffres de l'INSEE du
+ * site (résidences secondaires, démographie) : la date du recensement en pied de carte, et la
+ * source dans le libellé pour ne pas les confondre avec les chiffres actionnables de LOVAC et du RPLS.
  */
 const DernierRecensementChiffres: React.FC<{ recensement: DernierRecensement }> = ({ recensement }) => {
   const vacants = recensement.vacants === null ? null : Math.round(recensement.vacants);
 
   return (
     <div className="fr-grid-row fr-grid-row--gutters fr-mb-3w">
-      <div className="fr-col-12 fr-col-lg-6">
+      <div className="fr-col-12 fr-col-md-6">
         <Kpi
           icon="bi bi-percent"
-          label={`Part des logements vacants au recensement de ${recensement.year} (toutes durées de vacance)`}
+          label={`Part des logements vacants (INSEE, recensement de ${recensement.year})`}
           value={`${formatNumber({ number: recensement.part, decimals: 1 })}\u00a0%`}
           variant="default"
+          footer={{ type: "period", from: formatFirstJanuary(Number(recensement.year)) }}
         />
       </div>
       {vacants !== null && (
-        <div className="fr-col-12 fr-col-lg-6">
+        <div className="fr-col-12 fr-col-md-6">
           <Kpi
-            icon="bi bi-house"
-            label={`${pluralize(vacants, "Logement vacant", "Logements vacants")} au recensement de ${recensement.year} (toutes durées de vacance)`}
+            icon="bi bi-house-door"
+            label={`${pluralize(vacants, "Logement vacant", "Logements vacants")} (INSEE, recensement de ${recensement.year})`}
             value={formatNumber({ number: vacants, decimals: 0 })}
             variant="default"
+            footer={{ type: "period", from: formatFirstJanuary(Number(recensement.year)) }}
           />
         </div>
       )}
@@ -138,7 +143,7 @@ const DernierRecensementChiffres: React.FC<{ recensement: DernierRecensement }> 
  * après les chiffres actionnables, sous son propre titre.
  */
 export const LogementVacantRecensement: React.FC = () => {
-  const { landId, landType, name } = useLogementVacantContext();
+  const { landId, landType, name, childLandTypes, childType } = useLogementVacantContext();
 
   const { data: config } = useGetChartConfigQuery({
     id: CHART_ID,
@@ -146,6 +151,19 @@ export const LogementVacantRecensement: React.FC = () => {
     land_type: landType,
   });
   const custom: RecensementCustom | undefined = config?.highcharts_options?.custom;
+  // Année de la carte : le dernier recensement tant que l'utilisateur n'en a pas choisi d'autre.
+  const [mapYear, setMapYear] = useState<string | null>(null);
+  // Au survol d'une année, la carte est chargée d'avance : mêmes arguments que ceux de GenericChart,
+  // pour que le clic la trouve en cache.
+  const prefetchChartConfig = djangoApi.usePrefetch("getChartConfig");
+  const prefetchMapYear = (year: string) =>
+    prefetchChartConfig({
+      id: "dc_logement_vacant_map",
+      land_id: landId,
+      land_type: landType,
+      child_land_type: childType,
+      year,
+    });
 
   // Pas de section tant qu'on ne sait pas si le recensement est chargé pour ce territoire.
   if (!custom) return null;
@@ -166,6 +184,7 @@ export const LogementVacantRecensement: React.FC = () => {
   }
 
   const scaleNotice = buildScaleNotice(custom.echelle, name, joinYears(custom.millesimes));
+  const selectedMapYear = mapYear ?? custom.millesimes.at(-1) ?? "2022";
 
   return (
     <div className="fr-mb-5w">
@@ -244,6 +263,52 @@ export const LogementVacantRecensement: React.FC = () => {
           </GuideContent>
         </div>
       </div>
+      {childLandTypes.length > 0 && (
+        <div className="fr-mt-5w">
+          <h3 className="fr-h5 fr-mb-3w">
+            Carte de la part des logements vacants au recensement de{" "}
+            {selectedMapYear}
+          </h3>
+          <ChildTypeButtons />
+          {custom.millesimes.length > 1 && (
+            <SelectorGroup>
+              {custom.millesimes.map((year) => (
+                <Button
+                  key={year}
+                  variant={selectedMapYear === year ? "primary" : "secondary"}
+                  size="sm"
+                  onClick={() => setMapYear(year)}
+                  onMouseEnter={() => prefetchMapYear(year)}
+                >
+                  {year}
+                </Button>
+              ))}
+            </SelectorGroup>
+          )}
+          <div className="fr-grid-row fr-grid-row--gutters">
+            <div className="fr-col-12 fr-grid-row">
+              <GenericChart
+                key={`dc_logement_vacant_map-${childType}-${selectedMapYear}`}
+                id="dc_logement_vacant_map"
+                land_id={landId}
+                land_type={landType}
+                params={{ child_land_type: childType, year: selectedMapYear }}
+                showDataTable={true}
+                isMap={true}
+                sources={["insee_logement"]}
+              >
+                <div>
+                  <h6 className="fr-mb-0">Calcul</h6>
+                  <p className="fr-text--xs fr-mb-0">
+                    Part des logements vacants = logements vacants recensés /
+                    ensemble des logements recensés.
+                  </p>
+                </div>
+              </GenericChart>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

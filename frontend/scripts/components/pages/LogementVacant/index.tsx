@@ -184,6 +184,11 @@ const LogementVacantContent: React.FC = () => {
           sa définition du logement vacant est différente. */}
       <LogementVacantKpiCards />
 
+
+      {childLandTypes.length > 0 && (
+        <LogementVacantMaps />
+      )}
+
       {landData.has_logements_vacants_social && (
         <div className="fr-mb-5w">
           <h2 className="fr-h4 fr-mb-3w">
@@ -204,10 +209,6 @@ const LogementVacantContent: React.FC = () => {
           </p>
           <LogementVacantTaux />
         </div>
-      )}
-
-      {childLandTypes.length > 0 && (
-        <LogementVacantMaps />
       )}
 
       {/* Invitation à passer à l'action sur Zéro Logement Vacant avant la tendance statistique. */}
