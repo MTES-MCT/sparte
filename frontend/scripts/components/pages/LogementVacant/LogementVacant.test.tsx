@@ -9,6 +9,7 @@ import {
     DATAFONCIER_LOVAC_URL,
     LOVAC_OPEN_DATA_URL,
     RPLS_SDES_URL,
+    INSEE_DEFINITIONS_RECENSEMENT_URL,
     ZLV_ARTICLE_URL,
     ZLV_FIABILISATION_URL,
     ZLV_PLATEFORME_URL,
@@ -200,7 +201,7 @@ describe('LogementVacant', () => {
          * dont la définition du logement vacant est différente, vient ensuite. Chaque titre de
          * section nomme sa source.
          */
-        it('comes after the actionable figures, the social housing trend and the maps, each named after its source', () => {
+        it('comes after the actionable figures, the social housing trend, the maps and the links to Zéro Logement Vacant', () => {
             renderPage();
 
             const census = screen.getByRole('heading', {
@@ -212,10 +213,27 @@ describe('LogementVacant', () => {
                     name: 'Évolution du taux de vacance de plus de trois mois dans le parc des bailleurs sociaux (RPLS)',
                 }),
                 screen.getByRole('heading', { name: 'Cartes des logements vacants (LOVAC et RPLS)' }),
+                // L'invitation à passer par Zéro Logement Vacant vient avant la tendance statistique.
+                screen.getByRole('heading', {
+                    name: 'Pour aller plus loin dans votre démarche de remobilisation des logements vacants',
+                }),
             ];
             actionable.forEach((element) =>
                 expect(element.compareDocumentPosition(census) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(),
             );
+            // Les données détaillées de LOVAC et du RPLS restent en bas de page.
+            const detailedData = screen.getByRole('heading', { name: 'Accéder aux données détaillées' });
+            expect(census.compareDocumentPosition(detailedData) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        });
+
+        it('cites the INSEE census concepts as the source of the vacant dwelling definition', () => {
+            renderPage();
+
+            expect(
+                screen.getByRole('link', {
+                    name: /^Définition : INSEE, «\sDéfinitions des concepts\s» du recensement de la population$/,
+                }),
+            ).toHaveAttribute('href', INSEE_DEFINITIONS_RECENSEMENT_URL);
         });
 
         it('shows the census in its own chart, with its own source, apart from LOVAC and RPLS', () => {
@@ -250,7 +268,7 @@ describe('LogementVacant', () => {
             expect(text.match(/ne se comparent pas/g)).toHaveLength(1);
         });
 
-        it('heads its section with the share and the number of vacant dwellings of the latest census', () => {
+        it('heads its section with two cards: the share and the number of vacant dwellings of the latest census', () => {
             mockRecensement({
                 echelle: 'regroupement_de_communes',
                 // Effectif estimé par sondage dans les grandes communes : la somme n'est pas entière.
@@ -260,11 +278,17 @@ describe('LogementVacant', () => {
             renderPage();
 
             const section = censusSection();
-            expect(sectionText(section)).toContain(
-                '7,9 % des logements du territoire étaient vacants au recensement de 2022, soit 26 280 logements.',
+            // Les cartes viennent après le titre, l'avertissement et l'explication.
+            const cards = section.children[3] as HTMLElement;
+            expect(cards.children).toHaveLength(2);
+            expect(cards.children[0]).toHaveTextContent(/7,9\s%/);
+            expect(cards.children[0]).toHaveTextContent(
+                'Part des logements vacants au recensement de 2022 (toutes durées de vacance)',
             );
-            // Le chiffre vient tout de suite après le titre, avant l'explication.
-            expect(section.children[1]).toHaveTextContent(/^7,9\s%/);
+            expect(cards.children[1]).toHaveTextContent('26 280');
+            expect(cards.children[1]).toHaveTextContent(
+                'Logements vacants au recensement de 2022 (toutes durées de vacance)',
+            );
         });
 
         it('keeps the census figure out of the actionable figures at the top of the page', () => {
@@ -285,7 +309,7 @@ describe('LogementVacant', () => {
             expect(censusSection()).toContainElement(screen.getByText('7,9 %'));
         });
 
-        it('gives only the share, said as such and once, when the census count is not reliable (Paris, Lyon, Marseille)', () => {
+        it('gives only the share card when the census count is missing', () => {
             mockRecensement({
                 echelle: 'commune_plus_de_10000',
                 dernier_recensement: { year: '2022', part: 8.9, vacants: null },
@@ -293,10 +317,9 @@ describe('LogementVacant', () => {
 
             renderPage();
 
-            // La phrase dit qu'il s'agit d'une part, sans nombre et sans répéter le pourcentage.
-            expect(censusSection().children[1]).toHaveTextContent(
-                /^8,9\s% des logements du territoire étaient vacants au recensement de 2022\.$/,
-            );
+            const cards = censusSection().children[3] as HTMLElement;
+            expect(cards.children).toHaveLength(1);
+            expect(cards).toHaveTextContent(/8,9\s%/);
             expect(screen.getAllByText(/^8,9\s%$/)).toHaveLength(1);
             expect(pageText()).not.toContain('Non communiqué');
         });
@@ -309,7 +332,7 @@ describe('LogementVacant', () => {
 
             renderPage();
 
-            expect(sectionText(censusSection())).toContain('soit 1 logement.');
+            expect(sectionText(censusSection())).toContain('Logement vacant au recensement de 2022');
         });
 
         it('shows no figure when the census is not loaded for the territory', () => {
@@ -317,7 +340,7 @@ describe('LogementVacant', () => {
 
             renderPage();
 
-            expect(sectionText(censusSection())).not.toContain('étaient vacants au recensement');
+            expect(sectionText(censusSection())).not.toContain('au recensement de 2022 (toutes durées de vacance)');
         });
 
         it.each([
@@ -486,7 +509,7 @@ describe('LogementVacant', () => {
 
         /**
          * Les textes repris de Zéro Logement Vacant sont reformulés, pas cités. Seuls restent entre
-         * guillemets des noms : celui d'un service en ligne et le titre de l'article en lien.
+         * guillemets des noms : celui d'un service en ligne et les titres des pages en lien.
          */
         it.each(['Définition', 'Données'])('writes its own sentences instead of quoting its sources (%s)', async (panel) => {
             renderPage();
@@ -496,7 +519,11 @@ describe('LogementVacant', () => {
             const quoted = [...pageText().matchAll(/«\s*([^»]*?)\s*»/g)].map((match) => match[1]);
             expect(quoted.length).toBeGreaterThan(0);
             quoted.forEach((text) =>
-                expect(['Gérer mes biens immobiliers', 'Combien y a-t-il de logements vacants en France ?']).toContain(text),
+                expect([
+                    'Gérer mes biens immobiliers',
+                    'Combien y a-t-il de logements vacants en France ?',
+                    'Définitions des concepts',
+                ]).toContain(text),
             );
         });
 

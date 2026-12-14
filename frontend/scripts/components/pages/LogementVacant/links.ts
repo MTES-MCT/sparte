@@ -37,3 +37,9 @@ export const DATAFONCIER_LOVAC_URL = "https://datafoncier.cerema.fr/lovac";
 export const RPLS_SDES_URL =
   "https://www.statistiques.developpement-durable.gouv.fr/repertoire-des-logements-locatifs-des-bailleurs-sociaux-rpls";
 
+
+/**
+ * Définitions des concepts du recensement de la population (INSEE). La définition du logement
+ * vacant donnée dans la section du recensement en reprend les cinq cas.
+ */
+export const INSEE_DEFINITIONS_RECENSEMENT_URL = "https://www.insee.fr/fr/information/2383278";

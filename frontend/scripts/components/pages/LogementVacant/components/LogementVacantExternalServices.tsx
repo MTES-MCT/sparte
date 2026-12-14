@@ -4,7 +4,8 @@ import zeroLogementVacantImage from "@images/logo_ZLV.png";
 import datafoncierImage from "@images/logo-datafoncier.png";
 import { DATAFONCIER_LOVAC_URL, RPLS_SDES_URL, ZLV_PLATEFORME_URL } from "../links";
 
-export const LogementVacantExternalServices: React.FC = () => {
+/** Invitation à passer à l'action sur Zéro Logement Vacant, avant la tendance statistique. */
+export const LogementVacantZlv: React.FC = () => {
   return (
     <>
       <h2 className="fr-h4 fr-mb-3w">
@@ -21,6 +22,17 @@ export const LogementVacantExternalServices: React.FC = () => {
             href={`${ZLV_PLATEFORME_URL}?src=mda`}
           />
         </div>
+      </div>
+    </>
+  );
+};
+
+/** Données détaillées des deux sources des chiffres actionnables, en bas de page. */
+export const LogementVacantExternalServices: React.FC = () => {
+  return (
+    <>
+      <h2 className="fr-h4 fr-mb-3w">Accéder aux données détaillées</h2>
+      <div className="fr-grid-row fr-grid-row--gutters">
         <div className="fr-col-12 fr-col-lg-6">
           <ExternalServiceTile
             imageUrl={datafoncierImage}

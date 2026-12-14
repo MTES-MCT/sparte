@@ -11,6 +11,7 @@ import {
   LogementVacantRecensement,
   LogementVacantMaps,
   LogementVacantExternalServices,
+  LogementVacantZlv,
 } from "./components";
 import {
   DATAFONCIER_LOVAC_URL,
@@ -208,6 +209,11 @@ const LogementVacantContent: React.FC = () => {
       {childLandTypes.length > 0 && (
         <LogementVacantMaps />
       )}
+
+      {/* Invitation à passer à l'action sur Zéro Logement Vacant avant la tendance statistique. */}
+      <div className="fr-mb-5w">
+        <LogementVacantZlv />
+      </div>
 
       <LogementVacantRecensement />
 

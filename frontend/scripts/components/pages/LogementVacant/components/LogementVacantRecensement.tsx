@@ -2,11 +2,12 @@ import React from "react";
 import GenericChart from "@components/charts/GenericChart";
 import BaseCard from "@components/ui/BaseCard";
 import GuideContent from "@components/ui/GuideContent";
+import Kpi from "@components/ui/Kpi";
 import Notice from "@components/ui/Notice";
 import { useGetChartConfigQuery } from "@services/api";
 import { formatNumber, pluralize } from "@utils/formatUtils";
 import { useLogementVacantContext } from "../context/LogementVacantContext";
-import { ZLV_ARTICLE_URL } from "../links";
+import { INSEE_DEFINITIONS_RECENSEMENT_URL, ZLV_ARTICLE_URL } from "../links";
 
 const CHART_ID = "dc_logement_vacant";
 
@@ -18,10 +19,7 @@ type EchelleRecensement =
   | "commune_population_inconnue"
   | "regroupement_de_communes";
 
-/**
- * Dernier recensement disponible. Pour Paris, Lyon et Marseille, le nombre de logements vacants
- * chargé est doublé (commune et arrondissements additionnés) : seule la part est donnée.
- */
+/** Dernier recensement disponible : part et nombre de logements vacants. */
 interface DernierRecensement {
   year: string;
   part: number;
@@ -101,27 +99,34 @@ const buildScaleNotice = (
 };
 
 /**
- * Chiffre du dernier recensement, en tête de la section. Il est écrit en phrase, dans le style
- * des autres paragraphes, et non en carte comme les chiffres de LOVAC et du RPLS, pour ne pas
- * inviter à les comparer. La part vient en premier, c'est elle que suit le graphique ; le nombre
- * la complète quand il est fiable.
+ * Chiffres du dernier recensement, en tête de la section : la part, que suit le graphique, et à
+ * côté le nombre de logements vacants. Le libellé rappelle la source et l'absence de durée de
+ * vacance, pour ne pas les confondre avec les chiffres actionnables de LOVAC et du RPLS.
  */
-const DernierRecensementChiffre: React.FC<{ recensement: DernierRecensement }> = ({ recensement }) => {
-  const part = `${formatNumber({ number: recensement.part, decimals: 1 })}\u00a0%`;
+const DernierRecensementChiffres: React.FC<{ recensement: DernierRecensement }> = ({ recensement }) => {
   const vacants = recensement.vacants === null ? null : Math.round(recensement.vacants);
 
   return (
-    <p className="fr-text--sm fr-mb-2w">
-      <strong>{part}</strong> des logements du territoire étaient
-      vacants au recensement de {recensement.year}
+    <div className="fr-grid-row fr-grid-row--gutters fr-mb-3w">
+      <div className="fr-col-12 fr-col-lg-6">
+        <Kpi
+          icon="bi bi-percent"
+          label={`Part des logements vacants au recensement de ${recensement.year} (toutes durées de vacance)`}
+          value={`${formatNumber({ number: recensement.part, decimals: 1 })}\u00a0%`}
+          variant="default"
+        />
+      </div>
       {vacants !== null && (
-        <>
-          , soit <strong>{formatNumber({ number: vacants, decimals: 0 })}</strong>{" "}
-          {pluralize(vacants, "logement")}
-        </>
+        <div className="fr-col-12 fr-col-lg-6">
+          <Kpi
+            icon="bi bi-house"
+            label={`${pluralize(vacants, "Logement vacant", "Logements vacants")} au recensement de ${recensement.year} (toutes durées de vacance)`}
+            value={formatNumber({ number: vacants, decimals: 0 })}
+            variant="default"
+          />
+        </div>
       )}
-      .
-    </p>
+    </div>
   );
 };
 
@@ -130,7 +135,7 @@ const DernierRecensementChiffre: React.FC<{ recensement: DernierRecensement }> =
  *
  * Cette section ne partage aucun graphique ni aucun chiffre avec les données LOVAC et RPLS du
  * reste de la page : les deux sources n'ont pas la même définition du logement vacant. Elle vient
- * après les chiffres actionnables, et son propre chiffre n'est pas présenté comme eux.
+ * après les chiffres actionnables, sous son propre titre.
  */
 export const LogementVacantRecensement: React.FC = () => {
   const { landId, landType, name } = useLogementVacantContext();
@@ -167,10 +172,14 @@ export const LogementVacantRecensement: React.FC = () => {
       <h2 className="fr-h4 fr-mb-3w">
         Évolution de long terme : le recensement de la population (INSEE)
       </h2>
-      {custom.dernier_recensement && (
-        <DernierRecensementChiffre recensement={custom.dernier_recensement} />
-      )}
-      <p className="fr-text--sm fr-mb-2w">
+      <div className="fr-mb-3w">
+        <Notice
+          type={scaleNotice.type}
+          title={scaleNotice.title}
+          description={scaleNotice.description}
+        />
+      </div>
+      <p className="fr-text--sm fr-mb-3w">
         Le recensement compte tous les logements vacants, quelle que soit la
         durée de leur vacance, dans le parc privé comme dans le parc social :{" "}
         <strong>
@@ -179,13 +188,9 @@ export const LogementVacantRecensement: React.FC = () => {
         présentés plus haut. Il sert à suivre la vacance sur une dizaine
         d'années, pas à repérer les logements à remobiliser.
       </p>
-      <div className="fr-mb-3w">
-        <Notice
-          type={scaleNotice.type}
-          title={scaleNotice.title}
-          description={scaleNotice.description}
-        />
-      </div>
+      {custom.dernier_recensement && (
+        <DernierRecensementChiffres recensement={custom.dernier_recensement} />
+      )}
       <div className="fr-grid-row fr-grid-row--gutters fr-grid-row--top">
         <div className="fr-col-12 fr-col-xl-8">
           <BaseCard>
@@ -223,6 +228,12 @@ export const LogementVacantRecensement: React.FC = () => {
               sous-estimations selon les territoires. Les informations d'un
               recensement datent au mieux d'un an, au pire de cinq voire six
               ans.
+            </p>
+            <p>
+              <a href={INSEE_DEFINITIONS_RECENSEMENT_URL} target="_blank" rel="noopener noreferrer">
+                Définition : INSEE, «&nbsp;Définitions des concepts&nbsp;» du
+                recensement de la population
+              </a>
             </p>
             <p>
               <a href={ZLV_ARTICLE_URL} target="_blank" rel="noopener noreferrer">
