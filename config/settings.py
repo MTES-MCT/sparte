@@ -445,19 +445,15 @@ EXPORT_BASE_URL = env.str("EXPORT_BASE_URL", default="http://django:8080")
 # EMAIL
 """Configuration of e-mails
 
-Several configuration are authorized, see available_engines variable below.
+Two engines are available, selected by EMAIL_ENGINE:
 
-Local = will store email to a file (not sending)
-mailjet = will use mailjet provider to send emails, it uses anymail lib, see
-https://anymail.readthedocs.io/en/stable/esps/mailjet/
-
-To set local configuration, please add to .env file following variables:
+local = will store email to a file (not sending)
 - EMAIL_ENGINE=local
 - EMAIL_FILE_PATH where to store a file for each sent email
 
-To set MailJet configuration, please add environment variables:
-- EMAIL_ENGINE=mailjet
-- MAILJET_ID & MAILJET_SECRET, see https://app.mailjet.com/account/api_keys
+sendinblue = will send emails through the Brevo (formerly Sendinblue) SMTP relay
+- EMAIL_ENGINE=sendinblue
+- EMAIL_HOST_USER & EMAIL_SMTP_KEY, the SMTP login and key from Brevo
 """
 
 EMAIL_ENGINE = env.str("EMAIL_ENGINE", default="local")
