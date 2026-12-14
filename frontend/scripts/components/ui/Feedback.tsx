@@ -8,15 +8,6 @@ import { useSubmitFeedbackMutation, useGetAntispamTokenQuery } from '@services/a
 
 import animation from '@animations/cup.json';
 
-declare global {
-  interface Window {
-    $crisp?: {
-      get?: (key: string) => unknown;
-    };
-  }
-}
-
-
 const starPop = keyframes`
   0% {
     transform: scale(1);
@@ -184,15 +175,6 @@ interface FeedbackProps {
   context?: FeedbackContext;
 }
 
-function getCrispSessionId(): string {
-  try {
-    const sessionId = window.$crisp?.get?.('session:identifier');
-    return typeof sessionId === 'string' ? sessionId : '';
-  } catch {
-    return '';
-  }
-}
-
 const Feedback: React.FC<FeedbackProps> = ({ context }) => {
   const [rating, setRating] = useState<number>(0);
   const [hoveredRating, setHoveredRating] = useState<number>(0);
@@ -231,7 +213,6 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
         land_id: context?.landId ?? '',
         land_name: context?.landName ?? '',
         page_name: context?.pageName ?? '',
-        crisp_session_id: getCrispSessionId(),
         _token: tokenData.token,
       };
 

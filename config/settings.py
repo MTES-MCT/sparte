@@ -445,19 +445,15 @@ EXPORT_BASE_URL = env.str("EXPORT_BASE_URL", default="http://django:8080")
 # EMAIL
 """Configuration of e-mails
 
-Several configuration are authorized, see available_engines variable below.
+Two engines are available, selected by EMAIL_ENGINE:
 
-Local = will store email to a file (not sending)
-mailjet = will use mailjet provider to send emails, it uses anymail lib, see
-https://anymail.readthedocs.io/en/stable/esps/mailjet/
-
-To set local configuration, please add to .env file following variables:
+local = will store email to a file (not sending)
 - EMAIL_ENGINE=local
 - EMAIL_FILE_PATH where to store a file for each sent email
 
-To set MailJet configuration, please add environment variables:
-- EMAIL_ENGINE=mailjet
-- MAILJET_ID & MAILJET_SECRET, see https://app.mailjet.com/account/api_keys
+sendinblue = will send emails through the Brevo (formerly Sendinblue) SMTP relay
+- EMAIL_ENGINE=sendinblue
+- EMAIL_HOST_USER & EMAIL_SMTP_KEY, the SMTP login and key from Brevo
 """
 
 EMAIL_ENGINE = env.str("EMAIL_ENGINE", default="local")
@@ -527,10 +523,6 @@ if ENVIRONMENT != "local":
 
 # MATOMO
 MATOMO_ACTIVATE = env.bool("MATOMO_ACTIVATE", default=False)
-
-# CRISP
-CRISP_WEBSITE_ID = env.str("CRISP_WEBSITE_ID")
-CRISP_ACTIVATED = env.bool("CRISP_ACTIVATED", default=False)
 
 # MESSAGES (widget de feedback de l'ANCT, via La Suite)
 MESSAGES_WIDGET_ACTIVATED = env.bool("MESSAGES_WIDGET_ACTIVATED", default=False)
@@ -653,12 +645,6 @@ LOGGING = {
     },
 }
 
-# CRISP
-
-CRISP_WEBHOOK_SECRET_KEY = env.str("CRISP_WEBHOOK_SECRET_KEY")
-CRISP_API_IDENTIFIER = env.str("CRISP_API_IDENTIFIER", default="")
-CRISP_API_KEY = env.str("CRISP_API_KEY", default="")
-
 X_FRAME_OPTIONS = "SAMEORIGIN"
 
 # Allow Referer header for cross-origin requests (required by OSM tile servers)
@@ -673,7 +659,7 @@ XS_SHARING_ALLOWED_METHODS = ["POST", "GET", "OPTIONS", "PUT", "DELETE"]
 
 # App parameters (previously stored in database via django_app_parameter)
 MAINTENANCE_MODE = env.bool("MAINTENANCE_MODE", default=False)
-TEAM_EMAIL = env.str("TEAM_EMAIL", default="equipe@support.mondiagartif.beta.gouv.fr")
+TEAM_EMAIL = env.str("TEAM_EMAIL", default="contact@mondiagartif.beta.gouv.fr")
 METABASE_URL = env.str("METABASE_URL", default="https://sparte-metabase.osc-secnum-fr1.scalingo.io/")
 STATS_ENABLED = env.bool("STATS_ENABLED", default=False)
 STATS_HEIGHT = env.str("STATS_HEIGHT", default="5240")

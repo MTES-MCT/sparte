@@ -15,12 +15,8 @@ METABASE = "https://sparte-metabase.osc-secnum-fr1.scalingo.io"
 # Ressources générées dans le navigateur (workers, export PNG des graphiques Highcharts)
 BLOB = "blob:"
 MATOMO = "https://stats.beta.gouv.fr"
-CRISP_CLIENT = "https://client.crisp.chat"
 # Widget Messages de l'ANCT (La Suite)
 LA_SUITE = "https://beta.gouv.fr"
-# Centre d'aide Crisp (domaine personnalisé) : les articles ouverts depuis la messagerie
-# s'affichent dans un cadre servi par ce domaine
-CRISP_HELPDESK = "https://aide.mondiagartif.beta.gouv.fr"
 # Fond de plan OpenStreetMap des cartes : tuiles chargées par MapLibre en fetch (connect-src)
 OSM_TILES = "https://tile.openstreetmap.org"
 # Serveur de développement webpack (bundle, styles, rechargement à chaud), servi en HTTP
@@ -49,8 +45,8 @@ def build_csp_directives(
     directives: dict[str, Any] = {
         "default-src": [SELF, METABASE, BLOB, MATOMO],
         "worker-src": [SELF, BLOB],
-        "script-src": [SELF, MATOMO, CRISP_CLIENT, "https://settings.crisp.chat", LA_SUITE, NONCE],
-        "style-src": [SELF, UNSAFE_INLINE, "https://cdn.jsdelivr.net", CRISP_CLIENT, MATOMO, LA_SUITE],
+        "script-src": [SELF, MATOMO, LA_SUITE, NONCE],
+        "style-src": [SELF, UNSAFE_INLINE, "https://cdn.jsdelivr.net", MATOMO, LA_SUITE],
         "img-src": [
             SELF,
             "data:",
@@ -59,24 +55,13 @@ def build_csp_directives(
             OSM_TILES,
             "https://s3.fr-par.scw.cloud",
             media_url,
-            CRISP_CLIENT,
-            "https://image.crisp.chat",
-            "https://storage.crisp.chat",
             LA_SUITE,
             # Pixel de suivi Matomo : balise <noscript> et requêtes de matomo.js émises en image
             MATOMO,
             airflow_s3_base_url,
         ],
-        "frame-src": [
-            SELF,
-            "https://game.crisp.chat",
-            "https://plugins.crisp.chat",
-            CRISP_HELPDESK,
-            METABASE,
-            MATOMO,
-        ],
-        "media-src": [CRISP_CLIENT],
-        "font-src": [SELF, "data:", "https://cdn.jsdelivr.net", CRISP_CLIENT, MATOMO],
+        "frame-src": [SELF, METABASE, MATOMO],
+        "font-src": [SELF, "data:", "https://cdn.jsdelivr.net", MATOMO],
         "connect-src": [
             SELF,
             LA_SUITE,
@@ -89,10 +74,6 @@ def build_csp_directives(
             "https://openmaptiles.github.io",
             "https://s3.fr-par.scw.cloud",
             "https://sparte.s3.fr-par.scw.cloud",
-            CRISP_CLIENT,
-            "https://storage.crisp.chat",
-            "wss://client.relay.crisp.chat",
-            "wss://stream.relay.crisp.chat",
             # Widget Messages de l'ANCT
             "https://support.incubateur.net",
             "https://gist.githubusercontent.com",
