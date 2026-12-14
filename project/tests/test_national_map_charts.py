@@ -107,6 +107,9 @@ CENSUS = Mock(
     },
 )
 
+# Période de consommation que les graphiques du diagnostic donnent dans leur sous-titre
+CONSO_PERIOD = "1er\u00a0janv.\u00a02011\u00a0– 1er\u00a0janv.\u00a02025"
+
 # Pour chaque graphique complémentaire de la carte nationale : son identifiant au diagnostic, sa
 # classe, ses paramètres, les données qu'elle lit (propriétés remplacées), le titre que garde le
 # graphique du diagnostic, puis le titre et le sous-titre de la variante de la carte nationale.
@@ -116,7 +119,7 @@ CASES = [
         AnnualConsoByDeterminantChart,
         CONSO_PARAMS,
         {"data": CONSO_YEARS},
-        "Évolution annuelle de la consommation d'espaces par destination à Rhône (2011 - 2024)",
+        "Évolution annuelle de la consommation d'espaces par destination",
         "Consommation d'ENAF par année et par destination - Rhône (2011 - 2024)",
         "En hectares",
     ),
@@ -125,7 +128,7 @@ CASES = [
         ConsoByDeterminantPieChart,
         CONSO_PARAMS,
         {"data": yearly_conso(2024)},
-        "Consommation d'espaces par destination à Rhône (2011 - 2024)",
+        "Consommation d'espaces par destination",
         "Répartition de la consommation d'ENAF par destination - Rhône (2011 - 2024)",
         "En hectares",
     ),
@@ -134,7 +137,7 @@ CASES = [
         ConsoAnnualChart,
         {},
         {"data": CONSO_YEARS},
-        "Consommation annuelle d'espaces NAF de Rhône (2011-2024)",
+        "Consommation annuelle d'ENAF",
         "Consommation d'ENAF par année - Rhône (2011 - 2024)",
         "En hectares",
     ),
@@ -148,7 +151,7 @@ CASES = [
                 "consommation": CONSO_YEARS,
             }
         },
-        "Évolution de la consommation d'espaces NAF et de la population - Rhône (2011 - 2024)",
+        "Évolution de la consommation d'ENAF et de la population",
         "Consommation d'ENAF et population, par année - Rhône (2011 - 2024)",
         "En hectares par année et en nombre d'habitants aux recensements",
     ),
@@ -157,7 +160,7 @@ CASES = [
         DcMenagesEvolutionChart,
         CONSO_PARAMS,
         {"menages_data": CENSUS, "conso_data": CONSO_YEARS},
-        "Ménages et consommation d'espaces - Rhône (2011 - 2024)",
+        "Ménages et consommation d'espaces",
         "Consommation d'ENAF et nombre de ménages, par année - Rhône (2011 - 2024)",
         "En hectares par année et en nombre de ménages aux recensements",
     ),
@@ -166,7 +169,7 @@ CASES = [
         DcEmploiChomageChart,
         {},
         {"data": CENSUS},
-        "Activité et chômage (15-64 ans) - Rhône",
+        "Activité et chômage (15-64 ans)",
         "Emploi et chômage des 15-64 ans - Rhône",
         "En nombre de personnes, aux recensements de 2011, 2016 et 2022",
     ),
@@ -175,7 +178,7 @@ CASES = [
         ArtifSyntheseChart,
         {},
         {"data": Rows([stock([2017], 10.0, 1), stock([2020], 10.5, 2)])},
-        "Evolution du stock de surfaces artificialisées de Rhône entre 2017 et 2020",
+        "Évolution du stock de surfaces artificialisées",
         "Part du territoire artificialisée - Rhône",
         "En\u00a0% de la surface du territoire, aux millésimes n°1 (2017) et n°2 (2020)",
     ),
@@ -184,7 +187,7 @@ CASES = [
         ArtifByCouverturePieChart,
         MILLESIME_PARAMS,
         {"data": [cover([2020])]},
-        "Surfaces artificialisées par couverture  en 2020",
+        "Surfaces artificialisées par couverture",
         "Surfaces artificialisées par type de couverture du sol - Rhône",
         "En\u00a0% des surfaces artificialisées, au millésime n°2 (2020)",
     ),
@@ -193,7 +196,7 @@ CASES = [
         ArtifNetFluxChart,
         MILLESIME_PARAMS,
         {"data": flux([2017], [2020])},
-        "Artificialisation nette entre 2017 et 2020",
+        "Artificialisation nette",
         "Artificialisation, désartificialisation et artificialisation nette - Rhône",
         "En hectares, entre le millésime n°1 (2017) et le millésime n°2 (2020)",
     ),
@@ -202,22 +205,35 @@ CASES = [
         ArtifFluxByCouverture,
         MILLESIME_PARAMS,
         {"data": Rows([flux([2017], [2020])])},
-        "Artificialisation par couverture entre 2017 et 2020",
+        "Artificialisation par couverture",
         "Artificialisation et désartificialisation par type de couverture du sol - Rhône",
         "En hectares, entre le millésime n°1 (2017) et le millésime n°2 (2020)",
     ),
 ]
 
+# Sous-titres des graphiques du diagnostic : le territoire, et la période pour la consommation
+DIAGNOSTIC_SUBTITLES = {
+    "chart_determinant": f"Rhône, {CONSO_PERIOD}",
+    "pie_determinant": f"Rhône, {CONSO_PERIOD}",
+    "conso_annual": f"Rhône, {CONSO_PERIOD}",
+    "population_conso_progression_chart": f"Rhône, {CONSO_PERIOD}<br/>Population : recensement de 2011",
+    "dc_menages_evolution": f"Rhône, {CONSO_PERIOD}",
+    "dc_emploi_chomage": "Rhône",
+    "pie_artif_by_couverture": "Rhône",
+    "artif_net_flux": "Rhône",
+    "artif_flux_by_couverture": "Rhône",
+}
+
 # Titres des graphiques de l'export, tels que les rapports les impriment
 EXPORT_TITLES = {
-    "chart_determinant": "Consommation annuelle d'espaces NAF par destination de Rhône entre 2011 et 2024 (en ha)",
-    "pie_determinant": "Destinations de la consommation d'espaces NAF de Rhône entre 2011 et 2024 (en ha)",
-    "artif_synthese": "Evolution du stock de surfaces artificialisées de Rhône entre 2017 et 2020 (en %)",
-    "pie_artif_by_couverture": "Surfaces artificialisées par couverture sur le territoire de Rhône  en 2020",
-    "artif_net_flux": "Artificialisation nette entre 2017 et 2020 sur le territoire Rhône (en ha)",
-    "artif_flux_by_couverture": (
-        "Artificialisation par couverture entre 2017 et 2020 sur le territoire de Rhône (en ha)"
+    "chart_determinant": (
+        f"Évolution annuelle de la consommation d'espaces par destination – Rhône ({CONSO_PERIOD}, en ha)"
     ),
+    "pie_determinant": f"Consommation d'espaces par destination – Rhône ({CONSO_PERIOD}, en ha)",
+    "artif_synthese": "Évolution du stock de surfaces artificialisées – Rhône (en %)",
+    "pie_artif_by_couverture": "Surfaces artificialisées par couverture – Rhône",
+    "artif_net_flux": "Artificialisation nette – Rhône (en ha)",
+    "artif_flux_by_couverture": "Artificialisation par couverture – Rhône (en ha)",
 }
 
 
@@ -293,7 +309,8 @@ class NationalMapChartsTest(TestCase):
                 self.assertIs(get_chart_klass_or_404(chart_id), klass)
                 options, _ = self.build(chart_id, klass, params, data)
                 self.assertEqual(options["title"]["text"], diagnostic_title)
-                self.assertNotIn("subtitle", options)
+                subtitle = DIAGNOSTIC_SUBTITLES.get(chart_id)
+                self.assertEqual(options.get("subtitle"), subtitle and {"text": subtitle})
                 self.assertEqual(options["exporting"]["filename"], diagnostic_title)
 
     def test_export_charts_keep_their_title(self):
@@ -305,7 +322,8 @@ class NationalMapChartsTest(TestCase):
                 self.assertFalse(issubclass(export_klass, NationalMapChartMixin))
                 options, _ = self.build(chart_id + EXPORT_SUFFIX, klass, params, data)
                 self.assertEqual(options["title"]["text"], title)
-                self.assertNotIn("subtitle", options)
+                # Le titre de l'export porte déjà le territoire et la période
+                self.assertFalse(options.get("subtitle", {}).get("text"))
 
     def test_national_map_charts_inherit_from_the_diagnostic_ones(self):
         for chart_id, klass, *_ in CASES:
