@@ -14,7 +14,8 @@ class ExportStatusView(LoginRequiredMixin, View):
     Retourne:
     - Si pending: {"status": "pending"}
     - Si completed: {"status": "completed"}
-    - Si failed: {"status": "failed", "error": "..."}
+    - Si failed: {"status": "failed", "error": "..."} (message générique : le détail
+      de l'échec reste en base et dans les logs serveur)
     - Si job_id inconnu: 404
     """
 
@@ -30,7 +31,7 @@ class ExportStatusView(LoginRequiredMixin, View):
             return JsonResponse({"status": "pending"})
 
         if job.status == ExportJob.Status.FAILED:
-            return JsonResponse({"status": "failed", "error": job.error}, status=500)
+            return JsonResponse({"status": "failed", "error": "Erreur lors de la génération du PDF"}, status=500)
 
         if job.status == ExportJob.Status.COMPLETED:
             return JsonResponse({"status": "completed"})

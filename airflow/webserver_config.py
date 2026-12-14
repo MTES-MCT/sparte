@@ -93,5 +93,17 @@ class CustomSecurityManager(FabAirflowSecurityManagerOverride):
             "firstname": user_data.get("name"),
         }
 
+    def auth_user_oauth(self, userinfo, rotate_session_id=True):
+        """
+        Refuse la connexion des comptes GitHub qui n'ont aucun rôle.
+
+        Sans ce contrôle, AUTH_USER_REGISTRATION crée un compte pour n'importe
+        quel utilisateur GitHub, avec le rôle d'inscription par défaut.
+        """
+        if not userinfo.get("role_keys"):
+            log.warning("Connexion refusée pour %s : aucun rôle", userinfo.get("username"))
+            return None
+        return super().auth_user_oauth(userinfo, rotate_session_id=rotate_session_id)
+
 
 SECURITY_MANAGER_CLASS = CustomSecurityManager

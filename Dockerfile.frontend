@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Installer les dépendances
-RUN npm ci
+RUN npm ci --ignore-scripts
 
 # Exposer le port du dev server
 EXPOSE 3000

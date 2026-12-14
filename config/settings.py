@@ -664,6 +664,11 @@ X_FRAME_OPTIONS = "SAMEORIGIN"
 # Allow Referer header for cross-origin requests (required by OSM tile servers)
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
+# Cookies de session et CSRF envoyés seulement en HTTPS (attribut Secure), sauf en local.
+# Surchargeables par variable d'environnement pour un environnement servi en HTTP.
+SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=not DEBUG)
+CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=not DEBUG)
+
 XS_SHARING_ALLOWED_METHODS = ["POST", "GET", "OPTIONS", "PUT", "DELETE"]
 
 # App parameters (previously stored in database via django_app_parameter)

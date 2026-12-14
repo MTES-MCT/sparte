@@ -17,13 +17,13 @@ class UserCreateView(BreadCrumbMixin, CreateView, RedirectURLMixin):
 
     def get_success_url(self):
         next_url = self.request.GET.get("next", "")
-        if not url_has_allowed_host_and_scheme(
-            url=next_url,
+        if url_has_allowed_host_and_scheme(
+            next_url,
             allowed_hosts={self.request.get_host()},
             require_https=self.request.is_secure(),
         ):
-            return super().get_success_url()
-        return next_url
+            return next_url
+        return super().get_success_url()
 
     def form_valid(self, form):
         self.object = form.save()

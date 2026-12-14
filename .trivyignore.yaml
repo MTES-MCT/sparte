@@ -1,0 +1,24 @@
+# Constats de Trivy acceptés, chacun limité aux fichiers concernés et motivé.
+# Lu par le crochet pre-commit `trivy` (voir .pre-commit-config.yaml).
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - Dockerfile
+      - Dockerfile.frontend
+      - export/Dockerfile
+    statement: >-
+      Images de développement local et de CI, exécutées en root. La production
+      (Scalingo) n'utilise pas ces Dockerfile. À revoir si ces images sont
+      déployées telles quelles.
+  - id: DS-0017
+    paths:
+      - Dockerfile
+    statement: >-
+      `apt update` isolé dans l'image de développement : dette connue, à regrouper
+      avec l'installation des paquets lors d'une prochaine reconstruction de l'image.
+  - id: DS-0031
+    paths:
+      - airflow/Dockerfile
+    statement: >-
+      Faux positif : AIRFLOW__CORE__AUTH_MANAGER contient un nom de classe Python,
+      pas un secret. Trivy réagit au mot AUTH dans le nom de la variable.
