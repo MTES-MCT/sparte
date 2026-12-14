@@ -40,8 +40,8 @@ class DcLogementVacantChart(DiagnosticChart):
     MILLESIMES = (("11", "2011"), ("16", "2016"), ("22", "2022"))
     SEUIL_ECHANTILLON = 10_000
     # Pour Paris, Lyon et Marseille, le dossier complet chargé additionne la commune et ses
-    # arrondissements : les effectifs y sont doublés. Les parts restent justes, puisque numérateur
-    # et dénominateur le sont tous les deux ; les effectifs, eux, ne sont pas affichés.
+    # arrondissements : les effectifs y sont exactement doublés (Lyon : 637 224 logements chargés en
+    # 2022 pour 318 612 recensés). Ils sont divisés par deux ; les parts n'en changent pas.
     COMMUNES_AUX_EFFECTIFS_DOUBLES = ("75056", "69123", "13055")
 
     @cached_property
@@ -63,11 +63,21 @@ class DcLogementVacantChart(DiagnosticChart):
         """Un point par millésime : effectifs du recensement et part des logements vacants (%)."""
         points = []
         for suffix, year in self.MILLESIMES:
-            vacants = getattr(self.logement, f"logements_vacants_{suffix}", None)
-            logements = getattr(self.logement, f"logements_{suffix}", None)
+            vacants = self._effectif(f"logements_vacants_{suffix}")
+            logements = self._effectif(f"logements_{suffix}")
             part = round(vacants / logements * 100, 1) if vacants is not None and logements else None
             points.append({"year": year, "vacants": vacants, "logements": logements, "part": part})
         return points
+
+    @property
+    def effectifs_doubles(self) -> bool:
+        return self.land.land_type == AdminRef.COMMUNE and self.land.land_id in self.COMMUNES_AUX_EFFECTIFS_DOUBLES
+
+    def _effectif(self, field: str):
+        value = getattr(self.logement, field, None)
+        if value is None or not self.effectifs_doubles:
+            return value
+        return value / 2
 
     @property
     def has_data(self) -> bool:
@@ -83,15 +93,8 @@ class DcLogementVacantChart(DiagnosticChart):
         return {
             "year": dernier["year"],
             "part": dernier["part"],
-            # Effectifs doublés pour Paris, Lyon et Marseille : seule la part est fiable.
-            "vacants": dernier["vacants"] if self.effectifs_affichables else None,
+            "vacants": dernier["vacants"],
         }
-
-    @property
-    def effectifs_affichables(self) -> bool:
-        return not (
-            self.land.land_type == AdminRef.COMMUNE and self.land.land_id in self.COMMUNES_AUX_EFFECTIFS_DOUBLES
-        )
 
     @property
     def echelle(self) -> str:
@@ -152,17 +155,16 @@ class DcLogementVacantChart(DiagnosticChart):
         if not self.has_data:
             return None
 
-        headers = ["Recensement"]
-        if self.effectifs_affichables:
-            headers += ["Logements vacants", "Ensemble des logements"]
-        headers.append("Part des logements vacants (%)")
+        headers = ["Recensement", "Logements vacants", "Ensemble des logements", "Part des logements vacants (%)"]
 
         rows = []
         for point in self.points:
-            data = [point["year"]]
-            if self.effectifs_affichables:
-                data += [_format_effectif(point["vacants"]), _format_effectif(point["logements"])]
-            data.append(_format_part(point["part"]))
+            data = [
+                point["year"],
+                _format_effectif(point["vacants"]),
+                _format_effectif(point["logements"]),
+                _format_part(point["part"]),
+            ]
             rows.append({"name": point["year"], "data": data})
 
         # Cellules déjà en écriture française : sans « formatCells », le tableau écrirait « 13,00 »

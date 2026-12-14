@@ -110,7 +110,7 @@ class DcLogementVacantChartTest(SimpleTestCase):
 
                 self.assertEqual(options["custom"]["echelle"], "regroupement_de_communes")
 
-    def test_counts_are_hidden_for_communes_whose_loaded_counts_are_doubled(self):
+    def test_counts_are_halved_for_communes_whose_loaded_counts_are_doubled(self):
         """Paris, Lyon et Marseille : commune et arrondissements sont additionnés dans les données chargées."""
         for land_id in ["75056", "69123", "13055"]:
             with self.subTest(land_id=land_id):
@@ -123,8 +123,8 @@ class DcLogementVacantChartTest(SimpleTestCase):
                 )
 
                 self.assertEqual(options["series"][0]["data"], [8.9, 8.2, 8.9])
-                self.assertEqual(table["headers"], ["Recensement", "Part des logements vacants (%)"])
-                self.assertEqual(table["rows"][2]["data"], ["2022", "8,9"])
+                self.assertEqual(options["custom"]["dernier_recensement"]["vacants"], 28461)
+                self.assertEqual(table["rows"][2]["data"], ["2022", "28\u202f461", "318\u202f612", "8,9"])
                 self.assertEqual(options["custom"]["echelle"], "commune_plus_de_10000")
 
     def test_missing_vintage_is_left_empty(self):
