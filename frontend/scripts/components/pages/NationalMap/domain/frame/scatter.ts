@@ -90,6 +90,7 @@ export const scatterOf = ({ base, indicator, period }: FrameContext, render: Fra
     const perLand = `un point par ${scaleName(base.scale)}`;
     // « 2011 - 2024 », comme dans les titres du serveur, ou « 2023 » pour une seule année
     const yearsOf = ({ startYear, endYear }: { startYear: number; endYear: number }): string => (startYear === endYear ? String(startYear) : `${startYear} - ${endYear}`);
+    const periodSuffix = period ? ` (${yearsOf(period)})` : '';
     const measured = RATE_UNIT + (period ? `, ${periodLabel(period.startYear, period.endYear)}` : '');
     return {
         kind: 'points',
@@ -97,7 +98,7 @@ export const scatterOf = ({ base, indicator, period }: FrameContext, render: Fra
             // Le titre dit ce qu'est un point, puis le territoire et la période, comme ceux des autres
             // graphiques ; les deux taux sont nommés par les flèches de leurs axes, comme dans la
             // légende de la carte
-            title: `${upperFirst(perLand)} - ${base.title}${period ? ` (${yearsOf(period)})` : ''}`,
+            title: `${upperFirst(perLand)} - ${base.title}${periodSuffix}`,
             subtitle: [
                 `↑ ${y.label}`,
                 `→ ${x.label}`,

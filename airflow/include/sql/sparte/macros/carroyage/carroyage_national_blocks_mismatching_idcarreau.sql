@@ -4,7 +4,7 @@
     ne sont pas alignés sur la grille.
 
     Commune au carroyage de la consommation (`carroyage_national_geom_matches_idcarreau`) et à
-    celui de l'artificialisation (`carroyage_artif_national_geom_matches_idcarreau`), qui
+    celui de l’artificialisation (`carroyage_artif_national_geom_matches_idcarreau`), qui
     suivent la même convention. Ce que la requête retourne et ses tolérances sont décrits dans
     le premier de ces tests.
 -#}

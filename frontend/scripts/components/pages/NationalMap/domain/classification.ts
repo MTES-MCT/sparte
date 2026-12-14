@@ -38,13 +38,28 @@ const distinctValues = (sorted: Float64Array): { values: Float64Array; weights: 
     const values: number[] = [];
     const weights: number[] = [];
     sorted.forEach((value) => {
-        if (values.length > 0 && values[values.length - 1] === value) weights[weights.length - 1] += 1;
+        if (values.length > 0 && values.at(-1) === value) weights[weights.length - 1] += 1;
         else {
             values.push(value);
             weights.push(1);
         }
     });
     return { values: Float64Array.from(values), weights: Float64Array.from(weights) };
+};
+
+// Tables de la programmation dynamique de Fisher–Jenks, rangées par `at(l, j)`
+type JenksTables = { starts: Int32Array; variances: Float64Array; at: (l: number, j: number) => number; k: number };
+
+// Pour les l premières valeurs en j ≥ 2 classes, retient la dernière classe ouverte au rang
+// `start`, de variance intra-classe `variance`, si elle fait mieux que les débuts déjà essayés
+const keepBestStarts = ({ starts, variances, at, k }: JenksTables, l: number, start: number, variance: number): void => {
+    for (let j = 2; j <= k; j += 1) {
+        const candidate = variance + variances[at(start - 1, j - 1)];
+        if (variances[at(l, j)] >= candidate) {
+            starts[at(l, j)] = start;
+            variances[at(l, j)] = candidate;
+        }
+    }
 };
 
 // Programmation dynamique de Fisher–Jenks sur des valeurs distinctes pondérées par leur effectif.
@@ -61,6 +76,7 @@ const jenksStarts = (values: Float64Array, weights: Float64Array, k: number): { 
         starts[at(1, j)] = 1;
         variances[at(1, j)] = 0;
     }
+    const tables: JenksTables = { starts, variances, at, k };
     for (let l = 2; l <= n; l += 1) {
         let weight = 0;
         let sum = 0;
@@ -74,15 +90,7 @@ const jenksStarts = (values: Float64Array, weights: Float64Array, k: number): { 
             sum += count * value;
             sumSquares += count * value * value;
             variance = sumSquares - (sum * sum) / weight;
-            if (start > 1) {
-                for (let j = 2; j <= k; j += 1) {
-                    const candidate = variance + variances[at(start - 1, j - 1)];
-                    if (variances[at(l, j)] >= candidate) {
-                        starts[at(l, j)] = start;
-                        variances[at(l, j)] = candidate;
-                    }
-                }
-            }
+            if (start > 1) keepBestStarts(tables, l, start, variance);
         }
         starts[at(l, 1)] = 1;
         variances[at(l, 1)] = variance;
@@ -192,10 +200,15 @@ export const valueClassIndex = (value: number, classes: ValueClass[]): number =>
 
 
 // Ce que le volet « Méthode » de la légende dit du classement ; `lands` nomme ce qui est classé
-export const classificationMethod = (lands: 'territoires' | 'communes', signed: boolean): string =>
-    signed
-        ? `Classes par seuils naturels (méthode de Jenks), calculées séparément pour les baisses et pour les hausses sur les ${lands} ${lands === 'communes' ? 'affichées' : 'affichés'} ; ` +
-          'les valeurs nulles forment une classe à part. ' +
-          'Une valeur égale à une borne appartient à la classe supérieure'
-        : `Classes par seuils naturels (méthode de Jenks), calculées sur les ${lands} ${lands === 'communes' ? 'affichées' : 'affichés'}. ` +
-          'Une valeur égale à une borne appartient à la classe supérieure';
+export const classificationMethod = (lands: 'territoires' | 'communes', signed: boolean): string => {
+    const shown = lands === 'communes' ? 'affichées' : 'affichés';
+    const rule = 'Une valeur égale à une borne appartient à la classe supérieure';
+    if (signed) {
+        return (
+            `Classes par seuils naturels (méthode de Jenks), calculées séparément pour les baisses et pour les hausses sur les ${lands} ${shown} ; ` +
+            'les valeurs nulles forment une classe à part. ' +
+            rule
+        );
+    }
+    return `Classes par seuils naturels (méthode de Jenks), calculées sur les ${lands} ${shown}. ` + rule;
+};
