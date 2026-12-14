@@ -1,7 +1,12 @@
 from project.charts.base_project_chart import DiagnosticChart
-from project.charts.constants import INSEE_CREDITS
+from project.charts.constants import INSEE_CREDITS, LOGEMENT_VACANT_RECENSEMENT_COLOR
+from project.charts.dossier_complet.DcLogementVacantChart import (
+    DcLogementVacantChart,
+    _format_effectif,
+    _format_part,
+)
 from project.charts.periods import chart_subtitle, first_january, land_type_plural
-from public_data.models import LandModel
+from public_data.models import AdminRef, LandModel
 from public_data.models.administration import LandGeoJSON
 
 
@@ -213,59 +218,122 @@ class DcLogementMap(DcInseeMap):
 
 
 class DcLogementVacantMap(DcInseeMap):
+    """
+    Part des logements vacants des territoires enfants à un recensement (INSEE : 2011, 2016 ou 2022,
+    paramètre « year », 2022 par défaut), en
+    aplat : une part se compare d'un territoire à l'autre, un effectif non. Mêmes règles que le
+    graphique du recensement (DcLogementVacantChart) : effectifs de Paris, Lyon et Marseille
+    divisés par deux, territoire sans logement vacant compté à 0 et non comme une donnée manquante.
+    """
+
     from public_data.models import LandDcLogement
 
     dc_model = LandDcLogement
-    map_title = "Taux de logements vacants des {child_label}"
-    map_period = "2022"
-    color_key = "taux_vacant"
-    color_label = "Taux de vacance (%)"
-    max_color = "#D6AE73"
-    data_table_headers = [
-        "Territoire",
-        "Taux de vacance (%)",
-        "Logements vacants",
-        "Total logements",
-    ]
+    map_title = "Part des logements vacants des {child_label} d'après le recensement (INSEE)"
+    color_key = "part"
+    color_label = "Part des logements vacants (%)"
+    max_color = LOGEMENT_VACANT_RECENSEMENT_COLOR
+
+    @property
+    def data_table_headers(self):
+        return [
+            AdminRef.get_label(self.child_land_type),
+            "Part des logements vacants (%)",
+            "Logements vacants",
+            "Ensemble des logements",
+        ]
+
+    # Millésimes du recensement chargés : année, suffixe des colonnes.
+    MILLESIMES = {year: suffix for suffix, year in DcLogementVacantChart.MILLESIMES}
+
+    @property
+    def year(self) -> str:
+        year = str(self.params.get("year", "2022"))
+        return year if year in self.MILLESIMES else "2022"
+
+    @property
+    def map_period(self):
+        return self.year
+
+    def _colonnes(self, obj):
+        suffix = self.MILLESIMES[self.year]
+        return getattr(obj, f"logements_vacants_{suffix}", None), getattr(obj, f"logements_{suffix}", None)
+
+    def _effectifs(self, land_id, obj):
+        vacants, logements = self._colonnes(obj)
+        if (
+            self.child_land_type == AdminRef.COMMUNE
+            and land_id in DcLogementVacantChart.COMMUNES_AUX_EFFECTIFS_DOUBLES
+        ):
+            vacants = vacants / 2 if vacants is not None else None
+            logements = logements / 2 if logements is not None else None
+        return vacants, logements
 
     def get_indicator_value(self, obj):
-        if obj.logements_22 and obj.logements_vacants_22:
-            return round(obj.logements_vacants_22 / obj.logements_22 * 100, 1)
+        vacants, logements = self._colonnes(obj)
+        if vacants is not None and logements:
+            return round(vacants / logements * 100, 1)
         return None
 
+    @property
+    def param(self):
+        # Échelle de couleur du dernier recensement, quelle que soit l'année affichée : d'une année
+        # à l'autre, une même couleur correspond à une même part.
+        parts = []
+        for obj in self.dc_data.values():
+            vacants, logements = obj.logements_vacants_22, obj.logements_22
+            if vacants is not None and logements:
+                parts.append(round(vacants / logements * 100, 1))
+        param = super().param
+        if parts:
+            param["colorAxis"] = {**param["colorAxis"], "min": min(parts), "max": max(parts)}
+        return param
+
     def get_tooltip_format(self):
-        return "<b>{point.name}</b>:<br/>Taux de vacance: {point.taux_vacant:.1f}%"
+        # Libellés déjà en écriture française : les formats de Highcharts écriraient « 7.9 ».
+        return (
+            "<b>{point.name}</b><br/>"
+            "Part des logements vacants\u00a0: {point.part_label}\u00a0%<br/>"
+            "Logements vacants\u00a0: {point.vacants_label}"
+        )
 
     @property
     def data(self):
         result = []
         for land_id, obj in self.dc_data.items():
-            val = self.get_indicator_value(obj)
-            if val is not None:
-                result.append(
-                    {
-                        "land_id": land_id,
-                        self.color_key: val,
-                        "logements_vacants": obj.logements_vacants_22 or 0,
-                        "logements_total": obj.logements_22 or 0,
-                    }
-                )
+            part = self.get_indicator_value(obj)
+            if part is None:
+                continue
+            vacants, _ = self._effectifs(land_id, obj)
+            result.append(
+                {
+                    "land_id": land_id,
+                    "part": part,
+                    "part_label": _format_part(part),
+                    "vacants_label": _format_effectif(vacants),
+                }
+            )
         return result
 
-    def get_data_row(self, obj, land_name):
-        def fmt(v):
-            return f"{v:,.0f}" if v else "-"
-
-        taux = self.get_indicator_value(obj)
-        return {
-            "name": "",
-            "data": [
-                land_name,
-                f"{taux:.1f}%" if taux is not None else "-",
-                fmt(obj.logements_vacants_22),
-                fmt(obj.logements_22),
-            ],
-        }
+    @property
+    def data_table(self):
+        names = dict(self.lands.values_list("land_id", "name"))
+        rows = []
+        for land_id, obj in sorted(self.dc_data.items(), key=lambda item: names.get(item[0], item[0])):
+            vacants, logements = self._effectifs(land_id, obj)
+            rows.append(
+                {
+                    "name": land_id,
+                    "data": [
+                        names.get(land_id, land_id),
+                        _format_part(self.get_indicator_value(obj)),
+                        _format_effectif(vacants),
+                        _format_effectif(logements),
+                    ],
+                }
+            )
+        # Cellules déjà en écriture française : le tableau les affiche telles quelles.
+        return {"headers": self.data_table_headers, "boldFirstColumn": True, "formatCells": False, "rows": rows}
 
 
 class DcResidencesSecondairesMap(DcInseeMap):
