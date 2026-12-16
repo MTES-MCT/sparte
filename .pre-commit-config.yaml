@@ -58,8 +58,8 @@ repos:
         # Vulnérabilités des dépendances verrouillées et configuration Docker, par
         # l'image officielle de Trivy : rien à installer sur le poste, hormis Docker.
         # Ne se déclenche que si un de ces fichiers change : une CVE publiée entre-temps
-        # ne bloque pas les commits qui n'y touchent pas. La CI saute ce crochet (SKIP
-        # dans pr.yml), car elle lance pre-commit sur tous les fichiers.
+        # ne bloque pas les commits qui n'y touchent pas. En CI, il tourne dans
+        # trivy.yml, sur les PR qui modifient ces mêmes fichiers.
         # La base de vulnérabilités (1,8 Go) est gardée dans un volume Docker partagé
         # entre tous les dépôts et worktrees, d'où l'exécution en root dans le conteneur.
         # Les constats acceptés sont listés et motivés dans .trivyignore.yaml.

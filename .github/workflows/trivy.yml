@@ -1,0 +1,30 @@
+name: 'Trivy'
+
+# Ne se lance que si la PR modifie des dépendances ou de la configuration Docker : une
+# CVE publiée entre-temps ne bloque pas les PR qui n'y touchent pas. Le déclencheur est
+# pull_request et non push, pour comparer toute la PR et pas seulement le dernier envoi.
+on:
+  pull_request:
+    paths:
+      - '**/Pipfile.lock'
+      - '**/package-lock.json'
+      - '**/requirements*.txt'
+      - '**/Dockerfile*'
+      - '**/docker-compose*.yml'
+      - '.trivyignore.yaml'
+      - '.pre-commit-config.yaml'
+      - '.github/workflows/trivy.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Le crochet pre-commit porte la version de Trivy et ses options.
+      - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
+        with:
+          extra_args: trivy --all-files
