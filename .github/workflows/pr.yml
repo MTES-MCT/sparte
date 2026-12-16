@@ -39,9 +39,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pre-commit/action@v3.0.1
         env:
-          # tsc tourne dans test-frontend, avec node_modules. trivy est réservé aux
-          # commits locaux : lancé ici sur tous les fichiers, il ferait échouer toutes
-          # les PR dès la publication d'une CVE, sans rapport avec leur contenu.
+          # tsc tourne dans test-frontend, avec node_modules. trivy a son
+          # propre workflow (trivy.yml), limité aux PR qui touchent aux dépendances ou à
+          # Docker : lancé ici, il ferait échouer toutes les PR dès la publication d'une CVE.
           SKIP: ggshield,sqlfluff-lint,sqlfluff-fix,tsc,trivy
 
   test-frontend:
