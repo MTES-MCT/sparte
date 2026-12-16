@@ -221,15 +221,15 @@ export const djangoApi = createApi({
 			providesTags: (result, error, { land_type, land_id }) => [{ type: 'Preference', id: `${land_type}_${land_id}` }],
 		}),
 		updatePreferenceTarget2031: builder.mutation<
-			{ success: boolean; target_2031: number },
-			{ land_type: string; land_id: string; target_2031: number }
+			{ success: boolean; target_2031: number; target_2031_hectares: number | null },
+			{ land_type: string; land_id: string; target_2031: number; target_2031_hectares?: number | null }
 		>({
-			query: ({ land_type, land_id, target_2031 }) => {
+			query: ({ land_type, land_id, target_2031, target_2031_hectares }) => {
 				const csrfToken = getCsrfToken();
 				return {
 					url: `/api/preference/${land_type}/${land_id}/target-2031/`,
 					method: 'POST',
-					body: { target_2031 },
+					body: { target_2031, target_2031_hectares },
 					headers: csrfToken ? { 'X-CSRFToken': csrfToken } : {},
 				};
 			},

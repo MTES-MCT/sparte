@@ -65,6 +65,7 @@ class UserLandPreferenceListView(LoginRequiredMixin, ListView):
                 main_pref = SimpleNamespace(
                     land=land,
                     target_2031=None,
+                    target_2031_hectares=None,
                     report_count=ReportDraft.objects.filter(
                         land_type=user.main_land_type,
                         land_id=user.main_land_id,
