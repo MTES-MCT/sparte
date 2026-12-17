@@ -1,4 +1,6 @@
-import { formatCellContent } from './ChartDataTable';
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import ChartDataTable, { formatCellContent } from './ChartDataTable';
 
 /**
  * Tests for formatCellContent function
@@ -113,5 +115,30 @@ describe('formatCellContent', () => {
             const result = formatCellContent(0.000001);
             expect(typeof result).toBe('string');
         });
+    });
+});
+
+/**
+ * Cellules déjà mises en forme par le serveur (« 13 », « 26 280 », « 7,9 ») : avec formatCells à
+ * false, le tableau les affiche telles quelles au lieu d'écrire « 13,00 ».
+ */
+describe('ChartDataTable formatCells', () => {
+    const data = {
+        headers: ['Recensement', 'Logements vacants', 'Part (%)'],
+        rows: [{ name: '2022', data: ['2022', '13', '3,7'] }],
+    };
+
+    it('formats numeric cells by default', () => {
+        render(<ChartDataTable data={data} title="Tableau" />);
+
+        expect(screen.getByText('13,00')).toBeInTheDocument();
+    });
+
+    it('shows pre-formatted cells as they are when formatCells is false', () => {
+        render(<ChartDataTable data={{ ...data, formatCells: false }} title="Tableau" />);
+
+        expect(screen.getByText('13')).toBeInTheDocument();
+        expect(screen.queryByText('13,00')).toBeNull();
+        expect(screen.getByText('3,7')).toBeInTheDocument();
     });
 });

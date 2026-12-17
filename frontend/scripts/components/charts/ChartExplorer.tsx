@@ -100,6 +100,8 @@ interface ChartExplorerProps {
         boldFirstColumn?: boolean;
         boldLastColumn?: boolean;
         boldLastRow?: boolean;
+        formatFirstColumn?: boolean;
+        formatCells?: boolean;
     };
     children?: React.ReactNode;
     isMap?: boolean;

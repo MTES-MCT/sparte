@@ -18,6 +18,7 @@ from .DcLogementConsoComparisonChart import DcLogementConsoComparisonChart
 from .DcLogementConsoMap import DcLogementConsoMap
 from .DcLogementConstructionChart import DcLogementConstructionChart
 from .DcLogementParcChart import DcLogementParcChart
+from .DcLogementVacantChart import DcLogementVacantChart
 from .DcLogementVsConsoChart import DcLogementVsConsoChart
 from .DcMenagesConsoComparisonChart import (
     DcMenagesConsoComparisonChart,
@@ -48,6 +49,7 @@ __all__ = [
     "DcLogementConstructionChart",
     "DcLogementMap",
     "DcLogementParcChart",
+    "DcLogementVacantChart",
     "DcLogementVacantMap",
     "DcLogementVsConsoChart",
     "DcMenagesConsoComparisonChart",

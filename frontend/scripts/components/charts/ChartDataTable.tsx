@@ -10,6 +10,11 @@ interface ChartData {
     boldLastColumn?: boolean;
     boldLastRow?: boolean;
     formatFirstColumn?: boolean;
+    /**
+     * À false, les cellules sont affichées telles que le serveur les envoie, déjà mises en forme
+     * (« 13 », « 26 280 », « 7,9 ») : sans cela, un effectif comme « 13 » deviendrait « 13,00 ».
+     */
+    formatCells?: boolean;
 }
 
 interface ChartDataTableProps {
@@ -53,7 +58,7 @@ const ChartDataTable: React.FC<ChartDataTableProps> = ({ data, title, compact = 
 
     if (!data?.headers || !data?.rows) return null;
 
-    const { headers, rows, boldFirstColumn = false, boldLastColumn = false, boldLastRow = false, formatFirstColumn = false } = data;
+    const { headers, rows, boldFirstColumn = false, boldLastColumn = false, boldLastRow = false, formatFirstColumn = false, formatCells = true } = data;
 
     const shrinkClass = shrinkLevel > 0 ? ` fr-table--shrink-${shrinkLevel}` : '';
 
@@ -87,7 +92,7 @@ const ChartDataTable: React.FC<ChartDataTableProps> = ({ data, title, compact = 
                                                     (boldLastRow && isLastRow);
 
                                                 // Format first column only if explicitly requested via formatFirstColumn option
-                                                const shouldFormatAsNumber = isFirstColumn ? formatFirstColumn : true;
+                                                const shouldFormatAsNumber = formatCells && (isFirstColumn ? formatFirstColumn : true);
                                                 const cellContent = shouldFormatAsNumber ? formatCellContent(cell) : cell;
 
                                                 const isNumeric = typeof cell === 'number' || (typeof cell === 'string' && !Number.isNaN(Number(cell)));
