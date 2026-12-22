@@ -6,8 +6,8 @@
 <style>
     /* Centre d'aide : contenu produit par Astro (aide/), mis en forme dans le gabarit DSFR du site */
     .aide-contenu { color: var(--text-title-grey); }
-    .aide-contenu h2 { margin-top: 2.5rem; }
-    .aide-contenu h3 { margin-top: 2rem; }
+    .aide-contenu > h2 { margin-top: 2.5rem; }
+    .aide-contenu > h3 { margin-top: 2rem; }
     .aide-article { max-width: 48rem; }
     .aide-article p, .aide-article li { font-size: 1.125rem; line-height: 1.875rem; }
     .aide-article li { margin-bottom: .5rem; }
@@ -29,6 +29,7 @@
     .aide-resultats__liste > li:first-child { border-top: 1px solid var(--border-default-grey); }
     .aide-resultat__rubrique { color: var(--text-mention-grey); }
     .aide-resultat__titre { font-size: 1.125rem; font-weight: 700; line-height: 1.75rem; }
+    .aide-resultat__titre a, #aide-resultats-aucun a { color: var(--text-action-high-blue-france); }
     .aide-resultats__liste mark { background: none; color: inherit; font-weight: 700; padding: 0; }
 </style>
 {% endblock headers %}

@@ -154,12 +154,12 @@ function sommaire(tree, accueil) {
       node.properties.className = ['fr-callout__title'];
       const boutons = suite.map((lien, numero) => {
         const mail = String(lien.properties.href).startsWith('mailto:');
-        const classes = ['fr-btn', ...(numero ? ['fr-btn--secondary'] : []), ...(mail ? ['fr-icon-mail-line', 'fr-btn--icon-left'] : [])];
+        const classes = ['fr-btn', ...(numero ? ['fr-btn--secondary'] : []), ...(mail ? ['fr-icon-mail-line'] : [])];
         return h('li', {}, [h('a', { ...lien.properties, className: classes }, lien.children)]);
       });
       sortie.push(h('div', { className: ['fr-callout', 'aide-contact'] }, [
         node,
-        h('ul', { className: ['fr-btns-group', 'fr-btns-group--inline-md'] }, boutons),
+        h('ul', { className: ['fr-btns-group', 'fr-btns-group--inline-md', 'fr-btns-group--icon-left'] }, boutons),
       ]));
       rang += suite.length;
       continue;
