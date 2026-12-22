@@ -138,18 +138,18 @@ function sommaire(tree, accueil) {
     const liens = estElement(node, 'ul') && enfants(node).map((li) => estElement(li, 'li') && lienSeul(li));
     if (liens?.length && liens.every((lien) => lien && String(lien.properties.href).startsWith('/aide/'))) {
       const categories = liens.every((lien) => String(lien.properties.href).startsWith('/aide/category/'));
-      const colonnes = categories ? ['fr-col-12', 'fr-col-md-6'] : ['fr-col-12', accueil ? 'fr-col-md-6' : null, accueil ? 'fr-col-lg-4' : 'fr-col-md-6'].filter(Boolean);
+      // Trois articles en vedette par ligne sur l'accueil, deux tuiles par ligne ailleurs
+      const colonnes = accueil && !categories ? ['fr-col-12', 'fr-col-md-6', 'fr-col-lg-4'] : ['fr-col-12', 'fr-col-md-6'];
       sortie.push(
         h('ul', { className: ['fr-grid-row', 'fr-grid-row--gutters', 'aide-tuiles'] },
           liens.map((lien) => h('li', { className: colonnes }, [tuile(lien, accueil)]))),
       );
       continue;
     }
-    const suite = [];
-    while (estElement(node, 'h2') && estElement(noeuds[rang + 1 + suite.length], 'p') && lienSeul(noeuds[rang + 1 + suite.length])) {
-      suite.push(lienSeul(noeuds[rang + 1 + suite.length]));
-    }
-    const finDeSection = !noeuds[rang + 1 + suite.length] || estElement(noeuds[rang + 1 + suite.length], 'h2');
+    const suite = []; // liens seuls dans leur paragraphe, à la suite d'un titre de section
+    const suivant = () => noeuds[rang + 1 + suite.length];
+    while (estElement(node, 'h2') && estElement(suivant(), 'p') && lienSeul(suivant())) suite.push(lienSeul(suivant()));
+    const finDeSection = !suivant() || estElement(suivant(), 'h2');
     if (suite.length && finDeSection) {
       node.properties.className = ['fr-callout__title'];
       const boutons = suite.map((lien, numero) => {
