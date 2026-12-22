@@ -1,7 +1,14 @@
 # Aide Mon Diag Artif
 
-Site statique Astro avec Starlight (navigation et recherche), servi sous `/aide/`.
-L'image Docker compile les fichiers Markdown puis sert uniquement le resultat avec nginx.
+Contenu du centre d'aide, servi par Django sous `/aide/` dans le gabarit du site (DSFR).
+
+Astro transforme les fichiers Markdown en pages HTML (`dist/<page>/index.html`) et Pagefind
+construit l'index de recherche (`dist/pagefind/`). Django (`config/views/AideView.py`) reprend
+le contenu de chaque page, l'affiche avec l'en-tete, le pied de page, un menu lateral construit
+depuis `dist/navigation.json` et une barre de recherche.
+
+Construire le contenu depuis la racine du depot : `npm run build:aide`. Le build est lance au
+deploiement Scalingo (script `scalingo-postbuild`) et verifie en CI (job `build-aide`).
 
 
 ## Lancer avec Docker

@@ -1,0 +1,118 @@
+{% extends "index.html" %}
+
+{% block pagetitle %}{% if accueil_aide %}Centre d'aide{% else %}{{ titre }} - Centre d'aide{% endif %} - Mon Diag Artif{% endblock %}
+
+{% block content %}
+<div class="fr-container">
+    <nav role="navigation" class="fr-breadcrumb fr-mt-0" aria-label="vous êtes ici :">
+        <button type="button" class="fr-breadcrumb__button" aria-expanded="false" aria-controls="aide-fil-d-ariane">Voir le fil d’Ariane</button>
+        <div class="fr-collapse" id="aide-fil-d-ariane">
+            <ol class="fr-breadcrumb__list">
+                <li><a class="fr-breadcrumb__link" href="/">Accueil</a></li>
+                {% if accueil_aide %}
+                <li><a class="fr-breadcrumb__link" aria-current="page">Centre d'aide</a></li>
+                {% else %}
+                <li><a class="fr-breadcrumb__link" href="/aide/">Centre d'aide</a></li>
+                {% for groupe in fil_d_ariane %}
+                <li><a class="fr-breadcrumb__link">{{ groupe.libelle }}</a></li>
+                {% endfor %}
+                <li><a class="fr-breadcrumb__link" aria-current="page">{{ titre }}</a></li>
+                {% endif %}
+            </ol>
+        </div>
+    </nav>
+
+    <div class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-4">
+            <form action="/aide/" method="get" class="fr-mb-3w" id="aide-recherche">
+                <div class="fr-search-bar" role="search">
+                    <label class="fr-label" for="aide-recherche-champ">Rechercher dans l'aide</label>
+                    <input class="fr-input" placeholder="Rechercher dans l'aide" type="search" id="aide-recherche-champ" name="q" autocomplete="off">
+                    <button class="fr-btn" title="Rechercher" type="submit">Rechercher</button>
+                </div>
+            </form>
+
+            <nav class="fr-sidemenu fr-sidemenu--sticky-full-height" role="navigation" aria-labelledby="aide-menu-titre">
+                <div class="fr-sidemenu__inner">
+                    <button type="button" class="fr-sidemenu__btn" aria-controls="aide-menu" aria-expanded="false">Rubriques de l'aide</button>
+                    <div class="fr-collapse" id="aide-menu">
+                        <div class="fr-sidemenu__title" id="aide-menu-titre">
+                            <a href="/aide/" class="fr-link">Centre d'aide</a>
+                        </div>
+                        {% include "aide/menu.html" with entrees=menu %}
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <div class="fr-col-12 fr-col-md-8">
+            <section id="aide-resultats" aria-live="polite" hidden>
+                <h1 class="fr-h3" id="aide-resultats-titre"></h1>
+                <ul class="fr-raw-list" id="aide-resultats-liste"></ul>
+            </section>
+            <div id="aide-contenu" class="aide-contenu">
+                <h1>{% if accueil_aide %}Centre d'aide{% else %}{{ titre }}{% endif %}</h1>
+                {{ contenu }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block bodyend %}
+<script type="module" nonce="[NONCE_PLACEHOLDER]">
+    // Recherche dans le centre d'aide avec l'index Pagefind construit par Astro
+    const formulaire = document.getElementById("aide-recherche");
+    const champ = document.getElementById("aide-recherche-champ");
+    const resultats = document.getElementById("aide-resultats");
+    const titre = document.getElementById("aide-resultats-titre");
+    const liste = document.getElementById("aide-resultats-liste");
+    const contenu = document.getElementById("aide-contenu");
+    let pagefind;
+
+    async function rechercher(texte) {
+        if (!texte.trim()) {
+            resultats.hidden = true;
+            contenu.hidden = false;
+            return;
+        }
+        if (!pagefind) {
+            pagefind = await import("/aide/pagefind/pagefind.js");
+            await pagefind.options({ baseUrl: "/aide/" });
+        }
+        const recherche = await pagefind.debouncedSearch(texte, {}, 250);
+        if (recherche === null) return; // une frappe plus récente a remplacé cette recherche
+        const pages = await Promise.all(recherche.results.slice(0, 15).map((r) => r.data()));
+        const nombre = recherche.results.length;
+        titre.textContent = nombre
+            ? `${nombre} résultat${nombre > 1 ? "s" : ""} pour « ${texte} »`
+            : `Aucun résultat pour « ${texte} »`;
+        liste.replaceChildren(...pages.map((page) => {
+            const element = document.createElement("li");
+            element.className = "fr-mb-3w";
+            const lien = document.createElement("a");
+            lien.className = "fr-link fr-text--lg";
+            lien.href = page.url;
+            lien.textContent = page.meta.title;
+            const extrait = document.createElement("p");
+            extrait.className = "fr-text--sm fr-mb-0";
+            extrait.innerHTML = page.excerpt; // extrait de nos pages, mots trouvés entre <mark>
+            element.append(lien, extrait);
+            return element;
+        }));
+        contenu.hidden = true;
+        resultats.hidden = false;
+    }
+
+    champ.addEventListener("input", () => rechercher(champ.value));
+    formulaire.addEventListener("submit", (event) => {
+        event.preventDefault();
+        rechercher(champ.value);
+    });
+    const recherchee = new URLSearchParams(window.location.search).get("q");
+    if (recherchee) {
+        champ.value = recherchee;
+        rechercher(recherchee);
+    }
+</script>
+{% endblock bodyend %}

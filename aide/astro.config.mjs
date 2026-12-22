@@ -1,22 +1,10 @@
 import { defineConfig } from 'astro/config';
-import starlight from '@astrojs/starlight';
-import navigation from './src/content/navigation.json';
 
+// Astro ne produit que le contenu des pages d'aide (fragments HTML) et l'index de recherche
+// Pagefind : Django les affiche dans le gabarit du site (DSFR), cf. config/views/AideView.py.
 export default defineConfig({
   base: '/aide',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [
-    starlight({
-      title: 'Aide Mon Diag Artif',
-      customCss: ['./src/styles/custom.css'],
-      locales: {
-        root: { label: 'Fran\u00e7ais', lang: 'fr' },
-      },
-      sidebar: [
-        { label: 'Accueil', slug: '' },
-        ...navigation,
-      ],
-    }),
-  ],
+  build: { format: 'directory' },
 });

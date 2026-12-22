@@ -1,55 +1,113 @@
-import base64
-import hashlib
+import json
 import re
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
 from csp.constants import WASM_UNSAFE_EVAL
 from django.conf import settings
-from django.http import HttpResponseBase, HttpResponseRedirect
+from django.http import Http404, HttpResponseBase, HttpResponseRedirect
+from django.template.response import TemplateResponse
 from django.utils._os import safe_join
+from django.utils.safestring import mark_safe
 from django.views import View
 from django.views.static import serve
 
-# Contenu des balises <script> sans attribut src (scripts inline d'Astro/Starlight)
-INLINE_SCRIPT = re.compile(rb"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.DOTALL | re.IGNORECASE)
+# Page produite par Astro : <article data-pagefind-body><h1>Titre</h1>contenu</article>
+ARTICLE = re.compile(r"<article[^>]*>\s*<h1>(?P<titre>.*?)</h1>(?P<contenu>.*)</article>", re.DOTALL)
+
+
+@dataclass
+class EntreeMenu:
+    """Entrée du menu latéral de l'aide : un lien (``url``) ou un groupe (``enfants``)."""
+
+    libelle: str
+    url: str | None = None
+    enfants: list["EntreeMenu"] = field(default_factory=list)
+    active: bool = False
+    identifiant: str = ""  # id HTML du bloc repliable d'un groupe
 
 
 @lru_cache(maxsize=256)
-def inline_script_hashes(html_path: Path, mtime: float) -> tuple[str, ...]:
-    """Empreintes CSP (``'sha256-…'``) des scripts inline d'une page du site d'aide.
+def lire_page(html_path: Path, mtime: float) -> tuple[str, str]:
+    """Titre et contenu (HTML) d'une page d'aide. ``mtime`` renouvelle le cache après un build."""
+    match = ARTICLE.search(html_path.read_text(encoding="utf-8"))
+    if not match:
+        raise Http404("Page d'aide illisible")
+    return match["titre"], match["contenu"]
 
-    ``mtime`` fait partie de la clé du cache : une page reconstruite est relue.
-    """
-    scripts = INLINE_SCRIPT.findall(html_path.read_bytes())
-    digests = {base64.b64encode(hashlib.sha256(script).digest()).decode() for script in scripts}
-    return tuple(f"'sha256-{digest}'" for digest in sorted(digests))
+
+@lru_cache(maxsize=4)
+def lire_navigation(json_path: Path, mtime: float) -> list[dict]:
+    return json.loads(json_path.read_text(encoding="utf-8"))
+
+
+def construire_menu(elements: list[dict], url_courante: str, prefixe: str = "aide-menu") -> list[EntreeMenu]:
+    """Menu de ``navigation.json``, avec la page courante et ses groupes parents marqués actifs."""
+    menu = []
+    for rang, element in enumerate(elements, start=1):
+        if "items" in element:
+            identifiant = f"{prefixe}-{rang}"
+            enfants = construire_menu(element["items"], url_courante, identifiant)
+            active = any(enfant.active for enfant in enfants)
+            menu.append(EntreeMenu(element["label"], enfants=enfants, active=active, identifiant=identifiant))
+        else:
+            url = f"/aide/{element['slug']}/" if element["slug"] else "/aide/"
+            menu.append(EntreeMenu(element["label"], url=url, active=url == url_courante))
+    return menu
+
+
+def fil_d_ariane(menu: list[EntreeMenu]) -> list[EntreeMenu]:
+    """Groupes du menu qui mènent à la page courante, du plus général au plus précis."""
+    for entree in menu:
+        if entree.active and entree.enfants:
+            return [entree] + fil_d_ariane(entree.enfants)
+    return []
 
 
 class AideView(View):
-    """Sert le site d'aide statique construit par Astro dans ``settings.AIDE_ROOT``.
+    """Sert le centre d'aide, dont le contenu est construit par Astro dans ``settings.AIDE_ROOT``.
 
     Astro produit une page par dossier (``article/mon-guide/index.html``) : une adresse
-    terminée par « / » sert l'``index.html`` du dossier, et une adresse de dossier sans
-    « / » final est redirigée vers celle qui en a un, comme les liens internes du site.
-    ``serve`` refuse les chemins qui sortent du dossier et répond 404 aux fichiers absents.
+    terminée par « / » est affichée dans le gabarit du site (en-tête, pied de page et DSFR),
+    avec le menu latéral de ``navigation.json`` et la recherche Pagefind. Une adresse de
+    dossier sans « / » final est redirigée vers celle qui en a un, comme les liens internes.
+    Les autres fichiers (images, index de recherche) sont servis tels quels par ``serve``,
+    qui refuse les chemins sortant du dossier et répond 404 aux fichiers absents.
 
-    La CSP de l'application n'autorise que les scripts portant son nonce : chaque réponse
-    du site d'aide l'étend avec les empreintes des scripts inline de la page servie, et avec
-    ``'wasm-unsafe-eval'``, dont la recherche Pagefind a besoin pour compiler son module
-    WebAssembly (cette source n'autorise pas ``eval`` en JavaScript).
+    La recherche Pagefind compile un module WebAssembly : chaque réponse ajoute
+    ``'wasm-unsafe-eval'`` au ``script-src`` de la CSP (cette source n'autorise pas ``eval``
+    en JavaScript).
     """
 
     def get(self, request, path: str = "") -> HttpResponseBase:
-        if path and not path.endswith("/") and Path(safe_join(settings.AIDE_ROOT, path)).is_dir():
+        root = Path(settings.AIDE_ROOT)
+        if path and not path.endswith("/") and Path(safe_join(root, path)).is_dir():
             return HttpResponseRedirect(f"{request.path}/")
-        if not path or path.endswith("/"):
-            path = f"{path}index.html"
-        response = serve(request, path, document_root=settings.AIDE_ROOT)
-        script_src = [WASM_UNSAFE_EVAL]
-        if path.endswith(".html"):
-            html_path = Path(safe_join(settings.AIDE_ROOT, path))
-            script_src += inline_script_hashes(html_path, html_path.stat().st_mtime)
+        if path and not path.endswith("/"):
+            response = serve(request, path, document_root=root)
+        else:
+            response = self.page(request, root, path)
         # Le middleware ne lit que l'attribut du mode actif (CSP appliquée ou Report-Only)
-        response._csp_update = response._csp_update_ro = {"script-src": script_src}
+        response._csp_update = response._csp_update_ro = {"script-src": [WASM_UNSAFE_EVAL]}
         return response
+
+    def page(self, request, root: Path, path: str) -> TemplateResponse:
+        html_path = Path(safe_join(root, path, "index.html"))
+        if not html_path.is_file():
+            raise Http404("Page d'aide introuvable")
+        titre, contenu = lire_page(html_path, html_path.stat().st_mtime)
+        nav_path = root / "navigation.json"
+        navigation = lire_navigation(nav_path, nav_path.stat().st_mtime) if nav_path.is_file() else []
+        menu = construire_menu(navigation, f"/aide/{path}")
+        return TemplateResponse(
+            request,
+            "aide/page.html",
+            {
+                "titre": mark_safe(titre),  # contenu du dépôt, déjà échappé par Astro
+                "contenu": mark_safe(contenu),
+                "menu": menu,
+                "fil_d_ariane": fil_d_ariane(menu),
+                "accueil_aide": path == "",
+            },
+        )
