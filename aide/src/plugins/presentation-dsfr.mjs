@@ -70,10 +70,10 @@ function images(tree) {
       image.properties.className = ['fr-responsive-img'];
       image.properties.loading = 'lazy';
       const alt = String(image.properties.alt ?? '');
-      const legende = /^(Figure|Image)\s+\d+/.test(alt)
-        ? [h('figcaption', { className: ['fr-content-media__caption'] }, [t(alt)])]
-        : [];
-      node.children[rang] = h('figure', { className: ['fr-content-media'] }, [image, ...legende]);
+      const legendee = /^(Figure|Image)\s+\d+/.test(alt);
+      const legende = legendee ? [h('figcaption', { className: ['fr-content-media__caption'] }, [t(alt)])] : [];
+      const groupe = legendee ? { role: 'group', ariaLabel: alt } : {};
+      node.children[rang] = h('figure', { className: ['fr-content-media'], ...groupe }, [image, ...legende]);
     });
   });
 }
