@@ -10,6 +10,12 @@ misconfigurations:
       Images de développement local et de CI, exécutées en root. La production
       (Scalingo) n'utilise pas ces Dockerfile. À revoir si ces images sont
       déployées telles quelles.
+  - id: DS-0002
+    paths:
+      - aide/Dockerfile
+    statement: >-
+      Faux positif : l'image finale part de nginxinc/nginx-unprivileged, qui fixe
+      déjà un utilisateur non root (USER 101) ; Trivy ne voit pas le USER hérité.
   - id: DS-0017
     paths:
       - Dockerfile
