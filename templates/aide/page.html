@@ -68,21 +68,29 @@
     const titre = document.getElementById("aide-resultats-titre");
     const liste = document.getElementById("aide-resultats-liste");
     const contenu = document.getElementById("aide-contenu");
-    let pagefind;
+    let chargement; // Pagefind n'est chargé qu'une fois, à la première recherche
+    let derniere = 0; // seule la recherche la plus récente est affichée
+
+    function chargerPagefind() {
+        chargement ??= import("/aide/pagefind/pagefind.js").then(async (pagefind) => {
+            await pagefind.options({ baseUrl: "/aide/" });
+            return pagefind;
+        });
+        return chargement;
+    }
 
     async function rechercher(texte) {
+        const numero = ++derniere;
         if (!texte.trim()) {
             resultats.hidden = true;
             contenu.hidden = false;
             return;
         }
-        if (!pagefind) {
-            pagefind = await import("/aide/pagefind/pagefind.js");
-            await pagefind.options({ baseUrl: "/aide/" });
-        }
+        const pagefind = await chargerPagefind();
         const recherche = await pagefind.debouncedSearch(texte, {}, 250);
-        if (recherche === null) return; // une frappe plus récente a remplacé cette recherche
+        if (recherche === null || numero !== derniere) return; // une frappe plus récente l'a remplacée
         const pages = await Promise.all(recherche.results.slice(0, 15).map((r) => r.data()));
+        if (numero !== derniere) return;
         const nombre = recherche.results.length;
         titre.textContent = nombre
             ? `${nombre} résultat${nombre > 1 ? "s" : ""} pour « ${texte} »`
