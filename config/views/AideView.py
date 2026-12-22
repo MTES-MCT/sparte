@@ -20,7 +20,11 @@ ARTICLE = re.compile(r"<article[^>]*>\s*<h1>(?P<titre>.*?)</h1>(?P<contenu>.*)</
 
 @dataclass
 class EntreeMenu:
-    """Entrée du menu latéral de l'aide : un lien (``url``) ou un groupe (``enfants``)."""
+    """Entrée du menu latéral de l'aide : une page ou un groupe (``enfants``).
+
+    L'``url`` d'un groupe, utilisée par le fil d'Ariane, mène à sa page de rubrique (« Vue
+    d'ensemble ») ou, pour une sous-rubrique, à sa section dans la page de la rubrique.
+    """
 
     libelle: str
     url: str | None = None
@@ -43,17 +47,33 @@ def lire_navigation(json_path: Path, mtime: float) -> list[dict]:
     return json.loads(json_path.read_text(encoding="utf-8"))
 
 
-def construire_menu(elements: list[dict], url_courante: str, prefixe: str = "aide-menu") -> list[EntreeMenu]:
+def ancre(titre: str) -> str:
+    """Identifiant donné par Astro (github-slugger) au titre d'une section."""
+    return re.sub(r"[^\w\- ]", "", titre.lower()).replace(" ", "-")
+
+
+def url_page(slug: str) -> str:
+    return f"/aide/{slug}/" if slug else "/aide/"
+
+
+def construire_menu(
+    elements: list[dict], url_courante: str, prefixe: str = "aide-menu", url_rubrique: str | None = None
+) -> list[EntreeMenu]:
     """Menu de ``navigation.json``, avec la page courante et ses groupes parents marqués actifs."""
     menu = []
     for rang, element in enumerate(elements, start=1):
         if "items" in element:
             identifiant = f"{prefixe}-{rang}"
-            enfants = construire_menu(element["items"], url_courante, identifiant)
+            vue = next((item for item in element["items"] if item.get("slug", "").startswith("category/")), None)
+            if vue:
+                url = url_page(vue["slug"])
+            else:
+                url = f"{url_rubrique}#{ancre(element['label'])}" if url_rubrique else None
+            enfants = construire_menu(element["items"], url_courante, identifiant, url)
             active = any(enfant.active for enfant in enfants)
-            menu.append(EntreeMenu(element["label"], enfants=enfants, active=active, identifiant=identifiant))
+            menu.append(EntreeMenu(element["label"], url, enfants, active, identifiant))
         else:
-            url = f"/aide/{element['slug']}/" if element["slug"] else "/aide/"
+            url = url_page(element["slug"])
             menu.append(EntreeMenu(element["label"], url=url, active=url == url_courante))
     return menu
 

@@ -1,0 +1,8 @@
+{# Barre de recherche DSFR du centre d'aide ; sans JavaScript, le formulaire mène à l'accueil de l'aide #}
+<form action="/aide/" method="get" id="aide-recherche">
+    <div class="fr-search-bar{% if grande %} fr-search-bar--lg{% endif %}" role="search">
+        <label class="fr-label" for="aide-recherche-champ">Rechercher dans l'aide</label>
+        <input class="fr-input" placeholder="Rechercher dans l'aide" type="search" id="aide-recherche-champ" name="q" autocomplete="off">
+        <button class="fr-btn{% if grande %} fr-btn--lg{% endif %}" title="Rechercher" type="submit">Rechercher</button>
+    </div>
+</form>

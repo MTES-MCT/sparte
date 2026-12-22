@@ -4,9 +4,32 @@
 
 {% block headers %}
 <style>
-    /* Captures d'écran et tableaux des articles : jamais plus larges que la colonne */
-    .aide-contenu img { max-width: 100%; height: auto; }
-    .aide-contenu table { display: block; max-width: 100%; overflow-x: auto; }
+    /* Centre d'aide : contenu produit par Astro (aide/), mis en forme dans le gabarit DSFR du site */
+    .aide-contenu { color: var(--text-title-grey); }
+    .aide-contenu h2 { margin-top: 2.5rem; }
+    .aide-contenu h3 { margin-top: 2rem; }
+    .aide-article { max-width: 48rem; }
+    .aide-article p, .aide-article li { font-size: 1.125rem; line-height: 1.875rem; }
+    .aide-article li { margin-bottom: .5rem; }
+    .aide-article a:not([class]) { color: var(--text-action-high-blue-france); }
+    .aide-article .fr-content-media { margin: 2rem 0 2.5rem; }
+    .aide-article .fr-content-media img { border: 1px solid var(--border-default-grey); }
+    .aide-article .fr-highlight { margin: 1.5rem 0 2rem; }
+    .aide-article .fr-highlight p { font-size: 1.125rem; line-height: 1.875rem; }
+    .aide-article img { max-width: 100%; height: auto; }
+    .aide-article table { display: block; max-width: 100%; overflow-x: auto; }
+    /* Accueil et pages de rubrique : tuiles des articles et des rubriques */
+    .aide-tuiles { list-style: none; padding-left: 0; margin-bottom: 1.75rem; }
+    .aide-tuiles .fr-tile__desc { font-size: .875rem; line-height: 1.5rem; }
+    .aide-contact { margin-top: 3.5rem; }
+    .aide-contact .fr-btns-group { margin-bottom: 0; }
+    /* Résultats de recherche */
+    .aide-resultats__liste { list-style: none; padding-left: 0; }
+    .aide-resultats__liste > li { padding: 1.25rem 0; margin: 0; border-bottom: 1px solid var(--border-default-grey); }
+    .aide-resultats__liste > li:first-child { border-top: 1px solid var(--border-default-grey); }
+    .aide-resultat__rubrique { color: var(--text-mention-grey); }
+    .aide-resultat__titre { font-size: 1.125rem; font-weight: 700; line-height: 1.75rem; }
+    .aide-resultats__liste mark { background: none; color: inherit; font-weight: 700; padding: 0; }
 </style>
 {% endblock headers %}
 
@@ -22,7 +45,7 @@
                 {% else %}
                 <li><a class="fr-breadcrumb__link" href="/aide/">Centre d'aide</a></li>
                 {% for groupe in fil_d_ariane %}
-                <li><a class="fr-breadcrumb__link">{{ groupe.libelle }}</a></li>
+                <li><a class="fr-breadcrumb__link"{% if groupe.url %} href="{{ groupe.url }}"{% endif %}>{{ groupe.libelle }}</a></li>
                 {% endfor %}
                 <li><a class="fr-breadcrumb__link" aria-current="page">{{ titre }}</a></li>
                 {% endif %}
@@ -30,17 +53,22 @@
         </div>
     </nav>
 
+    {% if accueil_aide %}
+    <div class="fr-grid-row fr-mb-4w">
+        <div class="fr-col-12 fr-col-md-10 fr-col-lg-8">
+            <h1>Centre d'aide</h1>
+            {% include "aide/recherche.html" with grande=True %}
+        </div>
+    </div>
+    {% include "aide/resultats.html" %}
+    <div id="aide-contenu" class="aide-contenu">
+        {{ contenu }}
+    </div>
+    {% else %}
     <div class="fr-grid-row fr-grid-row--gutters">
         <div class="fr-col-12 fr-col-md-4">
-            <form action="/aide/" method="get" class="fr-mb-3w" id="aide-recherche">
-                <div class="fr-search-bar" role="search">
-                    <label class="fr-label" for="aide-recherche-champ">Rechercher dans l'aide</label>
-                    <input class="fr-input" placeholder="Rechercher dans l'aide" type="search" id="aide-recherche-champ" name="q" autocomplete="off">
-                    <button class="fr-btn" title="Rechercher" type="submit">Rechercher</button>
-                </div>
-            </form>
-
-            <nav class="fr-sidemenu fr-sidemenu--sticky-full-height" role="navigation" aria-labelledby="aide-menu-titre">
+            {% include "aide/recherche.html" %}
+            <nav class="fr-sidemenu fr-sidemenu--sticky-full-height fr-mt-3w" role="navigation" aria-labelledby="aide-menu-titre">
                 <div class="fr-sidemenu__inner">
                     <button type="button" class="fr-sidemenu__btn" aria-controls="aide-menu" aria-expanded="false">Rubriques de l'aide</button>
                     <div class="fr-collapse" id="aide-menu">
@@ -54,76 +82,109 @@
         </div>
 
         <div class="fr-col-12 fr-col-md-8">
-            <section id="aide-resultats" aria-live="polite" hidden>
-                <h1 class="fr-h3" id="aide-resultats-titre"></h1>
-                <ul class="fr-raw-list" id="aide-resultats-liste"></ul>
-            </section>
-            <div id="aide-contenu" class="aide-contenu">
-                <h1>{% if accueil_aide %}Centre d'aide{% else %}{{ titre }}{% endif %}</h1>
+            {% include "aide/resultats.html" %}
+            <div id="aide-contenu" class="aide-contenu aide-article">
+                <h1>{{ titre }}</h1>
                 {{ contenu }}
             </div>
         </div>
     </div>
+    {% endif %}
 </div>
 {% endblock content %}
 
 {% block bodyend %}
 <script type="module" nonce="[NONCE_PLACEHOLDER]">
-    // Recherche dans le centre d'aide avec l'index Pagefind construit par Astro
+    // Recherche dans le centre d'aide avec l'index Pagefind construit par Astro (articles seulement)
     const formulaire = document.getElementById("aide-recherche");
     const champ = document.getElementById("aide-recherche-champ");
     const resultats = document.getElementById("aide-resultats");
     const titre = document.getElementById("aide-resultats-titre");
     const liste = document.getElementById("aide-resultats-liste");
+    const aucun = document.getElementById("aide-resultats-aucun");
     const contenu = document.getElementById("aide-contenu");
     let chargement; // Pagefind n'est chargé qu'une fois, à la première recherche
     let derniere = 0; // seule la recherche la plus récente est affichée
 
     function chargerPagefind() {
         chargement ??= import("/aide/pagefind/pagefind.js").then(async (pagefind) => {
-            await pagefind.options({ baseUrl: "/aide/" });
+            await pagefind.options({ baseUrl: "/aide/", excerptLength: 24 });
             return pagefind;
         });
         return chargement;
     }
 
+    // L'adresse garde la recherche (?q=…) : retour arrière et partage du lien
+    function memoriser(texte) {
+        const url = new URL(window.location.href);
+        if (texte) url.searchParams.set("q", texte);
+        else url.searchParams.delete("q");
+        window.history.replaceState(null, "", url);
+    }
+
+    function afficher(intitule, pages) {
+        titre.textContent = intitule;
+        liste.replaceChildren(...pages.map((page) => {
+            const element = document.createElement("li");
+            if (page.meta.rubrique) {
+                const rubrique = document.createElement("p");
+                rubrique.className = "fr-text--sm fr-mb-1v aide-resultat__rubrique";
+                rubrique.textContent = page.meta.rubrique;
+                element.append(rubrique);
+            }
+            const intituleLien = document.createElement("p");
+            intituleLien.className = "fr-mb-1v aide-resultat__titre";
+            const lien = document.createElement("a");
+            lien.href = page.url;
+            lien.textContent = page.meta.title;
+            intituleLien.append(lien);
+            const extrait = document.createElement("p");
+            extrait.className = "fr-text--sm fr-mb-0";
+            extrait.innerHTML = page.excerpt; // extrait de nos pages, mots trouvés entre <mark>
+            element.append(intituleLien, extrait);
+            return element;
+        }));
+        liste.hidden = !pages.length;
+        contenu.hidden = true;
+        resultats.hidden = false;
+    }
+
     async function rechercher(texte) {
         const numero = ++derniere;
-        if (!texte.trim()) {
+        const recherche = texte.trim();
+        memoriser(recherche);
+        if (!recherche) {
             resultats.hidden = true;
             contenu.hidden = false;
             return;
         }
-        const pagefind = await chargerPagefind();
-        const recherche = await pagefind.debouncedSearch(texte, {}, 250);
-        if (recherche === null || numero !== derniere) return; // une frappe plus récente l'a remplacée
-        const pages = await Promise.all(recherche.results.slice(0, 15).map((r) => r.data()));
-        if (numero !== derniere) return;
-        const nombre = recherche.results.length;
-        titre.textContent = nombre
-            ? `${nombre} résultat${nombre > 1 ? "s" : ""} pour « ${texte} »`
-            : `Aucun résultat pour « ${texte} »`;
-        liste.replaceChildren(...pages.map((page) => {
-            const element = document.createElement("li");
-            element.className = "fr-mb-3w";
-            const lien = document.createElement("a");
-            lien.className = "fr-link fr-text--lg";
-            lien.href = page.url;
-            lien.textContent = page.meta.title;
-            const extrait = document.createElement("p");
-            extrait.className = "fr-text--sm fr-mb-0";
-            extrait.innerHTML = page.excerpt; // extrait de nos pages, mots trouvés entre <mark>
-            element.append(lien, extrait);
-            return element;
-        }));
-        contenu.hidden = true;
-        resultats.hidden = false;
+        try {
+            const pagefind = await chargerPagefind();
+            const reponse = await pagefind.debouncedSearch(recherche, {}, 250);
+            if (reponse === null || numero !== derniere) return; // une frappe plus récente l'a remplacée
+            const pages = await Promise.all(reponse.results.map((resultat) => resultat.data()));
+            if (numero !== derniere) return;
+            const nombre = pages.length;
+            aucun.hidden = nombre > 0;
+            afficher(nombre
+                ? `${nombre} résultat${nombre > 1 ? "s" : ""} pour « ${recherche} »`
+                : `Aucun résultat pour « ${recherche} »`, pages);
+        } catch (erreur) {
+            if (numero !== derniere) return;
+            aucun.hidden = true;
+            afficher("La recherche est momentanément indisponible, veuillez réessayer plus tard.", []);
+        }
     }
 
     champ.addEventListener("input", () => rechercher(champ.value));
     formulaire.addEventListener("submit", (event) => {
         event.preventDefault();
         rechercher(champ.value);
+    });
+    document.getElementById("aide-resultats-effacer").addEventListener("click", () => {
+        champ.value = "";
+        rechercher("");
+        champ.focus();
     });
     const recherchee = new URLSearchParams(window.location.search).get("q");
     if (recherchee) {

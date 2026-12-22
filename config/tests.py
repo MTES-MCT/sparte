@@ -7,6 +7,8 @@ from unittest import mock
 from django.conf import settings
 from django.test import SimpleTestCase, modify_settings, override_settings
 
+from config.views.AideView import ancre
+
 NAVIGATION = [
     {
         "label": "Utilisation de la plateforme",
@@ -29,6 +31,16 @@ def page_astro(titre: str, contenu: str) -> str:
         f'<!DOCTYPE html><html lang="fr"><head><title>{titre}</title></head><body>'
         f"<article data-pagefind-body><h1>{titre}</h1>{contenu}</article></body></html>"
     )
+
+
+class AncreTests(SimpleTestCase):
+    def test_identifiants_des_titres_d_astro(self) -> None:
+        # Identifiants relevés dans les pages construites par Astro (github-slugger)
+        self.assertEqual(ancre("Explorer et analyser les données"), "explorer-et-analyser-les-données")
+        self.assertEqual(
+            ancre("Ressources de la Direction Générale du Logement et de la Nature (DGALN)"),
+            "ressources-de-la-direction-générale-du-logement-et-de-la-nature-dgaln",
+        )
 
 
 class AideViewTests(SimpleTestCase):
@@ -60,7 +72,14 @@ class AideViewTests(SimpleTestCase):
         self.assertContains(response, 'class="fr-header"')
         self.assertContains(response, "<h1>Centre d'aide</h1>", html=True)
         self.assertContains(response, "<h2>Articles en vedette</h2>", html=True)
+        # L'accueil présente les rubriques en tuiles : grande barre de recherche, pas de menu latéral
+        self.assertContains(response, 'class="fr-search-bar fr-search-bar--lg"')
+        self.assertNotContains(response, 'class="fr-sidemenu')
+
+    def test_menu_lateral_sur_les_articles(self) -> None:
+        response = self.client.get("/aide/article/mon-guide/")
         self.assertContains(response, 'class="fr-sidemenu')
+        self.assertContains(response, 'class="fr-search-bar"')
 
     def test_article(self) -> None:
         response = self.client.get("/aide/article/mon-guide/")
@@ -84,6 +103,9 @@ class AideViewTests(SimpleTestCase):
             [libelle.strip() for libelle in libelles],
             ["Accueil", "Centre d'aide", "Utilisation de la plateforme", "Découvrir Mon Diag Artif", "Mon guide"],
         )
+        # La rubrique mène à sa page, la sous-rubrique à sa section dans cette page
+        self.assertIn('href="/aide/category/utilisation/">Utilisation de la plateforme</a>', fil)
+        self.assertIn('href="/aide/category/utilisation/#découvrir-mon-diag-artif">Découvrir Mon Diag Artif</a>', fil)
 
     def test_fil_d_ariane_sans_doublon_sur_une_page_de_rubrique(self) -> None:
         rubrique = Path(settings.AIDE_ROOT) / "category" / "utilisation"
