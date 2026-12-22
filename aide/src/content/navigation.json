@@ -1,6 +1,7 @@
 [
   {
     "label": "Utilisation de la plateforme",
+    "pictogramme": "application",
     "items": [
       {
         "label": "Vue d’ensemble",
@@ -94,6 +95,7 @@
   },
   {
     "label": "Aller plus loin",
+    "pictogramme": "data-visualization",
     "items": [
       {
         "label": "Vue d’ensemble",
@@ -165,6 +167,7 @@
   },
   {
     "label": "Communauté",
+    "pictogramme": "community",
     "items": [
       {
         "label": "Vue d’ensemble",
@@ -184,6 +187,7 @@
   },
   {
     "label": "Ressources externes",
+    "pictogramme": "book",
     "items": [
       {
         "label": "Vue d’ensemble",

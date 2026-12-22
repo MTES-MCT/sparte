@@ -36,6 +36,23 @@ curl -I http://localhost:6000/aide/
 
 Les six articles en vedette sont des liens statiques dans `src/content/docs/index.md`.
 
+## Présentation
+
+Le texte des fichiers Markdown est repris tel quel ; `src/plugins/presentation-dsfr.mjs`
+(plugin du processeur Markdown d'Astro, Sätteri) l'adapte aux composants DSFR du site :
+
+- sur l'accueil et les pages de rubrique, une liste de liens internes devient une grille de
+  tuiles et une section faite de seuls liens (« Contact ») un encadré avec des boutons ;
+- le pictogramme d'une rubrique est le champ `pictogramme` de `navigation.json`
+  (fichier de `public/images/pictogrammes/`, repris du DSFR) ;
+- un paragraphe commençant par ℹ️ ou 💡 devient une mise en exergue, une capture seule
+  dans son paragraphe un média légendé (quand son texte alternatif commence par
+  « Figure n » ou « Image n ») ;
+- les niveaux de titres ne sautent pas, les liens vers d'autres sites s'ouvrent dans un
+  nouvel onglet.
+
+Seuls les articles sont indexés par la recherche, avec leur rubrique.
+
 
 
 ## Ajouter ou modifier une page

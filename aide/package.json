@@ -8,6 +8,7 @@
     "preview": "astro preview --host 0.0.0.0 --port 6000"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.4.4",
     "astro": "7.4.0",
     "pagefind": "1.5.2"
   }
