@@ -1,5 +1,4 @@
-{# Barre de recherche DSFR du centre d'aide, incluse une seule fois par page (id uniques).
-   Sans JavaScript, le formulaire mène à l'accueil de l'aide. #}
+{# Barre de recherche DSFR de l'aide, incluse une fois par page (id uniques) ; sans JavaScript, elle mène à l'accueil #}
 <form action="{% url 'aide' %}" method="get" id="aide-recherche">
     <div class="{{ classe_barre }}" role="search">
         <label class="fr-label" for="aide-recherche-champ">Rechercher dans l’aide</label>

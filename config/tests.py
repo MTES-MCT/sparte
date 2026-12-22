@@ -93,6 +93,10 @@ class AideViewTests(SimpleTestCase):
         self.assertNotContains(response, 'class="fr-sidemenu')
         # Le script de recherche charge Pagefind depuis l'adresse de l'aide donnée par Django
         self.assertContains(response, 'data-racine="/aide/"')
+        self.assertNotContains(response, "{#")  # commentaires de gabarit sur une seule ligne
+
+    def test_aucun_commentaire_de_gabarit_affiche_sur_un_article(self) -> None:
+        self.assertNotContains(self.client.get("/aide/article/mon-guide/"), "{#")
 
     def test_menu_lateral_sur_les_articles(self) -> None:
         response = self.client.get("/aide/article/mon-guide/")
