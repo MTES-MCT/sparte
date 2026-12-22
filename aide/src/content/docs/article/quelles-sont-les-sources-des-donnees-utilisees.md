@@ -10,7 +10,7 @@ Mon Diag Artif repose exclusivement sur des **données nationales** :
 
 La partie consommation d'ENAF des diagnostics est établie à partir des données d'évolution des fichiers fonciers produites par le **Cerema**, issus de la base fiscale **MAJIC**.
 
-👉 Méthodologie complète ici : [Document du Cerema (V3.0)](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2023/09/methodo 2009 2022 V3_0.pdf). Pour chaque territoire diagnostiqué, la mesure la plus fine de la consommation d’ENAF est à la commune c’est à dire qu’elle n’est pas représentée à l’échelle parcellaires (ou infra-communale).
+👉 Méthodologie complète ici : [Document du Cerema (V3.0)](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2023/09/methodo%202009%202022%20V3_0.pdf). Pour chaque territoire diagnostiqué, la mesure la plus fine de la consommation d’ENAF est à la commune c’est à dire qu’elle n’est pas représentée à l’échelle parcellaires (ou infra-communale).
 
 Pour télécharger cette donnée, [merci de cliquer ici](https://cerema.app.box.com/v/pnb-action7-indicateurs-ff/folder/149684581362).
 

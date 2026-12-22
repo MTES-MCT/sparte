@@ -20,7 +20,7 @@ Pour télécharger les données, merci de [cliquer ici](https://cerema.app.box.c
 
 ## Méthode de production de la donnée
 
-Pour en savoir plus sur la méthode de production, merci de [cliquer ici](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2023/09/methodo 2009 2022 V3_0.pdf).
+Pour en savoir plus sur la méthode de production, merci de [cliquer ici](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2023/09/methodo%202009%202022%20V3_0.pdf).
 
 ## Catégorisation des subdivisions fiscales - Surfaces Naturelles, Agricoles et Forestières / Surfaces consommées (ou urbanisées)
 
