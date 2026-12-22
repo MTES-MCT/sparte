@@ -43,7 +43,7 @@ function liensExternes(tree) {
   });
 }
 
-const NOTE = /^\s*(?:ℹ|💡)\uFE0F?\s*:?\s*/u;
+const NOTE = /^\s*[ℹ💡]\uFE0F?\s*:?\s*/u;
 
 /** « ℹ️ … » et « 💡 … » deviennent une mise en exergue DSFR, sans l'emoji. */
 function notes(tree) {
@@ -65,7 +65,7 @@ function images(tree) {
   parcourir(tree, (node) => {
     node.children?.forEach((enfant, rang) => {
       const contenu = estElement(enfant, 'p') && enfants(enfant);
-      if (!contenu || contenu.length !== 1 || !estElement(contenu[0], 'img')) return;
+      if (contenu?.length !== 1 || !estElement(contenu[0], 'img')) return;
       const image = contenu[0];
       image.properties.className = ['fr-responsive-img'];
       image.properties.loading = 'lazy';
@@ -189,7 +189,7 @@ export const presentationDsfr = {
     liensExternes(tree);
     notes(tree);
     images(tree);
-    if (/\/docs\/index\.md$/.test(chemin)) sommaire(tree, true);
+    if (chemin.endsWith('/docs/index.md')) sommaire(tree, true);
     else if (/\/docs\/category\/[^/]+\.md$/.test(chemin)) sommaire(tree, false);
     ctx.replaceNode(root, tree);
   },
