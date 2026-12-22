@@ -53,6 +53,9 @@ Le texte des fichiers Markdown est repris tel quel ; `src/plugins/presentation-d
 
 Seuls les articles sont indexés par la recherche, avec leur rubrique.
 
+Astro garde en cache le HTML des pages (`node_modules/.astro/data-store.json`) et ne le
+reconstruit pas quand seul le plugin change : supprimer ce fichier avant de reconstruire.
+
 
 
 ## Ajouter ou modifier une page
