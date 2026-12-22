@@ -91,8 +91,9 @@ class AideView(View):
 
     Astro produit une page par dossier (``article/mon-guide/index.html``) : une adresse
     terminée par « / » est affichée dans le gabarit du site (en-tête, pied de page et DSFR),
-    avec le menu latéral de ``navigation.json`` et la recherche Pagefind. Une adresse de
-    dossier sans « / » final est redirigée vers celle qui en a un, comme les liens internes.
+    avec la recherche Pagefind et, sauf sur l'accueil qui présente les rubriques en tuiles, le
+    menu latéral de ``navigation.json``. Une adresse de dossier sans « / » final est redirigée
+    vers celle qui en a un, comme les liens internes.
     Les autres fichiers (images, index de recherche) sont servis tels quels par ``serve``,
     qui refuse les chemins sortant du dossier et répond 404 aux fichiers absents.
 
