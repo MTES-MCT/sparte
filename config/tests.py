@@ -7,7 +7,7 @@ from unittest import mock
 from django.conf import settings
 from django.test import SimpleTestCase, modify_settings, override_settings
 
-from config.views.AideView import ancre
+from config.views.AideView import ancre, extraire_article
 
 NAVIGATION = [
     {
@@ -31,6 +31,22 @@ def page_astro(titre: str, contenu: str) -> str:
         f'<!DOCTYPE html><html lang="fr"><head><title>{titre}</title></head><body>'
         f"<article data-pagefind-body><h1>{titre}</h1>{contenu}</article></body></html>"
     )
+
+
+class ExtraireArticleTests(SimpleTestCase):
+    def test_titre_et_contenu(self) -> None:
+        page = page_astro("Mon guide", "<p>Contenu</p><h1>Autre titre</h1>")
+        self.assertEqual(extraire_article(page), ("Mon guide", "<p>Contenu</p><h1>Autre titre</h1>"))
+
+    def test_espaces_avant_le_titre(self) -> None:
+        page = "<article data-pagefind-body>\n  <h1>Titre</h1>\n<p>Texte</p>\n</article>"
+        self.assertEqual(extraire_article(page), ("Titre", "\n<p>Texte</p>\n"))
+
+    def test_page_sans_article_ou_sans_titre(self) -> None:
+        self.assertIsNone(extraire_article("<html><body><h1>Titre</h1></body></html>"))
+        self.assertIsNone(extraire_article("<article><p>Pas de titre</p></article>"))
+        self.assertIsNone(extraire_article("<article><h1>Titre non fermé</article>"))
+        self.assertIsNone(extraire_article("</article><article><h1>Titre</h1>"))
 
 
 class AncreTests(SimpleTestCase):
@@ -127,6 +143,12 @@ class AideViewTests(SimpleTestCase):
     def test_aide_sans_barre_finale_redirige(self) -> None:
         response = self.client.get("/aide")
         self.assertRedirects(response, "/aide/", fetch_redirect_response=False, status_code=301)
+
+    def test_page_sans_article(self) -> None:
+        illisible = Path(settings.AIDE_ROOT) / "article" / "illisible"
+        illisible.mkdir(parents=True)
+        (illisible / "index.html").write_text("<html><body><p>Pas d'article</p></body></html>")
+        self.assertEqual(self.client.get("/aide/article/illisible/").status_code, 404)
 
     def test_page_absente(self) -> None:
         self.assertEqual(self.client.get("/aide/article/inconnu/").status_code, 404)

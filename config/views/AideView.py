@@ -14,8 +14,24 @@ from django.utils.safestring import mark_safe
 from django.views import View
 from django.views.static import serve
 
-# Page produite par Astro : <article data-pagefind-body><h1>Titre</h1>contenu</article>
-ARTICLE = re.compile(r"<article[^>]*>\s*<h1>(?P<titre>.*?)</h1>(?P<contenu>.*)</article>", re.DOTALL)
+
+def extraire_article(page: str) -> tuple[str, str] | None:
+    """Titre et contenu d'une page produite par Astro : ``<article …><h1>Titre</h1>contenu</article>``.
+
+    Recherche par positions (sans expression régulière, au coût linéaire) : contenu jusqu'au
+    dernier ``</article>``, titre jusqu'au premier ``</h1>``. ``None`` si la page n'a pas cette forme.
+    """
+    debut = page.find("<article")
+    fin = page.rfind("</article>")
+    fin_balise = page.find(">", debut) if debut != -1 else -1
+    if fin_balise == -1 or fin < fin_balise:
+        return None
+    debut_contenu = fin_balise + 1
+    article = page[debut_contenu:fin].lstrip()
+    if not article.startswith("<h1>"):
+        return None
+    titre, fin_titre, contenu = article.removeprefix("<h1>").partition("</h1>")
+    return (titre, contenu) if fin_titre else None
 
 
 @dataclass
@@ -36,10 +52,10 @@ class EntreeMenu:
 @lru_cache(maxsize=256)
 def lire_page(html_path: Path, mtime: float) -> tuple[str, str]:
     """Titre et contenu (HTML) d'une page d'aide. ``mtime`` renouvelle le cache après un build."""
-    match = ARTICLE.search(html_path.read_text(encoding="utf-8"))
-    if not match:
+    article = extraire_article(html_path.read_text(encoding="utf-8"))
+    if article is None:
         raise Http404("Page d'aide illisible")
-    return match["titre"], match["contenu"]
+    return article
 
 
 @lru_cache(maxsize=4)
