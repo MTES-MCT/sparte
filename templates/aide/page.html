@@ -58,7 +58,7 @@
     <div class="fr-grid-row fr-mb-4w">
         <div class="fr-col-12 fr-col-md-10 fr-col-lg-8">
             <h1>Centre d'aide</h1>
-            {% include "aide/recherche.html" with grande=True %}
+            {% include "aide/recherche.html" with classe_barre="fr-search-bar fr-search-bar--lg" classe_bouton="fr-btn fr-btn--lg" %}
         </div>
     </div>
     {% include "aide/resultats.html" %}
@@ -68,7 +68,7 @@
     {% else %}
     <div class="fr-grid-row fr-grid-row--gutters">
         <div class="fr-col-12 fr-col-md-4">
-            {% include "aide/recherche.html" %}
+            {% include "aide/recherche.html" with classe_barre="fr-search-bar" classe_bouton="fr-btn" %}
             <nav class="fr-sidemenu fr-sidemenu--sticky-full-height fr-mt-3w" role="navigation" aria-labelledby="aide-menu-titre">
                 <div class="fr-sidemenu__inner">
                     <button type="button" class="fr-sidemenu__btn" aria-controls="aide-menu" aria-expanded="false">Rubriques de l'aide</button>
@@ -104,12 +104,13 @@
     const liste = document.getElementById("aide-resultats-liste");
     const aucun = document.getElementById("aide-resultats-aucun");
     const contenu = document.getElementById("aide-contenu");
+    const racine = new URL(resultats.dataset.racine, window.location.href); // adresse de l'aide, donnée par Django
     let chargement; // Pagefind n'est chargé qu'une fois, à la première recherche
     let derniere = 0; // seule la recherche la plus récente est affichée
 
     function chargerPagefind() {
-        chargement ??= import("/aide/pagefind/pagefind.js").then(async (pagefind) => {
-            await pagefind.options({ baseUrl: "/aide/", excerptLength: 24 });
+        chargement ??= import(new URL("pagefind/pagefind.js", racine).href).then(async (pagefind) => {
+            await pagefind.options({ baseUrl: racine.pathname, excerptLength: 24 });
             return pagefind;
         });
         return chargement;
@@ -166,11 +167,12 @@
             const pages = await Promise.all(reponse.results.map((resultat) => resultat.data()));
             if (numero !== derniere) return;
             const nombre = pages.length;
+            const pluriel = nombre > 1 ? "s" : "";
             aucun.hidden = nombre > 0;
-            afficher(nombre
-                ? `${nombre} résultat${nombre > 1 ? "s" : ""} pour « ${recherche} »`
-                : `Aucun résultat pour « ${recherche} »`, pages);
-        } catch (erreur) {
+            afficher(nombre ? `${nombre} résultat${pluriel} pour « ${recherche} »` : `Aucun résultat pour « ${recherche} »`, pages);
+        } catch (error_) {
+            // Index ou module Pagefind injoignable : l'erreur est gardée dans la console, un message l'annonce
+            console.error("Recherche du centre d'aide indisponible", error_);
             if (numero !== derniere) return;
             aucun.hidden = true;
             afficher("La recherche est momentanément indisponible, veuillez réessayer plus tard.", []);

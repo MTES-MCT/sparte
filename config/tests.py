@@ -91,6 +91,8 @@ class AideViewTests(SimpleTestCase):
         # L'accueil présente les rubriques en tuiles : grande barre de recherche, pas de menu latéral
         self.assertContains(response, 'class="fr-search-bar fr-search-bar--lg"')
         self.assertNotContains(response, 'class="fr-sidemenu')
+        # Le script de recherche charge Pagefind depuis l'adresse de l'aide donnée par Django
+        self.assertContains(response, 'data-racine="/aide/"')
 
     def test_menu_lateral_sur_les_articles(self) -> None:
         response = self.client.get("/aide/article/mon-guide/")
