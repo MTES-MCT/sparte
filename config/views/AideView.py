@@ -1,3 +1,4 @@
+import html
 import json
 import re
 from dataclasses import dataclass, field
@@ -107,7 +108,8 @@ class AideView(View):
                 "titre": mark_safe(titre),  # contenu du dépôt, déjà échappé par Astro
                 "contenu": mark_safe(contenu),
                 "menu": menu,
-                "fil_d_ariane": fil_d_ariane(menu),
+                # Une page de rubrique porte le nom de son groupe : pas de doublon dans le fil
+                "fil_d_ariane": [g for g in fil_d_ariane(menu) if g.libelle != html.unescape(titre)],
                 "accueil_aide": path == "",
             },
         )

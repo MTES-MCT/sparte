@@ -2,6 +2,14 @@
 
 {% block pagetitle %}{% if accueil_aide %}Centre d'aide{% else %}{{ titre }} - Centre d'aide{% endif %} - Mon Diag Artif{% endblock %}
 
+{% block headers %}
+<style>
+    /* Captures d'écran et tableaux des articles : jamais plus larges que la colonne */
+    .aide-contenu img { max-width: 100%; height: auto; }
+    .aide-contenu table { display: block; max-width: 100%; overflow-x: auto; }
+</style>
+{% endblock headers %}
+
 {% block content %}
 <div class="fr-container">
     <nav role="navigation" class="fr-breadcrumb fr-mt-0" aria-label="vous êtes ici :">

@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
+from django.conf import settings
 from django.test import SimpleTestCase, modify_settings, override_settings
 
 NAVIGATION = [
@@ -83,6 +84,14 @@ class AideViewTests(SimpleTestCase):
             [libelle.strip() for libelle in libelles],
             ["Accueil", "Centre d'aide", "Utilisation de la plateforme", "Découvrir Mon Diag Artif", "Mon guide"],
         )
+
+    def test_fil_d_ariane_sans_doublon_sur_une_page_de_rubrique(self) -> None:
+        rubrique = Path(settings.AIDE_ROOT) / "category" / "utilisation"
+        rubrique.mkdir(parents=True)
+        (rubrique / "index.html").write_text(page_astro("Utilisation de la plateforme", "<p>Rubrique</p>"))
+        html = self.client.get("/aide/category/utilisation/").content.decode()
+        fil = re.search(r'<ol class="fr-breadcrumb__list">(.*?)</ol>', html, re.S)[1]
+        self.assertEqual(fil.count("Utilisation de la plateforme"), 1)
 
     def test_fichier(self) -> None:
         response = self.client.get("/aide/pagefind/pagefind.js")
