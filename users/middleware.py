@@ -19,6 +19,7 @@ class ProfileCompletionMiddleware:
             "/admin/",
             "/public/",
             "/api/",
+            "/aide/",
             "/webpack-dev/",
             "/static/",
             "/media/",

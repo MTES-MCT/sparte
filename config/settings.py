@@ -278,6 +278,10 @@ STATICFILES_DIRS = [
 STATIC_URL = "/static/"
 STATIC_ROOT = str(BASE_DIR / "staticroot")
 
+# Site d'aide statique (Astro, dossier aide/), servi par Django sous /aide/.
+# Construit au déploiement par le script scalingo-postbuild du package.json.
+AIDE_ROOT = BASE_DIR / "aide" / "dist"
+
 # Cache busting
 if ENVIRONMENT != "local":
     STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
