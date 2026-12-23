@@ -23,12 +23,14 @@ Par exemple, lors de la publication des chiffres au 1er janvier 2022 pour la pé
 
 Afin de permettre un suivi de l’évolution de ces chiffres, les données historiques publiées les années précédentes sont conservées dans [l’espace de téléchargement](https://cerema.app.box.com/v/pnb-action7-indicateurs-ff/folder/107330594197) du CEREMA (dossier « données nationales conso espaces », sous-dossier « archive »).
 
-👉 Méthodologie complète ici : [Document du Cerema (V3.0)](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2023/09/methodo%202009%202022%20V3_0.pdf).
+👉 Méthodologie complète : [document du Cerema (V3.0)](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2023/09/methodo%202009%202022%20V3_0.pdf).
+
 👉 Voir les données téléchargeables : [carroyage Cerema](https://cerema.app.box.com/v/pnb-action7-indicateurs-ff/folder/79850399955)
 
 ## Artificialisation et imperméabilisation des sols à partir de l'OCS GE
 
-Les données sont également millésimées. Un millésime est créé à partir de photographie aérienne. Le millésime 2019 d’un département contient ainsi les données basées sur les photographies prises en 2019. La date d’un millésime est celle de prise des photographies, et non la date de sa publication (le processus de production des données peut prendre entre 1 à 2 ans). D’ici 2025, l’IGN produira deux millésimes de l’OCS GE pour chaque département. Ces millésimes seront actualisés tous les trois ans. Les millésimes disponibles varient selon les départements, vous pouvez [consulter les données ici](https://geoservices.ign.fr/ocsge-nouvelle-generation).
+Les données sont également millésimées. Un millésime est créé à partir de photographie aérienne. Le millésime 2019 d’un département contient ainsi les données basées sur les photographies prises en 2019. La date d’un millésime est celle de prise des photographies, et non la date de sa publication (le processus de production des données peut prendre entre 1 à 2 ans). D’ici 2025, l’IGN produira deux millésimes de l’OCS GE pour chaque département. Ces millésimes seront actualisés tous les trois ans. Les millésimes disponibles varient selon les départements, vous pouvez [consulter les données OCS GE sur cartes.gouv.fr](https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_OCS-GE).
 
 👉 Méthodologie IGN : [présentation OCS GE](https://storymaps.arcgis.com/stories/193550c4e4af4f92845201d74ca8a002)
+
 👉 Méthodologie de détection des zones végétalisées et des zones construites : [consultez la documentation](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/inline-files/Fiche_Indicateur_Vegetation.pdf).

@@ -14,13 +14,13 @@ C’est à dire, la conversion des espaces naturels, agricoles et forestiers en 
 
 Sur Mon Diag Artif, les diagnostics de consommation d’ENAF sont réalisés à partir des données d’évolution des fichiers fonciers, produites par le CEREMA.
 
-Pour télécharger les données, merci de [cliquer ici](https://cerema.app.box.com/v/pnb-action7-indicateurs-ff/folder/79850399955).Cette donnée est intégrée en brute, sans aucun retraitement par l’équipe technique de Mon Diag Artif.
+Pour télécharger les données, rendez-vous sur [l’espace de téléchargement des données du Cerema](https://cerema.app.box.com/v/pnb-action7-indicateurs-ff/folder/79850399955). Cette donnée est intégrée en brute, sans aucun retraitement par l’équipe technique de Mon Diag Artif.
 
 ℹ️ : N’hésitez pas à télécharger le carroyage pour avoir une idée approximative d’où a eu lieu la consommation.
 
 ## Méthode de production de la donnée
 
-Pour en savoir plus sur la méthode de production, merci de [cliquer ici](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2023/09/methodo%202009%202022%20V3_0.pdf).
+Pour en savoir plus sur la méthode de production, consultez la [méthodologie de production des données de consommation d’espaces du Cerema (V3.0)](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2023/09/methodo%202009%202022%20V3_0.pdf).
 
 ## Catégorisation des subdivisions fiscales - Surfaces Naturelles, Agricoles et Forestières / Surfaces consommées (ou urbanisées)
 

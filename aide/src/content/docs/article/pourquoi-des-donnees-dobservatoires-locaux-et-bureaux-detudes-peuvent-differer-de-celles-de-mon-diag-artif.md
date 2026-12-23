@@ -11,4 +11,4 @@ Il y a plusieurs raisons possibles :
 
 ℹ️ **A noter qu’il n’est pas réglementairement précisé quelle donnée utiliser pour réaliser le bilan de la consommation d’espaces NAF. Les données d’évolution des fichiers fonciers s’y prêtent bien à l’échelle nationale car elles sont produites annuellement avec le même référentiel pour chaque territoire. Il est toutefois tout à fait possible d’utiliser les données d’observatoire locaux voire même les données d’artificialisation issues de l’OCcupation du Sol à Grande Echelle (OCS GE).**
 
-**👉 Pour approfondir, voir la **[**FAQ DGALN**](https://artificialisation.developpement-durable.gouv.fr/faq-publiee)** et le **[**fascicule n°1**](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/inline-files/ZAN_Fascicule1.pdf)** rédigé par la DGALN**
+👉 **Pour approfondir, voir la [FAQ DGALN](https://artificialisation.developpement-durable.gouv.fr/comprendre-et-sensibiliser/faq) et le [fascicule n°1](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2025/08/ZAN_FASCICULE_1_44P_v20250801.pdf) rédigé par la DGALN.**

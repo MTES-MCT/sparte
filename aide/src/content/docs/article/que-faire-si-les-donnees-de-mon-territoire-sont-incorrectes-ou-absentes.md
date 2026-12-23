@@ -12,4 +12,4 @@ Voici les bons réflexes :
 
 * Pour les **fichiers fonciers** : contactez <artificialisation@cerema.fr> ou <datafoncier@cerema.fr>.
 
-* Pour les **données OCS GE** : utilisez la plateforme de signalement dédiée sur [osmose.numerique.gouv.fr](https://osmose.numerique.gouv.fr/jcms/p_6394777/fr/mtect-ocs-ge).
+* Pour les **données OCS GE** : utilisez la plateforme de signalement dédiée, [l’Espace collaboratif de l’IGN](https://espacecollaboratif.ign.fr/).

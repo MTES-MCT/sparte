@@ -17,6 +17,6 @@ Pour les collectivités, cela se traduit **notamment** par:
 
 Cette **trajectoire nationale progressive** est à décliner dans les documents de planification et d’urbanisme (avant le 22 novembre 2024 pour les SRADDET, avant le 22 février 2027 pour les SCoT et avant le 22 février 2028 pour les PLU(i) et cartes communales).
 
-* [Qu'est-ce que sont la Consommation d'ENAF et l'Artificialisation des sols ?](https://www.ecologie.gouv.fr/artificialisation-des-sols)
+* [Que sont la consommation d'ENAF et l'artificialisation des sols ?](https://www.ecologie.gouv.fr/politiques-publiques/artificialisation-sols)
 * [Communiqué de presse des décrets d'application de novembre 2023](https://www.ecologie.gouv.fr/communique-presse-zero-artificialisation-nette-publication-decrets-dapplication)
-* [Un Guide Synthétique sur le ZAN](https://www.ecologie.gouv.fr/sites/default/files/ZAN%20DP_27nov23%20%281%29.pdf)
+* [Les enjeux du ZAN, présentés sur le Portail de l’artificialisation des sols](https://artificialisation.developpement-durable.gouv.fr/comprendre-et-sensibiliser/les-enjeux-du-zan)

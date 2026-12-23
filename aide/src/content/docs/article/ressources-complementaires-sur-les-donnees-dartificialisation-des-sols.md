@@ -12,25 +12,25 @@ slug: article/ressources-complementaires-sur-les-donnees-dartificialisation-des-
 
 Sur Mon Diag Artif, les diagnostics d’Artificialisation des Sols sont réalisés à partir de la donnée d’OCcupation des Sols à Grande Echelle (OCS GE), en cours de production par l’IGN.
 
-Pour identifier simplement ce qui considéré comme artificialisé ou non, [merci de cliquer ici](https://data.geopf.fr/annexes/ressources/documentation/Méthodo_artif.pdf).
+Pour identifier simplement ce qui est considéré comme artificialisé ou non, consultez la [méthode de calcul de l’artificialisation de l’IGN](https://data.geopf.fr/annexes/ressources/documentation/Méthodo_artif.pdf).
 
 Nous utilisons l’OCS GE Nouvelle version (V1.1 et V 2).
 
-Pour consulter la disponibilité de cette donnée sur votre département, merci de [cliquer ici](https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_OCS-GE).
+Pour consulter la disponibilité de cette donnée sur votre département, rendez-vous sur [la page de l’OCS GE sur cartes.gouv.fr](https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_OCS-GE).
 
-Pour consulter où en est l’IGN dans la production de cette donnée sur votre département, [merci de cliquer ici](https://macarte.ign.fr/carte/rbOvzZ/Avancement-M3).
+Pour consulter où en est l’IGN dans la production de cette donnée sur votre département, consultez [la carte d’avancement de la production de l’OCS GE](https://macarte.ign.fr/carte/rbOvzZ/Avancement-M3).
 
 ℹ️ : Nous avons besoin d’un laps de temps pour intégrer cette donnée sur Mon Diag Artif. Ainsi, il se peut que la donnée existe mais que les diagnostics d’artificialisation des sols ne soient pas disponibles sur votre territoire. Nous faisons de notre mieux pour minimiser ces délais.
 
 ## Méthode de production de la donnée
 
-Pour en savoir plus sur la méthode de production, merci de [cliquer ici](https://storymaps.arcgis.com/stories/193550c4e4af4f92845201d74ca8a002).
+Pour en savoir plus sur la méthode de production, consultez [la présentation de l’OCS GE par l’IGN](https://storymaps.arcgis.com/stories/193550c4e4af4f92845201d74ca8a002).
 
 ## Les sols artificialisés
 
 ## Indicateurs calculés à partir des données OCS GE
 
-Pour en savoir plus les indicateurs calculés à partir de l'OCS GE merci de [cliquer ici](https://artificialisation.developpement-durable.gouv.fr/acceder-des-indicateurs-calcules-partir-des-donnees-ocsge).
+Pour en savoir plus sur les indicateurs calculés à partir de l'OCS GE, consultez la page [Analyse de l’artificialisation des sols et autres indicateurs du Portail de l’artificialisation des sols](https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/analyse-lartificialisation-des-sols-et-autres-indicateurs).
 
 **Liste des indicateurs présentés dans le lien ci-dessus :**
 
