@@ -8,11 +8,12 @@
     "preview": "astro preview --host 0.0.0.0 --port 6000"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "0.4.4",
-    "astro": "7.4.0",
+    "@astrojs/markdown-satteri": "0.5.1",
+    "astro": "7.5.3",
     "pagefind": "1.5.2"
   },
   "overrides": {
+    "css-what": "^8.1.0",
     "domutils": "^4.1.0"
   }
 }
