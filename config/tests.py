@@ -248,6 +248,14 @@ class AideViewTests(SimpleTestCase):
             with self.subTest(adresse=adresse):
                 self.assertNotIn("public", self.client.get(adresse).get("Cache-Control", ""))
 
+    @override_settings(MATOMO_ACTIVATE=True)
+    def test_terme_recherche_non_transmis_a_matomo(self) -> None:
+        html = self.client.get("/aide/article/mon-guide/?q=terme").content.decode()
+        # Adresse de la page sans ?q=… avant la mesure d'audience, champ de recherche sans « name »
+        self.assertLess(html.index("['setCustomUrl', sansRechercheAide("), html.index("['trackPageView']"))
+        self.assertIn("url.searchParams.delete('q')", html)
+        self.assertNotIn('name="q"', html)
+
     def _script_src(self, response) -> str:
         csp = response.get("Content-Security-Policy") or response.get("Content-Security-Policy-Report-Only", "")
         return next((d for d in csp.split(";") if "script-src" in d), "")

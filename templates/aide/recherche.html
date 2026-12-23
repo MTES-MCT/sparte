@@ -1,8 +1,8 @@
-{# Barre de recherche DSFR de l'aide, incluse une fois par page (id uniques) ; sans JavaScript, elle mène à l'accueil #}
+{# Barre de recherche DSFR de l'aide, incluse une fois par page (id uniques) ; sans JavaScript, elle mène à l'accueil (champ sans « name » : le terme ne va pas dans l'adresse, cf. matomo_code.html) #}
 <form action="{% url 'aide' %}" method="get" id="aide-recherche">
     <div class="{{ classe_barre }}" role="search">
         <label class="fr-label" for="aide-recherche-champ">Rechercher dans l’aide</label>
-        <input id="aide-recherche-champ" class="fr-input" type="search" name="q" placeholder="Rechercher dans l’aide" autocomplete="off">
+        <input id="aide-recherche-champ" class="fr-input" type="search" placeholder="Rechercher dans l’aide" autocomplete="off">
         <button class="{{ classe_bouton }}" title="Rechercher" type="submit">Rechercher</button>
     </div>
 </form>
