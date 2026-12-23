@@ -10,6 +10,13 @@ depuis `dist/navigation.json` et une barre de recherche.
 Construire le contenu depuis la racine du depot : `npm run build:aide`. Le build est lance au
 deploiement Scalingo (script `scalingo-postbuild`) et verifie en CI (job `build-aide`).
 
+Le build se termine par `scripts/verifier.mjs`, qui le fait échouer si une page a une section
+vide (titre sans contenu avant le titre suivant), une puce ou un paragraphe vide, un lien
+interne cassé, un lien vers l'ancien centre d'aide Crisp, une image sans texte alternatif ou un
+lien à l'intitulé non explicite (« cliquez ici »), si une rubrique du menu n'a aucun article,
+si un article manque au menu ou si une image de `public/images/` n'est utilisée nulle part.
+Les liens vers d'autres sites ne sont pas vérifiés au build.
+
 
 ## Lancer avec Docker
 
@@ -43,13 +50,20 @@ Le texte des fichiers Markdown est repris tel quel ; `src/plugins/presentation-d
 
 - sur l'accueil et les pages de rubrique, une liste de liens internes devient une grille de
   tuiles et une section faite de seuls liens (« Contact ») un encadré avec des boutons ;
-- le pictogramme d'une rubrique est le champ `pictogramme` de `navigation.json`
-  (fichier de `public/images/pictogrammes/`, repris du DSFR) ;
-- un paragraphe commençant par ℹ️ ou 💡 devient une mise en exergue, une capture seule
-  dans son paragraphe un média légendé (quand son texte alternatif commence par
-  « Figure n » ou « Image n ») ;
+- le pictogramme et la description d'une rubrique sont les champs `pictogramme` et
+  `description` de `navigation.json` (pictogramme : fichier de `public/images/pictogrammes/`,
+  repris du DSFR) ; la description est reprise sur la tuile de l'accueil et en chapeau de la
+  page de la rubrique ;
+- un paragraphe commençant par ℹ️ ou 💡 devient une mise en exergue ;
+- une capture seule dans son paragraphe devient un média DSFR, légendé par son titre Markdown :
+  `![Ce que montre la capture](/aide/images/articles/capture.png "Image 1 : légende")` ; le
+  texte alternatif décrit la capture, il ne répète pas la légende ;
+- une image au texte alternatif vide est décorative (logos) : elle reste petite, dans le texte ;
+- une infographie chargée de texte est suivie de sa version texte, dans un
+  `<details class="aide-version-texte">` (HTML dans le Markdown) ;
+- les tableaux prennent la structure DSFR ;
 - les niveaux de titres ne sautent pas, les liens vers d'autres sites s'ouvrent dans un
-  nouvel onglet.
+  nouvel onglet et l'intitulé d'un lien vers un PDF le précise.
 
 Seuls les articles sont indexés par la recherche, avec leur rubrique.
 
@@ -78,6 +92,7 @@ Le fichier `article/mon-guide.md` devient `/aide/article/mon-guide/`. Pour une
 nouvelle page, ajouter une entree `{ "label": "Mon guide", "slug": "article/mon-guide" }`
 dans la rubrique souhaitee de `src/content/navigation.json`.
 Les liens internes doivent inclure `/aide/`.
-Les images peuvent etre placees dans `public/images/` puis referencees par
-`![Description](/aide/images/mon-image.png)`.
+Les images peuvent etre placees dans `public/images/articles/` puis referencees par
+`![Description](/aide/images/articles/mon-image.png)`. Les captures sont des PNG d'au plus
+1 200 px de large, réduits à une palette de 256 couleurs.
 

@@ -86,7 +86,8 @@ class AideViewTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "index.html")
         self.assertContains(response, 'class="fr-header"')
-        self.assertContains(response, "<h1>Centre d'aide</h1>", html=True)
+        self.assertContains(response, '<h1 class="fr-mb-2w">Centre d\'aide</h1>', html=True)
+        self.assertContains(response, "Comment pouvons-nous vous aider ?")
         self.assertContains(response, "<h2>Articles en vedette</h2>", html=True)
         # L'accueil présente les rubriques en tuiles : grande barre de recherche, pas de menu latéral
         self.assertContains(response, 'class="fr-search-bar fr-search-bar--lg"')
@@ -136,6 +137,34 @@ class AideViewTests(SimpleTestCase):
         html = self.client.get("/aide/category/utilisation/").content.decode()
         fil = re.search(r'<ol class="fr-breadcrumb__list">(.*?)</ol>', html, re.S)[1]
         self.assertEqual(fil.count("Utilisation de la plateforme"), 1)
+
+    def test_liens_d_evitement(self) -> None:
+        article = self.client.get("/aide/article/mon-guide/").content.decode()
+        evitement = re.search(r'<div class="fr-skiplinks">(.*?)</div>', article, re.S)[1]
+        self.assertEqual(
+            re.findall(r'href="([^"]+)"', evitement), ["#contenu", "#aide-navigation", "#aide-recherche", "#footer"]
+        )
+        self.assertIn('id="aide-navigation"', article)
+        self.assertIn('id="contenu"', article)
+        # L'accueil n'a pas de menu latéral : pas de lien vers lui
+        accueil = self.client.get("/aide/").content.decode()
+        self.assertIn('class="fr-skiplinks"', accueil)
+        self.assertNotIn('href="#aide-navigation"', accueil)
+
+    def test_nombre_de_resultats_annonce(self) -> None:
+        # Zone annoncée par les lecteurs d'écran, présente hors des résultats masqués
+        response = self.client.get("/aide/article/mon-guide/")
+        self.assertContains(response, '<p id="aide-recherche-statut" class="fr-sr-only" role="status"></p>', html=True)
+        self.assertNotContains(response, "aria-live")
+
+    def test_contact_en_fin_d_article_seulement(self) -> None:
+        contact = "Vous n’avez pas trouvé votre réponse ?"
+        self.assertContains(self.client.get("/aide/article/mon-guide/"), contact)
+        self.assertNotContains(self.client.get("/aide/"), contact)
+        rubrique = Path(settings.AIDE_ROOT) / "category" / "utilisation"
+        rubrique.mkdir(parents=True)
+        (rubrique / "index.html").write_text(page_astro("Utilisation de la plateforme", "<p>Rubrique</p>"))
+        self.assertNotContains(self.client.get("/aide/category/utilisation/"), contact)
 
     def test_fichier(self) -> None:
         response = self.client.get("/aide/pagefind/pagefind.js")

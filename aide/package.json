@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev --host 0.0.0.0 --port 6000",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && pagefind --site dist && node scripts/verifier.mjs",
     "preview": "astro preview --host 0.0.0.0 --port 6000"
   },
   "dependencies": {
