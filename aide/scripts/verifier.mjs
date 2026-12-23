@@ -1,13 +1,29 @@
 // Contrôle du site construit (dist/), lancé à la fin de « npm run build » : le build échoue si
 // une page a une section ou une rubrique vide, un lien interne cassé, une image sans texte
-// alternatif ou un lien à l'intitulé non explicite (« cliquez ici »).
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+// alternatif, un lien à l'intitulé non explicite (« cliquez ici ») ou un lien symbolique.
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const navigation = JSON.parse(readFileSync(new URL('../src/content/navigation.json', import.meta.url), 'utf-8'));
 const erreurs = [];
 const erreur = (page, message) => erreurs.push(`${page} : ${message}`);
+
+// Liens symboliques : Django sert dist/ tel quel (django.views.static.serve suit les liens), un lien
+// pourrait y exposer un fichier hors du dossier ; public/ est copié dans dist/ par Astro
+function liensSymboliques(dossier) {
+  for (const nom of readdirSync(dossier)) {
+    const chemin = join(dossier, nom);
+    const infos = lstatSync(chemin);
+    if (infos.isSymbolicLink()) erreur(relative(join(DIST, '..'), chemin), 'lien symbolique interdit');
+    else if (infos.isDirectory()) liensSymboliques(chemin);
+  }
+}
+for (const dossier of [DIST, new URL('../public/', import.meta.url).pathname]) liensSymboliques(dossier);
+if (erreurs.length) {
+  console.error(`Contrôle du centre d'aide : ${erreurs.length} lien(s) symbolique(s)\n- ${erreurs.join('\n- ')}`);
+  process.exit(1);
+}
 
 function pages(dossier = DIST) {
   return readdirSync(dossier).flatMap((nom) => {
