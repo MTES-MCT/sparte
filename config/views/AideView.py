@@ -9,6 +9,7 @@ from csp.constants import WASM_UNSAFE_EVAL
 from django.conf import settings
 from django.http import Http404, HttpResponseBase, HttpResponseRedirect
 from django.template.response import TemplateResponse
+from django.urls import reverse
 from django.utils._os import safe_join
 from django.utils.safestring import mark_safe
 from django.views import View
@@ -121,7 +122,7 @@ class AideView(View):
     def get(self, request, path: str = "") -> HttpResponseBase:
         root = Path(settings.AIDE_ROOT)
         if path and not path.endswith("/") and Path(safe_join(root, path)).is_dir():
-            return HttpResponseRedirect(f"{request.path}/")
+            return HttpResponseRedirect(reverse("aide_page", kwargs={"path": f"{path}/"}))
         if path and not path.endswith("/"):
             response = serve(request, path, document_root=root)
         else:

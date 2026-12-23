@@ -17,7 +17,18 @@ function pages(dossier = DIST) {
   });
 }
 
-const sansBalises = (html) => html.replace(/<[^>]+>/g, '').replace(/&nbsp;|\s/g, '');
+/** Texte d'un fragment HTML, sans ses balises (le contrôle ne produit pas de HTML). */
+function texteDe(html) {
+  let texte = '';
+  let dansBalise = false;
+  for (const caractere of html) {
+    if (caractere === '<') dansBalise = true;
+    else if (caractere === '>') dansBalise = false;
+    else if (!dansBalise) texte += caractere;
+  }
+  return texte.trim();
+}
+const sansBalises = (html) => texteDe(html).replace(/&nbsp;|\s/g, '');
 const decoder = (texte) => decodeURIComponent(texte.replace(/&amp;/g, '&'));
 
 /** Adresse /aide/… d'une page ou d'un fichier, et ancre éventuelle : la cible existe-t-elle ? */
@@ -44,7 +55,7 @@ for (const fichier of pages()) {
   // Sections vides : rien entre un titre et le titre suivant de même niveau ou de niveau supérieur
   // (le titre d'une tuile fait partie de son contenu)
   const titres = [...article.matchAll(/<h([1-6])((?![^>]*fr-tile__title)[^>]*)>(.*?)<\/h\1>/gs)].map((m) => ({
-    niveau: Number(m[1]), debut: m.index, fin: m.index + m[0].length, texte: m[3].replace(/<[^>]+>/g, '').trim(),
+    niveau: Number(m[1]), debut: m.index, fin: m.index + m[0].length, texte: texteDe(m[3]),
   }));
   titres.forEach((titre, rang) => {
     if (titre.niveau === 1) return;
@@ -63,7 +74,7 @@ for (const fichier of pages()) {
 
   // Liens : intitulé explicite, cible interne existante
   for (const [, attributs, intitule] of article.matchAll(/<a\b([^>]*)>(.*?)<\/a>/gs)) {
-    const texte = intitule.replace(/<[^>]+>/g, '').trim().toLowerCase();
+    const texte = texteDe(intitule).toLowerCase();
     if (/^(ici|cliquez ici|cliquer ici|cliquer-ici|en cliquant ici|lien|ce lien|en savoir plus)$/.test(texte)) {
       erreur(page, `lien à l'intitulé non explicite « ${texte} »`);
     }
