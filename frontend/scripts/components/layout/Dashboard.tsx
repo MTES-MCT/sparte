@@ -28,6 +28,7 @@ interface DashboardProps {
     landType: string;
     landId: string;
     landSlug: string;
+    faqUrl?: string; // settings.FAQ_URL, transmis par le gabarit (data-faq-url)
 }
 
 const ContentWrapper = styled.div`
@@ -52,7 +53,7 @@ const Content = styled.div`
 `;
 
 
-const Dashboard: React.FC<DashboardProps> = ({ landType, landId, landSlug }) => {
+const Dashboard: React.FC<DashboardProps> = ({ landType, landId, landSlug, faqUrl }) => {
     const { data: landData, error, isLoading } = useGetLandQuery({ land_type: landType, land_id: landId });
     const { data: currentUser } = useGetCurrentUserQuery();
     const { data: preference } = useGetUserLandPreferenceQuery(
@@ -66,8 +67,8 @@ const Dashboard: React.FC<DashboardProps> = ({ landType, landId, landSlug }) => 
     const landTypeSlug = useMemo(() => landTypeCodeToSlug(landType), [landType]);
     const urls = useMemo(() => buildUrls(landTypeSlug, landSlug), [landTypeSlug, landSlug]);
     const navbar = useMemo(() => buildNavbar(landTypeSlug, landSlug, isDGALNMember), [landTypeSlug, landSlug, isDGALNMember]);
-    const footer = useMemo(() => buildFooter(), []);
-    const header = useMemo(() => buildHeader(currentUser?.is_authenticated ?? false), [currentUser?.is_authenticated]);
+    const footer = useMemo(() => buildFooter(faqUrl), [faqUrl]);
+    const header = useMemo(() => buildHeader(currentUser?.is_authenticated ?? false, faqUrl), [currentUser?.is_authenticated, faqUrl]);
 
     const { ocsge_status, has_ocsge, has_friche, has_conso, consommation_correction_status, has_logements_vacants_prive, has_logements_vacants_social, logements_vacants_status } = landData || {};
 
