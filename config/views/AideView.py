@@ -1,5 +1,6 @@
 import html
 import json
+import posixpath
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -103,6 +104,27 @@ def fil_d_ariane(menu: list[EntreeMenu]) -> list[EntreeMenu]:
     return []
 
 
+# Fichiers de Pagefind nommés d'après le hachage de leur contenu : fragments, index et métadonnées
+FICHIER_PAGEFIND_HACHE = re.compile(
+    r"pagefind/(?:fragment/[^/]+\.pf_fragment|index/[^/]+\.pf_index|pagefind\.[^/]+\.pf_meta)"
+)
+
+
+def duree_de_cache(path: str) -> str:
+    """En-tête ``Cache-Control`` d'un fichier de l'aide servi tel quel.
+
+    Les fichiers de Pagefind au nom haché ne changent jamais ; les autres (``pagefind.js``,
+    ``pagefind-worker.js``, module WebAssembly, ``pagefind-entry.json``, que Pagefind charge
+    d'ailleurs avec un paramètre anti-cache) et les images, au nom stable, sont gardés une heure ;
+    tout autre fichier cinq minutes.
+    """
+    if FICHIER_PAGEFIND_HACHE.fullmatch(path):
+        return "public, max-age=31536000, immutable"
+    if path.startswith(("pagefind/", "images/")):
+        return "public, max-age=3600"
+    return "public, max-age=300"
+
+
 class AideView(View):
     """Sert le centre d'aide, dont le contenu est construit par Astro dans ``settings.AIDE_ROOT``.
 
@@ -112,7 +134,10 @@ class AideView(View):
     menu latéral de ``navigation.json``. Une adresse de dossier sans « / » final est redirigée
     vers celle qui en a un, comme les liens internes.
     Les autres fichiers (images, index de recherche) sont servis tels quels par ``serve``,
-    qui refuse les chemins sortant du dossier et répond 404 aux fichiers absents.
+    qui refuse les chemins sortant du dossier et répond 404 aux fichiers absents. Les pages
+    brutes d'Astro (``*.html``) et ``navigation.json``, lus par Django seulement, n'y sont pas
+    servis. Chaque fichier a une durée de cache selon son nom (``duree_de_cache``) ; les pages,
+    qui portent le nonce de la CSP et l'état de connexion, n'ont pas de cache public.
 
     La recherche Pagefind compile un module WebAssembly : chaque réponse ajoute
     ``'wasm-unsafe-eval'`` au ``script-src`` de la CSP (cette source n'autorise pas ``eval``
@@ -121,10 +146,16 @@ class AideView(View):
 
     def get(self, request, path: str = "") -> HttpResponseBase:
         root = Path(settings.AIDE_ROOT)
-        if path and not path.endswith("/") and Path(safe_join(root, path)).is_dir():
-            return HttpResponseRedirect(reverse("aide_page", kwargs={"path": f"{path}/"}))
+        if "\x00" in path:
+            raise Http404("Page d'aide introuvable")
         if path and not path.endswith("/"):
+            fichier = Path(safe_join(root, path))
+            if fichier.is_dir():
+                return HttpResponseRedirect(reverse("aide_page", kwargs={"path": f"{path}/"}))
+            if fichier.suffix.lower() == ".html" or fichier.name == "navigation.json":
+                raise Http404("Fichier d'aide introuvable")
             response = serve(request, path, document_root=root)
+            response["Cache-Control"] = duree_de_cache(posixpath.normpath(path).lstrip("/"))
         else:
             response = self.page(request, root, path)
         # Le middleware ne lit que l'attribut du mode actif (CSP appliquée ou Report-Only)

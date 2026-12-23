@@ -7,7 +7,7 @@ from unittest import mock
 from django.conf import settings
 from django.test import SimpleTestCase, modify_settings, override_settings
 
-from config.views.AideView import ancre, extraire_article
+from config.views.AideView import ancre, duree_de_cache, extraire_article
 
 NAVIGATION = [
     {
@@ -73,6 +73,11 @@ class AideViewTests(SimpleTestCase):
         (root / "article" / "mon-guide" / "index.html").write_text(page_astro("Mon guide", "<p>Contenu du guide</p>"))
         (root / "navigation.json").write_text(json.dumps(NAVIGATION))
         (root / "pagefind" / "pagefind.js").write_text("export {};")
+        (root / "pagefind" / "fragment").mkdir()
+        (root / "pagefind" / "fragment" / "fr_0f01d4c.pf_fragment").write_bytes(b"fragment")
+        (root / "pagefind" / "pagefind.fr_b15836bb2a.pf_meta").write_bytes(b"meta")
+        (root / "images" / "articles").mkdir(parents=True)
+        (root / "images" / "articles" / "capture.png").write_bytes(b"png")
         # Le gabarit du site charge le bundle webpack, absent quand il n'a pas été construit
         bundle = mock.patch("webpack_loader.loaders.WebpackLoader.get_bundle", return_value=[])
         bundle.start()
@@ -190,7 +195,58 @@ class AideViewTests(SimpleTestCase):
         self.assertEqual(self.client.get("/aide/images/inconnue.png").status_code, 404)
 
     def test_sortie_du_dossier_refusee(self) -> None:
-        self.assertIn(self.client.get("/aide/..%2F..%2Fmanage.py").status_code, (400, 404))
+        for adresse in [
+            "/aide/..%2F..%2Fmanage.py",
+            "/aide/%2e%2e/%2e%2e/manage.py",
+            "/aide/..%5c..%5cmanage.py",
+            "/aide//etc/passwd",
+            "/aide/%2F%2Fevil.com",
+            "/aide/x/..%2f..%2f..%2fREADME.md",
+            "/aide/x/..%2f..%2f..%2fREADME.md/",
+            "/aide/index.html%00",
+        ]:
+            with self.subTest(adresse=adresse):
+                response = self.client.get(adresse)
+                self.assertIn(response.status_code, (400, 404))
+                self.assertNotIn("Location", response)
+
+    def test_redirection_d_un_dossier_reste_dans_l_aide(self) -> None:
+        for adresse, cible in [
+            ("/aide/article/mon-guide", "/aide/article/mon-guide/"),
+            ("/aide/images", "/aide/images/"),
+            ("/aide/article/../images", "/aide/article/../images/"),  # le navigateur résout « .. » dans /aide/
+        ]:
+            with self.subTest(adresse=adresse):
+                self.assertRedirects(self.client.get(adresse), cible, fetch_redirect_response=False)
+
+    def test_pages_brutes_et_menu_non_servis(self) -> None:
+        # Pages produites par Astro et menu, lus par Django seulement
+        pages = ["/aide/index.html", "/aide/article/mon-guide/index.html", "/aide/INDEX.HTML", "/aide/navigation.json"]
+        for adresse in pages:
+            with self.subTest(adresse=adresse):
+                self.assertEqual(self.client.get(adresse).status_code, 404)
+
+    def test_duree_de_cache_des_fichiers(self) -> None:
+        immuable = "public, max-age=31536000, immutable"
+        for adresse, cache in [
+            ("/aide/pagefind/fragment/fr_0f01d4c.pf_fragment", immuable),
+            ("/aide/pagefind/pagefind.fr_b15836bb2a.pf_meta", immuable),
+            ("/aide/pagefind/pagefind.js", "public, max-age=3600"),
+            ("/aide/images/articles/capture.png", "public, max-age=3600"),
+        ]:
+            with self.subTest(adresse=adresse):
+                response = self.client.get(adresse)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response["Cache-Control"], cache)
+        self.assertEqual(duree_de_cache("robots.txt"), "public, max-age=300")
+        self.assertEqual(duree_de_cache("pagefind/pagefind-entry.json"), "public, max-age=3600")
+        self.assertEqual(duree_de_cache("pagefind/wasm.fr.pagefind"), "public, max-age=3600")
+
+    def test_pas_de_cache_public_sur_les_pages(self) -> None:
+        # Les pages portent le nonce de la CSP et l'état de connexion
+        for adresse in ["/aide/", "/aide/article/mon-guide/"]:
+            with self.subTest(adresse=adresse):
+                self.assertNotIn("public", self.client.get(adresse).get("Cache-Control", ""))
 
     def _script_src(self, response) -> str:
         csp = response.get("Content-Security-Policy") or response.get("Content-Security-Policy-Report-Only", "")
