@@ -81,12 +81,12 @@ if (ocsgeImplementationMap)
 
 const dashboard = document.getElementById('react-root');
 if (dashboard) {
-  const { landType, landId, landSlug } = dashboard.dataset;
+  const { landType, landId, landSlug, faqUrl } = dashboard.dataset;
 
   createRoot(dashboard).render(
     <ErrorBoundary>
       <Provider store={store}>
-        <Dashboard landType={landType} landId={landId} landSlug={landSlug} />
+        <Dashboard landType={landType} landId={landId} landSlug={landSlug} faqUrl={faqUrl} />
       </Provider>
     </ErrorBoundary>,
   );

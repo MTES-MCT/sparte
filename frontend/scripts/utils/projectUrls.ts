@@ -1,5 +1,7 @@
 import type { MenuItem } from '@services/types/project';
 
+// Adresse du centre d'aide par défaut ; le tableau de bord reçoit celle de Django (settings.FAQ_URL,
+// surchargeable par variable d'environnement) par l'attribut data-faq-url de project/layout/base.html
 const FAQ_URL = "/aide/";
 
 export type ProjectUrls = {
@@ -72,20 +74,20 @@ export function buildNavbar(landType: string, landSlug: string, isDGALNMember: b
     return { menuItems };
 }
 
-export function buildFooter() {
+export function buildFooter(faqUrl?: string) {
     const menuItems: MenuItem[] = [
         { label: "Accessibilité: Non conforme", url: "/accessibilite" },
         { label: "Mentions légales", url: "/mentions-legales" },
         { label: "Données personnelles", url: "/confidentialit%C3%A9" },
-        { label: "Centre d'aide", url: FAQ_URL },
+        { label: "Centre d'aide", url: faqUrl || FAQ_URL },
         { label: "Contactez-nous", url: "/contact" },
     ];
     return { menuItems };
 }
 
-export function buildHeader(isAuthenticated: boolean) {
+export function buildHeader(isAuthenticated: boolean, faqUrl?: string) {
     const menuItems: MenuItem[] = [
-        { label: "Centre d'aide", url: FAQ_URL, shouldDisplay: true },
+        { label: "Centre d'aide", url: faqUrl || FAQ_URL, shouldDisplay: true },
         {
             label: "Mon compte",
             shouldDisplay: isAuthenticated,
