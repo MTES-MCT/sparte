@@ -3,7 +3,7 @@ title: "Aide Mon Diag Artif"
 source: "https://aide.mondiagartif.beta.gouv.fr/fr/"
 ---
 
-## Articles en vedette
+## Articles en vedette et fréquemment lus
 
 - [Quelles sont les sources des données utilisées ?](/aide/article/quelles-sont-les-sources-des-donnees-utilisees/)
 - [Pourquoi je n'ai pas accès aux données de l'année qui vient de s'écouler ? Quelle est la fraîcheur des données sur la plateforme ?](/aide/article/pourquoi-je-nai-pas-acces-aux-donnees-de-lannee-qui-vient-de-secouler-quelle-est-la-fraicheur-des-donnees-sur-la-plateforme/)

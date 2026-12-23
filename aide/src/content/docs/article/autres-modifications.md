@@ -8,7 +8,7 @@ Lorsque vous êtes connecté, vous avez la possibilité d'apporter des modificat
 
 ## Définir un objectif personnalisé de réduction de consommation d'ENAF
 
-Rubrique "Trajectoire de sobriété foncière"
+Rubrique “Trajectoire de sobriété foncière”
 
 Par défaut, l'objectif national de -50% de consommation d'ENAF sur la période 2021-2031 sert de référence à l'analyse de la trajectoire locale.
 

@@ -7,7 +7,7 @@ source: "https://aide.mondiagartif.beta.gouv.fr/fr/article/frequence-et-product\
 slug: article/frequence-et-production-des-donnees-de-consommation-despaces-naf-et-dartificialisation-des-sols
 ---
 
-## **La consommation d’espaces NAF à partir des données d’évolution des fichiers fonciers** :
+## La consommation d’espaces NAF à partir des données d’évolution des fichiers fonciers
 
 Un millésime est produit chaque année par le Cerema, et contient les données de toutes les années disponibles depuis 2009. Le Cerema livre chaque année un nouveau produit nommé « millésime 20XX », qui s’appuie ainsi sur les données MAJIC au 1er janvier.
 

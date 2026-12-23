@@ -1,6 +1,7 @@
 [
   {
     "label": "Utilisation de la plateforme",
+    "description": "Dans cette section, découvrez comment utiliser la plateforme.",
     "pictogramme": "application",
     "items": [
       {
@@ -95,6 +96,7 @@
   },
   {
     "label": "Aller plus loin",
+    "description": "Dans cette section, découvrez les enjeux réglementaires dans lesquels s'insère Mon Diagnostic Artificialisation et les données utilisées pour y répondre.",
     "pictogramme": "data-visualization",
     "items": [
       {
@@ -167,6 +169,7 @@
   },
   {
     "label": "Communauté",
+    "description": "Interagissez avec l'équipe de Mon Diag Artif en nous faisant remonter une remarque ou une interrogation.",
     "pictogramme": "community",
     "items": [
       {
@@ -187,6 +190,7 @@
   },
   {
     "label": "Ressources externes",
+    "description": "Retrouvez dans cette section les ressources numériques dédiées à la sobriété foncière et à la préservation des espaces naturels.",
     "pictogramme": "book",
     "items": [
       {
@@ -204,7 +208,7 @@
         ]
       },
       {
-        "label": "Ressources de la Direction Générale du Logement et de la Nature (DGALN)",
+        "label": "Ressources de la Direction Générale de l'Aménagement, du Logement et de la Nature (DGALN)",
         "collapsed": true,
         "items": [
           {
@@ -212,7 +216,7 @@
             "slug": "article/ressources-utiles-pour-la-sobriete-fonciere"
           },
           {
-            "label": "Foire Aux Questions",
+            "label": "Foire aux questions",
             "slug": "article/foire-aux-questions"
           }
         ]

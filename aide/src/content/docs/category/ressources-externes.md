@@ -9,10 +9,10 @@ slug: category/ressources-externes
 
 - [Ressources légales](/aide/article/ressources-legales/)
 
-## Ressources de la Direction Générale du Logement et de la Nature (DGALN)
+## Ressources de la Direction Générale de l'Aménagement, du Logement et de la Nature (DGALN)
 
 - [Ressources utiles pour la sobriété foncière](/aide/article/ressources-utiles-pour-la-sobriete-fonciere/)
-- [Foire Aux Questions](/aide/article/foire-aux-questions/)
+- [Foire aux questions](/aide/article/foire-aux-questions/)
 
 ## Ressources complémentaires sur les données utilisées
 

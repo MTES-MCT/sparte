@@ -8,6 +8,7 @@ slug: article/que-faire-si-les-donnees-de-mon-territoire-sont-incorrectes-ou-abs
 Il peut arriver que certaines erreurs apparaissent (données manquantes, anomalies de consommation, etc.).
 
 Voici les bons réflexes :
+
 👉 Attention : les données de référence nationales ne peuvent pas être modifiées rétroactivement par les producteurs (Cerema ou IGN), mais peuvent être **expliquées et contextualisées** dans vos rapports.
 
 * Pour les **fichiers fonciers** : contactez <artificialisation@cerema.fr> ou <datafoncier@cerema.fr>.

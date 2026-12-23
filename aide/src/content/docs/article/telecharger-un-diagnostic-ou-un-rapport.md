@@ -6,11 +6,11 @@ slug: article/telecharger-un-diagnostic-ou-un-rapport
 
 La création et le téléchargement des rapports ne sont accessibles qu'aux utilisateurs connectés.
 
-Une fois connecté(e), vous pouvez créer un rapport en cliquant sur le bouton "Générer un rapport" situé en bas du menu.
+Une fois connecté(e), vous pouvez créer un rapport en cliquant sur le bouton “Générer un rapport” situé en bas du menu.
 
 Vous aurez ensuite le choix entre deux types de rapports :
 
-* rapport complet : reprend l'essentiel des éléments d'analyse présentées dans Mon Diag Artif
+* rapport complet : reprend l'essentiel des éléments d'analyse présentés dans Mon Diag Artif
 * rapport triennal local : trame pré-remplie du rapport triennal de suivi de l'artificialisation des sols, réalisée en partenariat avec la DGALN
 
 Ces deux documents sont proposés sous forme de document A4 portrait.

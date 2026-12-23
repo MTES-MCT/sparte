@@ -11,7 +11,7 @@ slug: article/pourquoi-je-nai-pas-acces-aux-donnees-de-lannee-qui-vient-de-secou
 
 * la mise à disposition par la DGFiP des fichiers MAJIC : 9 mois,
 * les traitements génériques du CEREMA sur les fichiers MAJIC afin de créer les fichiers fonciers : 4 mois,
-* les traitements spécifiques pour produire les données de consommation : 5 mois,
+* les traitements spécifiques pour produire les données de consommation : 5 mois.
 
 Pour plus d’informations sur les fichiers fonciers, produits par le Cerema, veuillez consulter la [FAQ du Portail de l’artificialisation des sols](https://artificialisation.developpement-durable.gouv.fr/comprendre-et-sensibiliser/faq).
 

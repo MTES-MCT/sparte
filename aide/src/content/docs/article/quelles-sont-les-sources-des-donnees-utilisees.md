@@ -10,7 +10,7 @@ Mon Diag Artif repose exclusivement sur des **données nationales** :
 
 La partie consommation d'ENAF des diagnostics est établie à partir des données d'évolution des fichiers fonciers produites par le **Cerema**, issus de la base fiscale **MAJIC**.
 
-👉 Méthodologie complète ici : [Document du Cerema (V3.0)](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2023/09/methodo%202009%202022%20V3_0.pdf). Pour chaque territoire diagnostiqué, la mesure la plus fine de la consommation d’ENAF est à la commune c’est à dire qu’elle n’est pas représentée à l’échelle parcellaires (ou infra-communale).
+👉 Méthodologie complète : [document du Cerema (V3.0)](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2023/09/methodo%202009%202022%20V3_0.pdf). Pour chaque territoire diagnostiqué, la mesure la plus fine de la consommation d’ENAF est à la commune c’est à dire qu’elle n’est pas représentée à l’échelle parcellaire (ou infra-communale).
 
 Pour télécharger cette donnée, rendez-vous sur [l’espace de téléchargement des données de consommation d’espaces du Cerema](https://cerema.app.box.com/v/pnb-action7-indicateurs-ff/folder/149684581362).
 
@@ -20,7 +20,7 @@ Pour aller plus loin (méthodologie de production, contacter le producteur de la
 
 ## Artificialisation et imperméabilisation
 
-Pour ces indicateurs, les données utilisées sont l'OCcupation du Sol à Grande Echelle (**OCS GE)** produites par l’**IGN.**
+Pour ces indicateurs, les données utilisées sont l'OCcupation du Sol à Grande Échelle (**OCS GE**) produites par l’**IGN**.
 
 Ces données sont produites à partir d’images aériennes analysées par intelligence artificielle pour reconnaître automatiquement des objets (bâti, arbre, surface de bitume…) et en délimiter les contours. Le processus est décrit en détail sur le [Portail de l’artificialisation des sols, page « Méthodologie de production et visualisation des données OCSGE »](https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/methodologie-production-et-visualisation-des-donnees-ocsge).
 

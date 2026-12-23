@@ -1,5 +1,5 @@
 ---
-title: "Foire Aux Questions"
+title: "Foire aux questions"
 source: "https://aide.mondiagartif.beta.gouv.fr/fr/article/foire-aux-questions-1t2rbx4/"
 slug: article/foire-aux-questions
 ---
@@ -10,4 +10,4 @@ Si vous ne trouvez pas les réponses que vous recherchez dans cette dernière FA
 
 Les réponses alimenteront ainsi la FAQ.
 
-ℹ️ : les sollicitations de la DGALN sont très nombreuses. De fait, l’alimentation de la FAQ prend du temps. Lorsque vous le pouvez, rapprochez-vous directement de vos interlocuteurs en DDT et DDTM et/ou du référent ZAN de votre territoire.
+ℹ️ Les sollicitations de la DGALN sont très nombreuses. De fait, l’alimentation de la FAQ prend du temps. Lorsque vous le pouvez, rapprochez-vous directement de vos interlocuteurs en DDT et DDTM et/ou du référent ZAN de votre territoire.

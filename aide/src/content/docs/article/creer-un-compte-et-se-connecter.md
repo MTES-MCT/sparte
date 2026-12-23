@@ -14,4 +14,4 @@ Pour cela, cliquez sur “S’inscrire” en haut à droite de chaque page du si
 
 En validant votre création de compte, vous acceptez la [politique de confidentialité](https://mondiagartif.beta.gouv.fr/confidentialité).
 
-Lors des utilisations ultérieures de Mon Diag Artif, connectez-vous en cliquant sur "Se connecter" en haut à droite de chaque page du site.
+Lors des utilisations ultérieures de Mon Diag Artif, connectez-vous en cliquant sur “Se connecter” en haut à droite de chaque page du site.

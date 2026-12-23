@@ -20,7 +20,7 @@ Pour consulter la disponibilité de cette donnée sur votre département, rendez
 
 Pour consulter où en est l’IGN dans la production de cette donnée sur votre département, consultez [la carte d’avancement de la production de l’OCS GE](https://macarte.ign.fr/carte/rbOvzZ/Avancement-M3).
 
-ℹ️ : Nous avons besoin d’un laps de temps pour intégrer cette donnée sur Mon Diag Artif. Ainsi, il se peut que la donnée existe mais que les diagnostics d’artificialisation des sols ne soient pas disponibles sur votre territoire. Nous faisons de notre mieux pour minimiser ces délais.
+ℹ️ Nous avons besoin d’un laps de temps pour intégrer cette donnée sur Mon Diag Artif. Ainsi, il se peut que la donnée existe mais que les diagnostics d’artificialisation des sols ne soient pas disponibles sur votre territoire. Nous faisons de notre mieux pour minimiser ces délais.
 
 ## Méthode de production de la donnée
 
@@ -36,7 +36,7 @@ Pour en savoir plus sur les indicateurs calculés à partir de l'OCS GE, consult
 
 * Les espaces végétalisés en zones construites
 * Indicateur et méthode de calcul de l'imperméabilisation
-* Indicateur "Dispersion des zones construites"
+* Indicateur “Dispersion des zones construites”
 
 ## Posez vos questions sur cette donnée
 

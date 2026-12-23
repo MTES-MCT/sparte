@@ -14,4 +14,4 @@ L’artificialisation entraîne :
 
 Pour mieux comprendre ces impacts, on peut croiser les données d’artificialisation avec d’autres indicateurs : évolution du nombre de ménages, de logements vacants, localisation des zones humides, etc.
 
-👉 Une analyse complète figure dans le [Fascicule 1](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2025/08/ZAN_FASCICULE_1_44P_v20250801.pdf) de la DGALN et l'[abécédaire de la renaturation](https://www.fnau.org/wp-content/uploads/2024/10/fnau-60-abecedaire-renaturation-web_v2.pdf) de la FNAU
+👉 Une analyse complète figure dans le [Fascicule 1](https://artificialisation.developpement-durable.gouv.fr/sites/artificialisation/files/fichiers/2025/08/ZAN_FASCICULE_1_44P_v20250801.pdf) de la DGALN et l'[abécédaire de la renaturation](https://www.fnau.org/wp-content/uploads/2024/10/fnau-60-abecedaire-renaturation-web_v2.pdf) de la FNAU.
