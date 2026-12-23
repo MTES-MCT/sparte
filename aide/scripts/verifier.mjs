@@ -45,7 +45,7 @@ function texteDe(html) {
   return texte.trim();
 }
 const sansBalises = (html) => texteDe(html).replace(/&nbsp;|\s/g, '');
-const decoder = (texte) => decodeURIComponent(texte.replace(/&amp;/g, '&'));
+const decoder = (texte) => decodeURIComponent(texte.replaceAll('&amp;', '&'));
 
 /** Adresse /aide/… d'une page ou d'un fichier, et ancre éventuelle : la cible existe-t-elle ? */
 function cibleExiste(href) {
@@ -89,7 +89,7 @@ for (const fichier of pages()) {
   }
 
   // Liens : intitulé explicite, cible interne existante
-  for (const [, attributs, intitule] of article.matchAll(/<a\b([^>]*)>(.*?)<\/a>/gs)) {
+  for (const [, intitule] of article.matchAll(/<a\b[^>]*>(.*?)<\/a>/gs)) {
     const texte = texteDe(intitule).toLowerCase();
     if (/^(ici|cliquez ici|cliquer ici|cliquer-ici|en cliquant ici|lien|ce lien|en savoir plus)$/.test(texte)) {
       erreur(page, `lien à l'intitulé non explicite « ${texte} »`);
@@ -112,22 +112,30 @@ for (const dossier of ['articles', 'pictogrammes']) {
 }
 
 const articlesDuMenu = new Set();
+
+/** Rubrique du menu : elle a des articles et, pour une sous-rubrique, sa section dans la page de sa rubrique. */
+function controlerRubrique(element, elements, parents) {
+  const chemin = [...parents, element.label].join(' › ');
+  const articles = JSON.stringify(element.items).match(/"slug":"article\//g) ?? [];
+  if (!articles.length) erreur('navigation.json', `rubrique sans article « ${chemin} »`);
+  controlerMenu(element.items, [...parents, element.label]);
+  // Une sous-rubrique a sa section dans la page de sa rubrique (fil d'Ariane de Django)
+  const vue = parents.length === 1 && elements.find((item) => item.slug?.startsWith('category/'));
+  if (vue && !cibleExiste(`/aide/${vue.slug}/#${encodeURIComponent(ancre(element.label))}`)) {
+    erreur('navigation.json', `aucune section « ${element.label} » dans /aide/${vue.slug}/`);
+  }
+}
+
+/** Page du menu : elle existe ; un article est noté comme présent dans le menu. */
+function controlerPage(element) {
+  if (!cibleExiste(`/aide/${element.slug}/`)) erreur('navigation.json', `page absente /aide/${element.slug}/`);
+  if (element.slug.startsWith('article/')) articlesDuMenu.add(element.slug);
+}
+
 function controlerMenu(elements, parents = []) {
   for (const element of elements) {
-    if (element.items) {
-      const chemin = [...parents, element.label].join(' › ');
-      const articles = JSON.stringify(element.items).match(/"slug":"article\//g) ?? [];
-      if (!articles.length) erreur('navigation.json', `rubrique sans article « ${chemin} »`);
-      controlerMenu(element.items, [...parents, element.label]);
-      // Une sous-rubrique a sa section dans la page de sa rubrique (fil d'Ariane de Django)
-      const vue = parents.length === 1 && elements.find((item) => item.slug?.startsWith('category/'));
-      if (vue && !cibleExiste(`/aide/${vue.slug}/#${encodeURIComponent(ancre(element.label))}`)) {
-        erreur('navigation.json', `aucune section « ${element.label} » dans /aide/${vue.slug}/`);
-      }
-    } else {
-      if (!cibleExiste(`/aide/${element.slug}/`)) erreur('navigation.json', `page absente /aide/${element.slug}/`);
-      if (element.slug.startsWith('article/')) articlesDuMenu.add(element.slug);
-    }
+    if (element.items) controlerRubrique(element, elements, parents);
+    else controlerPage(element);
   }
 }
 controlerMenu(navigation);

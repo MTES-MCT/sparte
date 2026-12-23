@@ -157,9 +157,9 @@ class AideViewTests(SimpleTestCase):
         self.assertNotIn('href="#aide-navigation"', accueil)
 
     def test_nombre_de_resultats_annonce(self) -> None:
-        # Zone annoncée par les lecteurs d'écran, présente hors des résultats masqués
+        # Zone annoncée par les lecteurs d'écran (rôle status implicite de <output>), hors des résultats masqués
         response = self.client.get("/aide/article/mon-guide/")
-        self.assertContains(response, '<p id="aide-recherche-statut" class="fr-sr-only" role="status"></p>', html=True)
+        self.assertContains(response, '<output id="aide-recherche-statut" class="fr-sr-only"></output>', html=True)
         self.assertNotContains(response, "aria-live")
 
     def test_contact_en_fin_d_article_seulement(self) -> None:
