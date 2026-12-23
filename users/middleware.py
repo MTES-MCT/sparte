@@ -25,12 +25,12 @@ class ProfileCompletionMiddleware:
             "/media/",
         ]
 
+        # Les adresses exclues sont testées d'abord : ni la session ni l'utilisateur n'y sont chargés
+        if any(request.path.startswith(url) for url in excluded_urls):
+            return self.get_response(request)
+
         # Vérifier si l'utilisateur est connecté et si son profil est incomplet
-        if (
-            request.user.is_authenticated
-            and not request.user.is_profile_complete
-            and not any(request.path.startswith(url) for url in excluded_urls)
-        ):
+        if request.user.is_authenticated and not request.user.is_profile_complete:
             # Conserver l'URL complète avec tous les paramètres
             next_url = request.get_full_path()
             return redirect(f"{reverse('users:complete_profile')}?next={next_url}")
