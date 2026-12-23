@@ -106,7 +106,7 @@ Le widget de contact et le formulaire de la page `/contact` transmettent les mes
 | `MESSAGES_WIDGET_ACTIVATED` | Afficher le widget Messages et transmettre le formulaire de contact à Messages (sinon, la page de contact renvoie vers `TEAM_EMAIL`) | `0` |
 | `MESSAGES_WIDGET_API` | Adresse de l'API inbound widget de Messages | `https://support.incubateur.net/api/v1.0/inbound/widget/` |
 | `MESSAGES_WIDGET_CHANNEL` | Identifiant du canal Messages qui reçoit les messages | `231af05a-312a-4e24-be81-3356be8603f9` |
-| `FAQ_URL` | Lien « Centre d'aide » de l'en-tête et du pied de page | `https://aide.mondiagartif.beta.gouv.fr/fr/` |
+| `FAQ_URL` | Lien « Centre d'aide » de l'en-tête et du pied de page | `/aide/` |
 
 ## Analytics
 

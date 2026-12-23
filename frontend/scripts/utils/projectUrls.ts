@@ -1,6 +1,6 @@
 import type { MenuItem } from '@services/types/project';
 
-const FAQ_URL = "https://aide.mondiagartif.beta.gouv.fr/fr/";
+const FAQ_URL = "/aide/";
 
 export type ProjectUrls = {
     synthese: string;
@@ -77,7 +77,7 @@ export function buildFooter() {
         { label: "Accessibilité: Non conforme", url: "/accessibilite" },
         { label: "Mentions légales", url: "/mentions-legales" },
         { label: "Données personnelles", url: "/confidentialit%C3%A9" },
-        { label: "Centre d'aide", url: FAQ_URL, target: "_blank" },
+        { label: "Centre d'aide", url: FAQ_URL },
         { label: "Contactez-nous", url: "/contact" },
     ];
     return { menuItems };
@@ -85,7 +85,7 @@ export function buildFooter() {
 
 export function buildHeader(isAuthenticated: boolean) {
     const menuItems: MenuItem[] = [
-        { label: "Centre d'aide", url: FAQ_URL, target: "_blank", shouldDisplay: true },
+        { label: "Centre d'aide", url: FAQ_URL, shouldDisplay: true },
         {
             label: "Mon compte",
             shouldDisplay: isAuthenticated,
