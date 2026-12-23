@@ -1,7 +1,7 @@
 // Présentation DSFR du contenu de l'aide, appliquée au build par le processeur Markdown
 // d'Astro (Sätteri) : les fichiers Markdown ne changent pas, seul le HTML produit est adapté
 // aux composants du site (cf. config/views/AideView.py).
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { indexer, rubrique } from './rubriques.mjs';
 
 const navigation = JSON.parse(readFileSync(new URL('../content/navigation.json', import.meta.url), 'utf-8'));
@@ -20,6 +20,14 @@ function parcourir(node, visiteur) {
 
 const pages = indexer(navigation);
 
+/** Largeur et hauteur d'une image PNG de public/ (en-tête IHDR), pour réserver sa place à l'affichage. */
+function dimensions(src) {
+  const fichier = new URL(`../../public/${src.replace(/^\/aide\//, '')}`, import.meta.url);
+  if (!src.endsWith('.png') || !existsSync(fichier)) return null;
+  const entete = readFileSync(fichier).subarray(16, 24);
+  return { width: entete.readUInt32BE(0), height: entete.readUInt32BE(4) };
+}
+
 /** Titres sans niveau sauté, sous le h1 de la page : un « #### » qui suit un « ## » devient un h3. */
 function niveauxDeTitres(tree) {
   const ouverts = []; // niveaux d'origine des titres englobant la position courante
@@ -32,11 +40,15 @@ function niveauxDeTitres(tree) {
   });
 }
 
-/** Les liens vers d'autres sites s'ouvrent dans un nouvel onglet, annoncé dans le titre du lien. */
+/**
+ * Les liens vers d'autres sites s'ouvrent dans un nouvel onglet, annoncé dans le titre du lien ;
+ * l'intitulé d'un lien vers un PDF le précise, « (PDF) ».
+ */
 function liensExternes(tree) {
   parcourir(tree, (node) => {
     const href = estElement(node, 'a') && String(node.properties.href ?? '');
     if (!href || !/^https?:\/\//.test(href) || /^https:\/\/mondiagartif\.beta\.gouv\.fr(\/|$)/.test(href)) return;
+    if (/\.pdf$/i.test(href.split(/[?#]/)[0])) node.children.push(t(' (PDF)'));
     node.properties.target = '_blank';
     node.properties.rel = ['noopener'];
     node.properties.title = `${texte(node).trim()} - nouvelle fenêtre`;
@@ -60,20 +72,45 @@ function notes(tree) {
   });
 }
 
-/** Une capture seule dans son paragraphe devient un média DSFR, légendé quand le texte y renvoie. */
+/**
+ * Une capture seule dans son paragraphe devient un média DSFR. Son titre Markdown,
+ * `![description](image.png "Image 1 : légende")`, en devient la légende ; le texte alternatif
+ * décrit la capture. Une image au texte alternatif vide est décorative (logos) : elle reste
+ * dans le texte, en petit.
+ */
 function images(tree) {
+  parcourir(tree, (node) => {
+    if (estElement(node, 'img') && !String(node.properties.alt ?? '')) node.properties.className = ['aide-logo'];
+  });
   parcourir(tree, (node) => {
     node.children?.forEach((enfant, rang) => {
       const contenu = estElement(enfant, 'p') && enfants(enfant);
-      if (contenu?.length !== 1 || !estElement(contenu[0], 'img')) return;
+      if (contenu?.length !== 1 || !estElement(contenu[0], 'img') || !contenu[0].properties.alt) return;
       const image = contenu[0];
-      image.properties.className = ['fr-responsive-img'];
+      const titre = String(image.properties.title ?? '');
+      delete image.properties.title;
+      const taille = dimensions(String(image.properties.src));
+      if (taille) Object.assign(image.properties, taille);
+      // Une image en hauteur (infographie) est affichée moins large que le texte
+      const portrait = taille && taille.height > taille.width;
+      image.properties.className = ['fr-responsive-img', ...(portrait ? ['aide-image-portrait'] : [])];
       image.properties.loading = 'lazy';
-      const alt = String(image.properties.alt ?? '');
-      const legendee = /^(Figure|Image)\s+\d+/.test(alt);
-      const legende = legendee ? [h('figcaption', { className: ['fr-content-media__caption'] }, [t(alt)])] : [];
-      const groupe = legendee ? { role: 'group', ariaLabel: alt } : {};
+      const legende = titre ? [h('figcaption', { className: ['fr-content-media__caption'] }, [t(titre)])] : [];
+      const groupe = titre ? { role: 'group', ariaLabel: titre } : {};
       node.children[rang] = h('figure', { className: ['fr-content-media'], ...groupe }, [image, ...legende]);
+    });
+  });
+}
+
+/** Tableau de données dans la structure DSFR (défilement horizontal sur petit écran). */
+function tableaux(tree) {
+  parcourir(tree, (node) => {
+    if (node.properties?.className?.includes('fr-table__content')) return; // tableau déjà enveloppé
+    node.children?.forEach((enfant, rang) => {
+      if (!estElement(enfant, 'table')) return;
+      const enveloppe = (classe, contenu) => h('div', { className: [classe] }, [contenu]);
+      node.children[rang] = enveloppe('fr-table',
+        enveloppe('fr-table__wrapper', enveloppe('fr-table__container', enveloppe('fr-table__content', enfant))));
     });
   });
 }
@@ -103,12 +140,11 @@ function tuile(lien, accueil) {
   const groupe = href.startsWith('/aide/category/') && page?.parents[0];
   if (groupe) {
     const nombre = compterArticles(groupe);
-    const sousRubriques = groupe.items.filter((item) => item.items).map((item) => item.label);
     return h('div', { className: ['fr-tile', 'fr-tile--horizontal', 'fr-enlarge-link'] }, [
       h('div', { className: ['fr-tile__body'] }, [
         h('div', { className: ['fr-tile__content'] }, [
           titre,
-          h('p', { className: ['fr-tile__desc'] }, [t(sousRubriques.join(' · '))]),
+          h('p', { className: ['fr-tile__desc'] }, [t(groupe.description ?? '')]),
           h('p', { className: ['fr-tile__detail'] }, [t(`${nombre} article${nombre > 1 ? 's' : ''}`)]),
         ]),
       ]),
@@ -189,6 +225,7 @@ export const presentationDsfr = {
     liensExternes(tree);
     notes(tree);
     images(tree);
+    tableaux(tree);
     if (chemin.endsWith('/docs/index.md')) sommaire(tree, true);
     else if (/\/docs\/category\/[^/]+\.md$/.test(chemin)) sommaire(tree, false);
     ctx.replaceNode(root, tree);

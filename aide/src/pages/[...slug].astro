@@ -17,6 +17,8 @@ const { doc } = Astro.props;
 const { Content } = await render(doc);
 const article = doc.id.startsWith('article/');
 const pages = indexer(navigation);
+// Page de rubrique : sa description, reprise de navigation.json, en chapeau sous le titre
+const rubriqueCourante = navigation.find((groupe) => groupe.items.some((item) => item.slug === doc.id));
 ---
 <!doctype html>
 <html lang="fr">
@@ -28,6 +30,7 @@ const pages = indexer(navigation);
   <body>
     <article data-pagefind-body={article ? '' : undefined}>
       <h1>{doc.data.title}</h1>
+      {rubriqueCourante?.description && <p class="fr-text--lead">{rubriqueCourante.description}</p>}
       <Content />
     </article>
   </body>

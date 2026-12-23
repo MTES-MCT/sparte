@@ -148,5 +148,7 @@ class AideView(View):
                 # Une page de rubrique porte le nom de son groupe : pas de doublon dans le fil
                 "fil_d_ariane": [g for g in fil_d_ariane(menu) if g.libelle != html.unescape(titre)],
                 "accueil_aide": path == "",
+                # Un article se termine par un encadré pour contacter l'équipe
+                "article_aide": path.startswith("article/"),
             },
         )

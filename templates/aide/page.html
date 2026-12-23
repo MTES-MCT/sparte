@@ -16,8 +16,21 @@
     .aide-article .fr-content-media img { border: 1px solid var(--border-default-grey); }
     .aide-article .fr-highlight { margin: 1.5rem 0 2rem; }
     .aide-article .fr-highlight p { font-size: 1.125rem; line-height: 1.875rem; }
+    .aide-article .fr-text--lead { font-size: 1.25rem; line-height: 2rem; }
     .aide-article img { max-width: 100%; height: auto; }
-    .aide-article table { display: block; max-width: 100%; overflow-x: auto; }
+    .aide-article li > .fr-content-media { margin: 1rem 0 1.5rem; }
+    /* Le DSFR impose le format 16/9 aux images d'un média : les captures gardent leurs proportions */
+    .aide-article .fr-content-media .fr-responsive-img { aspect-ratio: auto; }
+    .aide-article .fr-content-media .aide-image-portrait { max-width: 32rem; }
+    /* Logos (images décoratives au texte alternatif vide), alignés dans le texte */
+    .aide-article .aide-logo { display: inline-block; height: 3.5rem; width: auto; margin: 0 2rem .5rem 0; vertical-align: middle; }
+    /* Version texte d'une infographie, repliée sous l'image */
+    .aide-version-texte { margin: -1.5rem 0 2.5rem; border-top: 1px solid var(--border-default-grey); border-bottom: 1px solid var(--border-default-grey); }
+    .aide-version-texte > summary { cursor: pointer; padding: .75rem 1rem; font-weight: 500; color: var(--text-action-high-blue-france); }
+    .aide-version-texte > summary:hover { background-color: var(--background-default-grey-hover); }
+    .aide-version-texte > summary:focus-visible { outline: 2px solid #0a76f6; outline-offset: 2px; }
+    .aide-version-texte > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
+    .aide-version-texte .fr-table { margin-bottom: 1rem; }
     /* Accueil et pages de rubrique : tuiles des articles et des rubriques */
     .aide-tuiles { list-style: none; padding-left: 0; margin-bottom: 1.75rem; }
     .aide-tuiles .fr-tile__desc { font-size: .875rem; line-height: 1.5rem; }
@@ -33,6 +46,20 @@
     .aide-resultats__liste mark { background: none; color: inherit; font-weight: 700; padding: 0; }
 </style>
 {% endblock headers %}
+
+{% block top_navigation %}
+<div class="fr-skiplinks">
+    <nav class="fr-container" role="navigation" aria-label="Accès rapide">
+        <ul class="fr-skiplinks__list">
+            <li><a class="fr-link" href="#contenu">Contenu</a></li>
+            {% if not accueil_aide %}<li><a class="fr-link" href="#aide-navigation">Rubriques de l’aide</a></li>{% endif %}
+            <li><a class="fr-link" href="#aide-recherche">Rechercher dans l’aide</a></li>
+            <li><a class="fr-link" href="#footer">Pied de page</a></li>
+        </ul>
+    </nav>
+</div>
+{{ block.super }}
+{% endblock top_navigation %}
 
 {% block content %}
 <div class="fr-container">
@@ -55,9 +82,10 @@
     </nav>
 
     {% if accueil_aide %}
-    <div class="fr-grid-row fr-mb-4w">
+    <div class="fr-grid-row fr-mb-6w">
         <div class="fr-col-12 fr-col-md-10 fr-col-lg-8">
-            <h1>Centre d'aide</h1>
+            <h1 class="fr-mb-2w">Centre d'aide</h1>
+            <p class="fr-text--lead fr-mb-4w">Comment pouvons-nous vous aider ? Recherchez une réponse ou parcourez les rubriques.</p>
             {% include "aide/recherche.html" with classe_barre="fr-search-bar fr-search-bar--lg" classe_bouton="fr-btn fr-btn--lg" %}
         </div>
     </div>
@@ -69,7 +97,7 @@
     <div class="fr-grid-row fr-grid-row--gutters">
         <div class="fr-col-12 fr-col-md-4">
             {% include "aide/recherche.html" with classe_barre="fr-search-bar" classe_bouton="fr-btn" %}
-            <nav class="fr-sidemenu fr-sidemenu--sticky-full-height fr-mt-3w" role="navigation" aria-labelledby="aide-menu-titre">
+            <nav class="fr-sidemenu fr-sidemenu--sticky-full-height fr-mt-3w" id="aide-navigation" role="navigation" aria-labelledby="aide-menu-titre">
                 <div class="fr-sidemenu__inner">
                     <button type="button" class="fr-sidemenu__btn" aria-controls="aide-menu" aria-expanded="false">Rubriques de l'aide</button>
                     <div class="fr-collapse" id="aide-menu">
@@ -87,6 +115,14 @@
             <div id="aide-contenu" class="aide-contenu aide-article">
                 <h1>{{ titre }}</h1>
                 {{ contenu }}
+                {% if article_aide %}
+                <div class="fr-callout aide-contact">
+                    <h2 class="fr-callout__title">Vous n’avez pas trouvé votre réponse ?</h2>
+                    <ul class="fr-btns-group fr-btns-group--inline-md fr-btns-group--icon-left">
+                        <li><a class="fr-btn fr-icon-mail-line" href="mailto:contact@mondiagartif.beta.gouv.fr">Contacter l’équipe par email</a></li>
+                    </ul>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -103,6 +139,7 @@
     const titre = document.getElementById("aide-resultats-titre");
     const liste = document.getElementById("aide-resultats-liste");
     const aucun = document.getElementById("aide-resultats-aucun");
+    const statut = document.getElementById("aide-recherche-statut"); // annonce du nombre de résultats
     const contenu = document.getElementById("aide-contenu");
     const racine = new URL(resultats.dataset.racine, window.location.href); // adresse de l'aide, donnée par Django
     let chargement; // Pagefind n'est chargé qu'une fois, à la première recherche
@@ -126,6 +163,7 @@
 
     function afficher(intitule, pages) {
         titre.textContent = intitule;
+        statut.textContent = intitule;
         liste.replaceChildren(...pages.map((page) => {
             const element = document.createElement("li");
             if (page.meta.rubrique) {
@@ -156,6 +194,7 @@
         const recherche = texte.trim();
         memoriser(recherche);
         if (!recherche) {
+            statut.textContent = "";
             resultats.hidden = true;
             contenu.hidden = false;
             return;
