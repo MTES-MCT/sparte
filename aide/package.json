@@ -11,5 +11,8 @@
     "@astrojs/markdown-satteri": "0.4.4",
     "astro": "7.4.0",
     "pagefind": "1.5.2"
+  },
+  "overrides": {
+    "domutils": "^4.1.0"
   }
 }
