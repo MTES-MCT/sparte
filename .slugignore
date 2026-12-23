@@ -2,3 +2,5 @@ frontend/scripts
 frontend/styles
 frontend/types
 /node_modules
+/aide/node_modules
+/aide/.astro

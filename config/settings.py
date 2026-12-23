@@ -278,6 +278,10 @@ STATICFILES_DIRS = [
 STATIC_URL = "/static/"
 STATIC_ROOT = str(BASE_DIR / "staticroot")
 
+# Site d'aide statique (Astro, dossier aide/), servi par Django sous /aide/.
+# Construit au déploiement par le script scalingo-postbuild du package.json.
+AIDE_ROOT = BASE_DIR / "aide" / "dist"
+
 # Cache busting
 if ENVIRONMENT != "local":
     STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
@@ -671,6 +675,6 @@ WEBINAIRE_URL = env.str(
     "WEBINAIRE_URL",
     default="https://app.livestorm.co/mte/mon-diag-artif-webinaire-de-presentation?s=7425e75c-4336-47c8-acd2-5459b8261af6",  # noqa: E501
 )
-FAQ_URL = env.str("FAQ_URL", default="https://aide.mondiagartif.beta.gouv.fr/fr/")
+FAQ_URL = env.str("FAQ_URL", default="/aide/")
 
 IS_TEST = "test" in sys.argv

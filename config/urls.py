@@ -30,6 +30,7 @@ from two_factor.views import LoginView
 
 from config.sitemaps import SITEMAP_CACHE_TIMEOUT, sitemaps
 from config.views import (
+    AideView,
     CarroyageDestinationConfigView,
     EnvironmentView,
     SitemapIndexView,
@@ -71,6 +72,8 @@ urlpatterns += [
     path("exports/pdf-header", PdfHeaderView.as_view(), name="pdf_header"),
     path("exports/pdf-footer", PdfFooterView.as_view(), name="pdf_footer"),
     path("env", view=EnvironmentView.as_view(), name="env"),
+    path("aide/", AideView.as_view(), name="aide"),
+    path("aide/<path:path>", AideView.as_view(), name="aide_page"),
     path("sitemap.xml", cache_page(SITEMAP_CACHE_TIMEOUT)(SitemapIndexView.as_view()), name="sitemap"),
     path(
         "sitemap-<section>.xml",

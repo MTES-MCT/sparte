@@ -1,0 +1,19 @@
+{
+  "name": "sparte-aide",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 0.0.0.0 --port 6000",
+    "build": "astro build && pagefind --site dist && node scripts/verifier.mjs",
+    "preview": "astro preview --host 0.0.0.0 --port 6000"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.1",
+    "astro": "7.5.3",
+    "pagefind": "1.5.2"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.0"
+  }
+}
