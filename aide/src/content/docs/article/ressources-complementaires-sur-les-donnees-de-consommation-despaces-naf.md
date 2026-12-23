@@ -24,7 +24,28 @@ Pour en savoir plus sur la méthode de production, consultez la [méthodologie d
 
 ## Catégorisation des subdivisions fiscales - Surfaces Naturelles, Agricoles et Forestières / Surfaces consommées (ou urbanisées)
 
-![Surfaces NAF et surfaces consommées](/aide/images/articles/surfaces-naf-et-surfaces-consommees.png)
+![Tableau de catégorisation des subdivisions fiscales par le Cerema : surfaces naturelles, agricoles et forestières d'un côté, surfaces urbanisées de l'autre (détail dans la version texte ci-dessous)](/aide/images/articles/surfaces-naf-et-surfaces-consommees.png)
+
+<details class="aide-version-texte">
+<summary>Version texte du tableau</summary>
+
+| Modalité | Intitulé de la subdivision | Catégorie |
+|---|---|---|
+| 01 | Terres | Surface NAF |
+| 02 | Prés | Surface NAF |
+| 03 | Vergers | Surface NAF |
+| 04 | Vignes | Surface NAF |
+| 08 | Eaux | Surface NAF |
+| 05 | Bois | Surface NAF |
+| 06 | Landes | Surface NAF |
+| 07 | Carrières | Surface urbanisée |
+| 09 | Jardins | Surface urbanisée |
+| 10 | Terrains à bâtir | Surface urbanisée |
+| 11 | Terrains d’agrément | Surface urbanisée |
+| 12 | Chemin de fer | Surface urbanisée |
+| 13 | Sol | Surface urbanisée |
+
+</details>
 
 ## Posez vos questions sur cette donnée
 

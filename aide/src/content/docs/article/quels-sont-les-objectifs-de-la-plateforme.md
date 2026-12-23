@@ -4,9 +4,9 @@ source: "https://aide.mondiagartif.beta.gouv.fr/fr/article/quels-sont-les-object
 slug: article/quels-sont-les-objectifs-de-la-plateforme
 ---
 
-![Objectifs de Mon Diag Artif](/aide/images/articles/objectifs-de-mon-diag-artif.png)
-
 Mon Diag Artif aide les collectivités à atteindre leurs objectifs de sobriété foncière en leur permettant de :
+
+![Page d'accueil de Mon Diag Artif : « Analysez l'artificialisation de votre territoire », avec la recherche d'un territoire](/aide/images/articles/objectifs-de-mon-diag-artif.png)
 
 1. Visualiser les indicateurs détaillés de la consommation d’espaces naturels, agricoles et forestiers (ENAF) sur leur territoire ;
 2. Analyser leur trajectoire de consommation d’ENAF pour la décennie 2021-2031 ;

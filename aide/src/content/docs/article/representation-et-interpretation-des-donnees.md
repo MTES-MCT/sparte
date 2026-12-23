@@ -10,7 +10,7 @@ Une des missions de Mon Diag Artif est de présenter et contextualiser les donn�
 
 La Figure 1 présente les différentes fonctionnalités liées à un graphique. À noter que l’exemple concerne le graphique de la consommation d’ENAF d’un territoire au regard de l’évolution de la population du territoire et des territoires comparés mais que tous les graphiques fonctionnent de la même manière.
 
-![Figure 1 : Les fonctionnalités liées aux graphiques](/aide/images/articles/les-fonctionnalites-liees-aux-graphiques.png)
+![Graphique de la consommation d'ENAF au regard de l'évolution de la population, avec cinq pastilles numérotées : 1 la légende, 2 les boutons PNG et Plein écran, 3 l'encadré « Comprendre les données », 4 le bouton « Détails données et calculs », 5 les sources de données](/aide/images/articles/les-fonctionnalites-liees-aux-graphiques.png "Figure 1 : Les fonctionnalités liées aux graphiques")
 
 #### Faire apparaître et disparaître des éléments du graphique (pastille 1)
 

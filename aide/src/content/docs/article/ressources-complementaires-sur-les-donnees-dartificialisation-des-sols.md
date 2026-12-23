@@ -28,6 +28,36 @@ Pour en savoir plus sur la méthode de production, consultez [la présentation d
 
 ## Les sols artificialisés
 
+![Infographie : catégorisation du sol dont les surfaces sont artificialisées ou désartificialisées (détail dans la version texte ci-dessous)](/aide/images/articles/surfaces-artificialisees.png)
+
+<details class="aide-version-texte">
+<summary>Version texte de l’infographie</summary>
+
+**Considéré comme non artificialisé**
+
+* Les espaces naturels (zones humides, montagnes, dunes ou surfaces naturelles)
+* Les forêts, les champs et prairies
+* Les terres agricoles (dont friches)
+* Parcs et jardins publics
+* Surfaces végétalisées pour le photovoltaïque
+
+**Considéré comme artificialisé**
+
+* Bâtiments (maisons, usines, commerces…)
+* Routes, parkings, trottoirs
+* Les surfaces en chantier ou friches
+* Sols stabilisés (gravier, béton…)
+* Surfaces herbacées (jardins privés, en zones d’activité secondaire et tertiaire ou au sein d’infrastructures)
+
+**Seuils de détection et qualification des surfaces**
+
+* Détection des zones bâties à partir de 50 m²
+* Non détection des autres surfaces inférieures à 2 500 m² : un ensemble de zones dont les sols sont considérés comme désartificialisés, entouré d’un ensemble de zones dont les sols sont considérés comme artificialisés, n’est pas comptabilisé comme désartificialisé si la surface de cet ensemble est inférieure à 2 500 m², et vice-versa.
+* Détection des infrastructures linéaires à partir de 5 m de large
+* Une surface herbacée de plus de 2 500 m² boisée à plus de 25 % est considérée comme non artificialisée
+
+</details>
+
 ## Indicateurs calculés à partir des données OCS GE
 
 Pour en savoir plus sur les indicateurs calculés à partir de l'OCS GE, consultez la page [Analyse de l’artificialisation des sols et autres indicateurs du Portail de l’artificialisation des sols](https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/analyse-lartificialisation-des-sols-et-autres-indicateurs).

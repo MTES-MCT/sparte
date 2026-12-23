@@ -10,7 +10,7 @@ Pour cela, cliquez sur “S’inscrire” en haut à droite de chaque page du si
 
 ℹ️ Vous pouvez utiliser vos identifiants ProConnect pour simplifier votre création de compte.
 
-![Figure 1 : Page d'inscription de Mon Diag Artif](/aide/images/articles/page-d-inscription-de-mon-diag-artif.png)
+![Page d'inscription : encadré « Pourquoi créer un compte ? », bouton « S'identifier avec ProConnect », puis formulaire d'inscription](/aide/images/articles/page-d-inscription-de-mon-diag-artif.png "Figure 1 : Page d'inscription de Mon Diag Artif")
 
 En validant votre création de compte, vous acceptez la [politique de confidentialité](https://mondiagartif.beta.gouv.fr/confidentialité).
 
