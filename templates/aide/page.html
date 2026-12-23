@@ -161,6 +161,18 @@
         window.history.replaceState(null, "", url);
     }
 
+    // Extrait de Pagefind (mots trouvés entre <mark>) reconstruit sans innerHTML : du texte et
+    // des <mark> seulement, lus dans un document inerte (DOMParser n'exécute aucun script)
+    function noeudsDeLExtrait(html) {
+        const corps = new DOMParser().parseFromString(html, "text/html").body;
+        return [...corps.childNodes].map((noeud) => {
+            if (noeud.nodeName !== "MARK") return document.createTextNode(noeud.textContent);
+            const mot = document.createElement("mark");
+            mot.textContent = noeud.textContent;
+            return mot;
+        });
+    }
+
     function afficher(intitule, pages) {
         titre.textContent = intitule;
         statut.textContent = intitule;
@@ -180,7 +192,7 @@
             intituleLien.append(lien);
             const extrait = document.createElement("p");
             extrait.className = "fr-text--sm fr-mb-0";
-            extrait.innerHTML = page.excerpt; // extrait de nos pages, mots trouvés entre <mark>
+            extrait.append(...noeudsDeLExtrait(page.excerpt));
             element.append(intituleLien, extrait);
             return element;
         }));
