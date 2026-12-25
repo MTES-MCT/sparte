@@ -61,7 +61,7 @@ django-sri = "<1.0"  # 1.0 supprime le tag sri_static utilisé dans les template
 django-storages = "*"
 djangorestframework = "*"
 djangorestframework-gis = "*"
-docxtpl = "*"
+docform = ">=1.1.0"
 geopandas = "*"
 gunicorn = "*"
 jenkspy = "*"
