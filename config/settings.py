@@ -24,9 +24,6 @@ from sentry_sdk.integrations.redis import RedisIntegration
 from config.cache_backends import build_caches
 from config.csp import build_csp_directives
 
-OFFICIAL_VERSION = "9.0.0"
-
-
 root = environ.Path(__file__) - 2  # get root of the project
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(root())
@@ -44,6 +41,9 @@ if env_path.is_file():
 # See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
 
 ENVIRONMENT: Literal["local", "staging", "production"] = env.str("ENVIRONMENT")
+
+# Commit déployé, fourni par Scalingo (voir config/version.py)
+DEPLOYED_COMMIT = env.str("CONTAINER_VERSION", default="")
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env.str("SECRET")
@@ -519,7 +519,7 @@ if ENVIRONMENT != "local":
         # environment variable, or infer a git commit
         # SHA as release, however you may want to set
         # something more human-readable.
-        release=f"MonDiagArtif@{OFFICIAL_VERSION}",
+        release=f"MonDiagArtif@{DEPLOYED_COMMIT}",
         environment=ENVIRONMENT,
         debug=False,
     )
