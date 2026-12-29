@@ -514,9 +514,11 @@ if ENVIRONMENT != "local":
         # of transactions for performance monitoring.
         # We recommend adjusting this value in production.
         traces_sample_rate=0.0,
-        # If you wish to associate users to errors (assuming you are using
-        # django.contrib.auth) you may enable sending PII data.
-        send_default_pii=True,
+        # Aucune donnée personnelle : ni utilisateur, IP et cookies, ni contenu des
+        # formulaires, ni variables locales (le SDK joint ces deux derniers par défaut)
+        send_default_pii=False,
+        max_request_body_size="never",
+        include_local_variables=False,
         # By default the SDK will try to use the SENTRY_RELEASE
         # environment variable, or infer a git commit
         # SHA as release, however you may want to set
