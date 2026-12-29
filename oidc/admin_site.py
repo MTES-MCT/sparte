@@ -2,7 +2,7 @@ from urllib.parse import urlencode
 
 from django.contrib.admin import AdminSite
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponseRedirect
+from django.http import HttpResponse, HttpResponseRedirect
 from django.urls import reverse
 from mozilla_django_oidc.views import get_next_url
 
@@ -27,5 +27,6 @@ class AdminSiteProConnectMfa(AdminSite):
         return HttpResponseRedirect(f"{reverse('oidc:oidc_login_mfa')}?{urlencode({'next': next_url})}")
 
     def logout(self, request, extra_context=None):
-        # Ferme aussi la session ProConnect, qui rouvrirait sinon l'administration sans rien demander
-        return HttpResponseRedirect(reverse("users:signout"))
+        # Ferme aussi la session ProConnect, qui rouvrirait sinon l'administration sans rien demander.
+        # Pas de redirection : la CSP (form-action) la bloque quand un formulaire mène à un autre domaine.
+        return HttpResponse(headers={"Refresh": f"0;url={reverse('users:signout')}"})
