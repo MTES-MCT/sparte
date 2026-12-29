@@ -65,7 +65,9 @@ class AdminSiteProConnectMfaTest(SimpleTestCase):
         self.assertEqual(response.url, "/oidc/login-mfa/?next=%2Fadmin%2F")
 
     def test_logout_also_closes_the_proconnect_session(self) -> None:
-        self.assertEqual(self.site.logout(build_request("/admin/logout/", self.staff)).url, "/users/signout/")
+        # Une redirection serait bloquée par la directive form-action de la CSP
+        response = self.site.logout(build_request("/admin/logout/", self.staff))
+        self.assertEqual((response.status_code, response["Refresh"]), (200, "0;url=/users/signout/"))
 
 
 @override_settings(SESSION_ENGINE=SESSION_ENGINE)
