@@ -27,7 +27,7 @@ class UserCreateView(BreadCrumbMixin, CreateView, RedirectURLMixin):
 
     def form_valid(self, form):
         self.object = form.save()
-        login(self.request, self.object, backend="django.contrib.auth.backends.ModelBackend")
+        login(self.request, self.object, backend="users.login_throttle.ThrottledModelBackend")
         return HttpResponseRedirect(self.get_success_url())
 
     def get_context_breadcrumbs(self):

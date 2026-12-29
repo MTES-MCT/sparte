@@ -93,7 +93,7 @@ class SigninForm(AuthenticationForm):
     )
 
     def get_invalid_login_error(self):
-        if is_blocked(self.request, self.cleaned_data["username"]):
+        if is_blocked(self.cleaned_data["username"]):
             return forms.ValidationError(
                 "Trop de tentatives de connexion. Réessayez dans 15 minutes ou connectez-vous avec ProConnect.",
                 code="too_many_attempts",

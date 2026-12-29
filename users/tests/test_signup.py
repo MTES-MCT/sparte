@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user
 from django.test import TestCase
 
 from users.models import User
@@ -23,6 +24,10 @@ class SignupTest(TestCase):
     def test_signup_form_with_working_payload(self) -> None:
         self.client.post(path=form_url, data=valid_payload)
         self.assertTrue(User.objects.filter(email=valid_payload["email"]).exists())
+
+    def test_user_is_signed_in_after_signup(self) -> None:
+        self.client.post(path=form_url, data=valid_payload)
+        self.assertTrue(get_user(self.client).is_authenticated)
 
     def test_signup_form_with_html_in_payload(self) -> None:
         fields_to_test = {
