@@ -29,10 +29,10 @@ class LoginThrottleBackend:
     le remplacer déconnecterait les utilisateurs.
     """
 
-    # Les formulaires envoient `username`, l'API `email`. La connexion par ProConnect n'envoie
-    # pas de mot de passe : Django n'appelle pas ce backend.
-    def authenticate(self, request, password, username="", email=""):
-        if is_blocked(username or email):
+    # Les formulaires envoient `username`, l'API `email`, ProConnect ni l'un ni l'autre
+    def authenticate(self, _request, **credentials):
+        username = credentials.get("username") or credentials.get("email")
+        if username and is_blocked(username):
             raise PermissionDenied("Trop de tentatives de connexion")
 
 
