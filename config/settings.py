@@ -42,7 +42,7 @@ if env_path.is_file():
 
 ENVIRONMENT: Literal["local", "staging", "production"] = env.str("ENVIRONMENT")
 
-# Commit déployé, fourni par Scalingo (voir config/version.py)
+# Commit déployé, fourni par Scalingo, à définir ailleurs (voir config/version.py)
 DEPLOYED_COMMIT = env.str("CONTAINER_VERSION", default="")
 
 # SECURITY WARNING: keep the secret key used in production secret!

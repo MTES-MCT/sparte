@@ -13,7 +13,7 @@ def get_version() -> str:
     """Numéro de la release déployée (« v12.7 »), sinon début du commit déployé."""
     commit = settings.DEPLOYED_COMMIT
     if not commit:
-        return "(version locale)"
+        return "(version inconnue)"
     return cache.get_or_set(f"version:{commit}", lambda: _get_release_tag(commit) or commit[:9], CACHE_SECONDS)
 
 

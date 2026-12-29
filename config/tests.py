@@ -313,6 +313,6 @@ class VersionTests(SimpleTestCase):
         self.assertEqual(self.affichage(), "eb2a55b82")
 
     @override_settings(DEPLOYED_COMMIT="")
-    def test_ne_demande_rien_a_github_en_local(self, get):
-        self.assertEqual(self.affichage(), "(version locale)")
+    def test_ne_demande_rien_a_github_sans_commit_connu(self, get):
+        self.assertEqual(self.affichage(), "(version inconnue)")
         get.assert_not_called()
