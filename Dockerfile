@@ -1,8 +1,5 @@
 FROM python:3.14
 
-LABEL maintainer="swann.bouviermuller@gmail.com"
-LABEL vendor="Innov & Code"
-
 # Setup GDAL
 RUN apt update
 RUN apt install -y --no-install-recommends binutils libproj-dev gdal-bin libgdal-dev
