@@ -36,6 +36,7 @@ from config.views import (
     SitemapIndexView,
     WebpackProxyView,
 )
+from oidc.admin_site import AdminSiteProConnectMfa
 from public_data.views import (
     PdfFooterView,
     PdfHeaderView,
@@ -44,10 +45,11 @@ from public_data.views import (
 )
 
 admin.site.site_header = f"Mon Diagnostic Artificialisation v{settings.OFFICIAL_VERSION}"
-if settings.TWO_FACTOR_ENABLED:
+if settings.ADMIN_PROCONNECT_MFA:
+    admin.site.__class__ = AdminSiteProConnectMfa
+    urlpatterns = []
+elif settings.TWO_FACTOR_ENABLED:
     admin.site.__class__ = AdminSiteOTPRequired
-
-if settings.TWO_FACTOR_ENABLED:
     urlpatterns = [
         path("admin/login/", LoginView.as_view(), name="admin_login_2fa"),  # Forcer l'admin à utiliser 2FA
         path("", include(tf_urls)),  # URLs de two_factor

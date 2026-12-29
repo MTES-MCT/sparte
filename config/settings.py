@@ -59,6 +59,10 @@ DOMAIN_URL = env.str("DOMAIN_URL")
 # 2FA
 TWO_FACTOR_ENABLED = env.bool("TWO_FACTOR_ENABLED", default=True)
 
+# Réserve l'administration aux connexions ProConnect avec double authentification.
+# Remplace alors TWO_FACTOR_ENABLED ; la connexion à l'administration par mot de passe est fermée.
+ADMIN_PROCONNECT_MFA = env.bool("ADMIN_PROCONNECT_MFA", default=False)
+
 # Application definition
 DJANGO_APPS = [
     "django.contrib.admin",
@@ -224,6 +228,7 @@ OIDC_OP_LOGOUT_ENDPOINT = f"https://{PROCONNECT_DOMAIN}/api/v2/session/end"
 # Configuration OIDC
 OIDC_RP_SIGN_ALGO = "RS256"
 OIDC_STORE_ID_TOKEN = True
+OIDC_CALLBACK_CLASS = "oidc.views.ProConnectCallbackView"
 ALLOW_LOGOUT_GET_METHOD = True
 OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 4 * 60 * 60
 
