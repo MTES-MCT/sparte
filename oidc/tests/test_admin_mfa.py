@@ -64,6 +64,9 @@ class AdminSiteProConnectMfaTest(SimpleTestCase):
         response = self.site.login(build_request("/admin/login/?next=https://exemple.org/"))
         self.assertEqual(response.url, "/oidc/login-mfa/?next=%2Fadmin%2F")
 
+    def test_logout_also_closes_the_proconnect_session(self) -> None:
+        self.assertEqual(self.site.logout(build_request("/admin/logout/", self.staff)).url, "/users/signout/")
+
 
 @override_settings(SESSION_ENGINE=SESSION_ENGINE)
 class ProConnectMfaLoginTest(SimpleTestCase):

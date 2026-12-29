@@ -25,3 +25,7 @@ class AdminSiteProConnectMfa(AdminSite):
             raise PermissionDenied("Ce compte n'a pas accès à l'administration")
 
         return HttpResponseRedirect(f"{reverse('oidc:oidc_login_mfa')}?{urlencode({'next': next_url})}")
+
+    def logout(self, request, extra_context=None):
+        # Ferme aussi la session ProConnect, qui rouvrirait sinon l'administration sans rien demander
+        return HttpResponseRedirect(reverse("users:signout"))
