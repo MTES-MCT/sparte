@@ -201,6 +201,8 @@ LOGIN_URL = "users:signin"
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
 
 AUTHENTICATION_BACKENDS = [
+    # Refuse la connexion après trop d'échecs : à garder en premier
+    "users.login_throttle.LoginThrottleBackend",
     # Authentification Django par défaut
     "django.contrib.auth.backends.ModelBackend",
     # OIDC / ProConnect
