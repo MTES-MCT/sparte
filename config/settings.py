@@ -56,8 +56,9 @@ USE_SRI = env.bool("USE_SRI", default=not DEBUG)
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
 
 # Robots refusés (403) parce qu'ils ralentissent le site, reconnus à leur user-agent
-BLOCKED_ROBOTS = env.list("BLOCKED_ROBOTS", default=["ExaSearchBot"])
-DISALLOWED_USER_AGENTS = [re.compile(re.escape(robot), re.IGNORECASE) for robot in BLOCKED_ROBOTS]
+DISALLOWED_USER_AGENTS = [
+    re.compile(re.escape(robot), re.IGNORECASE) for robot in env.list("BLOCKED_ROBOTS", default=["ExaSearchBot"])
+]
 
 DOMAIN_URL = env.str("DOMAIN_URL")
 
