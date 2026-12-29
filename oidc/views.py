@@ -1,9 +1,10 @@
+import json
 import logging
-from urllib.parse import parse_qs, urlsplit
+import time
 
 from django.conf import settings
 from django.contrib.auth import logout
-from django.core.exceptions import PermissionDenied, SuspiciousOperation
+from django.core.exceptions import SuspiciousOperation
 from django.http import HttpRequest
 from django.http.response import HttpResponseRedirect
 from django.urls import reverse
@@ -16,7 +17,7 @@ from mozilla_django_oidc.views import (
     OIDCLogoutView,
 )
 
-from oidc.mfa import MFA_CLAIMS, MFA_STATE_SESSION_KEY, is_mfa_acr, record_mfa
+from oidc.admin_site import MFA_ACR_VALUES, MFA_TIME_SESSION_KEY
 
 logger = logging.getLogger(__name__)
 
@@ -96,32 +97,16 @@ class ProConnectMfaRequestView(OIDCAuthenticationRequestView):
     """Connexion par ProConnect avec double authentification obligatoire."""
 
     def get_extra_params(self, request):
-        return {**super().get_extra_params(request), "claims": MFA_CLAIMS}
-
-    def get(self, request):
-        response = super().get(request)
-        request.session[MFA_STATE_SESSION_KEY] = parse_qs(urlsplit(response.url).query)["state"][0]
-        return response
+        claims = {"id_token": {"acr": {"essential": True, "values": MFA_ACR_VALUES}}}
+        return {**super().get_extra_params(request), "claims": json.dumps(claims)}
 
 
 class ProConnectCallbackView(OIDCAuthenticationCallbackView):
-    """Retour de ProConnect : vérifie et retient la double authentification."""
-
-    def get(self, request):
-        mfa_state = request.session.pop(MFA_STATE_SESSION_KEY, None)
-        self.mfa_required = mfa_state is not None and mfa_state == request.GET.get("state")
-        return super().get(request)
+    """Retour de ProConnect : retient la double authentification, si elle a eu lieu."""
 
     def login_success(self):
-        if is_mfa_acr(getattr(self.user, "proconnect_acr", None)):
-            # Après la connexion, qui vide la session quand l'utilisateur change
-            response = super().login_success()
-            record_mfa(self.request)
-            return response
-
-        if self.mfa_required:
-            # Refus explicite : renvoyer vers l'administration relancerait la demande sans fin
-            logger.warning("ProConnect n'a pas confirmé la double authentification demandée")
-            raise PermissionDenied("ProConnect n'a pas confirmé la double authentification")
-
-        return super().login_success()
+        # D'abord la connexion : elle vide la session quand l'utilisateur change
+        response = super().login_success()
+        if self.user.proconnect_acr in MFA_ACR_VALUES:
+            self.request.session[MFA_TIME_SESSION_KEY] = time.time()
+        return response
