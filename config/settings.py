@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, Literal
@@ -53,6 +54,11 @@ DEBUG = env.bool("DEBUG", default=False)
 USE_SRI = env.bool("USE_SRI", default=not DEBUG)
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
+
+# Robots refusés (403) parce qu'ils ralentissent le site, reconnus à leur user-agent
+DISALLOWED_USER_AGENTS = [
+    re.compile(re.escape(robot), re.IGNORECASE) for robot in env.list("BLOCKED_ROBOTS", default=["ExaSearchBot"])
+]
 
 DOMAIN_URL = env.str("DOMAIN_URL")
 
