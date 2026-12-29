@@ -8,7 +8,15 @@ import requests
 from django.conf import settings
 from django.contrib import admin
 from django.core.cache import caches
-from django.test import SimpleTestCase, modify_settings, override_settings
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
+from django.middleware.common import CommonMiddleware
+from django.test import (
+    RequestFactory,
+    SimpleTestCase,
+    modify_settings,
+    override_settings,
+)
 
 from config.views.AideView import ancre, duree_de_cache, extraire_article
 
@@ -316,3 +324,19 @@ class VersionTests(SimpleTestCase):
     def test_ne_demande_rien_a_github_sans_commit_connu(self, get):
         self.assertEqual(self.affichage(), "(version inconnue)")
         get.assert_not_called()
+
+
+class BlockedRobotsTests(SimpleTestCase):
+    """Les robots de BLOCKED_ROBOTS sont refusés, les autres visiteurs passent."""
+
+    def visite(self, user_agent: str) -> int:
+        request = RequestFactory().get("/", headers={"user-agent": user_agent})
+        return CommonMiddleware(lambda request: HttpResponse())(request).status_code
+
+    def test_refuse_exasearchbot(self) -> None:
+        with self.assertRaises(PermissionDenied):
+            self.visite("Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)")
+
+    def test_laisse_passer_les_autres(self) -> None:
+        for user_agent in ("Mozilla/5.0 (Macintosh) Firefox/146.0", "Mozilla/5.0 (compatible; Googlebot/2.1)"):
+            self.assertEqual(self.visite(user_agent), 200)

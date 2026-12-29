@@ -140,6 +140,7 @@ Le widget de contact et le formulaire de la page `/contact` transmettent les mes
 | `USE_CSP_REPORT_ONLY` | Envoyer la politique dans `Content-Security-Policy-Report-Only` : les violations sont signalées dans la console du navigateur sans être bloquées (déploiement progressif) | `0` |
 | `CONTENT_SECURITY_POLICY_REPORT_URI` | Adresse où le navigateur envoie les rapports de violation CSP (directive `report-uri`), par exemple l'endpoint « security » du projet Sentry (`https://sentry.incubateur.net/api/21/security/?sentry_key=<clé>`). Vide : les violations ne sont visibles que dans la console du navigateur | vide |
 | `ADMIN_PROCONNECT_MFA` | Réserver l'administration aux connexions ProConnect avec double authentification. Ferme alors la connexion à l'administration par mot de passe : chaque administrateur doit avoir un compte ProConnect avec la même adresse e-mail | `0` |
+| `BLOCKED_ROBOTS` | Robots refusés (403), séparés par des virgules et reconnus à leur user-agent. Vide : aucun robot n'est bloqué | `ExaSearchBot` |
 
 ## ProConnect (OIDC)
 
