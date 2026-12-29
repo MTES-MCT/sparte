@@ -4,9 +4,12 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
+import sentry_sdk
 from django.conf import settings
 from django.test import SimpleTestCase, modify_settings, override_settings
+from sentry_sdk.transport import Transport
 
+from config.sentry import get_privacy_options, mask_emails
 from config.views.AideView import ancre, duree_de_cache, extraire_article
 
 NAVIGATION = [
@@ -278,3 +281,44 @@ class AideViewTests(SimpleTestCase):
         script_src = self._script_src(self.client.get("/page-inexistante-hors-aide/"))
         self.assertIn("script-src", script_src)
         self.assertNotIn("wasm-unsafe-eval", script_src)
+
+
+class SentrySansDonneesPersonnellesTests(SimpleTestCase):
+    """Ce que Sentry recevrait, le SDK étant réglé comme en production."""
+
+    def evenement(self, erreur: Exception, **variables: object) -> str:
+        recus: list = []
+
+        class TransportFactice(Transport):
+            def capture_envelope(self, envelope) -> None:
+                recus.extend(item.payload.json for item in envelope.items)
+
+        client = sentry_sdk.Client(
+            dsn="https://cle@sentry.example.org/1", transport=TransportFactice, **get_privacy_options()
+        )
+        with sentry_sdk.isolation_scope() as scope:
+            scope.set_client(client)
+            try:
+                raise erreur
+            except Exception:
+                sentry_sdk.capture_exception()
+        self.assertEqual(len(recus), 1)
+        return json.dumps(recus[0], ensure_ascii=False)
+
+    def test_adresse_e_mail_masquee_dans_le_message(self) -> None:
+        evenement = self.evenement(ValueError("compte jeanne.martin@exemple.fr introuvable"))
+        self.assertIn("compte [e-mail] introuvable", evenement)
+        self.assertNotIn("jeanne.martin", evenement)
+
+    def test_donnees_personnelles_masquees_dans_les_variables(self) -> None:
+        evenement = self.evenement(ValueError("erreur"), claims={"usual_name": "Martin", "sub": "conserve"})
+        self.assertNotIn("Martin", evenement)
+        self.assertIn("conserve", evenement)
+
+    def test_adresse_e_mail_masquee_dans_une_adresse_web(self) -> None:
+        self.assertEqual(mask_emails("retour=jeanne.martin%40exemple.fr&page=2"), "retour=[e-mail]&page=2")
+
+    def test_ni_utilisateur_ni_formulaire(self) -> None:
+        options = get_privacy_options()
+        self.assertFalse(options["send_default_pii"])
+        self.assertEqual(options["max_request_body_size"], "never")

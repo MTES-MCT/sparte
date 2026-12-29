@@ -23,6 +23,7 @@ from sentry_sdk.integrations.redis import RedisIntegration
 
 from config.cache_backends import build_caches
 from config.csp import build_csp_directives
+from config.sentry import get_privacy_options
 
 OFFICIAL_VERSION = "9.0.0"
 
@@ -512,9 +513,8 @@ if ENVIRONMENT != "local":
         # of transactions for performance monitoring.
         # We recommend adjusting this value in production.
         traces_sample_rate=0.0,
-        # If you wish to associate users to errors (assuming you are using
-        # django.contrib.auth) you may enable sending PII data.
-        send_default_pii=True,
+        # Aucune donnée personnelle : voir config/sentry.py
+        **get_privacy_options(),
         # By default the SDK will try to use the SENTRY_RELEASE
         # environment variable, or infer a git commit
         # SHA as release, however you may want to set
