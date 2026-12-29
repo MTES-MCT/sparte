@@ -535,7 +535,7 @@ Architecture sophistiquée avec :
    - Champs profil : organisme, service, fonction, SIRET
    - Authentification via ProConnect (OpenID Connect)
    - Authentification locale avec validation forte des mots de passe
-   - Double authentification (2FA) avec TOTP (django-otp, django-two-factor-auth)
+   - Administration : double authentification par ProConnect (`ADMIN_PROCONNECT_MFA`)
    - Sessions utilisateur en base de données
    - Middleware de complétion de profil (redirection si profil incomplet)
 
@@ -638,7 +638,6 @@ flowchart LR
 - Django, Django REST Framework, django-simple-history, django-import-export, django-filter
 - GeoDjango (PostGIS)
 - mozilla-django-oidc (ProConnect)
-- django-two-factor-auth, django-otp
 - django-redis, fancy-cache
 - django-csp, django-cors-headers
 - django-crispy-forms + crispy-bootstrap5
