@@ -23,7 +23,6 @@ from sentry_sdk.integrations.redis import RedisIntegration
 
 from config.cache_backends import build_caches
 from config.csp import build_csp_directives
-from config.sentry import get_privacy_options
 
 OFFICIAL_VERSION = "9.0.0"
 
@@ -513,8 +512,11 @@ if ENVIRONMENT != "local":
         # of transactions for performance monitoring.
         # We recommend adjusting this value in production.
         traces_sample_rate=0.0,
-        # Aucune donnée personnelle : voir config/sentry.py
-        **get_privacy_options(),
+        # Aucune donnée personnelle : ni utilisateur, IP et cookies, ni contenu des
+        # formulaires, ni variables locales (le SDK joint ces deux derniers par défaut)
+        send_default_pii=False,
+        max_request_body_size="never",
+        include_local_variables=False,
         # By default the SDK will try to use the SENTRY_RELEASE
         # environment variable, or infer a git commit
         # SHA as release, however you may want to set
