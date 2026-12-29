@@ -4,7 +4,10 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
+import requests
 from django.conf import settings
+from django.contrib import admin
+from django.core.cache import caches
 from django.test import SimpleTestCase, modify_settings, override_settings
 
 from config.views.AideView import ancre, duree_de_cache, extraire_article
@@ -278,3 +281,38 @@ class AideViewTests(SimpleTestCase):
         script_src = self._script_src(self.client.get("/page-inexistante-hors-aide/"))
         self.assertIn("script-src", script_src)
         self.assertNotIn("wasm-unsafe-eval", script_src)
+
+
+@override_settings(
+    DEPLOYED_COMMIT="eb2a55b82f8fdadaa87f46777fe5ca3b6d12958c",
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+)
+@mock.patch("config.version.requests.get")
+class VersionTests(SimpleTestCase):
+    def setUp(self):
+        caches["default"].clear()
+
+    def affichage(self) -> str:
+        return str(admin.site.site_header).removeprefix("Mon Diagnostic Artificialisation ")
+
+    def test_affiche_le_numero_de_la_release_deployee(self, get):
+        get.return_value.json.return_value = [
+            {"ref": "refs/tags/v12.6.2", "object": {"sha": "8793a352f06e4757787ec2e2d8d44c677c8281fa"}},
+            {"ref": "refs/tags/v12.7", "object": {"sha": settings.DEPLOYED_COMMIT}},
+        ]
+        self.assertEqual(self.affichage(), "v12.7")
+        self.affichage()
+        get.assert_called_once()
+
+    def test_affiche_le_commit_sans_release(self, get):
+        get.return_value.json.return_value = []
+        self.assertEqual(self.affichage(), "eb2a55b82")
+
+    def test_affiche_le_commit_si_github_ne_repond_pas(self, get):
+        get.side_effect = requests.ConnectionError
+        self.assertEqual(self.affichage(), "eb2a55b82")
+
+    @override_settings(DEPLOYED_COMMIT="")
+    def test_ne_demande_rien_a_github_sans_commit_connu(self, get):
+        self.assertEqual(self.affichage(), "(version inconnue)")
+        get.assert_not_called()

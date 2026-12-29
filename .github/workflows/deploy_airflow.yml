@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Git pull
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@c4f70287fc37c43b14b30b407224bbbc8e8c6327 # master du 16/08/2026, après v1.2.5 (vérifie la somme de contrôle du binaire)
         with:
           host: ${{ secrets.AIRFLOW_SSH_HOST }}
           username: ${{ secrets.AIRFLOW_SSH_USER }}
