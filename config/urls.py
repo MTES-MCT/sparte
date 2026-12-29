@@ -24,9 +24,6 @@ from django.urls import include, path
 # middleware de Django à l'import, ce qui casse le cache_page standard de Django 5.
 from fancy_cache import cache_page
 from mozilla_django_oidc.urls import urlpatterns as oidc_urls
-from two_factor.admin import AdminSiteOTPRequired
-from two_factor.urls import urlpatterns as tf_urls
-from two_factor.views import LoginView
 
 from config.sitemaps import SITEMAP_CACHE_TIMEOUT, sitemaps
 from config.views import (
@@ -36,6 +33,7 @@ from config.views import (
     SitemapIndexView,
     WebpackProxyView,
 )
+from oidc.admin_site import AdminSiteProConnectMfa
 from public_data.views import (
     PdfFooterView,
     PdfHeaderView,
@@ -44,18 +42,10 @@ from public_data.views import (
 )
 
 admin.site.site_header = f"Mon Diagnostic Artificialisation v{settings.OFFICIAL_VERSION}"
-if settings.TWO_FACTOR_ENABLED:
-    admin.site.__class__ = AdminSiteOTPRequired
+if settings.ADMIN_PROCONNECT_MFA:
+    admin.site.__class__ = AdminSiteProConnectMfa
 
-if settings.TWO_FACTOR_ENABLED:
-    urlpatterns = [
-        path("admin/login/", LoginView.as_view(), name="admin_login_2fa"),  # Forcer l'admin à utiliser 2FA
-        path("", include(tf_urls)),  # URLs de two_factor
-    ]
-else:
-    urlpatterns = []
-
-urlpatterns += [
+urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("oidc.urls")),  # URLs OIDC custom pour ProConnect
     path("oidc/", include(oidc_urls)),  # URLs OIDC standard pour ProConnect

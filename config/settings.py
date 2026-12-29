@@ -56,8 +56,9 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
 
 DOMAIN_URL = env.str("DOMAIN_URL")
 
-# 2FA
-TWO_FACTOR_ENABLED = env.bool("TWO_FACTOR_ENABLED", default=True)
+# Réserve l'administration aux connexions ProConnect avec double authentification.
+# La connexion à l'administration par mot de passe est alors fermée.
+ADMIN_PROCONNECT_MFA = env.bool("ADMIN_PROCONNECT_MFA", default=False)
 
 # Application definition
 DJANGO_APPS = [
@@ -89,11 +90,6 @@ THIRD_APPS = [
     "corsheaders",
     "fancy_cache",
     "webpack_loader",
-    "two_factor",
-    "django_otp",
-    "django_otp.plugins.otp_totp",
-    "django_otp.plugins.otp_static",
-    "qrcode",
     "django_filters",
     "mozilla_django_oidc",
     "formtools",
@@ -126,7 +122,6 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "mozilla_django_oidc.middleware.SessionRefresh",
-    "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "simple_history.middleware.HistoryRequestMiddleware",
@@ -224,6 +219,7 @@ OIDC_OP_LOGOUT_ENDPOINT = f"https://{PROCONNECT_DOMAIN}/api/v2/session/end"
 # Configuration OIDC
 OIDC_RP_SIGN_ALGO = "RS256"
 OIDC_STORE_ID_TOKEN = True
+OIDC_CALLBACK_CLASS = "oidc.views.ProConnectCallbackView"
 ALLOW_LOGOUT_GET_METHOD = True
 OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 4 * 60 * 60
 
