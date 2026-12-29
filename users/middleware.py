@@ -17,6 +17,7 @@ class ProfileCompletionMiddleware:
             reverse("users:signup"),
             reverse("users:signout"),
             "/admin/",
+            "/oidc/",
             "/public/",
             "/api/",
             "/aide/",

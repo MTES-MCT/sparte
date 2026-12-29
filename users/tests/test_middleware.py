@@ -22,7 +22,7 @@ class ProfileCompletionMiddlewareTests(SimpleTestCase):
         return request
 
     def test_adresses_exclues_sans_charger_l_utilisateur(self) -> None:
-        for path in ["/aide/", "/aide/pagefind/pagefind.js", "/static/app.js", "/api/lands/"]:
+        for path in ["/aide/", "/aide/pagefind/pagefind.js", "/static/app.js", "/api/lands/", "/oidc/callback/"]:
             with self.subTest(path=path):
                 request = self.requete(path, SimpleLazyObject(utilisateur_interdit))
                 self.assertIs(self.middleware(request), self.reponse)
