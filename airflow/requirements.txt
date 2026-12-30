@@ -13,7 +13,6 @@ astronomer-cosmos==1.15.1
 # échouer les opérateurs Cosmos (TypeError sur SQLJobFacet).
 openlineage-integration-common==1.52.0
 tqdm==4.66.5
-pyarrow==23.0.1
 adbc_driver_postgresql==1.1.0
 pandas
 geopandas==1.1.2
