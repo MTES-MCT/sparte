@@ -1,4 +1,4 @@
-FROM astrocrpublic.azurecr.io/runtime:3.1-22-base
+FROM astrocrpublic.azurecr.io/runtime:3.1-26-base
 
 # Switch to root for setup
 USER root

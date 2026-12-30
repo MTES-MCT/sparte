@@ -1,0 +1,15 @@
+{# Niveau du menu latéral DSFR du centre d'aide (inclus récursivement) #}
+<ul class="fr-sidemenu__list">
+    {% for entree in entrees %}
+    <li class="fr-sidemenu__item{% if entree.active %} fr-sidemenu__item--active{% endif %}">
+        {% if entree.enfants %}
+        <button type="button" class="fr-sidemenu__btn" aria-expanded="{{ entree.active|yesno:'true,false' }}" aria-controls="{{ entree.identifiant }}"{% if entree.active %} aria-current="true"{% endif %}>{{ entree.libelle }}</button>
+        <div class="fr-collapse" id="{{ entree.identifiant }}">
+            {% include "aide/menu.html" with entrees=entree.enfants %}
+        </div>
+        {% else %}
+        <a class="fr-sidemenu__link" href="{{ entree.url }}" target="_self"{% if entree.active %} aria-current="page"{% endif %}>{{ entree.libelle }}</a>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>

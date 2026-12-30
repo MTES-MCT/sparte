@@ -1,0 +1,17 @@
+{# Résultats de la recherche, affichés à la place du contenu de la page (cf. script de page.html) #}
+<output id="aide-recherche-statut" class="fr-sr-only"></output>
+<section id="aide-resultats" class="fr-mb-6w" aria-labelledby="aide-resultats-titre" data-racine="{% url 'aide' %}" hidden>
+    <div class="fr-grid-row fr-grid-row--middle fr-mb-3w">
+        <div class="fr-col">
+            <h2 class="fr-h4 fr-mb-0" id="aide-resultats-titre">Résultats de la recherche</h2>
+        </div>
+        <div class="fr-col-auto">
+            <button type="button" class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-close-line fr-btn--icon-left" id="aide-resultats-effacer">Effacer la recherche</button>
+        </div>
+    </div>
+    <div id="aide-resultats-aucun" hidden>
+        <p>Vérifiez l’orthographe ou essayez avec d’autres mots.</p>
+        <p>Vous ne trouvez pas votre réponse ? <a href="mailto:contact@mondiagartif.beta.gouv.fr">Contacter l’équipe par email</a></p>
+    </div>
+    <ul class="aide-resultats__liste" id="aide-resultats-liste"></ul>
+</section>

@@ -48,14 +48,12 @@
         {% block headers %}{% endblock %}
         <!-- Matomo -->
         {% tracking_code %}
-        <!-- Crisp -->
-        {% crisp_tag_code %}
         <!-- Messages (ANCT) -->
         {% messages_widget_code %}
     </head>
     
     <body>
-        <div id="react-root" data-land-type="{{ land.land_type }}" data-land-id="{{ land.land_id }}" data-land-slug="{{ land.slug }}"></div>
+        <div id="react-root" data-land-type="{{ land.land_type }}" data-land-id="{{ land.land_id }}" data-land-slug="{{ land.slug }}" data-faq-url="{{ FAQ_URL }}"></div>
 
         <dialog aria-labelledby="fr-modal-2-title" id="fr-modal-download-word" class="fr-modal">
             <div class="fr-container fr-container--fluid fr-container-md">
@@ -77,7 +75,6 @@
         </dialog>
 
         <!-- Webpack Bundle JS -->
-        <script nonce="[NONCE_PLACEHOLDER]">window.FAQ_URL = "{{ FAQ_URL|escapejs }}";</script>
         {% if debug %}
             <script src="/webpack-dev/assets/scripts/bundle.dev.js"></script>
         {% else %}

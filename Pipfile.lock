@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "0ab012ac20674f4e354b44580d5dae8785a9b1eece3978d30f82ad34eae43f58"
+            "sha256": "bb024b7d4999a8eaea85482d0025cfce89330edb82d6c7f91391a48b8c4de42c"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -875,22 +875,6 @@
             "markers": "python_version >= '3.9'",
             "version": "==4.4.6"
         },
-        "django-otp": {
-            "hashes": [
-                "sha256:03ddda19c90f9e5d4abe11ae0bd58ef1671a05390d8607f92d0c1f3d45c6b723",
-                "sha256:2c607fc53b017a5879b2099dc5739f9d89cdd966c20ed474ffdaa82a409f3bba"
-            ],
-            "markers": "python_version >= '3.8'",
-            "version": "==1.8.0"
-        },
-        "django-phonenumber-field": {
-            "hashes": [
-                "sha256:19c606fda7bb25630c4913f7ac83c1824186ea17e2e4c6dc9aa9373e8f5843c5",
-                "sha256:a6dd71250f7fd0724aad995df01bdb4ac457a65622f120d0d623792fe8283798"
-            ],
-            "markers": "python_version >= '3.10'",
-            "version": "==8.5.0"
-        },
         "django-redis": {
             "hashes": [
                 "sha256:4b23aa6e0cd0937bb1242e9a463809e6004de3ca2150f34e986306bb6220d688",
@@ -926,15 +910,6 @@
             "index": "pypi",
             "markers": "python_version >= '3.7'",
             "version": "==1.14.6"
-        },
-        "django-two-factor-auth": {
-            "hashes": [
-                "sha256:9d624db63123141cd95a6afe3d626105c3c29a7c8e25a3d93411dd1fac0be464",
-                "sha256:ccc9cee10be880037914e572389be6dcae93947709a8a9ff01fb23f7dee254f2"
-            ],
-            "index": "pypi",
-            "markers": "python_version >= '3.9'",
-            "version": "==1.18.1"
         },
         "django-webpack-loader": {
             "hashes": [
@@ -1691,15 +1666,6 @@
             "markers": "python_version >= '3.11'",
             "version": "==3.1.2"
         },
-        "phonenumbers": {
-            "hashes": [
-                "sha256:2bfce602d4256317daedaf54749d09c37dca6013f2d35b6c640b763206f93b80",
-                "sha256:965de6fdf10f5f6f2278154ad461713204f75e197f9fa8244710c52808a48794"
-            ],
-            "index": "pypi",
-            "markers": "python_version >= '2.5'",
-            "version": "==9.0.45"
-        },
         "prompt-toolkit": {
             "hashes": [
                 "sha256:01c0891d7f9237d5e339f7d3e42cdae80b7534abb1c7c0e3352efba6231492f2",
@@ -2076,15 +2042,6 @@
             ],
             "index": "pypi",
             "version": "==0.8.11"
-        },
-        "qrcode": {
-            "hashes": [
-                "sha256:16e64e0716c14960108e85d853062c9e8bba5ca8252c0b4d0231b9df4060ff4f",
-                "sha256:35c3f2a4172b33136ab9f6b3ef1c00260dd2f66f858f24d88418a015f446506c"
-            ],
-            "index": "pypi",
-            "markers": "python_version >= '3.9' and python_version < '4.0'",
-            "version": "==8.2"
         },
         "redis": {
             "hashes": [
@@ -3109,14 +3066,6 @@
             "index": "pypi",
             "markers": "python_version >= '3.9'",
             "version": "==4.1"
-        },
-        "django-formtools": {
-            "hashes": [
-                "sha256:06e4ab1f9c999f5b2ec6670cb2d51b77117599f4f17c5855f38de158b1c7f247",
-                "sha256:52b30c08571108023937e4b5d96a5cc35282ff0a2e51630aeea00e27d723d3ac"
-            ],
-            "markers": "python_version >= '3.10'",
-            "version": "==2.7"
         },
         "djlint": {
             "hashes": [

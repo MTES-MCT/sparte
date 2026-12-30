@@ -41,6 +41,7 @@ curl "http://localhost:3001/api/export?url=http://localhost:8080/exports/rapport
 
 - `PORT` : Port du serveur (défaut: 3001 en dev)
 - `ALLOWED_HOSTS` : Liste des hosts autorisés, séparés par des virgules (requis)
+- `CORS_ALLOWED_ORIGINS` : Origines autorisées à appeler l'API depuis un navigateur, séparées par des virgules (facultatif, aucune par défaut : seul Django l'appelle, de serveur à serveur)
 
 Exemple :
 ```bash

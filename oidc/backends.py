@@ -11,6 +11,13 @@ class ProConnectAuthenticationBackend(OIDCAuthenticationBackend):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+    def get_or_create_user(self, access_token, id_token, payload):
+        user = super().get_or_create_user(access_token, id_token, payload)
+        if user:
+            # Niveau d'authentification lu dans l'id_token vérifié, pour ProConnectCallbackView
+            user.proconnect_acr = payload.get("acr")
+        return user
+
     def update_user(self, user, claims):
         try:
             user.first_name = claims.get("given_name", "")

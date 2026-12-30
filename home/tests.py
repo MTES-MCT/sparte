@@ -1,5 +1,6 @@
 import re
 
+from csp.constants import NONCE, UNSAFE_EVAL, UNSAFE_INLINE
 from csp.utils import build_policy
 from django.conf import settings
 from django.template import Context, Template
@@ -8,7 +9,6 @@ from django.test import SimpleTestCase, TestCase, modify_settings, override_sett
 
 from config.cache_backends import build_caches
 from config.csp import (
-    CRISP_HELPDESK,
     GEOPLATEFORME_TILES,
     MATOMO,
     WEBPACK_DEV_SERVER,
@@ -159,6 +159,38 @@ class SitemapTests(TestCase):
         self.assertIn("Sitemap: https://mondiagartif.beta.gouv.fr/sitemap.xml", response.content.decode())
 
 
+MESSAGES_SETTINGS = {
+    "MESSAGES_WIDGET_ACTIVATED": True,
+    "TEAM_EMAIL": "equipe@example.org",
+}
+
+
+@override_settings(**MESSAGES_SETTINGS)
+class ContactViewTests(TestCase):
+    """La page de contact renvoie vers la fenêtre Messages du site, sans formulaire ni Crisp."""
+
+    def test_page_offers_the_messages_window_and_the_team_email(self) -> None:
+        response = self.client.get("/contact")
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertNotIn("plugins.crisp.chat", content)
+        self.assertNotIn("<iframe", content)
+        self.assertNotIn('name="content"', content)
+        self.assertIn("data-open-messages", content)
+        self.assertIn("mailto:equipe@example.org", content)
+
+    @override_settings(MESSAGES_WIDGET_ACTIVATED=False)
+    def test_page_only_gives_the_team_email_when_messages_is_off(self) -> None:
+        response = self.client.get("/contact")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Nous écrire")
+        self.assertContains(response, "mailto:equipe@example.org")
+
+    def test_post_is_not_allowed(self) -> None:
+        response = self.client.post("/contact", {"email": "personne@example.org", "content": "Bonjour"})
+        self.assertEqual(response.status_code, 405)
+
+
 CSP_MIDDLEWARE = "config.middlewares.ForceNonceCSPMiddleware"
 HTTPS_SOURCES = {
     "media_url": "https://sparte.s3.fr-par.scw.cloud/media/",
@@ -216,6 +248,42 @@ class ContentSecurityPolicyTests(TestCase):
         self.assertNotIn("http:", policy)
         self.assertNotIn("ws:", policy)
 
+    def test_scripts_allow_neither_inline_code_nor_eval(self) -> None:
+        # Les rapports « inline » et « eval » reçus en production viennent d'extensions de navigateur
+        # et de robots : les scripts inline du site portent le nonce et aucun n'a besoin d'eval.
+        directives = build_csp_directives(local=False, **HTTPS_SOURCES)
+
+        for directive in ("default-src", "script-src"):
+            self.assertNotIn(UNSAFE_INLINE, directives[directive])
+            self.assertNotIn(UNSAFE_EVAL, directives[directive])
+        self.assertIn(NONCE, directives["script-src"])
+
+    def test_inline_scripts_of_templates_carry_the_nonce(self) -> None:
+        # Sans nonce, un <script> inline serait bloqué (script-src n'autorise pas 'unsafe-inline')
+        script_tag = re.compile(r"<script\b([^>]*)>", re.IGNORECASE)
+        not_executed = re.compile(r"\btype\s*=\s*[\"']application/(ld\+)?json", re.IGNORECASE)
+        template_files = [
+            path
+            for directory in (settings.BASE_DIR / "templates", *settings.BASE_DIR.glob("*/templates"))
+            for path in directory.glob("**/*.html")
+        ]
+        inline_scripts = [
+            (path, attributes)
+            for path in template_files
+            for attributes in script_tag.findall(path.read_text(encoding="utf-8"))
+            if not re.search(r"\bsrc\s*=", attributes) and not not_executed.search(attributes)
+        ]
+
+        self.assertNotEqual(inline_scripts, [])
+        self.assertEqual(
+            [
+                f"{path.relative_to(settings.BASE_DIR)}: <script{attributes}>"
+                for path, attributes in inline_scripts
+                if 'nonce="[NONCE_PLACEHOLDER]"' not in attributes
+            ],
+            [],
+        )
+
     def test_browser_generated_images_are_allowed(self) -> None:
         # L'export PNG des graphiques et cartes Highcharts charge l'image depuis une URL blob:
         directives = build_csp_directives(local=False, **HTTPS_SOURCES)
@@ -236,11 +304,11 @@ class ContentSecurityPolicyTests(TestCase):
 
         self.assertIn(MATOMO, directives["img-src"])
 
-    def test_crisp_helpdesk_frame_is_allowed(self) -> None:
-        # Les articles du centre d'aide ouverts depuis la messagerie Crisp s'affichent dans un cadre
-        directives = build_csp_directives(local=False, **HTTPS_SOURCES)
+    def test_crisp_is_no_longer_allowed(self) -> None:
+        # Le support passe par Messages (La Suite) : plus aucun domaine Crisp dans la politique
+        policy = build_policy(config=build_csp_directives(local=False, **HTTPS_SOURCES))
 
-        self.assertIn(CRISP_HELPDESK, directives["frame-src"])
+        self.assertNotIn("crisp", policy)
 
     def test_report_uri_is_added_only_when_configured(self) -> None:
         report_uri = "https://sentry.example.org/api/21/security/?sentry_key=abc"

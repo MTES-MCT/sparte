@@ -1,29 +1,28 @@
-{% macro sum_rpls() %}
-	sum(total_2025) 		as total_2025,
-	sum(total_2024) 		as total_2024,
-	sum(total_2023) 		as total_2023,
-	sum(total_2022)			as total_2022,
-	sum(total_2021) 		as total_2021,
-	sum(total_2020) 		as total_2020,
-	sum(total_2019) 		as total_2019,
-	sum(total_2018) 		as total_2018,
-	sum(total_2017) 		as total_2017,
-	sum(total_2016) 		as total_2016,
-	sum(total_2015) 		as total_2015,
-	sum(total_2014) 		as total_2014,
-	sum(total_2013) 		as total_2013,
-	sum(taux_vacants_2025) 	as taux_vacants_2025,
-	sum(taux_vacants_2024) 	as taux_vacants_2024,
-	sum(taux_vacants_2023) 	as taux_vacants_2023,
-	sum(taux_vacants_2022) 	as taux_vacants_2022,
-	sum(taux_vacants_2021) 	as taux_vacants_2021,
-	sum(taux_vacants_2020) 	as taux_vacants_2020,
-	sum(taux_vacants_2019) 	as taux_vacants_2019,
-	sum(taux_vacants_2018) 	as taux_vacants_2018,
-	sum(taux_vacants_2017) 	as taux_vacants_2017,
-	sum(taux_vacants_2016) 	as taux_vacants_2016,
-	sum(taux_vacants_2015) 	as taux_vacants_2015,
-	sum(taux_vacants_2014) 	as taux_vacants_2014,
-	sum(taux_vacants_2013) 	as taux_vacants_2013
+{#
+    Regroupe des lignes RPLS déjà passées par coalesce_rpls (arrondissements de
+    Paris, Lyon et Marseille) en une seule commune.
 
+    Le parc s'additionne. Le taux de vacance ne s'additionne pas : c'est la
+    moyenne des taux pondérée par le parc, pour que ROUND(total × taux / 100)
+    dans rpls_commune retombe sur la somme des logements vacants des
+    arrondissements.
+
+    Les valeurs absentes ont déjà été remplacées par 0 dans coalesce_rpls : un
+    arrondissement sans taux compte donc pour 0 logement vacant, comme une
+    commune sans taux dans rpls_commune. Un parc nul donne un taux de 0.
+
+    Les colonnes gardent l'ordre de coalesce_rpls (tous les totaux, puis tous
+    les taux, de 2025 à 2013) car les requêtes sont réunies par UNION.
+#}
+{% macro sum_rpls() %}
+    {%- set years = range(2025, 2012, -1) -%}
+    {%- for year in years %}
+    sum(total_{{ year }}) as total_{{ year }},
+    {%- endfor %}
+    {%- for year in years %}
+    COALESCE(
+        sum(total_{{ year }} * taux_vacants_{{ year }}) / NULLIF(sum(total_{{ year }}), 0),
+        0
+    ) as taux_vacants_{{ year }}{% if not loop.last %},{% endif %}
+    {%- endfor %}
 {% endmacro %}

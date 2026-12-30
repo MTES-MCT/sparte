@@ -1,0 +1,29 @@
+version: 2
+
+unit_tests:
+  - name: raw_rpls_commune_pondere_le_taux_des_arrondissements
+    description: >
+      Paris, Lyon et Marseille sont publiées par arrondissement. Le parc de la
+      commune est la somme des parcs, et le taux de vacance est la moyenne des
+      taux pondérée par le parc, pour que ROUND(total × taux / 100) dans
+      rpls_commune retombe sur la somme des logements vacants des
+      arrondissements. Ici, 75101 (1 000 logements, 1 %) et 75102 (3 000
+      logements, 3 %) donnent 4 000 logements à 2,5 %, soit 10 + 90 = 100
+      vacants, et non 4 % (somme des taux). Une ville dont le parc est nul a
+      un taux de 0. Une commune sans arrondissement n'est pas modifiée.
+    model: raw_rpls_commune
+    given:
+      - input: source('public', 'rpls_rpls_commune')
+        rows:
+          - {LIBCOM_DEP: 'Paris 1er Arrondissement (75)', DEPCOM_ARM: '75101', nb_ls2024: 1000, tx_vac_3_2024: 1.0}
+          - {LIBCOM_DEP: 'Paris 2e Arrondissement (75)', DEPCOM_ARM: '75102', nb_ls2024: 3000, tx_vac_3_2024: 3.0}
+          - {LIBCOM_DEP: 'Lyon 1er Arrondissement (69)', DEPCOM_ARM: '69381', nb_ls2024: 0, tx_vac_3_2024: 0.0}
+          - {LIBCOM_DEP: 'Lyon 2e Arrondissement (69)', DEPCOM_ARM: '69382', nb_ls2024: 0, tx_vac_3_2024: 0.0}
+          - {LIBCOM_DEP: 'Marseille 1er Arrondissement (13)', DEPCOM_ARM: '13201', nb_ls2024: 200, tx_vac_3_2024: 5.0}
+          - {LIBCOM_DEP: "L'Abergement-Clémenciat (01)", DEPCOM_ARM: '01001', nb_ls2024: 500, tx_vac_3_2024: 2.0}
+    expect:
+      rows:
+        - {commune_code: '75056', total_2024: 4000, taux_vacants_2024: 2.5}
+        - {commune_code: '69123', total_2024: 0, taux_vacants_2024: 0}
+        - {commune_code: '13055', total_2024: 200, taux_vacants_2024: 5.0}
+        - {commune_code: '01001', total_2024: 500, taux_vacants_2024: 2.0}

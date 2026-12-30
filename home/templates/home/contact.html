@@ -1,23 +1,18 @@
 {% extends "index.html" %}
 
-{% load static %}
-{% load crispy_forms_tags %}
-
-{% block pagetitle %}Formulaire de contact{% endblock pagetitle %}
+{% block pagetitle %}Nous contacter{% endblock pagetitle %}
 
 {% block content %}
-<div class="d-flex justify-content-center">
-    <div class="home-container">
-        <h1>Envoyez-nous un message</h1>
-        <iframe
-            title="Contact Form"
-            src="https://plugins.crisp.chat/urn:crisp.im:contact-form:0/contact/{{ crisp_website_id }}"
-            referrerpolicy="origin"
-            sandbox="allow-forms allow-popups allow-scripts allow-same-origin"
-            width="100%"
-            height="600px"
-            frameborder="0"
-        ></iframe>
+<div class="fr-container fr-my-6w">
+    <div class="fr-grid-row fr-grid-row--center">
+        <div class="fr-col-12 fr-col-md-8 fr-col-lg-6">
+            <h1>Nous contacter</h1>
+            {% if messages_widget_activated %}
+                <p>Une question, une remarque ? Écrivez-nous dans la fenêtre « Une question, une remarque ? », accessible depuis le bouton en bas à droite de chaque page : nous vous répondrons par e-mail dans les meilleurs délais.</p>
+                <p><button class="fr-btn" type="button" data-open-messages>Nous écrire</button></p>
+            {% endif %}
+            <p>Vous pouvez aussi nous écrire à <a href="mailto:{{ team_email }}">{{ team_email }}</a>.</p>
+        </div>
     </div>
 </div>
 {% endblock content %}
