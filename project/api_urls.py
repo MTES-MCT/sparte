@@ -10,6 +10,8 @@ from rest_framework.routers import DefaultRouter
 
 from home.api import PageFeedbackViewSet
 from project.api_views import (
+    RecordOutlinkClickAPIView,
+    RecordPageViewAPIView,
     ReportDraftViewSet,
     ToggleFavoriteAPIView,
     UpdatePreferenceComparisonLandsAPIView,
@@ -387,6 +389,8 @@ urlpatterns = [
     path("", include(router.urls)),
     path("me/", me_view, name="me"),
     path("token/", antispam_token_view, name="antispam-token"),
+    path("audience/page-view/", RecordPageViewAPIView.as_view(), name="audience-page-view"),
+    path("audience/outlink/", RecordOutlinkClickAPIView.as_view(), name="audience-outlink"),
     path(
         "preference/<str:land_type>/<str:land_id>/",
         UserLandPreferenceAPIView.as_view(),
