@@ -46,7 +46,16 @@ echo "Dump and restore at once"
 # -O: Do not set ownership for the dumped objects
 # --if-exists: Use conditional statements to drop objects if they exist
 # --clean: Clean (drop) database objects before recreating them
-pg_dump -x -O --if-exists --clean "$staging_database_url" | psql "$DATABASE_URL"
+#
+# Les tables de données (public_data_*, l'essentiel des 11 Go) sont créées « UNLOGGED » :
+# PostgreSQL n'écrit alors leur contenu qu'une fois, sans le doubler dans son journal, qui
+# remplissait le disque d'une base neuve avant la fin de la copie (« No space left on
+# device »). Contrepartie, acceptable pour une review app : ces tables sont vidées si le
+# serveur PostgreSQL s'arrête brutalement. Les autres tables restent normales : une
+# migration doit pouvoir créer une clé étrangère vers elles.
+pg_dump -x -O --if-exists --clean "$staging_database_url" \
+    | sed 's/^CREATE TABLE public\.public_data_/CREATE UNLOGGED TABLE public.public_data_/' \
+    | psql "$DATABASE_URL"
 copy_status=("${PIPESTATUS[@]}")
 
 # Sans ce contrôle, un pg_dump en échec laissait le script continuer : les migrations
@@ -54,8 +63,8 @@ copy_status=("${PIPESTATUS[@]}")
 # Seuls sont détectés l'échec de pg_dump et l'échec de connexion de psql. Une erreur
 # SQL isolée pendant le rechargement n'arrête pas psql : ON_ERROR_STOP n'est pas
 # activé, car rien ne garantit qu'un rechargement complet passe sans aucune erreur.
-if [[ ${copy_status[0]} -ne 0 || ${copy_status[1]} -ne 0 ]]; then
-    echo "ERREUR : la copie de la base de staging a échoué (code de sortie de pg_dump : ${copy_status[0]}, de psql : ${copy_status[1]})" >&2
+if [[ ${copy_status[0]} -ne 0 || ${copy_status[2]} -ne 0 ]]; then
+    echo "ERREUR : la copie de la base de staging a échoué (code de sortie de pg_dump : ${copy_status[0]}, de psql : ${copy_status[2]})" >&2
     echo "La base de la review app est vide ou incomplète : arrêt avant les migrations" >&2
     exit 1
 fi
