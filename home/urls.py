@@ -11,6 +11,7 @@ urlpatterns = [
     path("mentions-legales", views.LegalNoticeView.as_view(), name="cgv"),
     path("confidentialité", views.PrivacyView.as_view(), name="privacy"),
     path("accessibilite", views.AccessView.as_view(), name="accessibilite"),
+    path("plan-du-site", views.SiteMapView.as_view(), name="site_map"),
     path("robots.txt", views.RobotView.as_view(), name="robots"),
     path("contact", views.ContactView.as_view(), name="contact"),
     path("satisfaction", views.SatisfactionView.as_view(), name="satisfaction"),

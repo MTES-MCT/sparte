@@ -31,11 +31,11 @@ Mes territoires
                 </div>
                 <div class="fr-card__footer">
                     <ul class="fr-btns-group fr-btns-group--inline-md fr-btns-group--sm">
-                        <li><a href="{% url 'project:home' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Accéder au diagnostic</a></li>
-                        <li><a href="{% url 'project:report_target_2031' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Simuler une trajectoire de sobriété foncière</a></li>
-                        <li><a href="{% url 'project:report_downloads' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-add-line fr-btn--icon-left">Créer un rapport</a></li>
+                        <li><a href="{% url 'project:home' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Accéder au diagnostic<span class="fr-sr-only"> : {{ main_pref.land.name }}</span></a></li>
+                        <li><a href="{% url 'project:report_target_2031' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Simuler une trajectoire de sobriété foncière<span class="fr-sr-only"> : {{ main_pref.land.name }}</span></a></li>
+                        <li><a href="{% url 'project:report_downloads' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-add-line fr-btn--icon-left">Créer un rapport<span class="fr-sr-only"> : {{ main_pref.land.name }}</span></a></li>
                         {% if main_pref.report_count > 0 %}
-                        <li><a href="{% url 'project:report_downloads' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-text-line fr-btn--icon-left">Voir mes rapports ({{ main_pref.report_count }})</a></li>
+                        <li><a href="{% url 'project:report_downloads' main_pref.land.land_type_slug main_pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-text-line fr-btn--icon-left">Voir mes rapports ({{ main_pref.report_count }})<span class="fr-sr-only"> : {{ main_pref.land.name }}</span></a></li>
                         {% endif %}
                     </ul>
                 </div>
@@ -66,16 +66,16 @@ Mes territoires
                     </div>
                     <div class="fr-card__footer">
                         <ul class="fr-btns-group fr-btns-group--inline-md fr-btns-group--sm">
-                            <li><a href="{% url 'project:home' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Accéder au diagnostic</a></li>
-                            <li><a href="{% url 'project:report_target_2031' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Simuler une trajectoire de sobriété foncière</a></li>
-                            <li><a href="{% url 'project:report_downloads' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-add-line fr-btn--icon-left">Créer un rapport</a></li>
+                            <li><a href="{% url 'project:home' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Accéder au diagnostic<span class="fr-sr-only"> : {{ pref.land.name }}</span></a></li>
+                            <li><a href="{% url 'project:report_target_2031' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-arrow-right-line fr-btn--icon-right">Simuler une trajectoire de sobriété foncière<span class="fr-sr-only"> : {{ pref.land.name }}</span></a></li>
+                            <li><a href="{% url 'project:report_downloads' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-add-line fr-btn--icon-left">Créer un rapport<span class="fr-sr-only"> : {{ pref.land.name }}</span></a></li>
                             {% if pref.report_count > 0 %}
-                            <li><a href="{% url 'project:report_downloads' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-text-line fr-btn--icon-left">Voir mes rapports ({{ pref.report_count }})</a></li>
+                            <li><a href="{% url 'project:report_downloads' pref.land.land_type_slug pref.land.slug %}" class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-file-text-line fr-btn--icon-left">Voir mes rapports ({{ pref.report_count }})<span class="fr-sr-only"> : {{ pref.land.name }}</span></a></li>
                             {% endif %}
                             <li><form method="post" action="{% url 'project:remove_favorite' pref.pk %}">
                                 {% csrf_token %}
-                                <button type="submit" class="fr-btn fr-btn--tertiary fr-btn--sm fr-icon-star-fill fr-btn--icon-left" title="Retirer des favoris">
-                                    Retirer
+                                <button type="submit" class="fr-btn fr-btn--tertiary fr-btn--sm fr-icon-star-fill fr-btn--icon-left" title="Retirer {{ pref.land.name }} des favoris">
+                                    Retirer<span class="fr-sr-only"> {{ pref.land.name }} des favoris</span>
                                 </button>
                             </form></li>
                         </ul>
@@ -97,10 +97,10 @@ Mes territoires
         <ul class="fr-pagination__list">
             {% if page_obj.has_previous %}
             <li>
-                <a class="fr-pagination__link fr-pagination__link--first" href="?page=1" aria-label="Première page">1</a>
+                <a class="fr-pagination__link fr-pagination__link--first" href="?page=1" aria-label="Page 1 (première page)">1</a>
             </li>
             <li>
-                <a class="fr-pagination__link fr-pagination__link--prev" href="?page={{ page_obj.previous_page_number }}" aria-label="Page précédente">Précédent</a>
+                <a class="fr-pagination__link fr-pagination__link--prev" href="?page={{ page_obj.previous_page_number }}" >Page précédente</a>
             </li>
             {% endif %}
 
@@ -112,10 +112,10 @@ Mes territoires
 
             {% if page_obj.has_next %}
             <li>
-                <a class="fr-pagination__link fr-pagination__link--next" href="?page={{ page_obj.next_page_number }}" aria-label="Page suivante">Suivant</a>
+                <a class="fr-pagination__link fr-pagination__link--next" href="?page={{ page_obj.next_page_number }}" >Page suivante</a>
             </li>
             <li>
-                <a class="fr-pagination__link fr-pagination__link--last" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Dernière page">{{ page_obj.paginator.num_pages }}</a>
+                <a class="fr-pagination__link fr-pagination__link--last" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Page {{ page_obj.paginator.num_pages }} (dernière page)">{{ page_obj.paginator.num_pages }}</a>
             </li>
             {% endif %}
         </ul>

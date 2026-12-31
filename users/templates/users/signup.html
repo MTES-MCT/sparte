@@ -43,7 +43,7 @@
                 <div>
                     <style>#div_id_website{position:absolute;left:-9999px}</style>
                     <form {% if next %}action="?next={{ next }}"{% endif %} method="post">
-                        <p class="fr-hint-text fr-mb-3w">Sauf mention contraire « (optionnel) » dans le libellé, tous les champs sont obligatoires.</p>
+                        <p class="fr-hint-text fr-mb-3w">Les champs à remplir sont signalés par la mention « (obligatoire) » dans leur libellé.</p>
                         {% csrf_token %}
                         {{ form|crispy }}
                         

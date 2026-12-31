@@ -1,8 +1,10 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import (
     CONSOMMATION_HABITAT_COLOR,
+    CONSOMMATION_HABITAT_TEXT_COLOR,
     CONSOMMATION_TOTALE_COLOR,
     HIGHLIGHT_COLOR,
+    HIGHLIGHT_TEXT_COLOR,
     INSEE_CREDITS,
 )
 from project.charts.periods import chart_subtitle, conso_period_short
@@ -64,13 +66,16 @@ class DcPopulationVsConsoChart(DiagnosticChart):
             "xAxis": [{"categories": [str(y) for y in conso_years]}],
             "yAxis": [
                 {
-                    "title": {"text": "Population", "style": {"color": HIGHLIGHT_COLOR}},
-                    "labels": {"style": {"color": HIGHLIGHT_COLOR}},
+                    "title": {"text": "Population", "style": {"color": HIGHLIGHT_TEXT_COLOR}},
+                    "labels": {"style": {"color": HIGHLIGHT_TEXT_COLOR}},
                     "opposite": True,
                 },
                 {
-                    "title": {"text": "Consommation d'espaces (ha)", "style": {"color": CONSOMMATION_HABITAT_COLOR}},
-                    "labels": {"style": {"color": CONSOMMATION_HABITAT_COLOR}},
+                    "title": {
+                        "text": "Consommation d'espaces (ha)",
+                        "style": {"color": CONSOMMATION_HABITAT_TEXT_COLOR},
+                    },
+                    "labels": {"style": {"color": CONSOMMATION_HABITAT_TEXT_COLOR}},
                 },
             ],
             "tooltip": {"shared": True},

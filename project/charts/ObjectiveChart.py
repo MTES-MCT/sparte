@@ -5,6 +5,7 @@ from project.charts.constants import (
     DEFAULT_POINT_FORMAT,
     DEFAULT_VALUE_DECIMALS,
 )
+from project.charts.periods import chart_subtitle, first_january
 from public_data.models import LandConso
 
 
@@ -93,7 +94,8 @@ class ObjectiveChart(DiagnosticChart):
     def param(self):
         return super().param | {
             "chart": {"type": "column"},
-            "title": {"text": ""},
+            "title": {"text": "Trajectoire de consommation d'ENAF"},
+            "subtitle": chart_subtitle(self.land.name, f"{first_january(2021)} – {first_january(2031)}"),
             "yAxis": [
                 {
                     "title": {"text": "Consommation cumulée (en ha)"},
@@ -330,5 +332,7 @@ class ObjectiveChartExport(ObjectiveChart):
                     "(1er janv. 2021 – 1er janv. 2031, en ha)"
                 )
             },
+            # territoire et période sont déjà dans le titre de l'export
+            "subtitle": {"text": ""},
             "credits": CEREMA_CREDITS,
         }

@@ -22,10 +22,16 @@ def validate_token(token: str) -> bool:
         return False
 
 
+class HoneypotField(forms.CharField):
+    """Champ piège masqué à l'écran : le gabarit bootstrap5/field.html le masque aussi aux lecteurs d'écran."""
+
+    is_honeypot = True
+
+
 class HoneypotFormMixin:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["website"] = forms.CharField(
+        self.fields["website"] = HoneypotField(
             required=False,
             label="Ne pas remplir",
             widget=forms.TextInput(attrs={"autocomplete": "off", "tabindex": "-1", "class": "fr-hidden"}),

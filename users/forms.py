@@ -13,6 +13,10 @@ from utils.antispam import AntispamFormMixin
 
 from .models import User
 
+# Format attendu et exemple de saisie des adresses électroniques (RGAA 11.10 et 11.11)
+EMAIL_HELP_TEXT = "Format attendu : nom@domaine.fr"
+EMAIL_ERROR_MESSAGES = {"invalid": "Saisissez une adresse e-mail valide, par exemple : nom@domaine.fr"}
+
 
 class CustomUserCreationForm(UserCreationForm):
     class Meta:
@@ -52,6 +56,7 @@ class SignupForm(AntispamFormMixin, forms.ModelForm):
             "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
             "email": forms.EmailInput(attrs={"autocomplete": "email"}),
         }
+        help_texts = {"email": EMAIL_HELP_TEXT}
         fields = (
             "first_name",
             "last_name",
@@ -63,6 +68,7 @@ class SignupForm(AntispamFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["email"].error_messages.update(EMAIL_ERROR_MESSAGES)
         privacy_url = reverse("home:privacy")
         self.fields["accept_privacy"].label = mark_safe(
             (
@@ -97,6 +103,8 @@ class SignupForm(AntispamFormMixin, forms.ModelForm):
 class SigninForm(AuthenticationForm):
     username = forms.EmailField(
         label="Adresse électronique",
+        help_text=EMAIL_HELP_TEXT,
+        error_messages=EMAIL_ERROR_MESSAGES,
         widget=forms.EmailInput(attrs={"autocomplete": "email"}),
     )
     password = forms.CharField(
@@ -154,6 +162,11 @@ class CustomPasswordResetForm(PasswordResetForm):
     proconnect_subject_template_name = "users/password_reset_proconnect_subject.txt"
     proconnect_email_template_name = "users/password_reset_proconnect_email.txt"
     proconnect_html_email_template_name = "users/password_reset_proconnect_email.html"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].help_text = EMAIL_HELP_TEXT
+        self.fields["email"].error_messages.update(EMAIL_ERROR_MESSAGES)
 
     def get_proconnect_users(self, email):
         users = User.objects.filter(email__iexact=email, is_active=True, proconnect=True)

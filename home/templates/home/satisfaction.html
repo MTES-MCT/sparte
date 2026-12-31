@@ -2,6 +2,8 @@
 {% extends "index.html" %}
 {% load i18n %}
 
+{% block pagetitle %}Questionnaire de satisfaction{% endblock pagetitle %}
+
 {% block head %}
 {{ wizard.form.media }}
 {% endblock %}
@@ -11,7 +13,7 @@
     <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--center">
     <div class="fr-col-12">
         <h1 class="text-center">Questionnaire de satisfaction</h1>
-        <p class="fr-h4 text-center">Etape {{ wizard.steps.step1 }} / {{ wizard.steps.count }}</p>
+        <p class="fr-h4 text-center">Étape {{ wizard.steps.step1 }} / {{ wizard.steps.count }}</p>
     </div>
 </div>
 </div>
@@ -23,23 +25,19 @@
     </div>
     <div class="fr-col-6 fr-p-10v fr-background-alt--grey">
         <form action="" method="post">{% csrf_token %}
-        <table class="fr-table">
         {{ wizard.management_form }}
         {% for field in wizard.form %}
-            <tr>
-                <td>{{ field.label_tag }}</td>
-                <td>
-                    {% if field.errors %}
-                        <div class="fr-messages-group" aria-live="polite">{% for error in field.errors %}<p class="fr-message fr-message--error">{{ error }}</p>{% endfor %}</div>
-                    {% endif %}
-                    {{ field}}
-                    {% if field.help_text %}
-                        <span class="fr-hint-text">{{ field.help_text }}</span>
-                    {% endif %}
-                </td>
-            </tr>
+            <div class="fr-input-group{% if field.errors %} fr-input-group--error{% endif %}">
+                <label class="fr-label" for="{{ field.id_for_label }}">
+                    {{ field.label }}{% if not field.field.required %} (optionnel){% endif %}
+                    {% if field.help_text %}<span class="fr-hint-text">{{ field.help_text }}</span>{% endif %}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="fr-messages-group" aria-live="polite">{% for error in field.errors %}<p class="fr-message fr-message--error">{{ error }}</p>{% endfor %}</div>
+                {% endif %}
+            </div>
         {% endfor %}
-        </table>
         <div class="fr-btns-group">
         {% if wizard.steps.prev %}
             <button class="fr-btn" name="wizard_goto_step" type="submit" value="{{ wizard.steps.prev }}">{% translate "prev step" %}</button>

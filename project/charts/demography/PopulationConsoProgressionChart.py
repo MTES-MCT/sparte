@@ -1,4 +1,8 @@
 from project.charts.base_project_chart import DiagnosticChart
+from project.charts.constants import (
+    CONSOMMATION_HABITAT_TEXT_COLOR,
+    HIGHLIGHT_TEXT_COLOR,
+)
 from project.charts.periods import chart_subtitle, conso_period_short
 from public_data.domain.containers import PublicDataContainer
 
@@ -103,13 +107,13 @@ class PopulationConsoProgressionChart(DiagnosticChart):
             ],
             "yAxis": [
                 {
-                    "title": {"text": "Population totale (hab)", "style": {"color": "#fa4b42"}},
-                    "labels": {"style": {"color": "#fa4b42"}},
+                    "title": {"text": "Population totale (hab)", "style": {"color": HIGHLIGHT_TEXT_COLOR}},
+                    "labels": {"style": {"color": HIGHLIGHT_TEXT_COLOR}},
                     "opposite": True,
                 },
                 {
-                    "labels": {"style": {"color": "#6a6af4"}},
-                    "title": {"text": "Consommation d'ENAF (ha)", "style": {"color": "#6a6af4"}},
+                    "labels": {"style": {"color": CONSOMMATION_HABITAT_TEXT_COLOR}},
+                    "title": {"text": "Consommation d'ENAF (ha)", "style": {"color": CONSOMMATION_HABITAT_TEXT_COLOR}},
                 },
             ],
             "legend": {

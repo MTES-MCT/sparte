@@ -123,6 +123,13 @@ LOGEMENT_VACANT_COLOR_SOCIAL = "#C09F6D"
 CONSOMMATION_TOTALE_COLOR = "#CFD1E5"
 CONSOMMATION_HABITAT_COLOR = "#6A6AF4"
 
+# Titres et graduations d'un axe : teinte foncée de la série mesurée, les couleurs de séries étant trop claires
+# pour du texte (contraste minimal de 4,5 sur fond blanc, RGAA 3.2)
+HIGHLIGHT_TEXT_COLOR = "#C9191E"
+CONSOMMATION_HABITAT_TEXT_COLOR = "#4A4AD0"
+DESTINATION_ACTIVITE_TEXT_COLOR = "#2F7470"
+LOGEMENT_VACANT_TEXT_COLOR = "#7A6033"
+
 # Couleurs des destinations de consommation (palette Highcharts - voir highcharts/charts.py)
 DESTINATION_HABITAT_COLOR = "#6a6af4"
 DESTINATION_ACTIVITE_COLOR = "#8ecac7"

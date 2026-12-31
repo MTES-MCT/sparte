@@ -13,12 +13,11 @@
         {% endblock brand %}
       </div>
       <div class="fr-footer__content">
+        {% if SITE_CONFIG.footer_description %}
+        <p class="fr-footer__content-desc">{{ SITE_CONFIG.footer_description | safe }}</p>
+        {% endif %}
         <p class="fr-footer__content-desc">
           {% block footer_content %}
-            {% if SITE_CONFIG.footer_description %}
-            {{ SITE_CONFIG.footer_description | safe }}
-            <br><br>
-            {% endif %}
             Le code source est ouvert et les contributions sont bienvenues.
             <a href="https://github.com/MTES-MCT/sparte" target="_blank" rel="noopener" title="Voir le code source - nouvelle fenêtre">Voir le code source</a>
           {% endblock footer_content %}</p>
@@ -41,6 +40,9 @@
     <div class="fr-footer__bottom">
       <ul class="fr-footer__bottom-list">
         {% block footer_links %}
+          <li class="fr-footer__bottom-item">
+            <a class="fr-footer__bottom-link" href="{% url 'home:site_map' %}">Plan du site</a>
+          </li>
           <li class="fr-footer__bottom-item">
             <a class="fr-footer__bottom-link" href="{% url 'home:accessibilite' %}">Accessibilité : {{ SITE_CONFIG.get_accessibility_status_display|default:'non' }} conforme</a>
           </li>
@@ -66,7 +68,7 @@
       </ul>
       <div class="fr-footer__bottom-copy">
         <p>
-          Sauf mention explicite de propriété intellectuelle détenue par des tiers, les contenus de ce site sont proposés sous <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener external" title="Licence etalab - nouvelle fenêtre">licence etalab-2.0</a>
+          Sauf mention explicite de propriété intellectuelle détenue par des tiers, les contenus de ce site sont proposés sous <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener external" title="licence etalab-2.0 - nouvelle fenêtre">licence etalab-2.0</a>
         </p>
       </div>
     </div>

@@ -46,7 +46,7 @@ class SignupTest(TestCase):
         self.assertFormError(
             response.context["form"],
             "email",
-            "Saisissez une adresse e-mail valide.",
+            "Saisissez une adresse e-mail valide, par exemple : nom@domaine.fr",
         )
 
     def test_signup_form_with_different_passwords(self) -> None:

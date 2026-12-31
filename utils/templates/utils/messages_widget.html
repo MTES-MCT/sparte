@@ -16,7 +16,48 @@
         },
         "script": "{{ MESSAGES_WIDGET_SCRIPT_SRC }}",
         "widget": "feedback",
+        "label": "Contacter l’équipe",
+        "closeLabel": "Fermer la fenêtre de contact",
     }]);
+    // La fenêtre Messages (beta.gouv.fr) n'a que des textes indicatifs : on y ajoute à l'ouverture des étiquettes
+    // visibles, un contour de champ assez foncé, son rôle et le bon niveau de titre (RGAA 3.3, 7.1, 9.1, 11.1). À retirer quand le composant
+    // les fournira lui-même.
+    document.addEventListener("lasuite-widget-feedback-opened", function () {
+        var host = document.getElementById("lasuite-widget-feedback-shadow");
+        var root = host && host.shadowRoot;
+        var wrapper = root && root.getElementById("wrapper");
+        if (!wrapper) {
+            return;
+        }
+        wrapper.setAttribute("role", "dialog");
+        wrapper.setAttribute("aria-labelledby", "title");
+        root.getElementById("title").setAttribute("role", "heading");
+        root.getElementById("title").setAttribute("aria-level", "2");
+        [
+            ["feedback-text", "Votre message (obligatoire)"],
+            ["email", "Votre adresse e-mail (obligatoire), par exemple\u00a0: nom@domaine.fr"]
+        ].forEach(function (field) {
+            var input = root.getElementById(field[0]);
+            if (!input || root.querySelector('label[for="' + field[0] + '"]')) {
+                return;
+            }
+            var label = document.createElement("label");
+            label.htmlFor = field[0];
+            label.textContent = field[1];
+            label.style.cssText = "font-size:14px;line-height:1.4;color:#161616;text-align:left";
+            input.before(label);
+            input.removeAttribute("placeholder");
+            input.style.borderColor = "#666";
+        });
+    });
+    // À la fermeture, le focus revient au bouton d'ouverture au lieu de se perdre (RGAA 12.8)
+    document.addEventListener("lasuite-widget-feedback-closed", function () {
+        var loader = document.getElementById("lasuite-widget-loader-shadow");
+        var button = loader && loader.shadowRoot && loader.shadowRoot.querySelector("button");
+        if (button && document.activeElement === document.body) {
+            button.focus();
+        }
+    });
 </script>
 {% else %}
 <!-- Messages widget is not activated, see MESSAGES_WIDGET_ACTIVATED environment variable -->

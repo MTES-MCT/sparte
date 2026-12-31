@@ -23,16 +23,18 @@
 
 <div class="fr-input-group fr-my-4w profile-territory-container{% if form.main_land_id.errors or form.main_land_type.errors %} fr-input-group--error{% endif %}">
     <label class="fr-label" for="search-bar-territory">Sélectionnez votre territoire principal d'intérêt</label>
-    <span class="fr-hint-text">Vous pourrez modifier ce territoire plus tard depuis votre profil.</span>
-    <div id="react-search-bar-profile" 
+    <span class="fr-hint-text" id="main-territory-hint">Vous pourrez modifier ce territoire plus tard depuis votre profil.</span>
+    <div id="react-search-bar-profile"
+         data-describedby="main-territory-hint{% if form.main_land_id.errors or form.main_land_type.errors %} main-territory-error{% endif %}"
+         data-invalid="{% if form.main_land_id.errors or form.main_land_type.errors %}true{% endif %}"
          data-land-id="{% if form.main_land_id.value %}{{ form.main_land_id.value }}{% endif %}"
          data-land-type="{% if form.main_land_type.value %}{{ form.main_land_type.value }}{% endif %}">
     </div>
     {{ form.main_land_id.as_hidden }}
     {{ form.main_land_type.as_hidden }}
     {% if form.main_land_id.errors or form.main_land_type.errors %}
-        <div class="fr-messages-group" aria-live="polite">
-            <p class="fr-message fr-message--error">Vous devez sélectionner un territoire principal d'intérêt</p>
+        <div class="fr-messages-group" id="main-territory-error" aria-live="polite">
+            <p class="fr-message fr-message--error">Vous devez sélectionner un territoire principal d'intérêt, par exemple une commune ou un EPCI de la liste de résultats</p>
         </div>
     {% endif %}
 </div>

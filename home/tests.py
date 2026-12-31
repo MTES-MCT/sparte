@@ -167,6 +167,34 @@ HTTPS_SOURCES = {
 }
 
 
+class PlanDuSiteTests(SimpleTestCase):
+    """Plan du site lisible par les usagers, second système de navigation du site (RGAA 12.1 à 12.5)."""
+
+    def test_page_links_to_the_public_pages_and_the_diagnostic_pages(self) -> None:
+        response = self.client.get("/plan-du-site")
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn("<title>Plan du site - Mon Diagnostic Artificialisation</title>", content)
+        for url in ("/contact", "/accessibilite", "/mentions-legales", "/diagnostic/nation/france/friches"):
+            with self.subTest(url=url):
+                self.assertIn(f'href="{url}"', content)
+
+    def test_footer_links_to_the_page(self) -> None:
+        self.assertContains(self.client.get("/accessibilite"), 'href="/plan-du-site"')
+
+
+class NewsletterFormErrorTests(SimpleTestCase):
+    """Une adresse absente ou mal formée est signalée dans le formulaire, reliée au champ (RGAA 11.10)."""
+
+    def test_invalid_email_is_reported_next_to_the_field(self) -> None:
+        for email in ("", "adresse-incomplete"):
+            with self.subTest(email=email):
+                response = self.client.post("/newsletter/confirmation", {"email": email})
+                self.assertTemplateUsed(response, "home/partials/newsletter_email_form.html")
+                self.assertContains(response, 'aria-invalid="true"')
+                self.assertContains(response, "nom@domaine.fr")
+
+
 class ContentSecurityPolicyTests(TestCase):
     """L'en-tête Content-Security-Policy est émis au format django-csp 4 (politique dans config/csp.py)."""
 
