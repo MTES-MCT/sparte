@@ -15,7 +15,7 @@ Remplace le gabarit « bootstrap5 » de django-crispy-forms pour tout le site.
             <label class="fr-label" for="{{ field.id_for_label }}">
                 {# libellé dans un span : la boîte du libellé DSFR est flexible et avalerait les espaces autour d'un lien #}
                 <span>{{ field.label }}{% if field.field.required %} (obligatoire){% else %} (optionnel){% endif %}</span>
-                {% if field.help_text %}<span class="fr-hint-text">{{ field.help_text|safe }}</span>{% endif %}
+                {% if field.help_text %}<span class="fr-hint-text">{{ field.help_text }}</span>{% endif %}
             </label>
             <div class="fr-messages-group" id="{{ messages_id }}" aria-live="polite">
                 {% for error in field.errors %}<p class="fr-message fr-message--error">{{ error }}</p>{% endfor %}
@@ -26,7 +26,7 @@ Remplace le gabarit « bootstrap5 » de django-crispy-forms pour tout le site.
             {% if field.label and form_show_labels %}
                 <label class="fr-label" for="{{ field.id_for_label }}">
                     {{ field.label }}{% if field.field.required %} (obligatoire){% else %} (optionnel){% endif %}
-                    {% if field.help_text %}<span class="fr-hint-text">{{ field.help_text|safe }}</span>{% endif %}
+                    {% if field.help_text %}<span class="fr-hint-text">{{ field.help_text }}</span>{% endif %}
                 </label>
             {% endif %}
             {% if field.errors %}
@@ -43,7 +43,7 @@ Remplace le gabarit « bootstrap5 » de django-crispy-forms pour tout le site.
             {% if field.label and form_show_labels %}
                 <label class="fr-label" for="{{ field.id_for_label }}">
                     {{ field.label }}{% if field.field.required %} (obligatoire){% else %} (optionnel){% endif %}
-                    {% if field.help_text %}<span class="fr-hint-text">{{ field.help_text|safe }}</span>{% endif %}
+                    {% if field.help_text %}<span class="fr-hint-text">{{ field.help_text }}</span>{% endif %}
                 </label>
             {% endif %}
             {% if field.errors %}
