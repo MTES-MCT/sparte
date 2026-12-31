@@ -109,6 +109,13 @@ MAP_NORTH_INDICATOR = {
     },
 }
 
+
+def map_export_title(text: str) -> dict:
+    """Titre d'une carte exportée : il laisse une marge à droite pour l'indicateur du nord (« N ↑ »),
+    que Highcharts place en sous-titre flottant et que la fin d'une ligne de titre venait toucher."""
+    return {"text": text, "widthAdjust": -120}
+
+
 HIGHLIGHT_COLOR = "#FA4B42"
 ARTIFICIALISATION_COLOR = "#FA4B42"
 DESARTIFICIALISATION_COLOR = "#00E272"

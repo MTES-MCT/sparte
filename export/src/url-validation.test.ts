@@ -83,6 +83,18 @@ describe('validateUrlHost', () => {
             expect(() => validateUrlHost('https://example.com/path/to/page?query=value')).not.toThrow();
         });
 
+        it('should return the URL normalized by the URL parser', () => {
+            expect(validateUrlHost('https://example.com/path?query=value')).toBe('https://example.com/path?query=value');
+        });
+
+        it('should strip line breaks so the URL cannot forge log lines', () => {
+            expect(validateUrlHost('https://example.com/page?a=1\r\nFAKE LOG LINE')).toBe('https://example.com/page?a=1FAKE%20LOG%20LINE');
+        });
+
+        it('should percent-encode other control characters and Unicode line separators', () => {
+            expect(validateUrlHost('https://example.com/page?a=\u0000\u001b ')).toBe('https://example.com/page?a=%00%1B%E2%80%A8');
+        });
+
         it('should throw for host not in allowed list', () => {
             expect(() => validateUrlHost('https://malicious.com/page')).toThrow(
                 'Host "malicious.com" is not in the allowed hosts list'

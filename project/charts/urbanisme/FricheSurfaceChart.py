@@ -4,8 +4,8 @@ from .BaseFricheChart import BaseFricheChart
 
 
 class FricheSurfaceChart(BaseFricheChart):
-    title = "Répartition par catégorie de taille (en nombre)"
-    series_name = title
+    title = "Friches sans projet par catégorie de taille (en nombre)"
+    series_name = "Répartition par catégorie de taille (en nombre)"
 
     def format_min_max_rank(self, item: LandFricheSurfaceRank) -> str:
         if item.friche_surface_percentile_rank == 1:

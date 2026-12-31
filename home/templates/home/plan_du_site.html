@@ -38,7 +38,7 @@
 
         <h2>Aide et informations</h2>
         <ul>
-            <li><a href="{{ FAQ_URL }}" target="_blank" rel="noopener noreferrer" title="Centre d'aide - nouvelle fenêtre">Centre d'aide</a></li>
+            <li><a href="{{ FAQ_URL }}">Centre d'aide</a></li>
             <li><a href="{% url 'home:contact' %}">Contactez-nous</a></li>
             {% if STATS_ENABLED %}<li><a href="{% url 'home:stats' %}">Statistiques</a></li>{% endif %}
             <li><a href="{% url 'home:accessibilite' %}">Déclaration d'accessibilité</a></li>

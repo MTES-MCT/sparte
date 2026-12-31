@@ -1,7 +1,7 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import INSEE_CREDITS
-from project.charts.periods import chart_subtitle, first_january
-from public_data.models import AdminRef, LandModel
+from project.charts.periods import chart_subtitle, first_january, land_type_plural
+from public_data.models import LandModel
 from public_data.models.administration import LandGeoJSON
 
 
@@ -42,10 +42,8 @@ class DcInseeMap(DiagnosticChart):
         )
 
     @property
-    def formatted_child_land_type(self):
-        if self.child_land_type in [AdminRef.SCOT, AdminRef.EPCI]:
-            return AdminRef.get_label(self.child_land_type)
-        return AdminRef.get_label(self.child_land_type).lower()
+    def child_land_type_plural(self):
+        return land_type_plural(self.child_land_type)
 
     @property
     def dc_data(self):
@@ -102,8 +100,7 @@ class DcInseeMap(DiagnosticChart):
 
         data_values = [d[self.color_key] for d in self.data if d[self.color_key] is not None]
 
-        child_label = self.formatted_child_land_type
-        title = self.map_title.format(child_label=child_label)
+        title = self.map_title.format(child_label=self.child_land_type_plural)
 
         return super().param | {
             "chart": {"map": geojson},
@@ -148,7 +145,7 @@ class DcPopulationMap(DcInseeMap):
     from public_data.models import LandDcPopulation
 
     dc_model = LandDcPopulation
-    map_title = "Population des {child_label}s"
+    map_title = "Population des {child_label}"
     map_period = "2022"
     color_key = "population"
     color_label = "Population (2022)"
@@ -180,7 +177,7 @@ class DcLogementMap(DcInseeMap):
     from public_data.models import LandDcLogement
 
     dc_model = LandDcLogement
-    map_title = "Logements des {child_label}s"
+    map_title = "Logements des {child_label}"
     map_period = "2022"
     color_key = "logements"
     color_label = "Logements (2022)"
@@ -219,7 +216,7 @@ class DcLogementVacantMap(DcInseeMap):
     from public_data.models import LandDcLogement
 
     dc_model = LandDcLogement
-    map_title = "Taux de logements vacants des {child_label}s"
+    map_title = "Taux de logements vacants des {child_label}"
     map_period = "2022"
     color_key = "taux_vacant"
     color_label = "Taux de vacance (%)"
@@ -300,7 +297,7 @@ class DcResidencesSecondairesMap(DcInseeMap):
 
     @property
     def map_title(self):
-        return f"Part des résidences secondaires des {self.formatted_child_land_type}s"
+        return f"Part des résidences secondaires des {self.child_land_type_plural}"
 
     @property
     def data_table_headers(self):
@@ -402,7 +399,7 @@ class DcEmploiMap(DcInseeMap):
     from public_data.models import LandDcActiviteChomage
 
     dc_model = LandDcActiviteChomage
-    map_title = "Taux de chômage des {child_label}s"
+    map_title = "Taux de chômage des {child_label}"
     map_period = "2022"
     color_key = "taux_chomage"
     color_label = "Taux de chômage (%)"
@@ -444,7 +441,7 @@ class DcRevenusMap(DcInseeMap):
     from public_data.models import LandDcRevenusPauvrete
 
     dc_model = LandDcRevenusPauvrete
-    map_title = "Médiane du niveau de vie des {child_label}s"
+    map_title = "Médiane du niveau de vie des {child_label}"
     color_key = "mediane"
     color_label = "Médiane du niveau de vie (€)"
     max_color = "#00E272"
@@ -477,7 +474,7 @@ class DcPauvreteMap(DcInseeMap):
     from public_data.models import LandDcRevenusPauvrete
 
     dc_model = LandDcRevenusPauvrete
-    map_title = "Taux de pauvreté des {child_label}s"
+    map_title = "Taux de pauvreté des {child_label}"
     color_key = "taux_pauvrete"
     color_label = "Taux de pauvreté (%)"
     max_color = "#FA4B42"

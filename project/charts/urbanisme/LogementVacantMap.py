@@ -6,6 +6,7 @@ from project.charts.constants import (
     LOGEMENT_VACANT_COLOR_PRIVE,
     LOGEMENT_VACANT_COLOR_SOCIAL,
 )
+from project.charts.periods import chart_subtitle, land_type_plural
 from public_data.models import AdminRef, LandModel
 from public_data.models.administration import LandGeoJSON
 from public_data.models.urbanisme import LogementVacant
@@ -22,11 +23,8 @@ class LogementVacantMapBase(DiagnosticChart):
         )
 
     @property
-    def formatted_child_land_type(self):
-        child_land_type = self.params.get("child_land_type")
-        if child_land_type in [AdminRef.SCOT, AdminRef.EPCI]:
-            return AdminRef.get_label(child_land_type)
-        return AdminRef.get_label(child_land_type).lower()
+    def child_land_type_plural(self):
+        return land_type_plural(self.params.get("child_land_type"))
 
     @cached_property
     def actual_year(self):
@@ -132,11 +130,8 @@ class LogementVacantMapPercent(LogementVacantMapBase):
             "chart": {
                 "map": geojson,
             },
-            "title": {
-                "text": (
-                    f"Taux de vacance structurelle des {self.formatted_child_land_type}s " f"en {self.actual_year}"
-                )
-            },
+            "title": {"text": f"Taux de vacance structurelle des {self.child_land_type_plural}"},
+            "subtitle": chart_subtitle(self.land.name, self.actual_year),
             "mapNavigation": {"enabled": True},
             "legend": {
                 "title": {"text": "Taux de vacance structurelle (%)"},
@@ -218,12 +213,8 @@ class LogementVacantMapAbsolute(LogementVacantMapBase):
 
         base_param = {
             "chart": {"map": geojson},
-            "title": {
-                "text": (
-                    f"Nombre de logements en vacance structurelle des {self.formatted_child_land_type}s "
-                    f"en {self.actual_year}"
-                )
-            },
+            "title": {"text": f"Nombre de logements en vacance structurelle des {self.child_land_type_plural}"},
+            "subtitle": chart_subtitle(self.land.name, self.actual_year),
             "mapNavigation": {"enabled": True},
             "legend": {
                 "backgroundColor": "#ffffff",

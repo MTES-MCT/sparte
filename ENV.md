@@ -97,15 +97,16 @@ En local, un S3 compatible (versitygw) tourne dans Docker sur le port 7070.
 | `DEFAULT_FROM_EMAIL` | Adresse email par défaut pour les envois | `YOUR_EMAIL` |
 | `EMAIL_FILE_PATH` | Répertoire de stockage des emails en mode `local` | `emails/` |
 
-## Crisp (chat support)
+## Messages (support, La Suite de l'ANCT)
+
+Le widget de contact et le formulaire de la page `/contact` transmettent les messages à la boîte de support Messages.
 
 | Variable | Description | Valeur par défaut |
 |----------|-------------|-------------------|
-| `CRISP_WEBSITE_ID` | Identifiant du site Crisp | `ASK_A_MAINTAINER` |
-| `CRISP_ACTIVATED` | Activer le widget Crisp | `0` |
-| `CRISP_WEBHOOK_SECRET_KEY` | Clé d'authentification des webhooks Crisp | `CREATE_A_SECRET_KEY` |
-| `CRISP_API_IDENTIFIER` | Identifiant API Crisp | _(vide)_ |
-| `CRISP_API_KEY` | Clé API Crisp | _(vide)_ |
+| `MESSAGES_WIDGET_ACTIVATED` | Afficher le widget Messages et transmettre le formulaire de contact à Messages (sinon, la page de contact renvoie vers `TEAM_EMAIL`) | `0` |
+| `MESSAGES_WIDGET_API` | Adresse de l'API inbound widget de Messages | `https://support.incubateur.net/api/v1.0/inbound/widget/` |
+| `MESSAGES_WIDGET_CHANNEL` | Identifiant du canal Messages qui reçoit les messages | `231af05a-312a-4e24-be81-3356be8603f9` |
+| `FAQ_URL` | Lien « Centre d'aide » de l'en-tête et du pied de page | `/aide/` |
 
 ## Analytics
 
@@ -138,7 +139,8 @@ En local, un S3 compatible (versitygw) tourne dans Docker sur le port 7070.
 | `USE_CSP` | Émettre l'en-tête Content-Security-Policy (politique dans `config/csp.py`). Hors `ENVIRONMENT=local`, aucune source HTTP n'est autorisée et `upgrade-insecure-requests` est ajouté ; en local, le serveur de développement webpack (`http://localhost:3000`) et le S3 local sont tolérés (défaut : actif hors `DEBUG`) | `1` |
 | `USE_CSP_REPORT_ONLY` | Envoyer la politique dans `Content-Security-Policy-Report-Only` : les violations sont signalées dans la console du navigateur sans être bloquées (déploiement progressif) | `0` |
 | `CONTENT_SECURITY_POLICY_REPORT_URI` | Adresse où le navigateur envoie les rapports de violation CSP (directive `report-uri`), par exemple l'endpoint « security » du projet Sentry (`https://sentry.incubateur.net/api/21/security/?sentry_key=<clé>`). Vide : les violations ne sont visibles que dans la console du navigateur | vide |
-| `TWO_FACTOR_ENABLED` | Activer l'authentification 2FA | `0` |
+| `ADMIN_PROCONNECT_MFA` | Réserver l'administration aux connexions ProConnect avec double authentification. Ferme alors la connexion à l'administration par mot de passe : chaque administrateur doit avoir un compte ProConnect avec la même adresse e-mail | `0` |
+| `BLOCKED_ROBOTS` | Robots refusés (403), séparés par des virgules et reconnus à leur user-agent. Vide : aucun robot n'est bloqué | `ExaSearchBot` |
 
 ## ProConnect (OIDC)
 
@@ -275,11 +277,3 @@ Airflow se connecte à plusieurs bases de données pour les pipelines DBT.
 | Variable | Description | Valeur par défaut |
 |----------|-------------|-------------------|
 | `BREVO_API_KEY` | Clé API Brevo (ex-Sendinblue) | `ASK_A_MAINTAINER` |
-
-## Crisp
-
-| Variable | Description | Valeur par défaut |
-|----------|-------------|-------------------|
-| `CRISP_IDENTIFIER` | Identifiant Crisp | `ASK_A_MAINTAINER` |
-| `CRISP_KEY` | Clé API Crisp | `ASK_A_MAINTAINER` |
-| `CRISP_WEBSITE_ID` | Identifiant du site Crisp | `ASK_A_MAINTAINER` |

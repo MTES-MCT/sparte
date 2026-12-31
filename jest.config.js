@@ -20,7 +20,6 @@ module.exports = {
     '^@store/(.*)$': '<rootDir>/frontend/scripts/store/$1',
     '^@theme$': '<rootDir>/frontend/scripts/theme/index.ts',
     '^@theme/(.*)$': '<rootDir>/frontend/scripts/theme/$1',
-    '^@animations/(.*)$': '<rootDir>/frontend/assets/animations/$1',
     '^@images/(.*)$': '<rootDir>/frontend/images/$1',
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
   },

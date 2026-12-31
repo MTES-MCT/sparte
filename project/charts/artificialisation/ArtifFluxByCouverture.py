@@ -16,10 +16,6 @@ class ArtifFluxByCouverture(ArtifFluxByUsage):
 
 class ArtifFluxByCouvertureExport(ArtifFluxByCouverture):
     @property
-    def title_end(self):
-        return f"{super().title_end} sur le territoire de {self.land.name} (en ha)"
-
-    @property
     def categories(self):
         """Version export: affiche uniquement le code (usage ou couverture)"""
         return [getattr(item, self.sol) for item in self.data]
@@ -48,7 +44,7 @@ class ArtifFluxByCouvertureExport(ArtifFluxByCouverture):
         return super().param | {
             "chart": {"type": "bar", "height": 600},
             "credits": OCSGE_CREDITS,
-            "title": {"text": self.title},
+            **self.ocsge_export_title_param("en ha"),
             "legend": {
                 **super().param["legend"],
                 "navigation": LEGEND_NAVIGATION_EXPORT,

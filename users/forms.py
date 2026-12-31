@@ -11,6 +11,7 @@ from django.utils.safestring import mark_safe
 
 from utils.antispam import AntispamFormMixin
 
+from .login_throttle import is_blocked
 from .models import User
 
 # Format attendu et exemple de saisie des adresses électroniques (RGAA 11.10 et 11.11)
@@ -112,6 +113,14 @@ class SigninForm(AuthenticationForm):
         widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
         max_length=50,
     )
+
+    def get_invalid_login_error(self):
+        if is_blocked(self.cleaned_data["username"]):
+            return forms.ValidationError(
+                "Trop de tentatives de connexion. Réessayez dans 15 minutes ou connectez-vous avec ProConnect.",
+                code="too_many_attempts",
+            )
+        return super().get_invalid_login_error()
 
 
 class UpdatePasswordForm(forms.Form):

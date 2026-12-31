@@ -8,6 +8,7 @@ the current territory with nearest (neighboring) territories or custom territori
 import logging
 from functools import cached_property
 
+from project.charts.periods import compared_territories
 from public_data.models.administration import LandModel
 from public_data.models.demography import NearestTerritories
 
@@ -40,6 +41,16 @@ class ComparisonChartMixin:
         ).order_by("distance_rank")[:8]
 
         return {nt.nearest_land_id: nt for nt in nearest_territories}
+
+    @cached_property
+    def comparison_lands(self):
+        """Territoire principal et territoires de comparaison, calculés une seule fois."""
+        return self._get_comparison_lands()
+
+    @property
+    def compared_territories_label(self):
+        """« Lyon et territoires de comparaison », ou « Lyon » seul s'il n'y a aucun territoire de comparaison."""
+        return compared_territories(self.land.name, self.comparison_lands)
 
     def _get_comparison_lands(self):
         """

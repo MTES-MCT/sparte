@@ -5,14 +5,6 @@ import Button from '@components/ui/Button';
 import BaseCard from '@components/ui/BaseCard';
 import { useSubmitFeedbackMutation, useGetAntispamTokenQuery } from '@services/api';
 
-declare global {
-  interface Window {
-    $crisp?: {
-      get?: (key: string) => unknown;
-    };
-  }
-}
-
 /*
 Bloc « Cette page vous a-t-elle été utile ? » aux composants du DSFR : note en groupe de boutons radio
 en ligne (fr-fieldset, fr-radio-group, flèches du clavier natives), champ de saisie long étiqueté,
@@ -34,15 +26,6 @@ export interface FeedbackContext {
 
 interface FeedbackProps {
   context?: FeedbackContext;
-}
-
-function getCrispSessionId(): string {
-  try {
-    const sessionId = window.$crisp?.get?.('session:identifier');
-    return typeof sessionId === 'string' ? sessionId : '';
-  } catch {
-    return '';
-  }
 }
 
 const Feedback: React.FC<FeedbackProps> = ({ context }) => {
@@ -98,7 +81,6 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
         land_id: context?.landId ?? '',
         land_name: context?.landName ?? '',
         page_name: context?.pageName ?? '',
-        crisp_session_id: getCrispSessionId(),
         _token: tokenData.token,
       };
 

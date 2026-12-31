@@ -47,8 +47,6 @@
         {% block headers %}{% endblock %}
         <!-- Matomo -->
         {% tracking_code %}
-        <!-- Crisp -->
-        {% crisp_tag_code %}
         <!-- Messages (ANCT) -->
         {% messages_widget_code %}
     </head>
@@ -58,6 +56,7 @@
             <nav role="navigation" aria-label="Accès rapide" class="fr-container">
                 <ul class="fr-skiplinks__list">
                     <li><a class="fr-link" href="#contenu">Contenu</a></li>
+                    {% block skiplinks_supplementaires %}{% endblock %}
                     <li><a class="fr-link" href="#footer">Pied de page</a></li>
                 </ul>
             </nav>

@@ -19,22 +19,23 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
+from django.utils.functional import lazy
 
 # cache_page de fancy_cache : la bibliothèque retire la propriété `cache` du
 # middleware de Django à l'import, ce qui casse le cache_page standard de Django 5.
 from fancy_cache import cache_page
 from mozilla_django_oidc.urls import urlpatterns as oidc_urls
-from two_factor.admin import AdminSiteOTPRequired
-from two_factor.urls import urlpatterns as tf_urls
-from two_factor.views import LoginView
 
 from config.sitemaps import SITEMAP_CACHE_TIMEOUT, sitemaps
+from config.version import get_version
 from config.views import (
+    AideView,
     CarroyageDestinationConfigView,
     EnvironmentView,
     SitemapIndexView,
     WebpackProxyView,
 )
+from oidc.admin_site import AdminSiteProConnectMfa
 from public_data.views import (
     PdfFooterView,
     PdfHeaderView,
@@ -42,19 +43,12 @@ from public_data.views import (
     RapportDraftView,
 )
 
-admin.site.site_header = f"Mon Diagnostic Artificialisation v{settings.OFFICIAL_VERSION}"
-if settings.TWO_FACTOR_ENABLED:
-    admin.site.__class__ = AdminSiteOTPRequired
+# Calculé à l'affichage : le numéro de release est demandé à GitHub, puis mis en cache
+admin.site.site_header = lazy(lambda: f"Mon Diagnostic Artificialisation {get_version()}", str)()
+if settings.ADMIN_PROCONNECT_MFA:
+    admin.site.__class__ = AdminSiteProConnectMfa
 
-if settings.TWO_FACTOR_ENABLED:
-    urlpatterns = [
-        path("admin/login/", LoginView.as_view(), name="admin_login_2fa"),  # Forcer l'admin à utiliser 2FA
-        path("", include(tf_urls)),  # URLs de two_factor
-    ]
-else:
-    urlpatterns = []
-
-urlpatterns += [
+urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("oidc.urls")),  # URLs OIDC custom pour ProConnect
     path("oidc/", include(oidc_urls)),  # URLs OIDC standard pour ProConnect
@@ -64,7 +58,6 @@ urlpatterns += [
     path("diagnostic/", include("project.urls")),
     path("api/", include("project.api_urls")),
     path("fancy-cache", include("fancy_cache.urls")),
-    path("crisp/", include("crisp.urls")),
     path(
         "exports/rapport-complet/<str:land_type>/<str:land_id>", RapportCompletView.as_view(), name="rapport_complet"
     ),
@@ -72,6 +65,8 @@ urlpatterns += [
     path("exports/pdf-header", PdfHeaderView.as_view(), name="pdf_header"),
     path("exports/pdf-footer", PdfFooterView.as_view(), name="pdf_footer"),
     path("env", view=EnvironmentView.as_view(), name="env"),
+    path("aide/", AideView.as_view(), name="aide"),
+    path("aide/<path:path>", AideView.as_view(), name="aide_page"),
     path("sitemap.xml", cache_page(SITEMAP_CACHE_TIMEOUT)(SitemapIndexView.as_view()), name="sitemap"),
     path(
         "sitemap-<section>.xml",

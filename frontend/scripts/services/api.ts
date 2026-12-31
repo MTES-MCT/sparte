@@ -350,7 +350,6 @@ export const djangoApi = createApi({
 			land_id: string;
 			land_name: string;
 			page_name: string;
-			crisp_session_id?: string;
 			_token: string;
 		}>({
 			query: (body) => {

@@ -24,9 +24,20 @@ class Chart:
             "responsive": {
                 "rules": [
                     {
+                        # Sur mobile, la hauteur du graphique reste fixe : titre, sous-titre et légende
+                        # doivent y laisser de la place à la zone de tracé. Le titre et le sous-titre
+                        # sont plus petits, et les éléments de légende prennent leur largeur naturelle
+                        # (plusieurs par ligne) au lieu des 200 px de la mise en page de bureau.
                         "condition": {"maxWidth": 600},
                         "chartOptions": {
-                            "legend": {"align": "center", "verticalAlign": "bottom", "layout": "horizontal"}
+                            "title": {"style": {"fontSize": "14px"}},
+                            "subtitle": {"style": {"fontSize": "11px"}},
+                            "legend": {
+                                "align": "center",
+                                "verticalAlign": "bottom",
+                                "layout": "horizontal",
+                                "itemWidth": None,
+                            },
                         },
                     }
                 ]

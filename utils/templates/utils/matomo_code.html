@@ -5,6 +5,20 @@
     {% if REQUEST.user.is_authenticated %}
       _paq.push(['setUserId', '{{ REQUEST.user.email }}']);
     {% endif %}
+    // Centre d'aide : le terme recherché (?q=…) n'est envoyé à Matomo ni dans l'adresse de la page
+    // ni dans celle de la page précédente
+    function sansRechercheAide(adresse) {
+        var url = new URL(adresse, window.location.href);
+        if (url.origin !== window.location.origin || url.pathname.indexOf('/aide/') !== 0) return adresse;
+        url.searchParams.delete('q');
+        return url.href;
+    }
+    if (window.location.pathname.indexOf('/aide/') === 0) {
+        _paq.push(['setCustomUrl', sansRechercheAide(window.location.href)]);
+    }
+    if (document.referrer && sansRechercheAide(document.referrer) !== document.referrer) {
+        _paq.push(['setReferrerUrl', sansRechercheAide(document.referrer)]);
+    }
     _paq.push(['trackPageView']);
     _paq.push(['enableLinkTracking']);
     (function() {

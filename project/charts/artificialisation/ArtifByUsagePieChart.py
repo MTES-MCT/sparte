@@ -12,6 +12,7 @@ from .ArtifByCouverturePieChart import ArtifByCouverturePieChart
 
 
 class ArtifByUsagePieChart(ArtifByCouverturePieChart):
+    title = "Surfaces artificialisées par usage"
     name = "Artificialisation usage and usage pie chart"
     by_departement_klass = LandArtifStockUsageComposition
     by_index_klass = LandArtifStockUsageCompositionIndex
@@ -66,7 +67,7 @@ class ArtifByUsagePieChart(ArtifByCouverturePieChart):
     @property
     def param(self):
         return super().param | {
-            "title": {"text": f"Surfaces artificialisées par usage {self.title_end}"},
+            **self.ocsge_title_param,
             "series": self.series,
             "chart": {"type": "pie"},
             "tooltip": {
@@ -94,13 +95,10 @@ class ArtifByUsagePieChart(ArtifByCouverturePieChart):
 
 class ArtifUsagePieChartExport(ArtifByUsagePieChart):
     @property
-    def title_end(self):
-        return f"sur le territoire de {self.land.name} {super().title_end}"
-
-    @property
     def param(self):
         return super().param | {
             "credits": OCSGE_CREDITS,
+            **self.ocsge_export_title_param(),
             "legend": {
                 **super().param["legend"],
                 "navigation": LEGEND_NAVIGATION_EXPORT,

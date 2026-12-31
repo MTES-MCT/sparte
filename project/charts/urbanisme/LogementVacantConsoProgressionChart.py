@@ -7,6 +7,7 @@ from project.charts.constants import (
     LOGEMENT_VACANT_COLOR_SOCIAL,
     LOGEMENT_VACANT_TEXT_COLOR,
 )
+from project.charts.periods import chart_subtitle, year_span
 from public_data.domain.containers import PublicDataContainer
 
 
@@ -160,7 +161,7 @@ class LogementVacantConsoProgressionChart(DiagnosticChart):
         series.extend(
             [
                 {
-                    "name": "Consommation totale",
+                    "name": "Consommation d'ENAF totale",
                     "type": "column",
                     "yAxis": 1,
                     "data": data["consommation_total"],
@@ -214,7 +215,7 @@ class LogementVacantConsoProgressionChart(DiagnosticChart):
         conso_total_values = [v if not isinstance(v, dict) else None for v in data["consommation_total"]]
         conso_habitat_values = data["consommation_habitat"]
 
-        rows.append({"name": "", "data": ["Consommation totale (ha)"] + conso_total_values})
+        rows.append({"name": "", "data": ["Consommation d'ENAF totale (ha)"] + conso_total_values})
 
         rows.append({"name": "", "data": ["Consommation à destination de l'habitat (ha)"] + conso_habitat_values})
 
@@ -240,6 +241,7 @@ class LogementVacantConsoProgressionChart(DiagnosticChart):
 
         return super().param | {
             "title": {"text": "Évolution de la consommation d'ENAF et de la vacance des logements"},
+            "subtitle": chart_subtitle(self.land.name, year_span(self.params["start_date"], self.params["end_date"])),
             "credits": {"enabled": False},
             "plotOptions": {
                 "column": {"borderWidth": 0, "stacking": "normal"},

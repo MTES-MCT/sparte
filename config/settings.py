@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, Literal
@@ -23,9 +24,6 @@ from sentry_sdk.integrations.redis import RedisIntegration
 
 from config.cache_backends import build_caches
 from config.csp import build_csp_directives
-
-OFFICIAL_VERSION = "9.0.0"
-
 
 root = environ.Path(__file__) - 2  # get root of the project
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -45,6 +43,9 @@ if env_path.is_file():
 
 ENVIRONMENT: Literal["local", "staging", "production"] = env.str("ENVIRONMENT")
 
+# Commit déployé, fourni par Scalingo, à définir ailleurs (voir config/version.py)
+DEPLOYED_COMMIT = env.str("CONTAINER_VERSION", default="")
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env.str("SECRET")
 
@@ -54,10 +55,16 @@ USE_SRI = env.bool("USE_SRI", default=not DEBUG)
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
 
+# Robots refusés (403) parce qu'ils ralentissent le site, reconnus à leur user-agent
+DISALLOWED_USER_AGENTS = [
+    re.compile(re.escape(robot), re.IGNORECASE) for robot in env.list("BLOCKED_ROBOTS", default=["ExaSearchBot"])
+]
+
 DOMAIN_URL = env.str("DOMAIN_URL")
 
-# 2FA
-TWO_FACTOR_ENABLED = env.bool("TWO_FACTOR_ENABLED", default=True)
+# Réserve l'administration aux connexions ProConnect avec double authentification.
+# La connexion à l'administration par mot de passe est alors fermée.
+ADMIN_PROCONNECT_MFA = env.bool("ADMIN_PROCONNECT_MFA", default=False)
 
 # Application definition
 DJANGO_APPS = [
@@ -89,11 +96,6 @@ THIRD_APPS = [
     "corsheaders",
     "fancy_cache",
     "webpack_loader",
-    "two_factor",
-    "django_otp",
-    "django_otp.plugins.otp_totp",
-    "django_otp.plugins.otp_static",
-    "qrcode",
     "django_filters",
     "mozilla_django_oidc",
     "formtools",
@@ -126,7 +128,6 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "mozilla_django_oidc.middleware.SessionRefresh",
-    "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "simple_history.middleware.HistoryRequestMiddleware",
@@ -201,6 +202,8 @@ LOGIN_URL = "users:signin"
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
 
 AUTHENTICATION_BACKENDS = [
+    # Limite de tentatives par mot de passe, à garder avant ModelBackend
+    "users.login_throttle.LoginThrottleBackend",
     # Authentification Django par défaut
     "django.contrib.auth.backends.ModelBackend",
     # OIDC / ProConnect
@@ -224,6 +227,7 @@ OIDC_OP_LOGOUT_ENDPOINT = f"https://{PROCONNECT_DOMAIN}/api/v2/session/end"
 # Configuration OIDC
 OIDC_RP_SIGN_ALGO = "RS256"
 OIDC_STORE_ID_TOKEN = True
+OIDC_CALLBACK_CLASS = "oidc.views.ProConnectCallbackView"
 ALLOW_LOGOUT_GET_METHOD = True
 OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = 4 * 60 * 60
 
@@ -277,6 +281,10 @@ STATICFILES_DIRS = [
 
 STATIC_URL = "/static/"
 STATIC_ROOT = str(BASE_DIR / "staticroot")
+
+# Site d'aide statique (Astro, dossier aide/), servi par Django sous /aide/.
+# Construit au déploiement par le script scalingo-postbuild du package.json.
+AIDE_ROOT = BASE_DIR / "aide" / "dist"
 
 # Cache busting
 if ENVIRONMENT != "local":
@@ -445,19 +453,15 @@ EXPORT_BASE_URL = env.str("EXPORT_BASE_URL", default="http://django:8080")
 # EMAIL
 """Configuration of e-mails
 
-Several configuration are authorized, see available_engines variable below.
+Two engines are available, selected by EMAIL_ENGINE:
 
-Local = will store email to a file (not sending)
-mailjet = will use mailjet provider to send emails, it uses anymail lib, see
-https://anymail.readthedocs.io/en/stable/esps/mailjet/
-
-To set local configuration, please add to .env file following variables:
+local = will store email to a file (not sending)
 - EMAIL_ENGINE=local
 - EMAIL_FILE_PATH where to store a file for each sent email
 
-To set MailJet configuration, please add environment variables:
-- EMAIL_ENGINE=mailjet
-- MAILJET_ID & MAILJET_SECRET, see https://app.mailjet.com/account/api_keys
+sendinblue = will send emails through the Brevo (formerly Sendinblue) SMTP relay
+- EMAIL_ENGINE=sendinblue
+- EMAIL_HOST_USER & EMAIL_SMTP_KEY, the SMTP login and key from Brevo
 """
 
 EMAIL_ENGINE = env.str("EMAIL_ENGINE", default="local")
@@ -512,14 +516,16 @@ if ENVIRONMENT != "local":
         # of transactions for performance monitoring.
         # We recommend adjusting this value in production.
         traces_sample_rate=0.0,
-        # If you wish to associate users to errors (assuming you are using
-        # django.contrib.auth) you may enable sending PII data.
-        send_default_pii=True,
+        # Aucune donnée personnelle : ni utilisateur, IP et cookies, ni contenu des
+        # formulaires, ni variables locales (le SDK joint ces deux derniers par défaut)
+        send_default_pii=False,
+        max_request_body_size="never",
+        include_local_variables=False,
         # By default the SDK will try to use the SENTRY_RELEASE
         # environment variable, or infer a git commit
         # SHA as release, however you may want to set
         # something more human-readable.
-        release=f"MonDiagArtif@{OFFICIAL_VERSION}",
+        release=f"MonDiagArtif@{DEPLOYED_COMMIT}",
         environment=ENVIRONMENT,
         debug=False,
     )
@@ -527,10 +533,6 @@ if ENVIRONMENT != "local":
 
 # MATOMO
 MATOMO_ACTIVATE = env.bool("MATOMO_ACTIVATE", default=False)
-
-# CRISP
-CRISP_WEBSITE_ID = env.str("CRISP_WEBSITE_ID")
-CRISP_ACTIVATED = env.bool("CRISP_ACTIVATED", default=False)
 
 # MESSAGES (widget de feedback de l'ANCT, via La Suite)
 MESSAGES_WIDGET_ACTIVATED = env.bool("MESSAGES_WIDGET_ACTIVATED", default=False)
@@ -653,22 +655,21 @@ LOGGING = {
     },
 }
 
-# CRISP
-
-CRISP_WEBHOOK_SECRET_KEY = env.str("CRISP_WEBHOOK_SECRET_KEY")
-CRISP_API_IDENTIFIER = env.str("CRISP_API_IDENTIFIER", default="")
-CRISP_API_KEY = env.str("CRISP_API_KEY", default="")
-
 X_FRAME_OPTIONS = "SAMEORIGIN"
 
 # Allow Referer header for cross-origin requests (required by OSM tile servers)
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
+# Cookies de session et CSRF envoyés seulement en HTTPS (attribut Secure), sauf en local.
+# Surchargeables par variable d'environnement pour un environnement servi en HTTP.
+SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=not DEBUG)
+CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=not DEBUG)
+
 XS_SHARING_ALLOWED_METHODS = ["POST", "GET", "OPTIONS", "PUT", "DELETE"]
 
 # App parameters (previously stored in database via django_app_parameter)
 MAINTENANCE_MODE = env.bool("MAINTENANCE_MODE", default=False)
-TEAM_EMAIL = env.str("TEAM_EMAIL", default="equipe@support.mondiagartif.beta.gouv.fr")
+TEAM_EMAIL = env.str("TEAM_EMAIL", default="contact@mondiagartif.beta.gouv.fr")
 METABASE_URL = env.str("METABASE_URL", default="https://sparte-metabase.osc-secnum-fr1.scalingo.io/")
 STATS_ENABLED = env.bool("STATS_ENABLED", default=False)
 STATS_HEIGHT = env.str("STATS_HEIGHT", default="5240")
@@ -680,6 +681,6 @@ WEBINAIRE_URL = env.str(
     "WEBINAIRE_URL",
     default="https://app.livestorm.co/mte/mon-diag-artif-webinaire-de-presentation?s=7425e75c-4336-47c8-acd2-5459b8261af6",  # noqa: E501
 )
-FAQ_URL = env.str("FAQ_URL", default="https://aide.mondiagartif.beta.gouv.fr/fr/")
+FAQ_URL = env.str("FAQ_URL", default="/aide/")
 
 IS_TEST = "test" in sys.argv

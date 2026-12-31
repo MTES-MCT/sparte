@@ -31,7 +31,9 @@ ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+# Scripts d'installation désactivés : Chromium vient du système (ci-dessus),
+# Puppeteer n'a rien à télécharger.
+RUN npm ci --ignore-scripts
 
 COPY . .
 RUN npm run build

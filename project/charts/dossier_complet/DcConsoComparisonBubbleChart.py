@@ -35,7 +35,7 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
       - indicator_model
       - indicator_name: str
       - conso_field: str ("habitat", "activite", "total")
-      - conso_label: str
+      - conso_subject: str (« Consommation d'ENAF pour l'habitat »)
       - start_field_11, end_field_16, start_field_16, end_field_22
       - x_axis_label: str
     """
@@ -46,7 +46,7 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
     indicator_name = ""
     indicator_unit = "%"
     conso_field = "habitat"
-    conso_label = "Consommation habitat relative à la surface (%)"
+    conso_subject = "Consommation d'ENAF pour l'habitat"
     start_field_11 = ""
     end_field_16 = ""
     start_field_16 = ""
@@ -58,8 +58,13 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
         return f"dc {self.indicator_name} conso comparison " f"{self.params['start_date']}-{self.params['end_date']}"
 
     @property
+    def conso_label(self):
+        """Libellé de l'axe et de l'infobulle, avec son unité ; le titre n'en reprend que le sujet."""
+        return f"{self.conso_subject} relative à la surface (%)"
+
+    @property
     def title_subject(self):
-        return f"{self.conso_label} au regard de {with_definite_article(self.indicator_name)}"
+        return f"{self.conso_subject} au regard de {with_definite_article(self.indicator_name)}"
 
     def _get_period_fields(self):
         end_date = int(self.params["end_date"])
@@ -80,7 +85,7 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
     def data(self):
         start_date = int(self.params["start_date"])
         end_date = int(self.params["end_date"])
-        comparison_lands = self._get_comparison_lands()
+        comparison_lands = self.comparison_lands
 
         land_ids = [land.land_id for land in comparison_lands]
 
@@ -182,7 +187,7 @@ class DcConsoComparisonBubbleChart(ComparisonChartMixin, DiagnosticChart):
             "credits": INSEE_CREDITS,
             "title": {"text": self.title_subject},
             "subtitle": chart_subtitle(
-                f"{self.land.name} et territoires de comparaison",
+                self.compared_territories_label,
                 conso_period_short(self.params["start_date"], self.params["end_date"]),
             ),
             "xAxis": {

@@ -1,5 +1,6 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import DEFAULT_VALUE_DECIMALS, OCSGE_CREDITS
+from project.charts.periods import chart_subtitle, export_title, ocsge_years
 from public_data.models import LandArtifStockIndex
 
 
@@ -127,18 +128,15 @@ class ArtifSyntheseChart(DiagnosticChart):
 
         return series
 
+    title = "Évolution du stock de surfaces artificialisées"
+
     @property
-    def title(self):
-        if self.land.is_interdepartemental:
-            first_index = self.data.first().millesime_index
-            last_index = self.data.last().millesime_index
-            return f"Evolution du stock de surfaces artificialisées de {self.land.name} entre le millesime n°{first_index} et le millesime n°{last_index}"  # noqa: E501
-        else:
-            first_year = self.data.first().years[0]
-            last_year = self.data.last().years[-1]
-            return (
-                f"Evolution du stock de surfaces artificialisées de {self.land.name} entre {first_year} et {last_year}"
-            )
+    def period_label(self):
+        """Années du premier et du dernier millésime (« 2019 – 2022 »), jamais leurs numéros internes."""
+        first, last = self.data.first(), self.data.last()
+        if not first:
+            return ""
+        return ocsge_years(self.land, first.millesime_index, last.millesime_index)
 
     @property
     def param(self):
@@ -153,6 +151,7 @@ class ArtifSyntheseChart(DiagnosticChart):
                     "fontSize": "14px",
                     "fontWeight": "600",
                 },
+                "subtitle": chart_subtitle(self.land.name, self.period_label),
             },
             "xAxis": {
                 "categories": self.years,
@@ -232,9 +231,10 @@ class ArtifSyntheseChartExport(ArtifSyntheseChart):
 
         return base_param | {
             "credits": OCSGE_CREDITS,
+            "subtitle": {"text": ""},
             "title": {
                 **base_param.get("title", {}),
-                "text": f"{self.title} (en %)",
+                "text": export_title(self.title, self.land.name, self.period_label, "en %"),
             },
             "tooltip": {"enabled": False},
         }

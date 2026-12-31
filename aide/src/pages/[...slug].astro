@@ -1,0 +1,37 @@
+---
+// Une page par fichier Markdown : seul le contenu, entre les balises <article>, est repris par Django.
+// Seuls les articles sont indexés par Pagefind, avec leur rubrique affichée dans les résultats.
+import { getCollection, render } from 'astro:content';
+import navigation from '../content/navigation.json';
+import { indexer, rubrique } from '../plugins/rubriques.mjs';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return docs.map((doc) => ({
+    params: { slug: doc.id === 'index' ? undefined : doc.id },
+    props: { doc },
+  }));
+}
+
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+const article = doc.id.startsWith('article/');
+const pages = indexer(navigation);
+// Page de rubrique : sa description, reprise de navigation.json, en chapeau sous le titre
+const rubriqueCourante = navigation.find((groupe) => groupe.items.some((item) => item.slug === doc.id));
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>{doc.data.title}</title>
+    {article && <meta data-pagefind-meta="rubrique[content]" content={rubrique(pages, `/aide/${doc.id}/`)} />}
+  </head>
+  <body>
+    <article data-pagefind-body={article ? '' : undefined}>
+      <h1>{doc.data.title}</h1>
+      {rubriqueCourante?.description && <p class="fr-text--lead">{rubriqueCourante.description}</p>}
+      <Content />
+    </article>
+  </body>
+</html>

@@ -6,8 +6,8 @@ from .BaseFricheChart import BaseFricheChart
 class FricheZoneActiviteChart(BaseFricheChart):
     model = LandFricheZoneActivite
     friche_field = "friche_is_in_zone_activite"
-    title = "Répartition par intersection avec une zone d'activité économique (en surface)"
-    series_name = title
+    title = "Friches sans projet par intersection avec une zone d'activité économique (en surface)"
+    series_name = "Répartition par intersection avec une zone d'activité économique (en surface)"
 
     def format_boolean_field(self, item):
         return "oui" if getattr(item, self.friche_field) else "non"

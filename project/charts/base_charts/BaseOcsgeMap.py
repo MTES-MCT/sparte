@@ -6,6 +6,13 @@ from project.charts.constants import (
     MAP_NAVIGATION_EXPORT,
     MAP_NORTH_INDICATOR,
     OCSGE_CREDITS,
+    map_export_title,
+)
+from project.charts.periods import (
+    chart_subtitle,
+    export_title,
+    land_type_plural,
+    ocsge_years,
 )
 from public_data.models import AdminRef, LandModel
 from public_data.models.administration import LandGeoJSON
@@ -95,27 +102,25 @@ class BaseOcsgeMap(DiagnosticChart):
         ]
 
     @property
-    def year_or_index_before(self):
-        if self.is_interdepartemental:
-            return f"millesime n\u00b0{self.params.get('previous_index')}"
-        else:
-            return str(self.previous_stock_index_qs.first().years[0])
+    def year_after(self):
+        """Année du millésime affiché (« 2022 »), jamais son numéro interne."""
+        return ocsge_years(self.land, self.params.get("index"))
 
     @property
-    def year_or_index_after(self):
-        if self.is_interdepartemental:
-            return f"millesime n\u00b0{self.params.get('index')}"
-        else:
-            return str(self.stock_index_qs.first().years[-1])
+    def period_label(self):
+        """Années des deux millésimes comparés (« 2019 – 2022 »), jamais leurs numéros internes.
+        Elles sont lues sur le territoire affiché et non sur ses territoires enfants : un département d'un
+        seul tenant dont un EPCI déborde sur un département voisin garde ainsi ses propres années."""
+        return ocsge_years(self.land, self.params.get("previous_index"), self.params.get("index"))
 
     @property
     def data_table(self):
         headers = [
             AdminRef.get_label(self.params.get("child_land_type")),
-            f"{self.stock_label} (%) - {self.year_or_index_after}",
-            f"{self.surface_label} (ha) - {self.year_or_index_after}",
-            f"{self.theme_label_cap} (ha) - {self.year_or_index_before} -> {self.year_or_index_after}",
-            f"{self.theme_label_cap} (%) - {self.year_or_index_before} -> {self.year_or_index_after}",
+            f"{self.stock_label} (%) - {self.year_after}",
+            f"{self.surface_label} (ha) - {self.year_after}",
+            f"{self.theme_label_cap} (ha) - {self.period_label}",
+            f"{self.theme_label_cap} (%) - {self.period_label}",
         ]
 
         return {
@@ -137,21 +142,8 @@ class BaseOcsgeMap(DiagnosticChart):
         }
 
     @property
-    def is_interdepartemental(self):
-        return self.lands.values("departements").distinct().count() > 1
-
-    @property
-    def title_end(self):
-        if self.is_interdepartemental:
-            return f"entre le {self.year_or_index_before} et le {self.year_or_index_after}"
-        return f"entre {self.year_or_index_before} et {self.year_or_index_after}"
-
-    @property
-    def formatted_child_land_type(self):
-        child_land_type = self.params.get("child_land_type")
-        if child_land_type in [AdminRef.SCOT, AdminRef.EPCI]:
-            return AdminRef.get_label(self.params.get("child_land_type"))
-        return AdminRef.get_label(self.params.get("child_land_type")).lower()
+    def title(self):
+        return f"{self.theme_label_cap} des {land_type_plural(self.params.get('child_land_type'))}"
 
     @property
     def stock_tooltip(self):
@@ -216,12 +208,8 @@ class BaseOcsgeMap(DiagnosticChart):
                 "map": geojson,
                 "backgroundColor": "transparent",
             },
-            "title": {
-                "text": (
-                    f"{self.theme_label_cap} des {self.formatted_child_land_type}s "
-                    f"de {self.land.name} {self.title_end}"
-                )
-            },
+            "title": {"text": self.title},
+            "subtitle": chart_subtitle(self.land.name, self.period_label),
             "xAxis": {"visible": False},
             "yAxis": {"visible": False},
             "mapNavigation": {"enabled": self.lands.count() > 20},
@@ -309,8 +297,6 @@ class BaseOcsgeMapExport(BaseOcsgeMap):
                 **base_param["legend"],
                 "navigation": LEGEND_NAVIGATION_EXPORT,
             },
-            "title": {
-                "text": f"{base_param['title']['text']} sur le territoire {self.land.name}",
-            },
+            "title": map_export_title(export_title(self.title, self.land.name, self.period_label)),
             "subtitle": MAP_NORTH_INDICATOR,
         }

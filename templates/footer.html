@@ -59,10 +59,10 @@
           </li>
           {% endif %}
           <li class="fr-footer__bottom-item">
-            <a class="fr-footer__bottom-link" href="{{ FAQ_URL }}" target="_blank" rel="noopener noreferrer" title="Centre d'aide - nouvelle fenêtre">Centre d'aide</a>
+            <a class="fr-footer__bottom-link" href="{{ FAQ_URL }}">Centre d'aide</a>
           </li>
           <li class="fr-footer__bottom-item">
-            <a class="fr-footer__bottom-link" href="{% url 'home:contact' %}">Contactez-nous</a>
+            <a class="fr-footer__bottom-link" href="{% url 'home:contact' %}" data-open-messages>Contactez-nous</a>
           </li>
         {% endblock footer_links %}
       </ul>

@@ -26,6 +26,7 @@ import ChartDataSource from './ChartDataSource';
 import ChartDataTable from './ChartDataTable';
 import ChartExplorer from './ChartExplorer';
 import { downloadChartPng } from './downloadChartPng';
+import { applyFrenchColorAxisLabels } from './colorAxisLabels';
 import MailleIndicator from '@components/ui/MailleIndicator';
 import { useGetChartConfigQuery } from '@services/api';
 import { applyDsfrChartTheme, toPlainText } from './highchartsTheme';
@@ -207,6 +208,8 @@ const GenericChart = ({
 
   const pieSeries = mutableChartOptions._pieSeries
   delete mutableChartOptions._pieSeries
+
+  applyFrenchColorAxisLabels(mutableChartOptions)
 
   if (mutableChartOptions.tooltip?.shared) {
     mutableChartOptions.tooltip.formatter = function tooltipFormatter(this: Highcharts.TooltipFormatterContextObject) {
