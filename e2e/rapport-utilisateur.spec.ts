@@ -184,7 +184,7 @@ test.describe('Parcours utilisateur : du compte au rapport téléchargeable', ()
         });
 
         await test.step('Supprimer le rapport de test (nettoyage)', async () => {
-            await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+            await page.getByRole('button', { name: 'Supprimer le rapport', exact: true }).click();
             const modale = page.getByRole('dialog', { name: 'Supprimer ce rapport ?' });
             await expect(modale).toBeVisible();
             await modale.getByRole('button', { name: 'Supprimer', exact: true }).click();
