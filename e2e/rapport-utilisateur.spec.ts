@@ -38,10 +38,9 @@ const DELAI_ANTISPAM_MS = 3500;
 // abandonne après 200 s, on attend donc un peu plus longtemps que lui.
 const DELAI_GENERATION_PDF_MS = 240 * 1000;
 
-const barreDeRecherche = (page: Page, conteneur?: string) => {
-    const racine = conteneur ? page.locator(conteneur) : page;
-    return racine.getByRole('combobox', { name: 'Rechercher un territoire' });
-};
+const barreDeRecherche = (page: Page, conteneur: string) => (
+    page.locator(conteneur).getByRole('combobox', { name: 'Rechercher un territoire' })
+);
 
 const resultatDeRecherche = (page: Page, conteneur?: string) => {
     const racine = conteneur ? page.locator(conteneur) : page;
@@ -79,7 +78,10 @@ test.describe('Parcours utilisateur : du compte au rapport téléchargeable', ()
         await test.step('Compléter le profil (organisme et territoire principal)', async () => {
             await page.locator('select[name="organism"]').selectOption('ACTEURS_CITOYENS');
 
-            await barreDeRecherche(page).fill(territoire.recherche);
+            // Dans ce formulaire, la barre de recherche porte l'étiquette du champ
+            await page
+                .getByRole('combobox', { name: "Sélectionnez votre territoire principal d'intérêt" })
+                .fill(territoire.recherche);
             await resultatDeRecherche(page).click();
             await expect(page.getByText(`Code : ${territoire.codeInsee}`)).toBeVisible();
 
