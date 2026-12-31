@@ -11,16 +11,12 @@ https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 
 import re
-import sys
 from pathlib import Path
 from typing import Any, Dict, Literal
 
 import environ
-import sentry_sdk
 from django.contrib.messages import constants as messages
 from django.core.exceptions import ImproperlyConfigured
-from sentry_sdk.integrations.django import DjangoIntegration
-from sentry_sdk.integrations.redis import RedisIntegration
 
 from config.cache_backends import build_caches
 from config.csp import build_csp_directives
@@ -41,7 +37,7 @@ if env_path.is_file():
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
 
-ENVIRONMENT: Literal["local", "staging", "production"] = env.str("ENVIRONMENT")
+ENVIRONMENT: Literal["local", "staging", "production"] = env.str("ENVIRONMENT", default="local")
 
 # Commit déployé, fourni par Scalingo, à définir ailleurs (voir config/version.py)
 DEPLOYED_COMMIT = env.str("CONTAINER_VERSION", default="")
@@ -54,6 +50,15 @@ DEBUG = env.bool("DEBUG", default=False)
 USE_SRI = env.bool("USE_SRI", default=not DEBUG)
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
+
+CSRF_TRUSTED_ORIGINS = env.list(
+    "CSRF_TRUSTED_ORIGINS",
+    default=[
+        "https://mondiagartif.mut-dev.ign.fr",
+        "https://qlf-mondiagartif.ign.fr",
+        "https://mondiagartif.gouv.fr",
+    ],
+)
 
 # Robots refusés (403) parce qu'ils ralentissent le site, reconnus à leur user-agent
 DISALLOWED_USER_AGENTS = [
@@ -86,6 +91,7 @@ RESTFRAMEWORK_APPS = [
 ]
 
 THIRD_APPS = [
+    "anymail",
     "import_export",
     "crispy_forms",
     "crispy_bootstrap5",
@@ -273,7 +279,8 @@ AWS_S3_SIGNATURE_VERSION = "s3v4"
 
 AWS_S3_OBJECT_PARAMETERS = {"CacheControl": "max-age=86400"}
 
-AWS_S3_ENDPOINT_URL = env.str("AWS_S3_ENDPOINT_URL", default="https://s3.fr-par.scw.cloud")
+AWS_S3_ENDPOINT = env.str("AWS_S3_ENDPOINT", default="s3.fr-par.scw.cloud")
+AWS_S3_ENDPOINT_URL = env.str("AWS_S3_ENDPOINT_URL", default=f"https://{AWS_S3_ENDPOINT}")
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
@@ -291,7 +298,7 @@ if ENVIRONMENT != "local":
     STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
 
 PUBLIC_MEDIA_LOCATION = "media"
-MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.s3.fr-par.scw.cloud/{PUBLIC_MEDIA_LOCATION}/"
+MEDIA_URL = f"https://{AWS_STORAGE_BUCKET_NAME}.{AWS_S3_ENDPOINT}/{PUBLIC_MEDIA_LOCATION}/"
 
 
 # Bucket S3 où Airflow publie les tuiles vectorielles et les exports GeoJSON.
@@ -311,13 +318,22 @@ else:
     DEFAULT_AIRFLOW_S3_BUCKET_NAME = AWS_STORAGE_BUCKET_NAME
 
 AIRFLOW_S3_BUCKET_NAME = env.str("AIRFLOW_S3_BUCKET_NAME", default=DEFAULT_AIRFLOW_S3_BUCKET_NAME)
-AIRFLOW_S3_BASE_URL = f"https://{AIRFLOW_S3_BUCKET_NAME}.s3.fr-par.scw.cloud"
+AIRFLOW_S3_BASE_URL = f"https://{AIRFLOW_S3_BUCKET_NAME}.{AWS_S3_ENDPOINT}"
 
-VECTOR_TILES_LOCATION = f"{AIRFLOW_S3_BASE_URL}/vector_tiles"
-GEOJSON_LOCATION = f"{AIRFLOW_S3_BASE_URL}/geojson"
+# Sur certaines plateformes (ex. IGN-MUT), le bucket n'est pas joignable depuis le
+# navigateur : `AWS_S3_USE_PROXY=1` fait alors transiter tuiles et GeoJSON par le
+# proxy Django `/s3/…` (config.views.S3ProxyView), qui lit le bucket côté serveur —
+# avec AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY si elles sont renseignées, en anonyme
+# sinon. Les URLs étant alors relatives, elles sont couvertes par la source CSP 'self'.
+AWS_S3_USE_PROXY = env.bool("AWS_S3_USE_PROXY", default=False)
 
+if AWS_S3_USE_PROXY:
+    VECTOR_TILES_LOCATION = "/s3/vector_tiles"
+    GEOJSON_LOCATION = "/s3/geojson"
+else:
+    VECTOR_TILES_LOCATION = f"{AIRFLOW_S3_BASE_URL}/vector_tiles"
+    GEOJSON_LOCATION = f"{AIRFLOW_S3_BASE_URL}/geojson"
 
-MATOMO_CONTAINER_SRC = env.str("MATOMO_CONTAINER_SRC", default="https://stats.beta.gouv.fr/js/container_26e5XOBD.js")
 
 # CORSHEADERS
 # https://github.com/adamchainz/django-cors-headers
@@ -345,16 +361,20 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Interrupteur de Redis : `USE_REDIS=0` coupe tout accès à Redis, par exemple pendant une
 # panne ou une maintenance de l'addon. Le site reste servi, sans cache : les graphiques et
 # les sitemaps sont recalculés à chaque requête et les limitations de débit ne limitent plus.
-# `SCALINGO_REDIS_URL` n'est alors plus lue.
+# `CACHE_DB_URL` n'est alors plus lue.
 USE_REDIS = env.bool("USE_REDIS", default=ENVIRONMENT != "local")
 
-CACHES: Dict[str, Any] = build_caches(redis_url=env.str("SCALINGO_REDIS_URL") if USE_REDIS else None)
+CACHES: Dict[str, Any] = build_caches(
+    redis_url=env.str("CACHE_DB_URL") if USE_REDIS else None,
+    redis_password=env.str("CACHE_DB_PASSWORD", default=None) if USE_REDIS else None,
+)
 
 if USE_REDIS:
     FANCY_REMEMBER_ALL_URLS = True
     FANCY_REMEMBER_STATS_ALL_URLS = True
 # SESSION
 
+SESSION_COOKIE_SECURE = ENVIRONMENT != "local"
 SESSION_CACHE_ALIAS = "default"
 
 
@@ -447,38 +467,32 @@ if DEBUG:
 
 # Configuration for export server (PDF generation)
 
-EXPORT_SERVER_URL = env.str("EXPORT_SERVER_URL", default="http://localhost:3001")
+EXPORT_SERVER_URL = env.str("EXPORT_SERVER_URL", default="http://localhost:3000")
 EXPORT_BASE_URL = env.str("EXPORT_BASE_URL", default="http://django:8080")
 
 # EMAIL
 """Configuration of e-mails
 
-Two engines are available, selected by EMAIL_ENGINE:
-
-local = will store email to a file (not sending)
-- EMAIL_ENGINE=local
-- EMAIL_FILE_PATH where to store a file for each sent email
-
-sendinblue = will send emails through the Brevo (formerly Sendinblue) SMTP relay
-- EMAIL_ENGINE=sendinblue
-- EMAIL_HOST_USER & EMAIL_SMTP_KEY, the SMTP login and key from Brevo
+local stores emails in files, smtp uses an SMTP server, and sendinblue uses
+the Brevo API with API_KEY_SENDINBLUE.
 """
 
 EMAIL_ENGINE = env.str("EMAIL_ENGINE", default="local")
-if EMAIL_ENGINE not in ["local", "sendinblue"]:
+if EMAIL_ENGINE not in ["local", "smtp", "sendinblue"]:
     raise ImproperlyConfigured("E-mail backend needs to be correctly set")
-elif EMAIL_ENGINE == "local":
+elif EMAIL_ENGINE == "local":  # Fichier
     EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
-else:
+    EMAIL_FILE_PATH = env.str("EMAIL_FILE_PATH", default=BASE_DIR / "emails")
+elif EMAIL_ENGINE == "sendinblue":  # API Brevo
+    EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+    SENDINBLUE_API_KEY = env.str("API_KEY_SENDINBLUE")
+    ANYMAIL = {"BREVO_API_KEY": SENDINBLUE_API_KEY}
+else:  # SMTP simple
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_HOST = "smtp-relay.brevo.com"
-    EMAIL_PORT = 587
+    EMAIL_HOST = env.str("MAIL_SERVER", default="smtp-relay.brevo.com")
+    EMAIL_PORT = env.int("MAIL_PORT", default=587)
     EMAIL_HOST_USER = env.str("EMAIL_HOST_USER")
-    EMAIL_HOST_PASSWORD = env.str("EMAIL_SMTP_KEY")
-
-
-EMAIL_FILE_PATH = env.str("EMAIL_FILE_PATH", default=BASE_DIR / "emails")
-SENDINBLUE_API_KEY = env.str("API_KEY_SENDINBLUE")
+    EMAIL_HOST_PASSWORD = env.str("EMAIL_SMTP_KEY", default="")
 
 
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="johndoe@email.com")
@@ -498,41 +512,10 @@ THOUSAND_SEPARATOR = " "
 NUMBER_GROUPING = 3
 
 
-# SENTRY
-if ENVIRONMENT != "local":
-    sentry_sdk.init(  # type: ignore
-        # dsn="https://a227bee32f4f41c2a60e9292ce4d033e@o548798.ingest.sentry.io/6068271",
-        dsn="https://b40bb226b8a148fdafff102baf5abf34@sentry.incubateur.net/21",
-        integrations=[
-            DjangoIntegration(
-                # available options:
-                # url (default) - formats based on the route
-                # function_name - formats based on the view function name
-                transaction_style="url",
-            ),
-            RedisIntegration(),
-        ],
-        # Set traces_sample_rate to 1.0 to capture 100%
-        # of transactions for performance monitoring.
-        # We recommend adjusting this value in production.
-        traces_sample_rate=0.0,
-        # Aucune donnée personnelle : ni utilisateur, IP et cookies, ni contenu des
-        # formulaires, ni variables locales (le SDK joint ces deux derniers par défaut)
-        send_default_pii=False,
-        max_request_body_size="never",
-        include_local_variables=False,
-        # By default the SDK will try to use the SENTRY_RELEASE
-        # environment variable, or infer a git commit
-        # SHA as release, however you may want to set
-        # something more human-readable.
-        release=f"MonDiagArtif@{DEPLOYED_COMMIT}",
-        environment=ENVIRONMENT,
-        debug=False,
-    )
-
-
 # MATOMO
 MATOMO_ACTIVATE = env.bool("MATOMO_ACTIVATE", default=False)
+MATOMO_SRC = env.str("MATOMO_SRC", default="https://matomo.ign.fr")
+MATOMO_SITE_ID = env.str("MATOMO_SITE_ID", default="20")
 
 # MESSAGES (widget de feedback de l'ANCT, via La Suite)
 MESSAGES_WIDGET_ACTIVATED = env.bool("MESSAGES_WIDGET_ACTIVATED", default=False)
@@ -576,8 +559,13 @@ ORTHOPHOTO_URL = (
     "&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg"
     "&TILECOL={x}&TILEROW={y}&TILEMATRIX={z}"
 )
-OPENSTREETMAP_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-OPENSTREETMAP_ATTRIBUTION = "© OpenStreetMap"
+PLAN_IGN_URL = (
+    "https://data.geopf.fr/wmts?"
+    "REQUEST=GetTile&SERVICE=WMTS&VERSION=1.0.0&TILEMATRIXSET=PM"
+    "&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png"
+    "&TILECOL={x}&TILEROW={y}&TILEMATRIX={z}"
+)
+PLAN_IGN_ATTRIBUTION = "© IGN"
 
 # MATTERMOST SETTINGS
 
@@ -594,8 +582,13 @@ ALERT_DIAG_EMAIL_RECIPIENTS = env.list("ALERT_DIAG_EMAIL_RECIPIENTS", default=[]
 ALERT_DIAG_MATTERMOST_RECIPIENTS = env.list("ALERT_DIAG_MATTERMOST_RECIPIENTS", default=[])
 
 # LOGGING SETTINGS
-
+# DEBUG: Low level system information for debugging purposes
+# INFO: General system information
+# WARNING: Information describing a minor problem that has occurred.
+# ERROR: Information describing a major problem that has occurred.
+# CRITICAL: Information describing a critical problem that has occurred.
 LOGGING_LEVEL = env.str("LOGGING_LEVEL", default="INFO")
+DJANGO_LOGGING_LEVEL = env.str("DJANGO_LOGGING_LEVEL", default="INFO")
 DB_LOGGING_LEVEL = env.str("DB_LOGGING_LEVEL", default="INFO")
 
 LOGGING = {
@@ -633,6 +626,35 @@ LOGGING = {
         "level": "WARNING",
     },
     "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": DJANGO_LOGGING_LEVEL,
+            "propagate": False,
+        },
+        "django.template": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        "django.request": {
+            "handlers": ["console"],
+            "level": DJANGO_LOGGING_LEVEL,
+            "propagate": False,
+        },
+        "django.server": {
+            "handlers": ["console"],
+            "level": DJANGO_LOGGING_LEVEL,
+            "propagate": False,
+        },
+        "django.core.mail": {
+            "handlers": ["console"],
+            "level": DJANGO_LOGGING_LEVEL,
+            "propagate": False,
+        },
+        "django.db.backends": {
+            "level": DB_LOGGING_LEVEL,
+            "handlers": ["console"],
+        },
         "config": {
             "handlers": ["console"],
             "level": LOGGING_LEVEL,
@@ -648,16 +670,12 @@ LOGGING = {
             "level": LOGGING_LEVEL,
             "propagate": False,
         },
-        "django.db.backends": {
-            "level": DB_LOGGING_LEVEL,
-            "handlers": ["console"],
-        },
     },
 }
 
 X_FRAME_OPTIONS = "SAMEORIGIN"
 
-# Allow Referer header for cross-origin requests (required by OSM tile servers)
+# Allow Referer header for cross-origin requests (required by some tile servers)
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
 # Cookies de session et CSRF envoyés seulement en HTTPS (attribut Secure), sauf en local.
@@ -683,4 +701,9 @@ WEBINAIRE_URL = env.str(
 )
 FAQ_URL = env.str("FAQ_URL", default="/aide/")
 
-IS_TEST = "test" in sys.argv
+SITE_CONFIG = {
+    "footer_brand": env.str("FOOTER_BRAND", default="république française"),
+    "footer_brand_html": env.str("FOOTER_BRAND_HTML", default="république<br />française"),
+    "footer_description": env.str("FOOTER_DESCRIPTION", default=""),
+    "accessibility_status": env.str("ACCESSIBILITY_STATUS", default="non"),
+}

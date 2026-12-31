@@ -7,7 +7,7 @@
 graph TB
     subgraph Frontend
         UI[Interface Utilisateur]
-        LIBS[React / TypeScript / MapLibre GL / Webpack / Highcharts / DSFR]
+        LIBS[React / TypeScript / MapLibre GL / Webpack / DSFR]
     end
 
     subgraph Backend
@@ -23,7 +23,7 @@ graph TB
 
     subgraph StorageBackend
         PG[(PostgreSQL/PostGIS App)]
-        S3[(S3 Scaleway)]
+        S3[(S3 OVH)]
         RD[(Redis)]
     end
 
@@ -35,9 +35,8 @@ graph TB
     subgraph External
         SIB[Brevo]
         MS[Messages ANCT]
-        MT[Mattermost]
+        CR[Tchap]
         MO[Matomo]
-        MB[Metabase]
         SN[Sentry]
         PC[ProConnect]
     end
@@ -68,7 +67,7 @@ graph TB
 - **Frontend** : React 18, TypeScript 5.6, DSFR (Design Système de l'État), Webpack 5
 - **Base de données** : PostgreSQL 17 avec PostGIS 3.5
 - **Cache** : Redis (cache des graphiques, sessions)
-- **Stockage objet** : Scaleway S3 (région fr-par)
+- **Stockage objet** : S3 OVH (région fr-par)
 - **Data pipeline** : Apache Airflow 3.1 (Astro Runtime 3.1), dbt
 - **Conteneurisation** : Docker / Docker Compose
 - **CI/CD** : GitHub Actions, déploiement sur Scalingo
@@ -77,10 +76,8 @@ graph TB
 ### Services externes
 - **Brevo** : envoi d'emails transactionnels (SMTP) et gestion de contacts (API)
 - **Messages** (La Suite de l'ANCT) : support utilisateurs, via le widget de contact et le formulaire de la page `/contact`
-- **Mattermost** : notifications internes (déploiements, alertes, connexions admin)
+- **Tchap** : emails à  destination des administrateurs
 - **Matomo** : analytique web (optionnel, stats.beta.gouv.fr)
-- **Metabase** : tableaux de bord statistiques (hébergé sur Scalingo)
-- **Highcharts** : génération de graphiques ; l'export PNG se fait entièrement dans le navigateur (module `offline-exporting`), sans serveur d'export et sans repli vers export.highcharts.com. Le module peut tenter de charger `canvg.js` depuis code.highcharts.com en cas de canvas « tainted » (SVG contenant une image d'une autre origine, ce qu'aucun graphique du projet ne fait) : ce domaine est volontairement absent de la CSP, l'export échoue alors silencieusement plutôt que de charger un script tiers
 - **Sentry** : monitoring des erreurs (sentry.incubateur.net)
 - **ProConnect** : authentification OpenID Connect (État français)
 - **data.gouv.fr** : publication de données ouvertes via API
@@ -296,7 +293,7 @@ flowchart LR
 
     subgraph Storage
         PG[(PostgreSQL ETL)]
-        S3[(S3 Scaleway)]
+        S3[(S3)]
         APP_DB[(PostgreSQL App)]
     end
 
@@ -523,7 +520,6 @@ Architecture sophistiquée avec :
 ## Monitoring et Logging
 - **Sentry** (sentry.incubateur.net) : monitoring des erreurs en production avec intégration Django et Redis
 - **Logs applicatifs** : niveaux configurables via `LOGGING_LEVEL`, log de chaque requête entrante avec timing
-- **Mattermost** : alertes de déploiement, connexions admin, erreurs critiques, changements de données OCS GE
 - **Matomo** : analytique web (optionnel, stats.beta.gouv.fr)
 - **Metabase** : tableaux de bord statistiques et KPIs
 

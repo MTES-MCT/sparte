@@ -44,8 +44,8 @@ export interface OcsgeFrichesSourceConfig {
     type: 'ocsge-friches';
 }
 
-export interface OsmSourceConfig {
-    type: 'osm';
+export interface PlanIgnSourceConfig {
+    type: 'plan-ign';
 }
 
 export interface CarroyageLeaSourceConfig {
@@ -67,7 +67,7 @@ export type SourceConfig =
     | FrichesSourceConfig
     | FrichesCentroidSourceConfig
     | OcsgeFrichesSourceConfig
-    | OsmSourceConfig
+    | PlanIgnSourceConfig
     | CarroyageLeaSourceConfig
     | ZonageUrbanismeSourceConfig;
 
@@ -137,8 +137,8 @@ export interface OcsgeFrichesArtificialLayerConfig extends BaseLayerConfig {
     type: 'ocsge-friches-artificial';
 }
 
-export interface OsmLayerConfig extends BaseLayerConfig {
-    type: 'osm';
+export interface PlanIgnLayerConfig extends BaseLayerConfig {
+    type: 'plan-ign';
 }
 
 export interface CarroyageLeaLayerConfig extends BaseLayerConfig {
@@ -169,7 +169,7 @@ export type LayerConfig =
     | OcsgeFrichesLayerConfig
     | OcsgeFrichesImpermeableLayerConfig
     | OcsgeFrichesArtificialLayerConfig
-    | OsmLayerConfig
+    | PlanIgnLayerConfig
     | CarroyageLeaLayerConfig
     | CarroyageLeaOutlineLayerConfig
     | ZonageUrbanismeLayerConfig;

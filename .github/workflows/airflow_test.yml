@@ -33,26 +33,12 @@ jobs:
       DBT_DB_PORT: 5432
       DBT_DB_SCHEMA: public
 
-      DEV_DB_NAME: ci_factice
-      DEV_DB_USER: ci_factice
-      DEV_DB_PASSWORD: ci-factice
-      DEV_DB_HOST: localhost
-      DEV_DB_PORT: 5432
-      DEV_DB_SCHEMA: public
-
-      STAGING_DB_NAME: ci_factice
-      STAGING_DB_USER: ci_factice
-      STAGING_DB_PASSWORD: ci-factice
-      STAGING_DB_HOST: localhost
-      STAGING_DB_PORT: 5432
-      STAGING_DB_SCHEMA: public
-
-      PROD_DB_NAME: ci_factice
-      PROD_DB_USER: ci_factice
-      PROD_DB_PASSWORD: ci-factice
-      PROD_DB_HOST: localhost
-      PROD_DB_PORT: 5432
-      PROD_DB_SCHEMA: public
+      SITE_DB_NAME: ci_factice
+      SITE_DB_USER: ci_factice
+      SITE_DB_PASSWORD: ci-factice
+      SITE_DB_HOST: localhost
+      SITE_DB_PORT: 5432
+      SITE_DB_SCHEMA: public
 
       MATTERMOST_WEBHOOK_URL: http://localhost/ci-factice
       MATTERMOST_CHANNEL: ci-factice
