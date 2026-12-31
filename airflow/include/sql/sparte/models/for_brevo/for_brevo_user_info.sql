@@ -27,11 +27,6 @@ SELECT
     {{ format_date_brevo('newsletter_double_opt_in_date') }} as "DATE_CONFIRMATION_INSCRIPTION_NEWSLETTER",
     {{ boolean_as_oui_non('main_land_competence_planification', true) }} as "A_COMPETENCE_URBA",
     id as "EXT_ID",
-    {{ boolean_as_oui_non('visited_page_trajectoires', true) }} as "ARRIVE_BAS_PAGE_TRAJ",
-    {{ boolean_as_oui_non('visited_page_vacance_des_logements', true) }} as "ARRIVE_BAS_PAGE_VACANCE",
-    {{ boolean_as_oui_non('user_target_2031_modified', true) }} as "A_MODIFIE_OBJ_REDUC_CONSO",
-    {{ boolean_as_oui_non('visited_page_consommation', true) }} as "ARRIVE_BAS_PAGE_CONSO",
-    {{ boolean_as_oui_non('visited_page_artificialisation', true) }} as "ARRIVE_BAS_PAGE_ARTIF",
-    {{ boolean_as_oui_non('visited_page_friches', true) }} as "ARRIVE_BAS_DE_PAGE_FRICHES"
+    {{ boolean_as_oui_non('user_target_2031_modified', true) }} as "A_MODIFIE_OBJ_REDUC_CONSO"
 FROM
     {{ ref('user_single_view')}}

@@ -2,9 +2,11 @@
 <meta name="matomo-enabled" content="true">
 <script nonce="[NONCE_PLACEHOLDER]">
     var _paq = window._paq = window._paq || [];
-    {% if REQUEST.user.is_authenticated %}
-      _paq.push(['setUserId', '{{ REQUEST.user.email }}']);
-    {% endif %}
+    // Aucun identifiant de compte n'est transmis : la CNIL ne dispense la mesure d'audience de
+    // consentement qu'à cette condition. Le refus se fait sur la page « Données personnelles ».
+    if (document.cookie.indexOf('mtm_consent_removed=') !== -1) {
+        _paq.push(['disableCookies']);
+    }
     // Centre d'aide : le terme recherché (?q=…) n'est envoyé à Matomo ni dans l'adresse de la page
     // ni dans celle de la page précédente
     function sansRechercheAide(adresse) {

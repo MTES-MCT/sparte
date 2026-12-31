@@ -3,8 +3,7 @@
 SELECt
     idlink_va,
     idsite,
-    idvisitor_user_id.idvisitor,
-    idvisitor_user_id.user_id,
+    idvisitor,
     idvisit,
     idaction_url_ref,
     idaction_name_ref,
@@ -47,6 +46,3 @@ SELECt
  FROM {{ source('public', 'matomo_log_link_visit_action') }} as link_visit_action
  LEFt JOIN {{ ref('matomo_log_action') }} AS action
     ON link_visit_action.idaction_url = action.idaction
-LEFT JOIN
-    {{ ref('idvisitor_user_id') }} AS idvisitor_user_id
-    ON link_visit_action.idvisitor = idvisitor_user_id.idvisitor
