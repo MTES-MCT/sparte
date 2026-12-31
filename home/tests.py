@@ -51,7 +51,12 @@ class PrivacyTests(TestCase):
     @override_settings(MATOMO_ACTIVATE=True)
     def test_account_is_never_sent_to_matomo(self) -> None:
         user = User.objects.create_user(
-            email="jeanne@example.com", password="motdepasse", organism=User.ORGANISM.COMMUNE, main_land_id="01001"
+            email="jeanne@example.com",
+            password="motdepasse",
+            first_name="Jeanne",
+            last_name="Dupont",
+            organism=User.ORGANISM.COMMUNE,
+            main_land_id="01001",
         )
         self.client.force_login(user)
         response = self.client.get("/confidentialit%C3%A9")
