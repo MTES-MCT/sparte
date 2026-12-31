@@ -15,11 +15,11 @@
 
     <p>Cette page explique quelles données personnelles Mon Diagnostic Artificialisation utilise, pourquoi, pendant combien de temps, et comment exercer vos droits.</p>
 
-    <p>Dernière mise à jour : [date de publication]</p>
+    <p>Dernière mise à jour : 31 décembre 2026</p>
 
     <h2>Qui est responsable de vos données ?</h2>
 
-    <p>Le responsable du traitement est la Direction générale de l'aménagement, du logement et de la nature (DGALN), [intitulé du ministère à confirmer], Tour Séquoia, 92055 La Défense Cedex.</p>
+    <p>Le responsable du traitement est la Direction générale de l'aménagement, du logement et de la nature (DGALN), rattachée aux ministères chargés de la transition écologique, de l'aménagement du territoire et du logement. Son adresse est Tour Séquoia, 1 place Carpeaux, 92800 Puteaux.</p>
 
     <p>Vous pouvez aussi contacter le délégué à la protection des données du ministère : <a href="mailto:dpd.daj.sg@developpement-durable.gouv.fr">dpd.daj.sg@developpement-durable.gouv.fr</a>.</p>
 
@@ -33,7 +33,7 @@
         <li><strong>Données :</strong> prénom, nom, adresse e-mail, type d'organisme, fonction ou service, territoire principal, mot de passe (enregistré sous une forme illisible), dates de création, de modification et de dernière connexion. Si vous utilisez ProConnect, nous recevons de ce service votre prénom, votre nom, votre adresse e-mail et le numéro SIRET de votre organisme.</li>
         <li><strong>Objectif :</strong> créer et sécuriser votre compte, vous donner accès aux fonctionnalités réservées aux personnes connectées.</li>
         <li><strong>Base légale :</strong> mission d'intérêt public.</li>
-        <li><strong>Durée :</strong> jusqu'à la suppression du compte, ou [2 ans] après votre dernière connexion.</li>
+        <li><strong>Durée :</strong> jusqu'à la suppression de votre compte.</li>
     </ul>
 
     <h3>Vos diagnostics et vos rapports</h3>
@@ -42,7 +42,7 @@
         <li><strong>Données :</strong> territoires suivis et comparés, objectifs de réduction saisis, brouillons de rapports, rapports PDF créés et historique des téléchargements (prénom, nom, adresse e-mail, document et date).</li>
         <li><strong>Objectif :</strong> retrouver votre travail, produire vos rapports et mesurer l'usage du service.</li>
         <li><strong>Base légale :</strong> mission d'intérêt public.</li>
-        <li><strong>Durée :</strong> la même que celle du compte. Les fichiers PDF sont supprimés après [durée à confirmer].</li>
+        <li><strong>Durée :</strong> jusqu'à la suppression de votre compte.</li>
     </ul>
 
     <h3>Vos messages et vos avis</h3>
@@ -51,7 +51,7 @@
         <li><strong>Données :</strong> adresse e-mail et contenu du message pour une demande d'assistance ; note, commentaire, page et territoire concernés pour un avis, avec votre adresse e-mail si vous êtes connecté.</li>
         <li><strong>Objectif :</strong> vous répondre et améliorer le service.</li>
         <li><strong>Base légale :</strong> mission d'intérêt public.</li>
-        <li><strong>Durée :</strong> [2 ans] après le dernier échange.</li>
+        <li><strong>Durée :</strong> le temps de traiter votre demande et d'en tenir compte dans le service. Vous pouvez demander leur suppression à tout moment.</li>
     </ul>
 
     <h3>La lettre d'information et les messages sur le service</h3>
@@ -81,7 +81,7 @@
     <ul class="fr-mb-4w">
         <li><strong>Scalingo</strong> (France) : hébergement du site et de sa base de données ;</li>
         <li><strong>Scaleway</strong> (France) : stockage des fichiers et traitement des données ;</li>
-        <li><strong>Brevo</strong> [lieu d'hébergement à confirmer] : envoi des e-mails et de la lettre d'information ;</li>
+        <li><strong>Brevo</strong> (Union européenne) : envoi des e-mails et de la lettre d'information ;</li>
         <li><strong>ProConnect</strong>, service de la direction interministérielle du numérique (DINUM) : connexion des agents ;</li>
         <li><strong>Messages</strong>, outil de La Suite mis à disposition par l'Agence nationale de la cohésion des territoires (ANCT) : demandes d'assistance ;</li>
         <li><strong>beta.gouv.fr</strong> : mesure d'audience (Matomo), suivi des erreurs (Sentry) et messagerie de l'équipe (Mattermost), qui reçoit les avis laissés sur les pages.</li>
@@ -97,17 +97,44 @@
         <li><strong>sessionid</strong> : vous garde connecté, 14 jours ;</li>
         <li><strong>csrftoken</strong> : protège les formulaires contre les envois frauduleux, 1 an ;</li>
         <li><strong>_pk_id</strong> : mesure d'audience Matomo, 13 mois ;</li>
-        <li><strong>_pk_ses</strong> : mesure d'audience Matomo, 30 minutes.</li>
+        <li><strong>_pk_ses</strong> : mesure d'audience Matomo, 30 minutes ;</li>
+        <li><strong>mtm_consent_removed</strong> : retient votre refus de la mesure d'audience, 13 mois. Il n'est déposé que si vous la refusez.</li>
     </ul>
 
-    <p>Matomo sert uniquement à produire des statistiques anonymes de fréquentation, pour le seul compte du service. Ces données ne sont pas croisées avec votre compte. À ces conditions, la CNIL dispense ces cookies de consentement. Vous pouvez les refuser ou les supprimer dans les réglages de votre navigateur.</p>
+    <p>Matomo sert uniquement à produire des statistiques anonymes de fréquentation, pour le seul compte du service. Les adresses IP sont tronquées et les visites ne sont pas rapprochées de votre compte. À ces conditions, la CNIL dispense ces cookies de consentement. Vous pouvez quand même refuser cette mesure.</p>
+
+    <div class="fr-checkbox-group fr-mb-4w" id="mesure-audience" hidden>
+        <input type="checkbox" id="mesure-audience-choix" aria-describedby="mesure-audience-aide">
+        <label class="fr-label" for="mesure-audience-choix">
+            Autoriser la mesure d'audience
+            <span class="fr-hint-text" id="mesure-audience-aide">Décochez la case pour la refuser sur cet appareil.</span>
+        </label>
+    </div>
 
     <h2>Vos droits</h2>
 
     <p>Vous pouvez demander l'accès à vos données, leur rectification, leur effacement ou la limitation de leur utilisation, et vous opposer à leur utilisation. Pour les données fondées sur votre consentement, vous pouvez le retirer à tout moment et demander à recevoir vos données dans un format réutilisable. Vous pouvez aussi nous indiquer ce que doivent devenir vos données après votre décès.</p>
 
-    <p>Vous pouvez modifier ou supprimer votre compte vous-même depuis votre page de profil (lien « Me désinscrire »). Pour toute autre demande, écrivez à <a href="mailto:contact@mondiagartif.beta.gouv.fr">contact@mondiagartif.beta.gouv.fr</a> ou au délégué à la protection des données. Nous répondons dans un délai d'un mois.</p>
+    <p>Vous pouvez modifier ou supprimer votre compte vous-même depuis votre page de profil (lien « Me désinscrire »). La suppression efface vos diagnostics, vos rapports et votre inscription à la lettre d'information. Nous gardons le nombre de rapports téléchargés et les avis laissés sur les pages, détachés de votre compte. Vos messages d'assistance sont effacés sur demande. Une copie de vos données reste environ un mois dans les sauvegardes.</p>
+
+    <p>Pour toute autre demande, écrivez à <a href="mailto:contact@mondiagartif.beta.gouv.fr">contact@mondiagartif.beta.gouv.fr</a> ou au délégué à la protection des données. Nous répondons dans un délai d'un mois.</p>
 
     <p>Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés, vous pouvez <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener external">adresser une plainte à la CNIL</a>.</p>
 </div>
 {% endblock content %}
+
+{% block bodyend %}
+{{ block.super }}
+<script nonce="[NONCE_PLACEHOLDER]">
+    // La case n'apparaît qu'une fois Matomo chargé : elle montre et modifie son propre réglage
+    window._paq = window._paq || [];
+    window._paq.push([function () {
+        var choix = document.getElementById('mesure-audience-choix');
+        choix.checked = !this.isUserOptedOut();
+        choix.addEventListener('change', function () {
+            window._paq.push([choix.checked ? 'forgetUserOptOut' : 'optUserOut']);
+        });
+        document.getElementById('mesure-audience').hidden = false;
+    }]);
+</script>
+{% endblock bodyend %}

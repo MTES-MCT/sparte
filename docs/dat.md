@@ -249,7 +249,7 @@ Points d'entrée dans `project/api_urls.py` et `project/api_views/` :
 | `update_app` | `@once` | Copie données transformées de la BDD dbt vers les BDD app (dev/staging/prod) |
 | `deploy_static_files` | `@once` | Déploiement PMTiles et GeoJSON vers le bucket S3 de production |
 | `export_all_to_data_gouv` | `@once` | Publication de datasets sur data.gouv.fr (CSV, GeoPackage) |
-| `update_brevo` | `@daily` | Export CSV utilisateurs → S3 → import Brevo (lu directement sur S3) |
+| `update_brevo` | lancé par `ingest_app_tables` | Export CSV utilisateurs → S3 → import Brevo (lu directement sur S3) |
 
 #### Maintenance (3 DAGs)
 
@@ -406,8 +406,6 @@ L'application React se monte dans des templates Django via des `div` dédiés :
 - `#react-root` : dashboard principal (SPA avec React Router)
 - `#react-search-bar` : barre de recherche de territoires
 - `#react-highcharts-ocsge` : carte Highcharts de couverture OCS GE
-- `#react-footer-consent` : gestion du consentement cookies
-- `#cookie-consent-root` : bannière cookies
 - `#toast-root` : notifications toast
 - `#react-rapport-draft` : rendu PDF des rapports
 
@@ -447,7 +445,7 @@ Architecture sophistiquée avec :
 
 ### Hooks custom (16)
 
-`useArtificialisation`, `useImpermeabilisation`, `useFriches`, `useMillesime`, `useNearestTerritories`, `useComparisonTerritories`, `useReportDrafts`, `useConsentManagement`, `useAuthGuard`, `useDataTable`, `useDebounce`, `usePageTitle`, `useMatomoTracking`, `useWindowSize`, `useConsoData`, `useMap`
+`useArtificialisation`, `useImpermeabilisation`, `useFriches`, `useMillesime`, `useNearestTerritories`, `useComparisonTerritories`, `useReportDrafts`, `useAuthGuard`, `useDataTable`, `useDebounce`, `usePageTitle`, `useMatomoTracking`, `useWindowSize`, `useConsoData`, `useMap`
 
 ### Build (Webpack 5)
 

@@ -15,6 +15,7 @@ from config.csp import (
     WEBPACK_DEV_SERVER_WS,
     build_csp_directives,
 )
+from users.models import User
 
 
 class HomeTests(TestCase):
@@ -44,6 +45,25 @@ class HomeTests(TestCase):
         self.assertIn("Disallow: /api/\n", content)
         # aucun robot n'est exclu de tout le site
         self.assertNotIn("Disallow: /\n", content)
+
+
+class PrivacyTests(TestCase):
+    @override_settings(MATOMO_ACTIVATE=True)
+    def test_account_is_never_sent_to_matomo(self) -> None:
+        user = User.objects.create_user(
+            email="jeanne@example.com", password="motdepasse", organism=User.ORGANISM.COMMUNE, main_land_id="01001"
+        )
+        self.client.force_login(user)
+        response = self.client.get("/confidentialit%C3%A9")
+        self.assertContains(response, "trackPageView")
+        self.assertNotContains(response, "setUserId")
+        self.assertNotContains(response, "jeanne@example.com")
+
+    def test_page_lets_visitors_refuse_audience_measurement(self) -> None:
+        response = self.client.get("/confidentialit%C3%A9")
+        self.assertContains(response, 'id="mesure-audience-choix"')
+        self.assertContains(response, "optUserOut")
+        self.assertNotContains(response, "à confirmer")
 
 
 class SitemapTests(TestCase):
