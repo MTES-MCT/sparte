@@ -10,47 +10,147 @@
 {% endblock headers %}
 
 {% block content %}
-<div class="d-flex justify-content-center">
-    <div class="home-container">
-        <h1>Déclaration d'accessibilité</h1>
+<div class="fr-container fr-py-6w">
+    <div class="fr-grid-row fr-grid-row--center">
+        <div class="fr-col-12 fr-col-lg-8">
+            <h1>Déclaration d'accessibilité</h1>
 
-        <p>
-            Établie le 7 juillet 2022.
-        </p>
+            <p>La Direction générale de l'aménagement, du logement et de la nature (DGALN) s'engage à rendre le site Mon Diagnostic Artificialisation accessible, conformément à l'article 47 de la loi n°&nbsp;2005-102 du 11&nbsp;février&nbsp;2005.</p>
 
-        <p>
-            Le ministère de l'Écologie s'engage à rendre son service accessible, conformément à l'article 47 de la loi n° 2005-102 du 11 février 2005.
-        </p>
+            <p>Le ministère publie un <a href="https://www.ecologie.gouv.fr/schema-pluriannuel-daccessibilite-numerique-2025-2027" title="schéma pluriannuel d'accessibilité numérique 2025-2027 - nouvelle fenêtre" target="_blank" rel="noopener external">schéma pluriannuel d'accessibilité numérique 2025-2027</a> et un <a href="https://www.ecologie.gouv.fr/plan-annuel-2026" title="plan annuel 2026 - nouvelle fenêtre" target="_blank" rel="noopener external">plan annuel 2026</a>. Mon Diagnostic Artificialisation n'y figure pas.</p>
 
-        <p>
-            Cette déclaration d'accessibilité s'applique à <strong>Mon Diagnostic Artificialisation</strong> (https://mondiagartif.beta.gouv.fr).
-        </p>
+            <p>Cette déclaration d'accessibilité s'applique à <strong>Mon Diagnostic Artificialisation</strong> (https://mondiagartif.beta.gouv.fr).</p>
 
-        <h2>État de conformité</h2>
+            <h2>État de conformité</h2>
 
-        <p>
-            <strong>Mon Diagnostic Artificialisation</strong> est <strong>non conforme</strong> avec le <abbr title="Référentiel général d'amélioration de l'accessibilité">RGAA</abbr>. L'application n'a encore pas été auditée.
-        </p>
+            <p><strong>Mon Diagnostic Artificialisation</strong> est <strong>non conforme</strong> avec le référentiel général d'amélioration de l'accessibilité (RGAA), version 4.1.2.</p>
 
-        <h2>Voie de recours</h2>
+            <h3>Résultat des tests</h3>
 
-        <p>
-            Cette procédure est à utiliser dans le cas suivant&nbsp;: vous avez signalé au responsable du site internet un défaut d'accessibilité qui vous empêche d'accéder à un contenu ou à un des services du portail et vous n'avez pas obtenu de réponse satisfaisante.
-        </p>
+            <p>L'audit de conformité réalisé en interne le 28&nbsp;décembre&nbsp;2026 révèle que <strong>47&nbsp;% des critères du RGAA applicables et vérifiés sont respectés</strong> (29 sur 62).</p>
 
-        <p>Vous pouvez&nbsp;:</p>
+            <p>Ce taux est provisoire, car l'audit est incomplet. Nous n'avons vérifié ni 5 des critères, ni les pages réservées aux personnes connectées, ni l'usage avec un lecteur d'écran (logiciel qui lit la page à voix haute ou en braille).</p>
 
-        <ul>
-            <li> Écrire un message au <a href="https://formulaire.defenseurdesdroits.fr/">Défenseur des droits</a></li>
-            <li> Contacter <a href="https://www.defenseurdesdroits.fr/saisir/delegues">le délégué du Défenseur des droits dans votre région</a></li>
-            <li> Envoyer un courrier par la poste (gratuit, ne pas mettre de timbre)&nbsp;:<br> Défenseur des droits<br> Libre réponse 71120 75342 Paris CEDEX 07 </li>
-        </ul>
+            <h2>Contenus non accessibles</h2>
 
-        <hr>
+            <p>Les contenus listés ci-dessous ne sont pas accessibles pour les raisons suivantes.</p>
 
-        <p>
-            Cette déclaration d'accessibilité a été créé le 7 juillet 2022 grâce au <a href="https://betagouv.github.io/a11y-generateur-declaration/#create">Générateur de Déclaration d'Accessibilité de BetaGouv</a>
-        </p>
+            <h3>Non-conformités</h3>
+
+            <p>Au clavier, plusieurs menus et fenêtres sont difficiles ou impossibles à utiliser. Si un contenu vous bloque, <a href="#contact">contactez-nous</a>.</p>
+
+            <h4>Au clavier</h4>
+
+            <ul class="fr-mb-3w">
+                <li>sur petit écran ou avec un zoom de 200&nbsp;%, le menu du haut des pages de diagnostic (recherche, centre d'aide, connexion) ne s'ouvre pas&nbsp;;</li>
+                <li>les panneaux d'explication et les fenêtres de détail des graphiques laissent partir le clavier vers la page située derrière&nbsp;;</li>
+                <li>le tri du tableau des friches ne fonctionne qu'à la souris&nbsp;;</li>
+                <li>le détail d'un territoire, ouvert en cliquant sur une carte statistique ou sur le graphique de comparaison, n'est accessible qu'à la souris, comme la légende des cartes qui croisent deux données&nbsp;;</li>
+                <li>aucun lien ne permet d'aller directement au contenu, sauf dans le centre d'aide&nbsp;;</li>
+                <li>à la connexion, à l'inscription et dans la page de mot de passe oublié, on voit mal dans quel champ on se trouve.</li>
+            </ul>
+
+            <h4>Avec un lecteur d'écran</h4>
+
+            <ul class="fr-mb-3w">
+                <li>certaines parties des pages, des titres et le menu latéral sont mal annoncés&nbsp;;</li>
+                <li>le titre de l'onglet est parfois faux ou trop vague&nbsp;;</li>
+                <li>dans les tableaux des diagnostics, les lignes n'ont pas d'en-tête&nbsp;;</li>
+                <li>des champs n'ont pas d'étiquette, et des boutons ou des liens ont un nom imprécis ou en anglais&nbsp;;</li>
+                <li>des messages ne sont pas annoncés, comme l'absence de résultat dans un tableau&nbsp;;</li>
+                <li>le tableau qui croise l'usage et la couverture des sols est une image, sans description détaillée.</li>
+            </ul>
+
+            <h4>Si vous voyez mal ou distinguez mal les couleurs</h4>
+
+            <ul class="fr-mb-3w">
+                <li>des textes, des badges et des couleurs de graphiques ne sont pas assez contrastés&nbsp;;</li>
+                <li>la barre de répartition affichée sous certaines cartes d'artificialisation et d'imperméabilisation donne une information par la seule couleur&nbsp;;</li>
+                <li>sur un écran très étroit (320 pixels) ou avec un fort zoom, une partie des pages de diagnostic est coupée.</li>
+            </ul>
+
+            <h4>Autres défauts</h4>
+
+            <ul class="fr-mb-3w">
+                <li>les schémas des seuils d'artificialisation clignotent sans pouvoir être arrêtés, et l'animation du champ de recherche de l'accueil ne s'arrête que lorsque le champ est actif&nbsp;;</li>
+                <li>le site n'a pas de plan du site.</li>
+            </ul>
+
+            <h4>Données des graphiques</h4>
+
+            <p>Sous la plupart des graphiques, le bouton «&nbsp;Détails données et calculs&nbsp;» ouvre un tableau des données. Cette fenêtre s'utilise mal au clavier&nbsp;: si elle vous bloque, demandez-nous ces données.</p>
+
+            <h3>Dérogations pour charge disproportionnée</h3>
+
+            <p>Aucune dérogation n'est invoquée.</p>
+
+            <h3>Contenus non soumis à l'obligation d'accessibilité</h3>
+
+            <p>Le décret n°&nbsp;2019-768 du 24&nbsp;juillet&nbsp;2019 exempte les cartes en ligne. Les cartes interactives du site, que l'on peut déplacer et zoomer sur un fond de plan, n'ont donc pas été prises en compte dans l'audit. Les cartes statistiques l'ont été.</p>
+
+            <p>Les cartes interactives s'utilisent mal sans souris&nbsp;: au clavier, on ne peut pas choisir les données affichées. Vous pouvez nous demander ces informations sous une autre forme, par exemple l'emplacement d'une friche.</p>
+
+            <h2>Établissement de cette déclaration d'accessibilité</h2>
+
+            <p>Cette déclaration a été établie le 7&nbsp;juillet&nbsp;2022. Elle a été mise à jour le 31&nbsp;décembre&nbsp;2026.</p>
+
+            <h3>Technologies utilisées pour la réalisation du site</h3>
+
+            <ul class="fr-mb-3w">
+                <li>HTML</li>
+                <li>CSS</li>
+                <li>JavaScript</li>
+                <li>WAI-ARIA</li>
+                <li>SVG</li>
+            </ul>
+
+            <h3>Environnement de test</h3>
+
+            <p>Les vérifications ont été faites avec un navigateur sur ordinateur, au clavier et à différentes largeurs d'écran, sans technologie d'assistance.</p>
+
+            <h3>Outils utilisés lors de l'évaluation</h3>
+
+            <ul class="fr-mb-3w">
+                <li>Playwright</li>
+                <li>axe-core 4.10.2</li>
+                <li>Lecture du code source</li>
+            </ul>
+
+            <h3>Pages du site ayant fait l'objet de la vérification de conformité</h3>
+
+            <ul class="fr-mb-3w">
+                <li>Accueil</li>
+                <li>Contact</li>
+                <li>Mentions légales</li>
+                <li>Déclaration d'accessibilité</li>
+                <li>Données personnelles</li>
+                <li>Centre d'aide&nbsp;: accueil et un article</li>
+                <li>Connexion, inscription et mot de passe oublié</li>
+                <li>Présentation du rapport local</li>
+                <li>Diagnostic d'un territoire&nbsp;: synthèse, consommation, artificialisation, friches, trajectoires, vacance des logements et téléchargements</li>
+            </ul>
+
+            <h2 id="contact">Retour d'information et contact</h2>
+
+            <p>Si vous n'arrivez pas à accéder à un contenu ou à un service, vous pouvez contacter le responsable du site internet, la DGALN, pour être orienté vers une alternative accessible ou obtenir le contenu sous une autre forme&nbsp;:</p>
+
+            <ul class="fr-mb-3w">
+                <li>par e-mail&nbsp;: <a href="mailto:contact@mondiagartif.beta.gouv.fr">contact@mondiagartif.beta.gouv.fr</a>&nbsp;;</li>
+                <li>depuis la <a href="{% url 'home:contact' %}">page de contact</a>.</li>
+            </ul>
+
+            <h2>Voies de recours</h2>
+
+            <p>Cette procédure est à utiliser dans le cas suivant&nbsp;: vous avez signalé au responsable du site internet un défaut d'accessibilité qui vous empêche d'accéder à un contenu ou à un des services du site et vous n'avez pas obtenu de réponse satisfaisante.</p>
+
+            <p>Vous pouvez&nbsp;:</p>
+
+            <ul>
+                <li><a href="https://formulaire.defenseurdesdroits.fr/" title="écrire un message au Défenseur des droits - nouvelle fenêtre" target="_blank" rel="noopener external">écrire un message au Défenseur des droits</a>&nbsp;;</li>
+                <li><a href="https://www.defenseurdesdroits.fr/carte-des-delegues" title="contacter le délégué du Défenseur des droits près de chez vous - nouvelle fenêtre" target="_blank" rel="noopener external">contacter le délégué du Défenseur des droits près de chez vous</a>&nbsp;;</li>
+                <li>envoyer un courrier par la poste (gratuit, ne pas mettre de timbre)&nbsp;:<br>Défenseur des droits<br>Libre réponse 71120<br>75342 Paris CEDEX 07</li>
+            </ul>
+        </div>
     </div>
 </div>
 {% endblock content %}
