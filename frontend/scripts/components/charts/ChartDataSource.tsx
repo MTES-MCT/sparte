@@ -27,6 +27,10 @@ export const SOURCES_DETAILS: Record<string, { label: string; html: string }> = 
     label: 'INSEE',
     html: `Historique des populations communales issues des recensements de la population (1876-2021) produits et diffusés par l'INSEE.<br/>Les données de population "estimée" ont été réalisées en utilisant une moyenne, permettant de projeter les tendances des années précédentes.`
   },
+  insee_logement: {
+    label: 'INSEE',
+    html: `Recensements de la population de 2011, 2016 et 2022 produits et diffusés par l'INSEE (base «&nbsp;Dossier complet&nbsp;») : ensemble des logements et logements vacants recensés.`
+  },
   majic: {
     label: 'Cerema',
     html: `Données d'évolution des fichiers fonciers produits et diffusés par le Cerema depuis le 1<sup>er</sup> janvier 2011 à partir des fichiers MAJIC (Mise A Jour de l'Information Cadastrale) de la DGFIP. Le dernier millésime de 2024 est la photographie du territoire au 1<sup>er</sup> janvier 2025, intégrant les évolutions réalisées au cours de l'année 2024.`
@@ -37,7 +41,7 @@ export const SOURCES_DETAILS: Record<string, { label: string; html: string }> = 
   },
   lovac: {
     label: 'LOVAC',
-    html: `Base Logements vacants du parc privé par commune, EPCI, département et Région (LOVAC) produite par le Cerema.`
+    html: `Base LOVAC des logements vacants du parc privé, produite chaque année par le Cerema à partir de sources fiscales et destinée à un usage opérationnel. Un millésime décrit la situation au 1<sup>er</sup> janvier de l'année précédente. Seuls les logements vacants depuis plus de deux ans sont repris ici, pour un seul millésime : des ruptures statistiques entre les derniers millésimes rendent difficile le suivi d'une année sur l'autre. <a href='https://www.data.gouv.fr/datasets/61816c6e23197bb34835228e/' target='_blank' rel='noopener'>Accéder aux données</a>`
   },
   ocsge: {
     label: 'OCS GE',
@@ -45,11 +49,7 @@ export const SOURCES_DETAILS: Record<string, { label: string; html: string }> = 
   },
   rpls: {
     label: 'RPLS',
-    html: `Répertoire des logements locatifs des bailleurs sociaux (RPLS) produit par le Ministère de la Transition écologique.`
-  },
-  sitadel: {
-    label: 'SITADEL',
-    html: `Base des permis de construire et autres autorisations d'urbanisme (SITADEL) produite par le Ministère de la Transition écologique.`
+    html: `Répertoire des logements locatifs des bailleurs sociaux (RPLS), tenu par le service statistique du ministère de la Transition écologique (SDES). Un millésime décrit le parc au 1<sup>er</sup> janvier de l'année.`
   },
   cartofriches: {
     label: 'Cartofriches',

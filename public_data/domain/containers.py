@@ -11,9 +11,6 @@ from public_data.infra.demography.population.progression import (
 from public_data.infra.demography.population.stats.PopulationStatsService import (
     PopulationStatsService,
 )
-from public_data.infra.urbanisme.autorisation_logement.progression.AutorisationLogementProgressionService import (
-    AutorisationLogementProgressionService,
-)
 from public_data.infra.urbanisme.logement_vacant.progression.LogementVacantProgressionService import (
     LogementVacantProgressionService,
 )
@@ -47,10 +44,6 @@ class PublicDataContainer(containers.DeclarativeContainer):
     )
 
     # urbanisme
-
-    autorisation_logement_progression_service = providers.Factory(
-        AutorisationLogementProgressionService,
-    )
 
     logement_vacant_progression_service = providers.Factory(
         LogementVacantProgressionService,
