@@ -78,7 +78,7 @@ export function buildFooter(faqUrl?: string) {
     const menuItems: MenuItem[] = [
         { label: "Accessibilité: Non conforme", url: "/accessibilite" },
         { label: "Mentions légales", url: "/mentions-legales" },
-        { label: "Données personnelles", url: "/confidentialit%C3%A9" },
+        { label: "Données personnelles et cookies", url: "/confidentialit%C3%A9" },
         { label: "Centre d'aide", url: faqUrl || FAQ_URL },
         { label: "Contactez-nous", url: "/contact" },
     ];

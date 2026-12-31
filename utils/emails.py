@@ -1,9 +1,10 @@
 import logging
 from typing import Any, Dict, List, Literal, Optional
+from urllib.parse import quote
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
-from requests import exceptions, post
+from requests import codes, delete, exceptions, post
 
 logger = logging.getLogger(__name__)
 
@@ -78,3 +79,20 @@ class SibTemplateEmail(LocalLockMixin):
             logger.error(response.text)
             logger.exception(exc)
             raise exc
+
+
+def delete_brevo_contact(email: str) -> None:
+    """
+    Supprime un contact de Brevo. Les environnements partagent la même liste de contacts :
+    seule la production y touche.
+    """
+    if settings.ENVIRONMENT != "production" or settings.EMAIL_ENGINE != "sendinblue":
+        return
+    response = delete(
+        url=f"https://api.brevo.com/v3/contacts/{quote(email, safe='')}",
+        params={"identifierType": "email_id"},
+        headers={"api-key": settings.SENDINBLUE_API_KEY},
+        timeout=10,
+    )
+    if response.status_code != codes.not_found:
+        response.raise_for_status()

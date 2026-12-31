@@ -49,22 +49,7 @@ models:
       - name: EXT_ID
         data_type: bigint
         quote: true
-      - name: ARRIVE_BAS_PAGE_TRAJ
-        data_type: boolean
-        quote: true
-      - name: ARRIVE_BAS_PAGE_VACANCE
-        data_type: boolean
-        quote: true
       - name: A_MODIFIE_OBJ_REDUC_CONSO
-        data_type: boolean
-        quote: true
-      - name: ARRIVE_BAS_PAGE_CONSO
-        data_type: boolean
-        quote: true
-      - name: ARRIVE_BAS_PAGE_ARTIF
-        data_type: boolean
-        quote: true
-      - name: ARRIVE_BAS_DE_PAGE_FRICHES
         data_type: boolean
         quote: true
       - name: SERVICE

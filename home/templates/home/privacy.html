@@ -3,116 +3,138 @@
 {% load static %}
 {% load sri %}
 
-{% block pagetitle %}Accueil{% endblock %}
+{% block pagetitle %}Données personnelles et cookies{% endblock %}
 
 {% block headers %}
 {% sri_static "home/css/home.css" %}
 {% endblock headers %}
 
 {% block content %}
-<div class="d-flex justify-content-center">
-    <div class="fr-container">
-        <h1>Politique de confidentialité</h1>
+<div class="fr-container fr-py-6w">
+    <h1>Données personnelles et cookies</h1>
 
-        <h2>Introduction</h2>
+    <p>Cette page explique quelles données personnelles Mon Diagnostic Artificialisation utilise, pourquoi, pendant combien de temps, et comment exercer vos droits.</p>
 
-        <p>Mon Diagnostic Artificialisation, service public porté par la Direction Générale de l'Aménagement, du Logement et de la Nature (DGALN), s'engage à protéger la vie privée de ses utilisateurs, en conformité avec le Règlement général sur la protection des données (RGPD) et la loi Informatique et Libertés.</p>
+    <p>Dernière mise à jour : 31 décembre 2026</p>
 
-        <p>Cette politique de confidentialité décrit les traitements de données effectués sur notre plateforme, les finalités poursuivies, ainsi que vos droits.</p>
+    <h2>Qui est responsable de vos données ?</h2>
 
-        <h2>Évolution de la politique</h2>
+    <p>Le responsable du traitement est la Direction générale de l'aménagement, du logement et de la nature (DGALN), rattachée aux ministères chargés de la transition écologique, de l'aménagement du territoire et du logement. Son adresse est Tour Séquoia, 1 place Carpeaux, 92800 Puteaux.</p>
 
-        <p>Cette politique est susceptible d'évoluer. Nous vous encourageons à consulter cette page régulièrement afin de vous tenir informé des éventuels changements.</p>
+    <p>Vous pouvez aussi contacter le délégué à la protection des données du ministère : <a href="mailto:dpd.daj.sg@developpement-durable.gouv.fr">dpd.daj.sg@developpement-durable.gouv.fr</a>.</p>
 
-        <h2>Consentement</h2>
+    <h2>Quelles données, pour quoi faire et pendant combien de temps ?</h2>
 
-        <p>L'utilisation de notre site implique l'acceptation des conditions décrites ici. Pour toute question, vous pouvez nous contacter à <a href="mailto:contact@mondiagartif.beta.gouv.fr">contact@mondiagartif.beta.gouv.fr</a>.</p>
+    <p>La consultation des diagnostics ne demande pas de compte.</p>
 
-        <h2>Données collectées</h2>
+    <h3>Votre compte</h3>
 
-        <p>Nous collectons uniquement les données nécessaires à la fourniture de nos services et à l'amélioration de notre plateforme. Cela inclut :</p>
+    <ul class="fr-mb-4w">
+        <li><strong>Données :</strong> prénom, nom, adresse e-mail, type d'organisme, fonction ou service, territoire principal, mot de passe (enregistré sous une forme illisible), dates de création, de modification et de dernière connexion. Si vous utilisez ProConnect, nous recevons de ce service votre prénom, votre nom, votre adresse e-mail et le numéro SIRET de votre organisme.</li>
+        <li><strong>Objectif :</strong> créer et sécuriser votre compte, vous donner accès aux fonctionnalités réservées aux personnes connectées.</li>
+        <li><strong>Base légale :</strong> mission d'intérêt public.</li>
+        <li><strong>Durée :</strong> jusqu'à la suppression de votre compte.</li>
+    </ul>
 
-        <ul class="fr-mb-5w">
-            <li><strong>Lors de la création d'un compte utilisateur ou du téléchargement d'un diagnostic :</strong>
-                <ul>
-                    <li>Prénom</li>
-                    <li>Nom</li>
-                    <li>Fonction</li>
-                    <li>Organisme (ex. : commune, département, agence d'urbanisme)</li>
-                    <li>Adresse e-mail</li>
-                    <li>Historique des diagnostics consultés (territoires, dates)</li>
-                </ul>
-            </li>
-            <li><strong>Lors de la navigation :</strong>
-                <ul>
-                    <li>Données anonymisées de fréquentation via Matomo</li>
-                    <li>Messages et adresse e-mail que vous nous transmettez via la fenêtre « Une question, une remarque ? », si vous l'utilisez</li>
-                </ul>
-            </li>
-        </ul>
+    <h3>Vos diagnostics et vos rapports</h3>
 
-        <h2>Finalités des traitements</h2>
+    <ul class="fr-mb-4w">
+        <li><strong>Données :</strong> territoires suivis et comparés, objectifs de réduction saisis, brouillons de rapports, rapports PDF créés et historique des téléchargements (prénom, nom, adresse e-mail, document et date).</li>
+        <li><strong>Objectif :</strong> retrouver votre travail, produire vos rapports et mesurer l'usage du service.</li>
+        <li><strong>Base légale :</strong> mission d'intérêt public.</li>
+        <li><strong>Durée :</strong> jusqu'à la suppression de votre compte.</li>
+    </ul>
 
-        <p>Les données sont utilisées uniquement pour :</p>
+    <h3>Vos messages et vos avis</h3>
 
-        <ul class="fr-mb-5w">
-            <li>Fournir l'accès aux diagnostics demandés,</li>
-            <li>Permettre le bon fonctionnement technique de la plateforme,</li>
-            <li>Améliorer la qualité et la pertinence des services proposés,</li>
-            <li>Adresser la lettre d'information, uniquement si vous y avez expressément souscrit.</li>
-        </ul>
+    <ul class="fr-mb-4w">
+        <li><strong>Données :</strong> adresse e-mail et contenu du message pour une demande d'assistance ; note, commentaire, page et territoire concernés pour un avis, avec votre adresse e-mail si vous êtes connecté.</li>
+        <li><strong>Objectif :</strong> vous répondre et améliorer le service.</li>
+        <li><strong>Base légale :</strong> mission d'intérêt public.</li>
+        <li><strong>Durée :</strong> le temps de traiter votre demande et d'en tenir compte dans le service. Vous pouvez demander leur suppression à tout moment.</li>
+    </ul>
 
-        <h2>Durée de conservation</h2>
+    <h3>La lettre d'information et les messages sur le service</h3>
 
-        <p>Les données personnelles sont conservées aussi longtemps que nécessaire pour remplir les finalités mentionnées ci-dessus.</p>
+    <ul class="fr-mb-4w">
+        <li><strong>Données :</strong> adresse e-mail, dates d'inscription et de confirmation. Pour les titulaires d'un compte, s'y ajoutent le nom, l'organisme, la fonction, le territoire principal, le nombre de diagnostics créés et téléchargés et votre note de satisfaction.</li>
+        <li><strong>Objectif :</strong> envoyer la lettre d'information et adapter nos messages à votre usage du service.</li>
+        <li><strong>Base légale :</strong> votre consentement pour la lettre d'information, que vous pouvez retirer à tout moment avec le lien présent dans chaque envoi ; mission d'intérêt public pour les messages liés au service.</li>
+        <li><strong>Durée :</strong> jusqu'à votre désinscription ou à la suppression de votre compte.</li>
+    </ul>
 
-        <ul class="fr-mb-5w">
-            <li>Les données liées à un compte utilisateur sont supprimées sur demande explicite.</li>
-            <li>Les données de navigation non identifiantes sont conservées à des fins statistiques.</li>
-        </ul>
+    <h3>La sécurité et le bon fonctionnement du site</h3>
 
-        <h2>Partage des données</h2>
+    <ul class="fr-mb-4w">
+        <li><strong>Données :</strong> journaux techniques (adresse IP, page demandée, date et heure) et rapports d'erreur sans donnée personnelle.</li>
+        <li><strong>Objectif :</strong> détecter les pannes et les attaques.</li>
+        <li><strong>Base légale :</strong> mission d'intérêt public.</li>
+        <li><strong>Durée :</strong> 1 an pour les journaux.</li>
+    </ul>
 
-        <p>Nous ne transmettons aucune donnée personnelle à des tiers, sauf aux prestataires techniques agissant pour notre compte :</p>
+    <h2>Qui a accès à vos données ?</h2>
 
-        <ul class="fr-mb-5w">
-            <li>Brevo, pour l'envoi de notre lettre d'information,</li>
-            <li>Matomo, pour la mesure d'audience sur notre site,</li>
-            <li>Messages, outil de messagerie de La Suite mis à disposition par l'Agence nationale de la cohésion des territoires (ANCT), pour recevoir vos demandes d'assistance (fenêtre « Une question, une remarque ? ») et y répondre par e-mail.</li>
-        </ul>
+    <p>Seules les personnes habilitées de l'équipe du service (DGALN, Cerema, IGN et beta.gouv.fr) y ont accès. Vos données ne sont ni vendues ni utilisées à des fins publicitaires.</p>
 
-        <p>Tous ces partenaires respectent des engagements stricts de confidentialité.</p>
+    <p>Nous faisons appel aux prestataires et services publics suivants :</p>
 
-        <h2>Vos droits</h2>
+    <ul class="fr-mb-4w">
+        <li><strong>Scalingo</strong> (France) : hébergement du site et de sa base de données ;</li>
+        <li><strong>Scaleway</strong> (France) : stockage des fichiers et traitement des données ;</li>
+        <li><strong>Brevo</strong> (Union européenne) : envoi des e-mails et de la lettre d'information ;</li>
+        <li><strong>ProConnect</strong>, service de la direction interministérielle du numérique (DINUM) : connexion des agents ;</li>
+        <li><strong>Messages</strong>, outil de La Suite mis à disposition par l'Agence nationale de la cohésion des territoires (ANCT) : demandes d'assistance ;</li>
+        <li><strong>beta.gouv.fr</strong> : mesure d'audience (Matomo), suivi des erreurs (Sentry) et messagerie de l'équipe (Mattermost), qui reçoit les avis laissés sur les pages.</li>
+    </ul>
 
-        <p>Conformément au RGPD, vous disposez des droits suivants :</p>
+    <p>Pour afficher les cartes, votre navigateur télécharge des fonds de plan depuis la Géoplateforme de l'IGN (data.geopf.fr) et, pour certaines cartes, depuis OpenStreetMap (tile.openstreetmap.org, Royaume-Uni). Ces serveurs reçoivent votre adresse IP.</p>
 
-        <ul class="fr-mb-5w">
-            <li>Accès à vos données,</li>
-            <li>Rectification ou suppression,</li>
-            <li>Limitation ou opposition au traitement.</li>
-        </ul>
+    <h2>Cookies et mesure d'audience</h2>
 
-        <p>📩 Vous pouvez exercer ces droits en écrivant à : <a href="mailto:contact@mondiagartif.beta.gouv.fr">contact@mondiagartif.beta.gouv.fr</a></p>
+    <p>Le site n'utilise aucun cookie publicitaire. Il dépose les cookies suivants :</p>
 
-        <h2>Sécurité</h2>
+    <ul class="fr-mb-4w">
+        <li><strong>sessionid</strong> : vous garde connecté, 14 jours ;</li>
+        <li><strong>csrftoken</strong> : protège les formulaires contre les envois frauduleux, 1 an ;</li>
+        <li><strong>_pk_id</strong> : mesure d'audience Matomo, 13 mois ;</li>
+        <li><strong>_pk_ses</strong> : mesure d'audience Matomo, 30 minutes ;</li>
+        <li><strong>mtm_consent_removed</strong> : retient votre refus de la mesure d'audience, 13 mois. Il n'est déposé que si vous la refusez.</li>
+    </ul>
 
-        <p>Nous mettons en œuvre des mesures techniques et organisationnelles appropriées pour garantir la confidentialité, l'intégrité et la disponibilité de vos données.</p>
+    <p>Matomo sert uniquement à produire des statistiques anonymes de fréquentation, pour le seul compte du service. Les adresses IP sont tronquées et les visites ne sont pas rapprochées de votre compte. À ces conditions, la CNIL dispense ces cookies de consentement. Vous pouvez quand même refuser cette mesure.</p>
 
-        <h2>Cookies et technologies similaires</h2>
-
-        <p>Nous utilisons :</p>
-
-        <ul class="fr-mb-5w">
-            <li>Matomo pour mesurer l'audience de manière anonyme, dans le respect des recommandations de la CNIL (cookies exemptés de consentement).</li>
-            <li>Cookies techniques essentiels au fonctionnement du site (ex. : sessions utilisateurs), non stockés durablement.</li>
-        </ul>
-
-        <p>Vous pouvez à tout moment gérer vos préférences de cookies en accédant aux paramètres via notre bandeau ou navigateur.</p>
-
-        <h2>Liens externes</h2>
-
-        <p>Notre site peut contenir des liens vers des ressources extérieures. Nous ne sommes pas responsables de leurs politiques de confidentialité.</p>
+    <div class="fr-checkbox-group fr-mb-4w" id="mesure-audience" hidden>
+        <input type="checkbox" id="mesure-audience-choix" aria-describedby="mesure-audience-aide">
+        <label class="fr-label" for="mesure-audience-choix">
+            Autoriser la mesure d'audience
+            <span class="fr-hint-text" id="mesure-audience-aide">Décochez la case pour la refuser sur cet appareil.</span>
+        </label>
     </div>
+
+    <h2>Vos droits</h2>
+
+    <p>Vous pouvez demander l'accès à vos données, leur rectification, leur effacement ou la limitation de leur utilisation, et vous opposer à leur utilisation. Pour les données fondées sur votre consentement, vous pouvez le retirer à tout moment et demander à recevoir vos données dans un format réutilisable. Vous pouvez aussi nous indiquer ce que doivent devenir vos données après votre décès.</p>
+
+    <p>Vous pouvez modifier ou supprimer votre compte vous-même depuis votre page de profil (lien « Me désinscrire »). La suppression efface vos diagnostics, vos rapports et votre inscription à la lettre d'information. Nous gardons le nombre de rapports téléchargés et les avis laissés sur les pages, détachés de votre compte. Vos messages d'assistance sont effacés sur demande. Une copie de vos données reste environ un mois dans les sauvegardes.</p>
+
+    <p>Pour toute autre demande, écrivez à <a href="mailto:contact@mondiagartif.beta.gouv.fr">contact@mondiagartif.beta.gouv.fr</a> ou au délégué à la protection des données. Nous répondons dans un délai d'un mois.</p>
+
+    <p>Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés, vous pouvez <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener external">adresser une plainte à la CNIL</a>.</p>
 </div>
 {% endblock content %}
+
+{% block bodyend %}
+{{ block.super }}
+<script nonce="[NONCE_PLACEHOLDER]">
+    // La case n'apparaît qu'une fois Matomo chargé : elle montre et modifie son propre réglage
+    window._paq = window._paq || [];
+    window._paq.push([function () {
+        var choix = document.getElementById('mesure-audience-choix');
+        choix.checked = !this.isUserOptedOut();
+        choix.addEventListener('change', function () {
+            window._paq.push([choix.checked ? 'forgetUserOptOut' : 'optUserOut']);
+        });
+        document.getElementById('mesure-audience').hidden = false;
+    }]);
+</script>
+{% endblock bodyend %}

@@ -2,7 +2,6 @@
     config(
         materialized="table",
         indexes=[
-            {"columns": ["user_id"], "type": "btree"},
             {"columns": ["visitor_count_visits"], "type": "btree"},
         ]
     )
@@ -16,7 +15,6 @@ SELECt
     config_id,
     location_ip,
     profilable::int::boolean,
-    user_id,
     visit_first_action_time,
     visit_goal_buyer,
     visit_goal_converted,
