@@ -32,6 +32,7 @@ from config.views import (
     AideView,
     CarroyageDestinationConfigView,
     EnvironmentView,
+    S3ProxyView,
     SitemapIndexView,
     WebpackProxyView,
 )
@@ -83,6 +84,13 @@ urlpatterns = [
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+
+# Proxy S3 pour les plateformes où le bucket Airflow n'est pas joignable depuis le
+# navigateur (voir AWS_S3_USE_PROXY dans config/settings.py).
+if settings.AWS_S3_USE_PROXY:
+    urlpatterns += [
+        path("s3/<str:location>/<path:path>", S3ProxyView.as_view(), name="s3_proxy"),
+    ]
 
 if settings.DEBUG:
     try:
