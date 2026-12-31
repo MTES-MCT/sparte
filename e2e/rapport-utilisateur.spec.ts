@@ -59,7 +59,8 @@ test.describe('Parcours utilisateur : du compte au rapport téléchargeable', ()
             await page.locator('input[name="email"]').fill(utilisateur.email);
             await page.locator('input[name="password1"]').fill(utilisateur.motDePasse);
             await page.locator('input[name="password2"]').fill(utilisateur.motDePasse);
-            await page.locator('input[name="accept_privacy"]').check();
+            // Au DSFR, le libellé recouvre la case : le clic passe par lui
+            await page.locator('input[name="accept_privacy"]').check({ force: true });
 
             // Le jeton anti-spam porte son horodatage de génération : on attend qu'il
             // ait l'âge minimal exigé par le serveur avant de soumettre.

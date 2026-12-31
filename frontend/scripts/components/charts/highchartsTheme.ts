@@ -18,10 +18,9 @@ const DSFR = {
 const FONT = 'Marianne, arial, sans-serif';
 
 /** Texte brut d'une bulle ou d'un titre Highcharts : sans balises, espaces resserrées, sans puce de couleur. */
-export const toPlainText = (html: unknown): string => String(html ?? '')
-  .replace(/<br\s*\/?>/gi, '. ')
-  .replace(/<[^>]*>/g, '')
-  .replace(/&nbsp;/g, ' ')
+export const toPlainText = (html: unknown): string => (
+  new DOMParser().parseFromString(String(html ?? '').replace(/<br\s*\/?>/gi, '. '), 'text/html').body.textContent ?? ''
+)
   .replace(/[●\u200b]/g, '')
   .replace(/\s+/g, ' ')
   .replace(/(\s*\.)+(\s|$)/g, '.$2')
