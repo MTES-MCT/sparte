@@ -7,7 +7,7 @@ from airflow.sdk import dag, task
 
 @dag(
     start_date=datetime(2024, 1, 1),
-    schedule="@daily",
+    schedule=None,  # lancé par ingest_app_tables, une fois la copie des comptes à jour
     catchup=False,
     doc_md=__doc__,
     max_active_runs=1,

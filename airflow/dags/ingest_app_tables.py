@@ -8,6 +8,7 @@ from include.container import InfraContainer as Container
 from include.dbt import DbtBuild
 from pendulum import datetime
 
+from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
 from airflow.sdk import dag, task
 
 
@@ -52,6 +53,10 @@ def ingest_app_tables():  # noqa: C901
 
     dbt_run = DbtBuild(task_id="dbt_run", select=["app+"], retries=0, trigger_rule="all_success")
 
+    # Brevo part toujours de la copie du jour : avec celle de la veille, il recréerait le
+    # contact d'une personne qui vient de supprimer son compte.
+    trigger_update_brevo = TriggerDagRunOperator(task_id="trigger_update_brevo", trigger_dag_id="update_brevo")
+
     (
         ingest_user()
         >> ingest_request()
@@ -59,6 +64,7 @@ def ingest_app_tables():  # noqa: C901
         >> ingest_project()
         >> ingest_satisfaction_form_entry()
         >> dbt_run
+        >> trigger_update_brevo
     )
 
 
