@@ -1,6 +1,6 @@
 {% extends "index.html" %}
 
-{% block pagetitle %}{% if accueil_aide %}Centre d'aide{% else %}{{ titre }} - Centre d'aide{% endif %} - Mon Diag Artif{% endblock %}
+{% block pagetitle %}{% if accueil_aide %}Centre d'aide{% else %}{{ titre }} - Centre d'aide{% endif %}{% endblock %}
 
 {% block headers %}
 <style>
@@ -47,19 +47,10 @@
 </style>
 {% endblock headers %}
 
-{% block top_navigation %}
-<div class="fr-skiplinks">
-    <nav class="fr-container" role="navigation" aria-label="Accès rapide">
-        <ul class="fr-skiplinks__list">
-            <li><a class="fr-link" href="#contenu">Contenu</a></li>
-            {% if not accueil_aide %}<li><a class="fr-link" href="#aide-navigation">Rubriques de l’aide</a></li>{% endif %}
-            <li><a class="fr-link" href="#aide-recherche">Rechercher dans l’aide</a></li>
-            <li><a class="fr-link" href="#footer">Pied de page</a></li>
-        </ul>
-    </nav>
-</div>
-{{ block.super }}
-{% endblock top_navigation %}
+{% block skiplinks_supplementaires %}
+{% if not accueil_aide %}<li><a class="fr-link" href="#aide-navigation">Rubriques de l’aide</a></li>{% endif %}
+<li><a class="fr-link" href="#aide-recherche">Rechercher dans l’aide</a></li>
+{% endblock skiplinks_supplementaires %}
 
 {% block content %}
 <div class="fr-container">

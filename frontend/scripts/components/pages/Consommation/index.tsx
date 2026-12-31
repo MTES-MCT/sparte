@@ -76,10 +76,10 @@ const ConsommationContent: React.FC<ConsommationProps> = ({ landData, preference
         <Triptych
           className="fr-mb-5w"
           definition={{
-            preview: "La consommation d'ENAF est entendue comme « la création ou l'extension effective d'espaces urbanisés sur le territoire concerné » (article 194 de la loi Climat et résilience).",
+            preview: <>La consommation d'ENAF est entendue comme <q>la création ou l'extension effective d'espaces urbanisés sur le territoire concerné</q> (article 194 de la loi Climat et résilience).</>,
             content: (
               <>
-                <p>La consommation d'espaces naturels, agricoles et forestiers (ENAF) est entendue comme <strong>« la création ou l'extension effective d'espaces urbanisés sur le territoire concerné »</strong> (article 194 de la loi Climat et résilience).</p>
+                <p>La consommation d'espaces naturels, agricoles et forestiers (ENAF) est entendue comme <strong><q>la création ou l'extension effective d'espaces urbanisés sur le territoire concerné</q></strong> (article 194 de la loi Climat et résilience).</p>
                 <p>Cet article exprime le fait que le caractère urbanisé d'un espace est la traduction de l'usage qui en est fait.</p>
                 <p>Si l'artificialisation des sols traduit globalement un changement de couverture physique, la consommation traduit un changement d'usage. À titre d'exemple, un bâtiment agricole artificialise mais ne consomme pas.</p>
               </>
@@ -90,8 +90,8 @@ const ConsommationContent: React.FC<ConsommationProps> = ({ landData, preference
             content: (
               <>
                 <p>Les données de consommation d'ENAF publiées sur Mon Diag Artif sont produites par le <strong>Cerema</strong> à partir des <strong>Fichiers Fonciers</strong>.</p>
-                <p>Ces données sont disponibles à l'échelle de la commune via le <a href="https://artificialisation.developpement-durable.gouv.fr/mesurer-la-consommation-despaces/telecharger-les-donnees" target="_blank" rel="noopener noreferrer">Portail de l'artificialisation des sols</a>. Sur Mon Diag Artif, elles sont restituées à l'échelle de la <strong>commune</strong>{!isDromCom && <> et sous forme de <a href="#conso-carroyage">carroyage de 1 km</a></>}.</p>
-                <p>Depuis 2026 les données sont également proposées à l’échelle infra-communale pour les ayants droit (structures publiques et prestataires assurant des missions pour elles), via le site <a href="https://datafoncier.cerema.fr/" target="_blank" rel="noopener noreferrer">Datafoncier</a> ou sur l'application <a href="#conso-urbansimul">UrbanSimul</a> du Cerema, qui permet de consulter le détail à la <strong>parcelle</strong>.</p>
+                <p>Ces données sont disponibles à l'échelle de la commune via le <a href="https://artificialisation.developpement-durable.gouv.fr/mesurer-la-consommation-despaces/telecharger-les-donnees" target="_blank" rel="noopener noreferrer" title="Portail de l'artificialisation des sols - nouvelle fenêtre">Portail de l'artificialisation des sols</a>. Sur Mon Diag Artif, elles sont restituées à l'échelle de la <strong>commune</strong>{!isDromCom && <> et sous forme de <a href="#conso-carroyage">carroyage de 1 km</a></>}.</p>
+                <p>Depuis 2026 les données sont également proposées à l’échelle infra-communale pour les ayants droit (structures publiques et prestataires assurant des missions pour elles), via le site <a href="https://datafoncier.cerema.fr/" target="_blank" rel="noopener noreferrer" title="Datafoncier - nouvelle fenêtre">Datafoncier</a> ou sur l'application <a href="#conso-urbansimul">UrbanSimul</a> du Cerema, qui permet de consulter le détail à la <strong>parcelle</strong>.</p>
                 <p>Le dernier millésime (2024) correspond à la photographie du territoire au 1<sup>er</sup> janvier 2025, et intègre les évolutions réalisées au cours de l'année 2024.</p>
               </>
             ),

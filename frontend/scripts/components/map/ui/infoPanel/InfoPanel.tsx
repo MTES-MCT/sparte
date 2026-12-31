@@ -11,13 +11,13 @@ const PanelContainer = styled.div`
     overflow-y: auto;
     z-index: 1000;
     pointer-events: none;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
 `;
 
 const LayerSection = styled.div`
     padding: 0.5rem;
-    background: #ffffff;
-    border-radius: 3px;
+    background: var(--background-default-grey);
+    border-radius: 0;
     margin-bottom: 0.3rem;
 
     &:last-child {
@@ -26,8 +26,8 @@ const LayerSection = styled.div`
 `;
 
 const LayerTitle = styled.div`
-    font-size: 0.65rem;
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-weight: 700;
 `;
 
 interface InfoPanelProps {

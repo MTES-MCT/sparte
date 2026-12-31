@@ -21,7 +21,7 @@ type TrajectoiresHierarchyProps = {
 
 const Container = styled.div`
   background-color: var(--background-alt-grey);
-  border-radius: 4px;
+  border-radius: 0;
   padding: 1.5rem;
   margin-bottom: 1.5rem;
 `;
@@ -33,7 +33,7 @@ const Header = styled.div`
   margin-bottom: 0.5rem;
 `;
 
-const Title = styled.h4`
+const Title = styled.h2`
   font-size: 1rem;
   font-weight: 700;
   margin: 0;
@@ -46,7 +46,10 @@ const Subtitle = styled.p`
   margin: 0 0 1.5rem 0;
 `;
 
-const TimelineContainer = styled.div`
+const TimelineContainer = styled.ol`
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   align-items: stretch;
   justify-content: flex-start;
@@ -55,7 +58,8 @@ const TimelineContainer = styled.div`
   overflow-x: auto;
 `;
 
-const TimelineItem = styled.div`
+const TimelineItem = styled.li`
+  padding: 0;
   display: flex;
   align-items: center;
   flex-shrink: 0;
@@ -69,6 +73,7 @@ const Connector = styled.div<{ $invisible?: boolean }>`
   position: relative;
   align-self: center;
   flex-shrink: 0;
+  margin-right: 0;
 
   &::after {
     content: "";
@@ -122,7 +127,7 @@ const EmptyHierarchyCard = styled(BaseCard)<{ $isCurrent?: boolean }>`
 
 const TerritoryName = styled.span`
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   margin-bottom: 0.25rem;
   line-height: 1.3;
   word-wrap: break-word;
@@ -145,18 +150,18 @@ const ObjectifLabel = styled.span`
 `;
 
 const SourceText = styled.span`
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--text-mention-grey);
 `;
 
 const StatusBadge = styled.span<{ $status: "success" | "pending" | "waiting" }>`
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
   font-size: 0.75rem;
   font-weight: 500;
-  padding: 4px 8px;
-  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0;
   margin: 0.5rem 0;
   flex-wrap: wrap;
   justify-content: center;
@@ -194,7 +199,7 @@ const ChildrenCard = styled.div<{ $isExpanded: boolean }>`
       ? "var(--background-contrast-grey)"
       : "var(--background-default-grey)"};
   border: 1px dashed var(--border-default-grey);
-  border-radius: 4px;
+  border-radius: 0;
   cursor: pointer;
   min-width: 180px;
   align-self: stretch;
@@ -223,19 +228,20 @@ const MapSection = styled.div<{ $isVisible: boolean }>`
   padding-top: 1.5rem;
   border-top: 1px solid var(--border-default-grey);
   display: ${(props) => (props.$isVisible ? "flex" : "none")};
-  flex-direction: row;
+  /* la lecture guidée passe sous la carte quand la largeur ne suffit plus aux deux */
+  flex-flow: row wrap;
   gap: 1.5rem;
   align-items: flex-start;
 `;
 
 const MapContainer = styled.div`
-  flex: 2;
+  flex: 2 1 min(20rem, 100%);
   min-width: 0;
 `;
 
 const GuideContainer = styled.div`
-  flex: 1;
-  min-width: 280px;
+  flex: 1 1 0;
+  min-width: min(280px, 100%);
 `;
 
 const InheritedNotice = styled.div`
@@ -244,8 +250,7 @@ const InheritedNotice = styled.div`
   gap: 0.75rem;
   padding: 1rem;
   background: var(--background-contrast-error);
-  border-left: 3px solid var(--border-plain-error);
-  border-radius: 0 4px 4px 0;
+  border-left: 0.25rem solid var(--border-plain-error);
   margin-top: 1rem;
   margin-bottom: 1rem;
 
@@ -267,6 +272,8 @@ const NoticeText = styled.p`
     color: var(--text-title-grey);
   }
 `;
+
+const MAP_SECTION_ID = "trajectoires-carte-territorialisation";
 
 const LOI_CLIMAT_ITEM: TerritorialisationHierarchyItem = {
   land_id: "LOI_CLIMAT",
@@ -319,7 +326,8 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
     <Container>
       <Header>
         <i
-          className="bi bi-diagram-3 fr-text-action-high--blue-france"
+          aria-hidden="true"
+          className="fr-icon-git-branch-line fr-icon--sm fr-text-title--blue-france"
           style={{ fontSize: "1.25rem" }}
         />
         <Title>Territorialisation des objectifs</Title>
@@ -335,15 +343,14 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
           const isCurrent = isLastInHierarchy && !is_from_parent;
           const parentItem = fullHierarchy[index - 1];
           return (
-            <React.Fragment key={item.land_id}>
-              {index > 1 && <Connector />}
-              <TimelineItem>
+            <TimelineItem key={item.land_id} aria-current={isCurrent ? "true" : undefined}>
+                {index > 1 && <Connector aria-hidden="true" />}
                 <HierarchyCard $isCurrent={isCurrent}>
                   <TerritoryName>{item.land_name}</TerritoryName>
                   <ObjectifValue>-{item.objectif}%</ObjectifValue>
                   <ObjectifLabel>
                     <StatusBadge $status="success">
-                      <i className="bi bi-check-circle-fill" /> objectif fixé
+                      <i className="fr-icon-checkbox-circle-fill fr-icon--sm" aria-hidden="true" /> objectif fixé
                     </StatusBadge>
                     <br />
                     <SourceText>
@@ -353,6 +360,7 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
                           href={parentItem.document_url}
                           target="_blank"
                           rel="noopener noreferrer"
+                          title={`${parentItem.nom_document} - nouvelle fenêtre`}
                         >
                           {parentItem.nom_document}
                         </a>
@@ -362,35 +370,31 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
                     </SourceText>
                   </ObjectifLabel>
                 </HierarchyCard>
-              </TimelineItem>
-            </React.Fragment>
+            </TimelineItem>
           );
         })}
         {is_from_parent && (
-          <>
-            <Connector />
-            <TimelineItem>
+            <TimelineItem aria-current="true">
+              <Connector aria-hidden="true" />
               <EmptyHierarchyCard $isCurrent>
                 <TerritoryName>{land_name}</TerritoryName>
                 <ObjectifLabel>
                   <StatusBadge $status="waiting">
-                    <i className="bi bi-clock" /> en attente
+                    <i className="fr-icon-time-line fr-icon--sm" aria-hidden="true" /> en attente
                   </StatusBadge>
                 </ObjectifLabel>
               </EmptyHierarchyCard>
             </TimelineItem>
-          </>
         )}
         {has_children && (
-          <>
-            <Connector />
             <TimelineItem>
+              <Connector aria-hidden="true" />
               <ChildrenCard
                 $isExpanded={showMap}
                 onClick={() => setShowMap(!showMap)}
               >
                 <ChildrenIcon>
-                  <i className={`bi bi-diagram-3${showMap ? "-fill" : ""}`} />
+                  <i className={`${showMap ? "fr-icon-git-branch-fill" : "fr-icon-git-branch-line"} fr-icon--sm`} aria-hidden="true" />
                 </ChildrenIcon>
                 <ChildrenLabel>
                   {child_land_types
@@ -402,18 +406,17 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
                     })
                     .join(" / ")}
                 </ChildrenLabel>
-                <Button variant="tertiary" noBackground noPadding size="sm">
+                <Button variant="tertiary" noBackground noPadding size="sm" aria-expanded={showMap} aria-controls={MAP_SECTION_ID}>
                   {showMap ? "Masquer la carte" : "Voir la carte"}
                 </Button>
               </ChildrenCard>
             </TimelineItem>
-          </>
         )}
       </TimelineContainer>
 
       {is_from_parent && parent_land_name && objectif !== null && (
         <InheritedNotice>
-          <i className="bi bi-info-circle-fill" />
+          <i className="fr-icon-info-fill fr-icon--sm" aria-hidden="true" />
           <NoticeText>
             <strong>{land_name}</strong> ne dispose pas d'un objectif de
             réduction territorialisé propre. L'objectif affiché (
@@ -425,7 +428,7 @@ export const TrajectoiresHierarchy: React.FC<TrajectoiresHierarchyProps> = ({
       )}
 
       {has_children && (
-        <MapSection $isVisible={showMap}>
+        <MapSection $isVisible={showMap} id={MAP_SECTION_ID}>
           <MapContainer>
             <BaseCard>
               <GenericChart

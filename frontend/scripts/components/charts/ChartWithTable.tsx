@@ -14,13 +14,13 @@ interface ChartWithTableProps {
 
 const ChartContainer = styled.div`
     margin: 2rem 0;
-    border: 1px solid #EBEBEC;
+    border: 1px solid var(--border-default-grey);
     padding: 1rem 0;
-    background: white;
+    background: var(--background-default-grey);
 
     @media print {
         page-break-inside: avoid;
-        border: 1px solid #EBEBEC;
+        border: 1px solid var(--border-default-grey);
     }
 `;
 

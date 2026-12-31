@@ -43,11 +43,11 @@ export function buildNavbar(landType: string, landSlug: string, isDGALNMember: b
         {
             label: "Synthèse",
             url: urls.synthese,
-            icon: "bi bi-grid-1x2",
+            icon: "fr-icon-layout-grid-line",
         },
         {
             label: "Les attendus de la loi C&R",
-            icon: "bi bi-check-square",
+            icon: "fr-icon-checkbox-line",
             subMenu: [
                 { label: "Rapport triennal local", url: urls.rapportLocal },
                 { label: "Trajectoire de sobriété foncière", url: urls.trajectoires },
@@ -55,7 +55,7 @@ export function buildNavbar(landType: string, landSlug: string, isDGALNMember: b
         },
         {
             label: "Pilotage territorial",
-            icon: "bi bi-bar-chart",
+            icon: "fr-icon-bar-chart-box-line",
             subMenu: [
                 { label: "Consommation d'ENAF", url: urls.consommation },
                 { label: "Artificialisation", url: urls.artificialisation },
@@ -64,7 +64,7 @@ export function buildNavbar(landType: string, landSlug: string, isDGALNMember: b
         },
         {
             label: "Leviers de sobriété foncière",
-            icon: "bi bi-bar-chart",
+            icon: "fr-icon-bar-chart-box-line",
             subMenu: filterDgaln([
                 { label: "Vacance des logements", url: urls.logementVacant },
                 { label: "Friches", url: urls.friches },
@@ -76,7 +76,8 @@ export function buildNavbar(landType: string, landSlug: string, isDGALNMember: b
 
 export function buildFooter(faqUrl?: string) {
     const menuItems: MenuItem[] = [
-        { label: "Accessibilité: Non conforme", url: "/accessibilite" },
+        { label: "Plan du site", url: "/plan-du-site" },
+        { label: "Accessibilité : non conforme", url: "/accessibilite" },
         { label: "Mentions légales", url: "/mentions-legales" },
         { label: "Données personnelles", url: "/confidentialit%C3%A9" },
         { label: "Centre d'aide", url: faqUrl || FAQ_URL },
@@ -87,18 +88,19 @@ export function buildFooter(faqUrl?: string) {
 
 export function buildHeader(isAuthenticated: boolean, faqUrl?: string) {
     const menuItems: MenuItem[] = [
-        { label: "Centre d'aide", url: faqUrl || FAQ_URL, shouldDisplay: true },
+        { label: "Centre d'aide", url: faqUrl || FAQ_URL, shouldDisplay: true, icon: "fr-icon-question-line" },
         {
             label: "Mon compte",
             shouldDisplay: isAuthenticated,
+            icon: "fr-icon-account-circle-line",
             subMenu: [
                 { label: "Mes territoires favoris", url: "/diagnostic/mes-territoires" },
                 { label: "Profil", url: "/users/profile/" },
                 { label: "Déconnexion", url: "/users/signout/" },
             ],
         },
-        { label: "Se connecter", url: "/users/signin/", shouldDisplay: !isAuthenticated },
-        { label: "S'inscrire", url: "/users/signup/", shouldDisplay: !isAuthenticated },
+        { label: "Se connecter", url: "/users/signin/", shouldDisplay: !isAuthenticated, icon: "fr-icon-lock-line" },
+        { label: "S'inscrire", url: "/users/signup/", shouldDisplay: !isAuthenticated, icon: "fr-icon-account-line" },
     ];
     return {
         logos: [

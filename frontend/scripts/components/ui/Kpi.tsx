@@ -3,7 +3,6 @@ import styled from "styled-components";
 import { theme } from "@theme";
 import BaseCard from "@components/ui/BaseCard";
 import Button from "@components/ui/Button";
-import Tag from "@components/ui/Tag";
 
 type KpiVariant = "default" | "success" | "error" | "highlight";
 
@@ -44,6 +43,14 @@ const variantConfig: Record<KpiVariant, { color: string; bg: string; border: str
   highlight: { color: theme.colors.purple, bg: theme.colors.purpleBg, border: theme.colors.purpleBorder },
 };
 
+/** Badge DSFR de statut, à la couleur sémantique de l'indicateur. */
+const BADGE_SEVERITY: Record<KpiVariant, string> = {
+  default: "fr-badge--info",
+  highlight: "fr-badge--info",
+  success: "fr-badge--success",
+  error: "fr-badge--error",
+};
+
 const Card = styled(BaseCard)`
   padding: 0;
   overflow: hidden;
@@ -55,7 +62,7 @@ const Card = styled(BaseCard)`
 const Header = styled.div<{ $compact?: boolean }>`
   padding: ${({ $compact }) => $compact ? '0.75rem 1rem' : '1.5rem 1.75rem'};
   padding-top: ${({ $compact }) => $compact ? '0.75rem' : '4rem'};
-  background: white;
+  background: var(--background-default-grey);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -69,7 +76,6 @@ const TagWrapper = styled.div`
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
-  text-transform: uppercase;
 `;
 
 const HeaderIcon = styled.div<{ $color: string; $compact?: boolean }>`
@@ -81,14 +87,12 @@ const HeaderIcon = styled.div<{ $color: string; $compact?: boolean }>`
   justify-content: center;
   margin-bottom: ${({ $compact }) => $compact ? '0.4rem' : '0.75rem'};
   background: ${({ $color }) => $color};
-  color: white;
-  font-size: ${({ $compact }) => $compact ? '1rem' : '1.5rem'};
+  color: var(--text-inverted-grey);
 `;
 
 const ValueText = styled.div<{ $color: string; $compact?: boolean }>`
   font-size: ${({ $compact }) => $compact ? '1.25rem' : '2rem'};
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 700;
   line-height: 1.2;
   color: ${({ $color }) => $color};
 `;
@@ -108,13 +112,15 @@ const DescriptionText = styled.div`
 const FooterWrapper = styled.div<{ $bg: string; $compact?: boolean }>`
   padding: ${({ $compact }) => $compact ? '0.5rem 0.75rem' : '1rem 1.5rem'};
   background: ${({ $bg }) => $bg};
+  /* les métriques se disposent selon la largeur de la carte, pas celle de la fenêtre */
+  container-type: inline-size;
 `;
 
 const ActionWrapper = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 2.75rem;
+  min-height: 2.75rem;
   padding: 0.75rem 1rem;
   border-top: 1px solid ${theme.colors.border};
   background: ${theme.colors.backgroundSubtle};
@@ -125,13 +131,15 @@ const MetricRow = styled.div`
   display: flex;
   align-items: stretch;
 
-  @media (max-width: 576px) {
+  /* carte étroite : les deux métriques passent l'une sous l'autre */
+  @container (max-width: 28rem) {
     flex-direction: column;
   }
 `;
 
 const MetricItem = styled.div`
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -144,7 +152,7 @@ const MetricDivider = styled.div<{ $border: string }>`
   background: ${({ $border }) => $border};
   align-self: stretch;
 
-  @media (max-width: 576px) {
+  @container (max-width: 28rem) {
     width: 100%;
     height: 1px;
     margin: 0.75rem 0;
@@ -159,21 +167,20 @@ const MetricIcon = styled.div<{ $color: string }>`
   align-items: center;
   justify-content: center;
   background: ${({ $color }) => $color};
-  color: white;
+  color: var(--text-inverted-grey);
   flex-shrink: 0;
-
-  i {
-    font-size: 0.85rem;
-  }
 `;
 
 const MetricContent = styled.div`
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: 0.15rem;
 `;
 
 const MetricLabel = styled.span`
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-size: ${theme.fontSize.sm};
   color: ${theme.colors.textLight};
   font-weight: ${theme.fontWeight.medium};
@@ -187,6 +194,8 @@ const MetricValueText = styled.span`
 
 const PeriodRow = styled.div`
   display: flex;
+  /* carte trop étroite pour les deux dates (écran de 320 px) : elles passent l'une sous l'autre */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 `;
@@ -194,16 +203,18 @@ const PeriodRow = styled.div`
 const PeriodLabel = styled.div`
   font-size: ${theme.fontSize.sm};
   color: ${theme.colors.textLight};
-  letter-spacing: 0.3px;
-  font-weight: ${theme.fontWeight.semibold};
+  font-weight: ${theme.fontWeight.bold};
+  /* une date ne se coupe pas ; c'est le trait de liaison qui se réduit */
+  white-space: nowrap;
 `;
 
 const ConnectorWrapper = styled.div`
   flex: 1;
+  min-width: 2rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 1rem;
+  padding: 0 0.5rem;
   position: relative;
 `;
 
@@ -243,13 +254,13 @@ const ConnectorBadge = styled.div<{ $color: string }>`
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: white;
+  background: var(--background-default-grey);
   border: 2px solid ${({ $color }) => $color};
   display: flex;
   align-items: center;
   justify-content: center;
   color: ${({ $color }) => $color};
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 `;
 
 const MetricFooter: React.FC<{
@@ -264,7 +275,7 @@ const MetricFooter: React.FC<{
     <MetricRow>
       <MetricItem>
         <MetricIcon $color={getIconColor(items[0])}>
-          <i className={items[0].icon} />
+          <i className={`${items[0].icon} fr-icon--sm`} aria-hidden="true" />
         </MetricIcon>
         <MetricContent>
           <MetricLabel>{items[0].label}</MetricLabel>
@@ -274,7 +285,7 @@ const MetricFooter: React.FC<{
       <MetricDivider $border={border} />
       <MetricItem>
         <MetricIcon $color={getIconColor(items[1])}>
-          <i className={items[1].icon} />
+          <i className={`${items[1].icon} fr-icon--sm`} aria-hidden="true" />
         </MetricIcon>
         <MetricContent>
           <MetricLabel>{items[1].label}</MetricLabel>
@@ -308,10 +319,12 @@ const PeriodFooter: React.FC<{
   return (
     <PeriodRow>
       <PeriodLabel>{from}</PeriodLabel>
+      {/* la flèche est décorative : la liaison entre les deux bornes est donnée en texte */}
+      <span className="fr-sr-only">{to.startsWith("1er") ? " au " : " à "}</span>
       <ConnectorWrapper>
         <ConnectorLine $border={border} />
         <ConnectorBadge $color={color}>
-          <i className="bi bi-chevron-right" />
+          <i className="fr-icon-arrow-right-s-line fr-icon--sm" aria-hidden="true" />
         </ConnectorBadge>
       </ConnectorWrapper>
       <PeriodLabel>{to}</PeriodLabel>
@@ -337,17 +350,13 @@ const Kpi: React.FC<KpiProps> = ({
       <Header $compact={compact}>
         {badge && (
           <TagWrapper>
-            <Tag
-              variant={variant === "default" ? "primary" : variant === "highlight" ? "highlight" : variant}
-              size="sm"
-              icon="bi bi-lightning-charge-fill"
-            >
+            <p className={`fr-badge fr-badge--sm ${BADGE_SEVERITY[variant]}`}>
               {badge}
-            </Tag>
+            </p>
           </TagWrapper>
         )}
         <HeaderIcon $color={config.color} $compact={compact}>
-          <i className={icon} />
+          <i className={compact ? `${icon} fr-icon--sm` : icon} aria-hidden="true" />
         </HeaderIcon>
         <ValueText $color={config.color} $compact={compact}>{value}</ValueText>
         <LabelText $compact={compact}>{label}</LabelText>
@@ -369,7 +378,7 @@ const Kpi: React.FC<KpiProps> = ({
               variant="tertiary" noBackground noPadding
               to={action.to}
               onClick={action.onClick}
-              icon="bi bi-arrow-right"
+              icon="fr-icon-arrow-right-line"
               iconPosition="right"
             >
               {action.label}

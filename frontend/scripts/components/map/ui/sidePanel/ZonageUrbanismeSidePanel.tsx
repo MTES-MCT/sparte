@@ -75,7 +75,7 @@ export const ZonageUrbanismeSidePanel: React.FC<ZonageUrbanismeSidePanelProps> =
 	if (!feature) {
 		return (
 			<SidePanelPlaceholder>
-				<PlaceholderIcon><i className="bi bi-hand-index" /></PlaceholderIcon>
+				<PlaceholderIcon><i className="fr-icon-cursor-line fr-icon--sm" aria-hidden="true" /></PlaceholderIcon>
 				Cliquez sur un zonage pour afficher ses informations
 			</SidePanelPlaceholder>
 		);
@@ -141,9 +141,7 @@ export const ZonageUrbanismeSidePanel: React.FC<ZonageUrbanismeSidePanelProps> =
 					)}
 				</HeaderContent>
 				{isLocked && (
-					<CloseButton title="Désélectionner la zone" onClick={onClose}>
-						✕
-					</CloseButton>
+					<CloseButton title="Désélectionner la zone" onClick={onClose} />
 				)}
 			</SidePanelHeader>
 			<SidePanelContent>
@@ -200,7 +198,7 @@ export const ZonageUrbanismeSidePanel: React.FC<ZonageUrbanismeSidePanelProps> =
 						<Separator />
 						<Section>
 							<InfoRow>
-								<InfoLabel><strong>Evolution{fluxYearOld && fluxYearNew ? ` entre ${fluxYearOld} et ${fluxYearNew}` : ""}</strong></InfoLabel>
+								<InfoLabel><strong>Évolution{fluxYearOld && fluxYearNew ? ` entre ${fluxYearOld} et ${fluxYearNew}` : ""}</strong></InfoLabel>
 							</InfoRow>
 							<InfoRow>
 								<InfoLabel>{modeLabelCap}</InfoLabel>

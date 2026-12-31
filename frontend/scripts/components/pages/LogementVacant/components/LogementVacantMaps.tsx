@@ -1,7 +1,7 @@
 import React from "react";
 import GenericChart from "@components/charts/GenericChart";
 import BaseCard from "@components/ui/BaseCard";
-import Button from "@components/ui/Button";
+import SegmentedButtons from "@components/ui/SegmentedButtons";
 import { useLogementVacantContext } from "../context/LogementVacantContext";
 
 export const LogementVacantMaps: React.FC = () => {
@@ -17,19 +17,14 @@ export const LogementVacantMaps: React.FC = () => {
       </h2>
 
       {childLandTypes.length > 1 && (
-        <div className="fr-mb-3w">
-          {childLandTypes.map((clt) => (
-            <Button
-              key={clt}
-              variant={childType === clt ? "primary" : "tertiary"}
-              size="sm"
-              className="fr-mr-1w"
-              onClick={() => setChildType(clt)}
-            >
-              {getLandTypeLabel(clt)}
-            </Button>
-          ))}
-        </div>
+        <SegmentedButtons
+          className="fr-mb-3w"
+          legend="Maille d'analyse"
+          hideLegend
+          value={childType}
+          onChange={setChildType}
+          options={childLandTypes.map((clt) => ({ value: clt, label: getLandTypeLabel(clt) }))}
+        />
       )}
 
       <div className="fr-grid-row fr-grid-row--gutters">

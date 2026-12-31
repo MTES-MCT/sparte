@@ -7,7 +7,7 @@ import Badge from "@components/ui/Badge";
 import IconBadge from "@components/ui/IconBadge";
 
 const CONSO_QUALIF = ["parmi les plus faibles", "intermédiaire", "parmi les plus élevées"];
-const LEVEL_ICONS = ["bi-arrow-down", "bi-dash", "bi-arrow-up"];
+const LEVEL_ICONS = ["fr-icon-arrow-down-line", "fr-icon-subtract-line", "fr-icon-arrow-up-line"];
 const tercileHints = (label: string) => [
   `parmi les ${label} aux valeurs les plus faibles`,
   `parmi les ${label} aux valeurs intermédiaires`,
@@ -33,7 +33,7 @@ const Header = styled.div`
   flex-shrink: 0;
 `;
 
-const Title = styled.h4`
+const Title = styled.p`
   margin: 0;
   font-size: ${theme.fontSize.sm};
   font-weight: ${theme.fontWeight.semibold};
@@ -128,12 +128,18 @@ const GridRow = styled.div`
   gap: 3px;
 `;
 
-const Cell = styled.div<{ $color: string; $highlighted?: boolean }>`
+const Cell = styled.button<{ $color: string; $highlighted?: boolean }>`
+  display: block;
+  padding: 0;
   width: 100%;
   height: clamp(32px, 8vw, 55px);
-  border-radius: 6px;
-  background: ${({ $color }) => $color};
-  border: none;
+  border-radius: 0;
+  /* && : le DSFR rend le fond des boutons transparent */
+  && {
+    background: ${({ $color }) => $color};
+  }
+  /* contour foncé : les cases les plus pâles restent repérables sur fond blanc (RGAA 3.3) */
+  border: 1px solid var(--border-plain-grey);
   transition: filter 0.15s ease, transform 0.2s ease;
   transform: ${({ $highlighted }) => $highlighted ? 'scale(.95)' : 'scale(1)'};
   filter: ${({ $highlighted }) => $highlighted ? 'brightness(1.1)' : 'none'};
@@ -189,9 +195,8 @@ const XAxisTitle = styled.div`
   color: ${theme.colors.text};
   margin-top: ${theme.spacing.xs};
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* titre d'axe sur plusieurs lignes plutôt que tronqué */
+  overflow-wrap: anywhere;
 `;
 
 const DetailPanel = styled.div<{ $bgColor: string }>`
@@ -214,10 +219,10 @@ const DetailHeader = styled.div`
 const DetailSwatch = styled.div<{ $color: string }>`
   width: 20px;
   height: 20px;
-  border-radius: 4px;
+  border-radius: 0;
   background: ${({ $color }) => $color};
   flex-shrink: 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--raised-shadow);
 `;
 
 const DetailTitle = styled.div`
@@ -306,8 +311,8 @@ export const BivariateLegend: React.FC<BivariateLegendProps> = ({
     if (!activeCell) {
       return (
         <EmptyState>
-          <EmptyIcon><i className="bi bi-hand-index" /></EmptyIcon>
-          Survolez une case pour voir le détail
+          <EmptyIcon><i className="fr-icon-cursor-line fr-icon--sm" aria-hidden="true" /></EmptyIcon>
+          Survolez ou sélectionnez une case pour voir le détail
         </EmptyState>
       );
     }
@@ -334,7 +339,7 @@ export const BivariateLegend: React.FC<BivariateLegendProps> = ({
         <MetricList>
           <MetricRow>
             <MetricLabel>
-              <IconBadge icon={`bi ${LEVEL_ICONS[row]}`} size={22} variant="light" />
+              <IconBadge icon={`${LEVEL_ICONS[row]}`} size={22} variant="light" />
               <span>{consoLabel}</span>
             </MetricLabel>
             <Badge variant="primary" size="sm">{consoDisplay}</Badge>
@@ -342,7 +347,7 @@ export const BivariateLegend: React.FC<BivariateLegendProps> = ({
 
           <MetricRow>
             <MetricLabel>
-              <IconBadge icon={`bi ${LEVEL_ICONS[col]}`} size={22} variant="light" />
+              <IconBadge icon={`${LEVEL_ICONS[col]}`} size={22} variant="light" />
               <span>{indicName}</span>
             </MetricLabel>
             <Badge variant="primary" size="sm">{indicDisplay}</Badge>
@@ -377,10 +382,15 @@ export const BivariateLegend: React.FC<BivariateLegendProps> = ({
                     {colors.map((color, colIndex) => (
                       <Cell
                         key={`${rowIndex}-${colIndex}`}
+                        type="button"
+                        aria-label={`${consoLabel} ${CONSO_QUALIF[rowIndex]}, ${indicQualif[colIndex].toLowerCase()}`}
                         $color={color}
                         $highlighted={activeCell?.row === rowIndex && activeCell?.col === colIndex}
                         onMouseEnter={() => setHoveredCell({ row: rowIndex, col: colIndex })}
                         onMouseLeave={() => setHoveredCell(null)}
+                        onFocus={() => setHoveredCell({ row: rowIndex, col: colIndex })}
+                        onBlur={() => setHoveredCell(null)}
+                        onClick={() => setHoveredCell({ row: rowIndex, col: colIndex })}
                       />
                     ))}
                   </GridRow>
@@ -398,7 +408,7 @@ export const BivariateLegend: React.FC<BivariateLegendProps> = ({
           </MainContainer>
         </GridSection>
 
-        <DetailPanel $bgColor={getDetailBgColor()}>
+        <DetailPanel $bgColor={getDetailBgColor()} aria-live="polite">
           {renderDetail()}
         </DetailPanel>
       </CardContent>

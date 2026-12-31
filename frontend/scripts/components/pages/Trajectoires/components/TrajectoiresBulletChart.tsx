@@ -44,7 +44,7 @@ const Card = styled(BaseCard)`
   padding: 1.25rem 1.5rem;
 `;
 
-const Title = styled.div`
+const Title = styled.h4`
   font-size: ${theme.fontSize.md};
   font-weight: ${theme.fontWeight.semibold};
   color: ${theme.colors.text};
@@ -60,6 +60,14 @@ const AxisWrapper = styled.div`
   position: relative;
   height: 1.5rem;
   margin-bottom: 1rem;
+  container-type: inline-size;
+
+  /* axe étroit (mobile) : une graduation sur deux est libellée, pour que les nombres ne se chevauchent pas */
+  @container (max-width: 30rem) {
+    & > div:nth-child(even) span {
+      visibility: hidden;
+    }
+  }
 `;
 
 const AxisTickWrapper = styled.div<{ $position: number }>`
@@ -93,7 +101,7 @@ const ReferenceBar = styled.div<{ $width: number }>`
   height: 100%;
   width: ${({ $width }) => $width}%;
   background: ${variantConfig.reference.bg};
-  border-radius: 6px;
+  border-radius: 0;
 `;
 
 const CurrentBar = styled.div<{ $width: number }>`
@@ -103,7 +111,7 @@ const CurrentBar = styled.div<{ $width: number }>`
   height: 24px;
   width: ${({ $width }) => Math.max($width, 1)}%;
   background: ${variantConfig.current.color};
-  border-radius: 4px;
+  border-radius: 0;
   transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 `;
 
@@ -114,17 +122,21 @@ const Marker = styled.div<{ $position: number; $color: string }>`
   width: 9px;
   height: 32px;
   background: ${({ $color }) => $color};
-  border-radius: 2px;
+  border-radius: 0;
   transform: translateX(-50%);
 `;
 
-const Legend = styled.div`
+const Legend = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
 `;
 
-const LegendItem = styled.div`
+const LegendItem = styled.li`
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -139,7 +151,7 @@ const LegendItemRow = styled.div`
 const LegendDot = styled.span<{ $color: string; $isMarker?: boolean }>`
   width: ${({ $isMarker }) => ($isMarker ? "4px" : "12px")};
   height: 12px;
-  border-radius: ${({ $isMarker }) => ($isMarker ? "2px" : "3px")};
+  border-radius: 0;
   background: ${({ $color }) => $color};
   flex-shrink: 0;
 `;
@@ -189,7 +201,8 @@ export const TrajectoiresBulletChart: React.FC<TrajectoiresBulletChartProps> = (
   return (
     <Card className={className}>
       <Title>Comparaison des rythmes de consommation annuelle</Title>
-      <ChartContainer>
+      {/* barres et axe décoratifs : la légende placée dessous donne chaque intitulé et sa valeur en texte */}
+      <ChartContainer aria-hidden="true">
         <ReferenceBar $width={referenceWidth} />
         <CurrentBar $width={currentWidth} />
         {markers.map((marker, index) => {
@@ -204,7 +217,7 @@ export const TrajectoiresBulletChart: React.FC<TrajectoiresBulletChartProps> = (
           );
         })}
       </ChartContainer>
-      <AxisWrapper>
+      <AxisWrapper aria-hidden="true">
         {ticks.map((value, index) => (
           <AxisTickWrapper key={index} $position={(value / maxValue) * 100}>
             <AxisTickLabel>

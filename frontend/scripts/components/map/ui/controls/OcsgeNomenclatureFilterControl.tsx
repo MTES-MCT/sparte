@@ -11,13 +11,13 @@ const CheckboxContainer = styled.div`
 `;
 
 const CodeName = styled.div`
-    font-size: 0.8rem;
-    font-weight: bold;
+    font-size: 0.75rem;
+    font-weight: 700;
 `;
 
 const CodeLabel = styled.div`
-    font-size: 0.8rem;
-    color: #666;
+    font-size: 0.75rem;
+    color: var(--text-mention-grey);
 `;
 
 const ColorIndicator = styled.div<{ $backgroundColor: string }>`

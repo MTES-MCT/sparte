@@ -14,6 +14,10 @@ from utils.antispam import AntispamFormMixin
 from .login_throttle import is_blocked
 from .models import User
 
+# Format attendu et exemple de saisie des adresses électroniques (RGAA 11.10 et 11.11)
+EMAIL_HELP_TEXT = "Format attendu : nom@domaine.fr"
+EMAIL_ERROR_MESSAGES = {"invalid": "Saisissez une adresse e-mail valide, par exemple : nom@domaine.fr"}
+
 
 class CustomUserCreationForm(UserCreationForm):
     class Meta:
@@ -30,16 +34,30 @@ class CustomUserChangeForm(UserChangeForm):
 class SignupForm(AntispamFormMixin, forms.ModelForm):
     accept_privacy = forms.BooleanField(label="", required=True)
     password1 = forms.CharField(
-        label="Mot de passe", widget=forms.PasswordInput(), validators=[validate_password], max_length=50
+        label="Mot de passe",
+        # règles du mot de passe dans le libellé (texte d'aide fr-hint-text), donc reliées au champ
+        help_text=(
+            "Votre mot de passe doit contenir : 12 caractères minimum, "
+            "1 caractère spécial minimum, 1 chiffre minimum."
+        ),
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        validators=[validate_password],
+        max_length=50,
     )
     password2 = forms.CharField(
         label="Confirmer le mot de passe",
-        widget=forms.PasswordInput(),
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
         max_length=50,
     )
 
     class Meta:
         model = User
+        widgets = {
+            "first_name": forms.TextInput(attrs={"autocomplete": "given-name"}),
+            "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email"}),
+        }
+        help_texts = {"email": EMAIL_HELP_TEXT}
         fields = (
             "first_name",
             "last_name",
@@ -51,11 +69,13 @@ class SignupForm(AntispamFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["email"].error_messages.update(EMAIL_ERROR_MESSAGES)
         privacy_url = reverse("home:privacy")
         self.fields["accept_privacy"].label = mark_safe(
             (
                 "En validant mon inscription, j'accepte la "
-                f'<a href="{privacy_url}" target="_blank" rel="noopener">'
+                f'<a href="{privacy_url}" target="_blank" rel="noopener" '
+                'title="politique de confidentialité - nouvelle fenêtre">'
                 "politique de confidentialité</a>"
             )
         )
@@ -83,12 +103,14 @@ class SignupForm(AntispamFormMixin, forms.ModelForm):
 
 class SigninForm(AuthenticationForm):
     username = forms.EmailField(
-        label="Adresse E-mail",
-        widget=forms.TextInput(attrs={"class": "form-control"}),
+        label="Adresse électronique",
+        help_text=EMAIL_HELP_TEXT,
+        error_messages=EMAIL_ERROR_MESSAGES,
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
     )
     password = forms.CharField(
         label="Mot de passe",
-        widget=forms.PasswordInput(attrs={"class": "form-control"}),
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
         max_length=50,
     )
 
@@ -102,15 +124,17 @@ class SigninForm(AuthenticationForm):
 
 
 class UpdatePasswordForm(forms.Form):
-    old_password = forms.CharField(label="Mot de passe actuel", widget=forms.PasswordInput())
+    old_password = forms.CharField(
+        label="Mot de passe actuel", widget=forms.PasswordInput(attrs={"autocomplete": "current-password"})
+    )
     new_password = forms.CharField(
         label="Nouveau mot de passe",
-        widget=forms.PasswordInput(),
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
         validators=[validate_password],
     )
     new_password2 = forms.CharField(
         label="Confirmer votre nouveau mot de passe",
-        widget=forms.PasswordInput(),
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
     )
 
     def __init__(self, *args, **kwargs):
@@ -147,6 +171,11 @@ class CustomPasswordResetForm(PasswordResetForm):
     proconnect_subject_template_name = "users/password_reset_proconnect_subject.txt"
     proconnect_email_template_name = "users/password_reset_proconnect_email.txt"
     proconnect_html_email_template_name = "users/password_reset_proconnect_email.html"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].help_text = EMAIL_HELP_TEXT
+        self.fields["email"].error_messages.update(EMAIL_ERROR_MESSAGES)
 
     def get_proconnect_users(self, email):
         users = User.objects.filter(email__iexact=email, is_active=True, proconnect=True)
@@ -206,11 +235,11 @@ class ProfileCompletionForm(ProfileFormBase):
             "main_land_id",
         )
         widgets = {
-            "organism": forms.Select(attrs={"class": "form-select"}),
-            "function": forms.Select(attrs={"class": "form-select"}),
-            "service": forms.Select(attrs={"class": "form-select"}),
-            "main_land_type": forms.Select(attrs={"class": "form-select"}),
-            "main_land_id": forms.TextInput(attrs={"class": "form-control"}),
+            "organism": forms.Select(),
+            "function": forms.Select(),
+            "service": forms.Select(),
+            "main_land_type": forms.Select(),
+            "main_land_id": forms.TextInput(),
         }
 
 
@@ -227,11 +256,11 @@ class ProfileForm(ProfileFormBase):
             "main_land_id",
         )
         widgets = {
-            "first_name": forms.TextInput(attrs={"class": "form-control"}),
-            "last_name": forms.TextInput(attrs={"class": "form-control"}),
-            "organism": forms.Select(attrs={"class": "form-select"}),
-            "function": forms.Select(attrs={"class": "form-select"}),
-            "service": forms.Select(attrs={"class": "form-select"}),
-            "main_land_type": forms.Select(attrs={"class": "form-select"}),
-            "main_land_id": forms.TextInput(attrs={"class": "form-control"}),
+            "first_name": forms.TextInput(attrs={"autocomplete": "given-name"}),
+            "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
+            "organism": forms.Select(),
+            "function": forms.Select(),
+            "service": forms.Select(),
+            "main_land_type": forms.Select(),
+            "main_land_id": forms.TextInput(),
         }

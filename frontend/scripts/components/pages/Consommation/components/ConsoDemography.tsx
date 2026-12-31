@@ -1,9 +1,9 @@
 import React, { useCallback } from "react";
+import SegmentedButtons from "@components/ui/SegmentedButtons";
 import GenericChart from "@components/charts/GenericChart";
 import { BivariateMap, useMapDrilldown } from "@components/charts/consommation/BivariateMap";
 import Kpi from "@components/ui/Kpi";
 import Loader from "@components/ui/Loader";
-import Button from "@components/ui/Button";
 import { formatNumber, formatFirstJanuary } from "@utils/formatUtils";
 import { djangoApi, useGetSocioEconomicStatsQuery } from "@services/api";
 import { useConsommationControls } from "../context/ConsommationControlsContext";
@@ -83,7 +83,7 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
 
   return (
     <div className="fr-mt-7w">
-      <h3 id="conso-demographie">Consommation d'ENAF et dynamiques socio-économiques</h3>
+      <h2 id="conso-demographie" className="fr-h3">Consommation d'ENAF et dynamiques socio-économiques</h2>
       <p className="fr-text--sm fr-mb-3w">
         Cette section croise la consommation d'ENAF avec les principales dynamiques socio-économiques du territoire :
         population, ménages, emplois. Ces indicateurs permettent de mettre en perspective la consommation d'ENAF
@@ -93,7 +93,7 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
       <div className="fr-grid-row fr-grid-row--gutters fr-mb-5w">
         <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
           <Kpi
-            icon="bi bi-people"
+            icon="fr-icon-team-line"
             label="Évolution annuelle de la population"
             value={
               <>
@@ -111,7 +111,7 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
         </div>
         <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
           <Kpi
-            icon="bi bi-house-door"
+            icon="fr-icon-home-4-line"
             label="Évolution annuelle du nombre de ménages"
             value={
               <>
@@ -129,7 +129,7 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
         </div>
         <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
           <Kpi
-            icon="bi bi-briefcase"
+            icon="fr-icon-briefcase-line"
             label="Évolution annuelle du nombre d'emplois"
             value={
               <>
@@ -160,7 +160,7 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
           showDataTable={true}
         >
           <div>
-            <h6 className="fr-mb-0">Calcul</h6>
+            <h4 className="fr-h6 fr-mb-0">Calcul</h4>
             <p className="fr-text--xs fr-mb-0">Données brutes, sans calcul</p>
             <p className="fr-text--xs fr-mb-0">
               Évolution estimée = (somme des évolutions annuelles de la population) / (nombre d'années)
@@ -171,19 +171,18 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
 
       {(hasChildren || isCommune) && mapChildType && (
         <div className="fr-mt-5w">
-          <div className="fr-mb-2w d-flex gap-2" style={{ flexWrap: "wrap", background: "white", borderRadius: "0.5rem", padding: "0.5rem 0.75rem", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", width: "fit-content" }}>
-            {BIVARIATE_MAPS.map((map) => (
-              <Button
-                key={map.chartId}
-                variant={activeBivariateChartId === map.chartId ? "primary" : "secondary"}
-                size="sm"
-                onClick={() => setActiveBivariateChartId(map.chartId)}
-                onMouseEnter={() => prefetchChart(map.chartId)}
-              >
-                {map.label}
-              </Button>
-            ))}
-          </div>
+          <SegmentedButtons
+            className="fr-mb-2w"
+            legend="Indicateur croisé"
+            hideLegend
+            value={activeBivariateChartId}
+            onChange={(chartId) => setActiveBivariateChartId(String(chartId))}
+            options={BIVARIATE_MAPS.map((map) => ({
+              value: map.chartId,
+              label: map.label,
+              onMouseEnter: () => prefetchChart(map.chartId),
+            }))}
+          />
 
           <BivariateMap
             chartId={activeMap.chartId}

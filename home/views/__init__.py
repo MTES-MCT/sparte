@@ -13,6 +13,7 @@ from .NewsletterSubscriptionView import NewsletterSubscriptionView
 from .PrivacyView import PrivacyView
 from .RobotView import RobotView
 from .SatisfactionView import SatisfactionView
+from .SiteMapView import SiteMapView
 from .StatsView import StatsView
 
 __all__ = [
@@ -30,4 +31,5 @@ __all__ = [
     "RobotView",
     "StatsView",
     "SatisfactionView",
+    "SiteMapView",
 ]

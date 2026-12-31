@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from 'styled-components';
+import { FooterConsentManagementItem } from '@hooks/useConsentManagement';
 
 interface MenuItem {
     label: string;
@@ -7,58 +7,94 @@ interface MenuItem {
     target?: string;
 }
 
-const Container = styled.div`
-    font-size: 0.8em;
-    padding: 2rem 1rem;
-`;
+const INSTITUTIONAL_LINKS = ['info.gouv.fr', 'service-public.gouv.fr', 'legifrance.gouv.fr', 'data.gouv.fr'];
 
-const NavLinks = styled.nav`
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    @media (max-width: 1080px) {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-`;
-
-const NavLink = styled.a`
-    padding: 0.25rem 0.75rem;
-    font-size: 0.85em;
-    font-weight: 500;
-    text-decoration: none;
-    background-image: none;
-    -webkit-tap-highlight-color: transparent;
-    transition: color 0.3s ease;
-    color: #979fb8;
-
-    &:hover {
-        color: #4318ff;
-    }
-`;
-
-const Footer = ({ footer }: { footer: { menuItems: MenuItem[] } }) => {
-
-    return (
-        <Container className="fr-container--fluid">
-            <div className="fr-grid-row">
-                <div className="fr-col-12">
-                    <NavLinks>
-                        {footer?.menuItems.map((item) => (
-                            <NavLink
-                                key={item.label}
-                                href={item.url ?? '#'}
-                                target={item.target}
-                                rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
-                            >
-                                {item.label}
-                            </NavLink>
+/**
+ * Pied de page du tableau de bord, au balisage du composant Pied de page du DSFR
+ * (bloc marque, liens institutionnels obligatoires, liens réglementaires, licence).
+ * Même structure que templates/footer.html.
+ */
+const Footer = ({ footer }: { footer: { menuItems: MenuItem[] } }) => (
+    <footer role="contentinfo" className="fr-footer" id="footer">
+        <div className="fr-container">
+            <div className="fr-footer__body">
+                <div className="fr-footer__brand fr-enlarge-link">
+                    <p className="fr-logo">
+                        République
+                        <br />
+                        Française
+                    </p>
+                    <a
+                        className="fr-footer__brand-link"
+                        href="/"
+                        title="Retour à l’accueil du site - Mon Diagnostic Artificialisation - République Française"
+                    >
+                        <img
+                            className="fr-footer__logo"
+                            style={{ width: '10rem' }}
+                            src="/static/img/logo-mon-diagnostic-artificialisation.svg"
+                            alt="Mon Diagnostic Artificialisation"
+                        />
+                    </a>
+                </div>
+                <div className="fr-footer__content">
+                    <ul className="fr-footer__content-list">
+                        {INSTITUTIONAL_LINKS.map((domain) => (
+                            <li className="fr-footer__content-item" key={domain}>
+                                <a
+                                    className="fr-footer__content-link"
+                                    title={`${domain} - nouvelle fenêtre`}
+                                    href={`https://${domain}`}
+                                    target="_blank"
+                                    rel="noopener external"
+                                >
+                                    {domain}
+                                </a>
+                            </li>
                         ))}
-                    </NavLinks>
+                    </ul>
                 </div>
             </div>
-        </Container>
-    );
-};
+            <div className="fr-footer__bottom">
+                <ul className="fr-footer__bottom-list">
+                    {footer?.menuItems.map((item) => (
+                        <React.Fragment key={item.label}>
+                            <li className="fr-footer__bottom-item">
+                                <a
+                                    className="fr-footer__bottom-link"
+                                    href={item.url ?? '#'}
+                                    target={item.target}
+                                    rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
+                                    title={item.target === '_blank' ? `${item.label} - nouvelle fenêtre` : undefined}
+                                >
+                                    {item.label}
+                                </a>
+                            </li>
+                            {/* Lien obligatoire du pied de page DSFR : gestion des cookies, après « Données personnelles » */}
+                            {item.label === 'Données personnelles' && (
+                                <li className="fr-footer__bottom-item">
+                                    <FooterConsentManagementItem />
+                                </li>
+                            )}
+                        </React.Fragment>
+                    ))}
+                </ul>
+                <div className="fr-footer__bottom-copy">
+                    <p>
+                        Sauf mention explicite de propriété intellectuelle détenue par des tiers, les contenus de ce site sont proposés sous{' '}
+                        <a
+                            href="https://github.com/etalab/licence-ouverte/blob/master/LO.md"
+                            target="_blank"
+                            rel="noopener external"
+                            title="licence etalab-2.0 - nouvelle fenêtre"
+                        >
+                            licence etalab-2.0
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+);
 
 export default Footer;

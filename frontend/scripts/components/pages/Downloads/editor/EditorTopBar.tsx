@@ -23,9 +23,9 @@ const TopBar = styled.div`
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(8px);
-    border: 1px solid #EBEBEC;
+    /* fond par défaut du DSFR (aussi en thème sombre), sans transparence ni flou */
+    background: var(--background-default-grey);
+    border: 1px solid var(--border-default-grey);
     position: sticky;
     top: 5.4rem;
     z-index: 100;
@@ -41,7 +41,7 @@ const NameSection = styled.div`
 
 const NameButton = styled(Button)`
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-title-grey);
     background: transparent;
     max-width: 300px;
@@ -57,19 +57,13 @@ const NameButton = styled(Button)`
     }
 `;
 
-const NameInput = styled.input`
+/* Champ de saisie du DSFR (fr-input), en taille réduite ; focus DSFR conservé */
+const NameInput = styled.input.attrs({ className: 'fr-input' })`
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 700;
     padding: 0.25rem 0.5rem;
-    border: 1px solid var(--border-active-blue-france);
-    border-radius: 0.25rem;
     min-width: 200px;
     max-width: 300px;
-
-    &:focus {
-        outline: none;
-        box-shadow: 0 0 0 2px var(--background-contrast-blue-france);
-    }
 `;
 
 const StatusText = styled.span<{ $status: 'saved' | 'saving' | 'error' }>`
@@ -113,6 +107,8 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
     const [isEditing, setIsEditing] = useState(false);
     const [editedName, setEditedName] = useState(name);
     const inputRef = useRef<HTMLInputElement>(null);
+    const nameButtonRef = useRef<HTMLButtonElement>(null);
+    const shouldRestoreFocus = useRef(false);
 
     useEffect(() => {
         setEditedName(name);
@@ -122,6 +118,10 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
         if (isEditing && inputRef.current) {
             inputRef.current.focus();
             inputRef.current.select();
+        } else if (shouldRestoreFocus.current) {
+            // fin de saisie au clavier : le champ disparaît, le focus revient au bouton (RGAA 12.8)
+            shouldRestoreFocus.current = false;
+            nameButtonRef.current?.focus();
         }
     }, [isEditing]);
 
@@ -134,15 +134,19 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter') handleSave();
+        if (e.key === 'Enter') {
+            shouldRestoreFocus.current = true;
+            handleSave();
+        }
         if (e.key === 'Escape') {
+            shouldRestoreFocus.current = true;
             setEditedName(name);
             setIsEditing(false);
         }
     };
 
     const statusLabel = saveStatus === 'saving' ? 'Enregistrement...' :
-        saveStatus === 'error' ? 'Erreur' :
+        saveStatus === 'error' ? "Erreur : enregistrement impossible" :
         lastSavedTime ? lastSavedTime.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
 
     return (
@@ -150,7 +154,7 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
             <Button
                 variant="tertiary"
                 size="sm"
-                icon="bi bi-arrow-left"
+                icon="fr-icon-arrow-left-line"
                 onClick={onBack}
                 title="Retour à la liste"
             >
@@ -161,24 +165,29 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                     <NameInput
                         ref={inputRef}
                         type="text"
+                        aria-label="Nom du rapport"
+                        title="Nom du rapport"
                         value={editedName}
                         onChange={(e) => setEditedName(e.target.value)}
                         onBlur={handleSave}
                         onKeyDown={handleKeyDown}
                     />
                 ) : (
-                    <NameButton variant="tertiary" onClick={() => setIsEditing(true)} title="Modifier le nom">
+                    <NameButton ref={nameButtonRef} variant="tertiary" onClick={() => setIsEditing(true)} title={`${name} - modifier le nom`}>
                         <span>{name}</span>
-                        <i className="bi bi-pencil" aria-hidden="true" />
+                        <i className="fr-icon-pencil-line fr-icon--sm" aria-hidden="true" />
                     </NameButton>
                 )}
                 <Badge small noIcon>{typeLabel}</Badge>
-                {statusLabel && (
-                    <StatusText $status={saveStatus}>
-                        <i className="bi bi-check-circle" aria-hidden="true" />
-                        {statusLabel}
-                    </StatusText>
-                )}
+                <StatusText $status={saveStatus} role="status">
+                    {statusLabel && (
+                        <>
+                            <i className={`${saveStatus === 'error' ? 'fr-icon-error-warning-line' : 'fr-icon-checkbox-circle-line'} fr-icon--sm`} aria-hidden="true" />
+                            {saveStatus === 'saved' && <span className="fr-sr-only">Enregistré à </span>}
+                            {statusLabel}
+                        </>
+                    )}
+                </StatusText>
             </NameSection>
 
             <Actions>
@@ -186,14 +195,16 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                     <Button
                         variant="tertiary"
                         size="sm"
-                        icon="bi bi-gear"
+                        icon="fr-icon-settings-5-line"
                         onClick={onSettingsClick}
                         title="Paramètres du rapport"
-                    />
+                    >
+                        <span className="fr-sr-only">Paramètres du rapport</span>
+                    </Button>
                 )}
                 <Button
                     size="sm"
-                    icon={isPdfLoading ? undefined : "bi bi-download"}
+                    icon={isPdfLoading ? undefined : "fr-icon-download-line"}
                     onClick={onExport}
                     disabled={isPdfLoading || exportDisabled}
                 >
@@ -207,10 +218,12 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                 <Button
                     variant="tertiary"
                     size="sm"
-                    icon="bi bi-trash"
+                    icon="fr-icon-delete-line"
                     onClick={onDelete}
-                    title="Supprimer"
-                />
+                    title="Supprimer le rapport"
+                >
+                    <span className="fr-sr-only">Supprimer le rapport</span>
+                </Button>
             </Actions>
         </TopBar>
     );

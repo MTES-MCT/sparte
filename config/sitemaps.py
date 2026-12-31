@@ -43,6 +43,7 @@ class StaticViewSitemap(CanonicalDomainSitemap):
             "home:home_rapport_local",
             "home:stats",
             "home:contact",
+            "home:site_map",
             "home:accessibilite",
             "home:cgv",
             "home:privacy",

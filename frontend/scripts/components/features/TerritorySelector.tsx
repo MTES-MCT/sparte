@@ -29,8 +29,8 @@ const TerritoryList = styled.div`
 `;
 
 const InfoText = styled.p`
-    font-size: 0.8rem;
-    color: #666;
+    font-size: 0.75rem;
+    color: var(--text-mention-grey);
     margin: 1rem 0 0 0;
     line-height: 1.4;
 `;
@@ -52,9 +52,9 @@ const TerritorySelector: React.FC<TerritorySelectorProps> = ({
     return (
         <>
             {showCount && (
-                <h5 className="fr-mb-1w">
+                <h3 className="fr-h5 fr-mb-1w">
                     Territoires de comparaison sélectionnés ({territories.length})
-                </h5>
+                </h3>
             )}
 
             <TerritoryList>
@@ -89,7 +89,7 @@ const TerritorySelector: React.FC<TerritorySelectorProps> = ({
                 label={searchLabel}
                 onTerritorySelect={onAddTerritory}
                 excludeTerritories={excludedTerritories}
-                disableOverlay={true}
+                useLowZIndex={true}
                 dropdownPosition={dropdownPosition}
             />
 

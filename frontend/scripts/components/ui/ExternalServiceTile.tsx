@@ -30,12 +30,6 @@ const StyledTile = styled(Tile)`
         width: auto !important;
         max-width: 30% !important;
     }
-
-    .fr-tile__desc {
-        font-size: 0.8rem;
-        line-height: 1.2rem;
-        margin-top: 0.8rem;
-    }
 `;
 
 export const ExternalServiceTile: React.FC<ExternalServiceTileProps> = ({
@@ -44,7 +38,7 @@ export const ExternalServiceTile: React.FC<ExternalServiceTileProps> = ({
     title,
     description,
     href,
-    titleAs = "h4"
+    titleAs = "h3"
 }) => {
     return (
         <StyledTile
@@ -53,7 +47,8 @@ export const ExternalServiceTile: React.FC<ExternalServiceTileProps> = ({
             linkProps={{
                 href,
                 target: '_blank',
-                rel: 'noopener noreferrer external'
+                rel: 'noopener noreferrer external',
+                title: `${title} - nouvelle fenêtre`,
             }}
             title={title}
             desc={description}

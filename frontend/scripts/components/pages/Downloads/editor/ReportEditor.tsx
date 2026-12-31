@@ -1,3 +1,4 @@
+import Loader from '@components/ui/Loader';
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { LandDetailResultType } from '@services/types/land';
@@ -5,6 +6,7 @@ import { ReportDraft, ReportType } from '@services/types/reportDraft';
 import { RapportComplet, RapportLocal } from '../templates';
 import EditorTopBar from './EditorTopBar';
 import { EmptyState } from '../list';
+import { openModalWithFocusReturn } from '@utils/dsfrModal';
 import DeleteReportModal, { useDeleteReportModal } from '../modals/DeleteReportModal';
 
 const REPORT_COMPONENTS: Record<ReportType, React.ComponentType<any>> = {
@@ -78,7 +80,7 @@ const ReportEditor: React.FC<ReportEditorProps> = ({
                 onBack={onBack}
                 onExport={onExport}
                 onRename={onRename}
-                onDelete={() => deleteModal.open()}
+                onDelete={() => openModalWithFocusReturn(deleteModal)}
                 onSettingsClick={() => setIsSettingsOpen(true)}
                 exportDisabled={exportDisabled}
             />
@@ -96,7 +98,7 @@ const ReportEditor: React.FC<ReportEditorProps> = ({
 
 export const LoadingState: React.FC = () => (
     <EmptyState title="Chargement du rapport...">
-        <span className="fr-spinner" aria-hidden="true" />
+        <Loader />
     </EmptyState>
 );
 

@@ -119,7 +119,7 @@ export const ArtifChildLands: React.FC = () => {
           <GuideContent title="Comprendre les données">
             <p>
               La couleur de fond indique <strong>la part de surfaces artificialisées</strong> à la date du dernier millésime sur chaque
-              territoire (surfaces artificialisées/surface communale totale) : plus la teinte <strong style={{ color: "#6a6af4" }}>violette</strong> est
+              territoire (surfaces artificialisées/surface communale totale) : plus la teinte <strong style={{ color: "#4a4ad0" }}>violette</strong> est
               intense, plus la part artificialisée est élevée.
             </p>
             <p>

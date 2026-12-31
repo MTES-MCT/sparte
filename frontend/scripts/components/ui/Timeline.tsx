@@ -54,8 +54,6 @@ const MarkerDot = styled.div`
   height: 12px;
   border-radius: 50%;
   background: ${theme.colors.primary};
-  border: 2px solid white;
-  box-shadow: 0 0 0 2px ${theme.colors.primaryBg};
 `;
 
 const PhaseTitle = styled.h3`

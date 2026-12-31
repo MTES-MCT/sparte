@@ -20,13 +20,13 @@ export const ImperKpiCards: React.FC = () => {
     { icon: string; label: string; value: string; iconVariant?: "default" | "success" | "error" }
   ] = [
     {
-      icon: "bi bi-plus-lg",
+      icon: "fr-icon-add-line",
       label: "Imperméabilisation",
       value: `${formatNumber({ number: landImperFluxIndex?.flux_imper })} ha`,
       iconVariant: "error",
     },
     {
-      icon: "bi bi-dash-lg",
+      icon: "fr-icon-subtract-line",
       label: "Désimperméabilisation",
       value: `${formatNumber({ number: landImperFluxIndex?.flux_desimper })} ha`,
       iconVariant: "success",
@@ -38,12 +38,12 @@ export const ImperKpiCards: React.FC = () => {
     { icon: string; label: string; value: string }
   ] = [
     {
-      icon: "bi bi-percent",
+      icon: "fr-icon-pie-chart-2-line",
       label: "Part du territoire",
       value: `${formatNumber({ number: landImperStockIndex.percent })} %`,
     },
     {
-      icon: "bi bi-calendar3",
+      icon: "fr-icon-calendar-line",
       label: "Millésime",
       value: millesimeLabel,
     },
@@ -51,10 +51,11 @@ export const ImperKpiCards: React.FC = () => {
 
   return (
     <div className="fr-mb-5w">
+      <h2 className="fr-sr-only">Chiffres clés de l'imperméabilisation</h2>
       <div className="fr-grid-row fr-grid-row--gutters">
         <div className="fr-col-12 fr-col-md-6">
           <Kpi
-            icon="bi bi-droplet"
+            icon="fr-icon-drop-line"
             label="Imperméabilisation nette"
             description={
               <MillesimeDisplay
@@ -83,7 +84,7 @@ export const ImperKpiCards: React.FC = () => {
         </div>
         <div className="fr-col-12 fr-col-md-6">
           <Kpi
-            icon="bi bi-droplet"
+            icon="fr-icon-drop-line"
             label="Surfaces imperméabilisées"
             value={
               <>

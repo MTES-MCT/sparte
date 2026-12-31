@@ -16,44 +16,56 @@
 {% endblock breadcrumbs %}
 
 {% block content %}
-<div class="sticky-search-bar" id="sticky-search-bar" aria-hidden="true">
+<section class="section-hero fr-background-alt--blue-france">
   <div class="fr-container">
-    <div id="react-search-bar-sticky" data-origin="home"></div>
-  </div>
-</div>
-
-<section class="section-hero">
-  <div class="fr-container">
-    <div class="fr-grid-row fr-pt-12w fr-pb-8w">
-      <div class="fr-col-12 fr-col-lg-7">
-        <h1 class="fr-mb-3w">Analysez <span class="highlight">l'artificialisation</span> de votre territoire</h1>
-        <p class="fr-text--lg fr-mb-4w">
+    <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--bottom fr-pt-12w fr-pb-8w">
+      <div class="fr-col-12 fr-col-lg-6">
+        <h1 class="fr-mb-3w">Analysez l'artificialisation de votre territoire</h1>
+        <p class="fr-text--lead fr-mb-4w">
           Accédez à un diagnostic clair pour suivre la consommation d’espaces naturels, agricoles et forestiers (ENAF) et l'artificialisation de votre territoire, générez votre rapport triennal d'artificialisation des sols et identifiez des leviers de sobriété foncière.
         </p>
         <div class="fr-mb-4w">
           <div id="react-search-bar" data-origin="home"></div>
-          <p class="fr-text--sm fr-mt-2w fr-mb-0 fr-text--italic">Plus de <strong>200 000</strong> diagnostics déjà réalisés</p>
+          <p class="fr-text--sm fr-mt-2w fr-mb-0">Plus de <strong>200 000</strong> diagnostics déjà réalisés</p>
         </div>
       </div>
-    </div>
-  </div>
-  <div class="hero-clip" aria-hidden="true">
-    <div class="hero-visual">
-      <img src="{% static 'img/cover-image.png' %}" alt="">
+      {# visuel décoratif dans sa colonne de la grille, masqué sous lg #}
+      <div class="fr-col-12 fr-col-lg-6 fr-hidden fr-unhidden-lg">
+        <img class="fr-responsive-img hero-visual" src="{% static 'img/cover-image.png' %}" alt="">
+      </div>
     </div>
   </div>
 </section>
 
-<section class="fr-py-6w fr-py-md-10w section-product">
+<section class="fr-py-6w fr-py-md-10w fr-background-alt--grey">
   <div class="fr-container">
     <h2 class="fr-mb-2w">Votre diagnostic de sobriété foncière prêt à l’emploi</h2>
     <p class="fr-mb-4w">Tout ce dont vous avez besoin pour comprendre, mesurer et réduire votre consommation d’espaces naturels, agricoles et forestiers (ENAF).</p>
     <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--center">
       <div class="fr-col-12 fr-col-lg-4">
-        <div class="fr-card fr-card--no-border">
+        <div class="fr-card">
           <div class="fr-card__body">
             <div class="fr-card__content">
-              <div class="fr-card__title">Suivez votre consommation</div>
+              <div class="fr-card__start">
+                <ul class="fr-tags-group">
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Détail par destinations</p>
+                    </li>
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Évolution dans le temps</p>
+                    </li>
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Croisement avec les zonages d'urbanisme</p>
+                    </li>
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Croisement avec les dynamiques socio-économiques</p>
+                    </li>
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Comparaison avec d'autres territoires</p>
+                    </li>
+                </ul>
+              </div>
+              <h3 class="fr-card__title">Suivez votre consommation</h3>
               <p class="fr-card__desc">Visualisez les indicateurs détaillés de la consommation d'ENAF et de l'artificialisation des sols sur votre territoire.</p>
             </div>
           </div>
@@ -61,33 +73,30 @@
             <div class="fr-card__img">
               <img class="fr-responsive-img" src="{% static 'home/img/product-1.jpg' %}" alt="">
             </div>
-            <div class="home-product-card__badges-overlay">
-              <ul class="fr-badges-group">
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Détail par destinations</p>
-                </li>
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Évolution dans le temps</p>
-                </li>
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Croisement avec les zonages d'urbanisme</p>
-                </li>
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Croisement avec les dynamiques socio-économiques</p>
-                </li>
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Comparaison avec d'autres territoires</p>
-                </li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>
       <div class="fr-col-12 fr-col-lg-4">
-        <div class="fr-card fr-card--no-border">
+        <div class="fr-card">
           <div class="fr-card__body">
             <div class="fr-card__content">
-              <div class="fr-card__title">Générez vos rapports</div>
+              <div class="fr-card__start">
+                <ul class="fr-tags-group">
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Rapport triennal local personnalisable</p>
+                    </li>
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Consommation d'ENAF</p>
+                    </li>
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Artificialisation</p>
+                    </li>
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Imperméabilisation</p>
+                    </li>
+                </ul>
+              </div>
+              <h3 class="fr-card__title">Générez vos rapports</h3>
               <p class="fr-card__desc">Editez et exportez en quelques clics vos rapports triennaux d'artificialisation des sols, conformes aux obligations réglementaires.</p>
             </div>
           </div>
@@ -95,30 +104,27 @@
             <div class="fr-card__img">
               <img class="fr-responsive-img" src="{% static 'home/img/product-2.jpg' %}" alt="">
             </div>
-            <div class="home-product-card__badges-overlay">
-              <ul class="fr-badges-group">
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Rapport triennal local personnalisable</p>
-                </li>
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Consommation d'ENAF</p>
-                </li>
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Artificialisation</p>
-                </li>
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Imperméabilisation</p>
-                </li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>
       <div class="fr-col-12 fr-col-lg-4">
-        <div class="fr-card fr-card--no-border">
+        <div class="fr-card">
           <div class="fr-card__body">
             <div class="fr-card__content">
-              <div class="fr-card__title">Identifiez les leviers</div>
+              <div class="fr-card__start">
+                <ul class="fr-tags-group">
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Vacance des logements</p>
+                    </li>
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Friches sans projet</p>
+                    </li>
+                    <li>
+                      <p class="fr-tag fr-tag--sm">Trajectoire de sobriété fonciere</p>
+                    </li>
+                </ul>
+              </div>
+              <h3 class="fr-card__title">Identifiez les leviers</h3>
               <p class="fr-card__desc">Accédez à un aperçu des principaux gisements fonciers mobilisables sur votre territoire, et découvrez des outils dédiés pour les mobiliser.</p>
             </div>
           </div>
@@ -126,19 +132,6 @@
             <div class="fr-card__img">
               <img class="fr-responsive-img" src="{% static 'home/img/product-3.jpg' %}" alt="">
             </div>
-            <div class="home-product-card__badges-overlay">
-              <ul class="fr-badges-group">
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Vacance des logements</p>
-                </li>
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Friches sans projet</p>
-                </li>
-                <li>
-                  <p class="fr-badge fr-badge--sm fr-badge fr-badge--new fr-badge--no-icon">Trajectoire de sobriété fonciere</p>
-                </li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>
@@ -146,78 +139,76 @@
   </div>
 </section>
 
-<section class="fr-py-6w fr-py-md-10w section-actors">
+<section class="fr-py-6w fr-py-md-10w">
   <div class="fr-container">
-    <div class="actors-split">
-      <div class="actors-split__left">
-        <img src="{% static 'home/img/actors.jpg' %}" alt="" class="actors-split__img">
-        <div class="actors-split__overlay">
-          <h2 class="actors-split__title">Pensé pour les <span class="actors-split__title-highlight">acteurs</span> du territoire</h2>
-        </div>
+    <h2 class="fr-mb-4w">Pensé pour les acteurs du territoire</h2>
+    <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--middle">
+      <div class="fr-col-12 fr-col-lg-6">
+        <img src="{% static 'home/img/actors.jpg' %}" alt="" class="fr-responsive-img">
       </div>
-      <div class="actors-split__right">
-        <div class="actors-split__cards">
-          <div class="actors-card">
-            <span class="actors-card__icon" aria-hidden="true"><i class="bi bi-bank"></i></span>
-            <div class="actors-card__content">
-              <h3 class="actors-card__title">Élus</h3>
-              <p class="actors-card__desc">Situer son territoire par rapport aux enjeux réglementaires et arbitrer les projets d'aménagement</p>
+      <div class="fr-col-12 fr-col-lg-6">
+        <ul class="home-actors">
+          <li class="home-actor">
+            <span class="fr-icon-bank-line fr-text-title--blue-france" aria-hidden="true"></span>
+            <div>
+              <h3 class="fr-h6 fr-mb-1v">Élus</h3>
+              <p class="fr-text--sm fr-mb-0">Situer son territoire par rapport aux enjeux réglementaires et arbitrer les projets d'aménagement</p>
             </div>
-          </div>
-          <div class="actors-card">
-            <span class="actors-card__icon" aria-hidden="true"><i class="bi bi-gear"></i></span>
-            <div class="actors-card__content">
-              <h3 class="actors-card__title">Techniciens</h3>
-              <p class="actors-card__desc">Analyser les dynamiques territoriales et produire les rapports réglementaires</p>
+          </li>
+          <li class="home-actor">
+            <span class="fr-icon-settings-5-line fr-text-title--blue-france" aria-hidden="true"></span>
+            <div>
+              <h3 class="fr-h6 fr-mb-1v">Techniciens</h3>
+              <p class="fr-text--sm fr-mb-0">Analyser les dynamiques territoriales et produire les rapports réglementaires</p>
             </div>
-          </div>
-          <div class="actors-card">
-            <span class="actors-card__icon" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></span>
-            <div class="actors-card__content">
-              <h3 class="actors-card__title">Bureaux d'études</h3>
-              <p class="actors-card__desc">Accéder aux données de référence nationales et comparer plusieurs territoires</p>
+          </li>
+          <li class="home-actor">
+            <span class="fr-icon-bar-chart-box-line fr-text-title--blue-france" aria-hidden="true"></span>
+            <div>
+              <h3 class="fr-h6 fr-mb-1v">Bureaux d'études</h3>
+              <p class="fr-text--sm fr-mb-0">Accéder aux données de référence nationales et comparer plusieurs territoires</p>
             </div>
-          </div>
-          <div class="actors-card">
-            <span class="actors-card__icon" aria-hidden="true"><i class="bi bi-building"></i></span>
-            <div class="actors-card__content">
-              <h3 class="actors-card__title">Services de l'État</h3>
-              <p class="actors-card__desc">Produire les rapports triennaux et accompagner les collectivités</p>
+          </li>
+          <li class="home-actor">
+            <span class="fr-icon-building-line fr-text-title--blue-france" aria-hidden="true"></span>
+            <div>
+              <h3 class="fr-h6 fr-mb-1v">Services de l'État</h3>
+              <p class="fr-text--sm fr-mb-0">Produire les rapports triennaux et accompagner les collectivités</p>
             </div>
-          </div>
-        </div>
+          </li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<section class="fr-py-6w fr-py-md-8w section-adoption">
+<section class="fr-py-6w fr-py-md-8w fr-background-alt--grey">
   <div class="fr-container">
     <h2 class="fr-h3 fr-mb-4w text-center">Un outil déjà largement adopté par les collectivités</h2>
     
     <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--center fr-mb-6w">
       <div class="fr-col-6 fr-col-md-3">
-        <div class="kpi-item">
-          <span class="kpi-value">77%</span>
-          <span class="kpi-label">des communes diagnostiquées</span>
+        <div class="text-center fr-py-3w">
+          <p class="fr-h1 fr-text-title--blue-france fr-mb-1w">77%</p>
+          <p class="fr-text--sm fr-text-mention--grey fr-mb-0">des communes diagnostiquées</p>
         </div>
       </div>
       <div class="fr-col-6 fr-col-md-3">
-        <div class="kpi-item">
-          <span class="kpi-value">22 000</span>
-          <span class="kpi-label">rapports locaux téléchargés</span>
+        <div class="text-center fr-py-3w">
+          <p class="fr-h1 fr-text-title--blue-france fr-mb-1w">22 000</p>
+          <p class="fr-text--sm fr-text-mention--grey fr-mb-0">rapports locaux téléchargés</p>
         </div>
       </div>
       <div class="fr-col-6 fr-col-md-3">
-        <div class="kpi-item">
-          <span class="kpi-value">5 655</span>
-          <span class="kpi-label">comptes utilisateurs créés</span>
+        <div class="text-center fr-py-3w">
+          <p class="fr-h1 fr-text-title--blue-france fr-mb-1w">5 655</p>
+          <p class="fr-text--sm fr-text-mention--grey fr-mb-0">comptes utilisateurs créés</p>
         </div>
       </div>
       <div class="fr-col-6 fr-col-md-3">
-        <div class="kpi-item">
-          <span class="kpi-value">1 581</span>
-          <span class="kpi-label">collectivités compétentes engagées</span>
+        <div class="text-center fr-py-3w">
+          <p class="fr-h1 fr-text-title--blue-france fr-mb-1w">1 581</p>
+          <p class="fr-text--sm fr-text-mention--grey fr-mb-0">collectivités compétentes engagées</p>
         </div>
       </div>
     </div>
@@ -266,11 +257,11 @@
   </div>
 </section>
 
-<section class="fr-py-6w fr-py-md-8w section-features">
+<section class="fr-py-6w fr-py-md-8w">
   <div class="fr-container">
     <div class="fr-mb-4w text-center">
       <h2 class="fr-h3 fr-mb-2w">Des données fiables, directement exploitables</h2>
-      <p class="fr-text--lg fr-mb-0 section-features__intro">Tout ce dont vous avez besoin pour piloter votre trajectoire de sobriété foncière</p>
+      <p class="fr-text--lead fr-text-mention--grey fr-mb-0">Tout ce dont vous avez besoin pour piloter votre trajectoire de sobriété foncière</p>
     </div>
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
@@ -282,8 +273,8 @@
             </div>
           </div>
           <div class="fr-tile__header">
-            <div class="fr-tile__pictogram">
-              <i class="bi bi-database-check"></i>
+            <div class="fr-tile__pictogram home-tile-icon">
+              <span class="fr-icon-database-line fr-icon--lg" aria-hidden="true"></span>
             </div>
           </div>
         </div>
@@ -297,8 +288,8 @@
             </div>
           </div>
           <div class="fr-tile__header">
-            <div class="fr-tile__pictogram">
-              <i class="bi bi-clipboard-check"></i>
+            <div class="fr-tile__pictogram home-tile-icon">
+              <span class="fr-icon-survey-line fr-icon--lg" aria-hidden="true"></span>
             </div>
           </div>
         </div>
@@ -312,8 +303,8 @@
             </div>
           </div>
           <div class="fr-tile__header">
-            <div class="fr-tile__pictogram">
-              <i class="bi bi-download"></i>
+            <div class="fr-tile__pictogram home-tile-icon">
+              <span class="fr-icon-download-line fr-icon--lg" aria-hidden="true"></span>
             </div>
           </div>
         </div>
@@ -327,114 +318,95 @@
             </div>
           </div>
           <div class="fr-tile__header">
-            <div class="fr-tile__pictogram">
-              <i class="bi bi-unlock"></i>
+            <div class="fr-tile__pictogram home-tile-icon">
+              <span class="fr-icon-lock-unlock-line fr-icon--lg" aria-hidden="true"></span>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <div class="fr-mt-6w fr-py-3w text-center section-features__logos">
-      <div class="fr-grid-row fr-grid-row--center fr-grid-row--middle" style="gap: 2rem;">
-        <div class="fr-col-auto">
-          <img src="{% static 'home/img/logoInseeFr.svg' %}" alt="INSEE" class="section-features__logo">
+    <div class="fr-mt-6w fr-py-3w">
+      <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--center fr-grid-row--middle">
+        <div class="col-auto">
+          <img src="{% static 'home/img/logoInseeFr.svg' %}" alt="INSEE" class="home-partner-logo">
         </div>
-        <div class="fr-col-auto">
-          <img src="{% static 'home/img/logo-ign.svg' %}" alt="IGN" class="section-features__logo">
+        <div class="col-auto">
+          <img src="{% static 'home/img/logo-ign.svg' %}" alt="IGN" class="home-partner-logo">
         </div>
-        <div class="fr-col-auto">
-          <img src="{% static 'home/img/logo-cerema.svg' %}" alt="Cerema" class="section-features__logo">
+        <div class="col-auto">
+          <img src="{% static 'home/img/logo-cerema.svg' %}" alt="Cerema" class="home-partner-logo">
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section-zan">
+<section class="fr-py-6w fr-py-md-10w fr-background-alt--grey">
   <div class="fr-container">
-    <div class="zan-header">
-      <h2 class="zan-header__title">La loi <span class="zan-header__highlight">ZAN</span>, en bref</h2>
-      <p class="zan-header__desc">Depuis le 22 août 2021, la loi Climat et Résilience demande aux territoires d'adopter une trajectoire de réduction de l'artificialisation des sols pour atteindre le Zéro Artificialisation Nette (ZAN) d'ici 2050.</p>
-      <p class="zan-header__callout">Depuis 2024, toutes les collectivités ayant la compétence urbanisme doivent établir un rapport d’artificialisation des sols tous les trois ans.</p>
+    <div class="fr-grid-row fr-grid-row--center fr-mb-6w">
+      <div class="fr-col-12 fr-col-lg-8">
+        <h2 class="text-center fr-mb-3w">La loi ZAN, en bref</h2>
+        <p class="fr-text--lead text-center fr-text-mention--grey">Depuis le 22 août 2021, la loi Climat et Résilience demande aux territoires d'adopter une trajectoire de réduction de l'artificialisation des sols pour atteindre le Zéro Artificialisation Nette (ZAN) d'ici 2050.</p>
+        <div class="fr-highlight">
+          <p>Depuis 2024, toutes les collectivités ayant la compétence urbanisme doivent établir un rapport d’artificialisation des sols tous les trois ans.</p>
+        </div>
+      </div>
     </div>
 
-    <div class="zan-objectives">
-      <div class="zan-objective">
-        <div class="zan-objective__badge">1er janv. 2021 – 1er janv. 2031</div>
-        <div class="zan-objective__value">-50%</div>
-        <p class="zan-objective__desc">Réduction de la consommation d'espaces naturels, agricoles et forestiers par rapport à la décennie précédente</p>
+    <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--center fr-mb-6w">
+      <div class="fr-col-12 fr-col-md-5">
+        <div class="home-zan-objective">
+          <p class="fr-text--sm fr-text--bold fr-text-mention--grey fr-mb-0">1er janv. 2021 – 1er janv. 2031</p>
+          <p class="fr-h2 fr-text-title--blue-france fr-mt-2w fr-mb-2w">-50%</p>
+          <p class="fr-text--sm fr-text-mention--grey fr-mb-0">Réduction de la consommation d'espaces naturels, agricoles et forestiers par rapport à la décennie précédente</p>
+        </div>
       </div>
-      <div class="zan-objective zan-objective--final">
-        <div class="zan-objective__badge">1er janv. 2031 – 2050</div>
-        <div class="zan-objective__value">ZAN</div>
-        <p class="zan-objective__desc">Zéro Artificialisation Nette : objectif d’absence d’artificialisation nette des sols à l’horizon 2050</p>
+      <div class="fr-col-12 fr-col-md-5">
+        <div class="home-zan-objective">
+          <p class="fr-text--sm fr-text--bold fr-text-mention--grey fr-mb-0">1er janv. 2031 – 2050</p>
+          <p class="fr-h2 fr-text-title--blue-france fr-mt-2w fr-mb-2w">ZAN</p>
+          <p class="fr-text--sm fr-text-mention--grey fr-mb-0">Zéro Artificialisation Nette : objectif d’absence d’artificialisation nette des sols à l’horizon 2050</p>
+        </div>
       </div>
     </div>
 
     <div class="zan-timeline">
       <div class="zan-timeline__track" aria-hidden="true"></div>
-      <div class="zan-timeline__items">
-        <div class="zan-timeline__item zan-timeline__item--past">
+      <ol class="zan-timeline__items">
+        <li class="zan-timeline__item zan-timeline__item--past">
           <span class="zan-timeline__year">2021</span>
           <span class="zan-timeline__label">Promulgation de la loi</span>
-        </div>
-        <div class="zan-timeline__item zan-timeline__item--past">
+          <span class="fr-sr-only">(étape passée)</span>
+        </li>
+        <li class="zan-timeline__item zan-timeline__item--past">
           <span class="zan-timeline__year">2022</span>
           <span class="zan-timeline__label">Décret d'application</span>
-        </div>
-        <div class="zan-timeline__item zan-timeline__item--past">
+          <span class="fr-sr-only">(étape passée)</span>
+        </li>
+        <li class="zan-timeline__item zan-timeline__item--past">
           <span class="zan-timeline__year">2024-2027</span>
           <span class="zan-timeline__label">Révision des SRADDET et SCoT</span>
-        </div>
-        <div class="zan-timeline__item">
+          <span class="fr-sr-only">(étape passée)</span>
+        </li>
+        <li class="zan-timeline__item">
           <span class="zan-timeline__year">2028</span>
           <span class="zan-timeline__label">Révision des PLUs / PLUis</span>
-        </div>
-        <div class="zan-timeline__item">
+          <span class="fr-sr-only">(étape à venir)</span>
+        </li>
+        <li class="zan-timeline__item">
           <span class="zan-timeline__year">2031</span>
           <span class="zan-timeline__label">Bilan de la première période</span>
-        </div>
-        <div class="zan-timeline__item zan-timeline__item--final">
+          <span class="fr-sr-only">(étape à venir)</span>
+        </li>
+        <li class="zan-timeline__item zan-timeline__item--final">
           <span class="zan-timeline__year">2050</span>
           <span class="zan-timeline__label">Objectif ZAN</span>
-        </div>
-      </div>
+          <span class="fr-sr-only">(étape à venir)</span>
+        </li>
+      </ol>
     </div>
   </div>
 </section>
 
 {% include  "home/partials/newsletter_form.html" %}
 {% endblock content %}
-
-{% block bodyend %}
-<script nonce="[NONCE_PLACEHOLDER]">
-(function() {
-  const heroSearchBar = document.getElementById('react-search-bar');
-  const stickySearchBar = document.getElementById('sticky-search-bar');
-  
-  if (!heroSearchBar || !stickySearchBar) return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          stickySearchBar.classList.remove('is-visible');
-          stickySearchBar.setAttribute('aria-hidden', 'true');
-        } else {
-          stickySearchBar.classList.add('is-visible');
-          stickySearchBar.setAttribute('aria-hidden', 'false');
-        }
-      });
-    },
-    {
-      root: null,
-      rootMargin: '-80px 0px 0px 0px',
-      threshold: 0
-    }
-  );
-
-  observer.observe(heroSearchBar);
-})();
-</script>
-{% endblock bodyend %}
-

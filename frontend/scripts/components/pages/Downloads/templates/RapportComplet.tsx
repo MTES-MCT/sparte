@@ -18,6 +18,7 @@ import {
     MainContent,
     ReportTypography,
     TwoColumnLayout,
+    LawExtract,
     CalloutEditInfo,
 } from '../styles';
 import ChartWithTable from '@components/charts/ChartWithTable';
@@ -67,8 +68,8 @@ const SettingsSection = styled.div`
 `;
 
 const SettingsInfo = styled.p`
-    font-size: 0.8rem;
-    color: #666;
+    font-size: 0.75rem;
+    color: var(--text-mention-grey);
     margin: 1rem 0 0 0;
     line-height: 1.4;
 `;
@@ -283,10 +284,10 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                         <strong>Pour la période du 1<sup>er</sup> janvier 2021 au 1<sup>er</sup> janvier 2031, il s’agit de raisonner en consommation d’espaces.</strong>
                     </p>
                     <p>
-                        La consommation d’ENAF est entendue comme « la création ou l'extension effective d'espaces urbanisés sur le territoire concerné » (article 194 de la loi Climat et résilience).
+                        La consommation d’ENAF est entendue comme <q>la création ou l'extension effective d'espaces urbanisés sur le territoire concerné</q> (article 194 de la loi Climat et résilience).
                     </p>
                     <p>
-                        La loi adoptée en 2023 précise qu’à l’échelle d’un même territoire, « la transformation effective d’espaces urbanisés ou construits en espaces naturels, agricoles et forestiers du fait d’une désartificialisation peut être comptabilisée en déduction de cette consommation ».
+                        La loi adoptée en 2023 précise qu’à l’échelle d’un même territoire, <q>la transformation effective d’espaces urbanisés ou construits en espaces naturels, agricoles et forestiers du fait d’une désartificialisation peut être comptabilisée en déduction de cette consommation</q>.
                     </p>
                     <p>
                         Au niveau national, la consommation d’ENAF est mesurée par les fichiers fonciers retraités par le Cerema.
@@ -295,7 +296,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                         <strong>À partir du 1<sup>er</sup> janvier 2031, il s’agit de raisonner en artificialisation.</strong>
                     </p>
                     <p>
-                        L'artificialisation nette est définie comme « le solde de l'artificialisation et de la désartificialisation des sols constatées sur un périmètre et sur une période donnés » (article L.101-2-1 du code de l’urbanisme).
+                        L'artificialisation nette est définie comme <q>le solde de l'artificialisation et de la désartificialisation des sols constatées sur un périmètre et sur une période donnés</q> (article L.101-2-1 du code de l’urbanisme).
                     </p>
                     <p>
                         Au niveau national, l’artificialisation est mesurée par l’occupation des sols à grande échelle (OCSGE), en cours d’élaboration, dont la production sera engagée sur l’ensemble du territoire national d’ici fin 2024.
@@ -321,7 +322,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
 
                 <TimelineImage 
                     src={TimelineTrajectoireZanImage} 
-                    alt="Trajectoire ZAN"
+                    alt="Frise chronologique de la trajectoire « zéro artificialisation nette ». De 2011 à 2031, suivi de la consommation d'ENAF : bilan de la consommation sur la décennie précédant la loi, puis, après sa promulgation le 22 août 2021, consommation nationale divisée par 2. À partir de 2031, suivi de l'artificialisation des sols, avec l'atteinte du zéro artificialisation nette en 2050."
                 />
 
                 <TwoColumnLayout>
@@ -383,7 +384,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                         content={content.trajectoire || ''}
                         mode={mode}
                         onChange={handleChange('trajectoire')}
-                        placeholder="Commentez la trajectoire. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
+                        placeholder="Commentez la trajectoire. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
                     />
                 </div>
             </section>
@@ -427,7 +428,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                         content={content.consommation_annuelle || ''}
                         mode={mode}
                         onChange={handleChange('consommation_annuelle')}
-                        placeholder="Commentez la consommation annuelle. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
+                        placeholder="Commentez la consommation annuelle. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
                     />
                 </div>
 
@@ -464,7 +465,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                         content={content.consommation_destinations || ''}
                         mode={mode}
                         onChange={handleChange('consommation_destinations')}
-                        placeholder="Commentez la consommation d'espaces par destinations. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
+                        placeholder="Commentez la consommation d'espaces par destinations. Quelles sont les tendances ? Quels sont les principaux facteurs ?"
                     />
                 </div>
                 
@@ -577,8 +578,9 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                             <p>
                                 L’article 192 modifie le code de l’urbanisme et donne une <strong>définition de l’artificialisation</strong> telle qu’elle doit être considérée et évaluée dans les documents d’urbanisme et de planification :
                             </p>
+                            <LawExtract>
                             <p>
-                                « Au sein des documents de planification et d’urbanisme, lorsque la loi ou le règlement prévoit des objectifs de réduction de l’artificialisation des sols ou de son rythme, ces objectifs sont fixés et évalués en considérant comme :
+                                Au sein des documents de planification et d’urbanisme, lorsque la loi ou le règlement prévoit des objectifs de réduction de l’artificialisation des sols ou de son rythme, ces objectifs sont fixés et évalués en considérant comme :
                             </p>
                             <p>
                                 a) Artificialisée une surface dont les sols sont soit imperméabilisés en raison du bâti ou d’un revêtement, soit stabilisés et compactés, soit constitués de matériaux composites ; 
@@ -587,8 +589,9 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                                 b) Non artificialisée une surface soit naturelle, nue ou couverte d’eau, soit végétalisée, constituant un habitat naturel ou utilisée à usage de cultures. 
                             </p>
                             <p>
-                                Un décret en Conseil d’État fixe les conditions d’application du présent article. Il établit notamment une nomenclature des sols artificialisés ainsi que l’échelle à laquelle l’artificialisation des sols doit être appréciée dans les documents de planification et d’urbanisme. »
+                                Un décret en Conseil d’État fixe les conditions d’application du présent article. Il établit notamment une nomenclature des sols artificialisés ainsi que l’échelle à laquelle l’artificialisation des sols doit être appréciée dans les documents de planification et d’urbanisme.
                             </p>
+                            </LawExtract>
                             <p>
                                 Cet article est le premier à définir textuellement ce qui doit être considéré comme artificialisé et non artificialisé. Les composantes des espaces artificialisés sont explicitement d’une grande finesse de définition, tant géographique que descriptive.
                             </p>
@@ -640,7 +643,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                                 content={content.artificialisation_detail || ''}
                                 mode={mode}
                                 onChange={handleChange('artificialisation_detail')}
-                                placeholder="Commentez les données d'artificialisation présentées. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
+                                placeholder="Commentez les données d'artificialisation présentées. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
                             />
                         </div>
 
@@ -696,7 +699,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                                 content={content.artificialisation_couverture || ''}
                                 mode={mode}
                                 onChange={handleChange('artificialisation_couverture')}
-                                placeholder="Commentez la répartition des surfaces artificialisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
+                                placeholder="Commentez la répartition des surfaces artificialisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
                             />
                         </div>
 
@@ -731,7 +734,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                                 content={content.artificialisation_usage || ''}
                                 mode={mode}
                                 onChange={handleChange('artificialisation_usage')}
-                                placeholder="Commentez la répartition des surfaces artificialisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
+                                placeholder="Commentez la répartition des surfaces artificialisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
                             />
                         </div>
                     </>
@@ -781,7 +784,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                                 content={content.impermeabilisation_couverture || ''}
                                 mode={mode}
                                 onChange={handleChange('impermeabilisation_couverture')}
-                                placeholder="Commentez la répartition des surfaces imperméabilisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
+                                placeholder="Commentez la répartition des surfaces imperméabilisées par type de couverture. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
                             />
                         </div>
 
@@ -810,7 +813,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                                 content={content.impermeabilisation_usage || ''}
                                 mode={mode}
                                 onChange={handleChange('impermeabilisation_usage')}
-                                placeholder="Commentez la répartition des surfaces imperméabilisées par type d'usage. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
+                                placeholder="Commentez la répartition des surfaces imperméabilisées par type d'usage. Quels sont les principaux flux ? Quelles évolutions constatez-vous ?"
                             />
                         </div>
                     </>
@@ -831,7 +834,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
                 <PrintContent>
                     <CoverPage
                         landData={landData}
-                        reportTitle="Rapport Complet"
+                        reportTitle="Rapport complet"
                         reportSubtitle="Diagnostic territorial de sobriété foncière"
                     />
                     <AvailableDataPage
@@ -855,7 +858,7 @@ const RapportComplet: React.FC<RapportCompletProps> = ({
             {settingsDrawer}
             <CoverPage
                 landData={landData}
-                reportTitle="Rapport Complet"
+                reportTitle="Rapport complet"
                 reportSubtitle="Diagnostic territorial de sobriété foncière"
             />
             <AvailableDataPage

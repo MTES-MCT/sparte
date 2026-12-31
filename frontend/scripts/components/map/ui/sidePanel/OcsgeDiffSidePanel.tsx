@@ -69,7 +69,7 @@ const MiniMatrixGrid = styled.div`
 const MiniMatrixHeaderCell = styled.div<{ $color: string; $highlight?: boolean }>`
 	width: 100%;
 	height: clamp(8px, 2vw, 14px);
-	border-radius: 2px;
+	border-radius: 0;
 	background-color: ${({ $color }) => $color};
 	${({ $highlight }) => $highlight && `outline: 2px solid ${theme.colors.text}; z-index: 1;`}
 	transition: outline 0.15s ease;
@@ -83,7 +83,7 @@ const MiniMatrixRowHeaderCell = styled(MiniMatrixHeaderCell)`
 const MiniMatrixCell = styled.div<{ $positive: boolean; $variant: "before" | "after" | "none" }>`
 	width: 100%;
 	height: clamp(8px, 2vw, 14px);
-	border-radius: 2px;
+	border-radius: 0;
 	background-color: ${({ $positive }) => $positive ? "#FA4B42" : "#2A9D8F"};
 	opacity: ${({ $variant }) => $variant !== "none" ? 1 : 0.2};
 	outline: ${({ $variant }) =>
@@ -125,7 +125,7 @@ const MiniMatrixLegendDot = styled.span<{ $color: string }>`
 	display: inline-block;
 	width: 8px;
 	height: 8px;
-	border-radius: 2px;
+	border-radius: 0;
 	background-color: ${({ $color }) => $color};
 `;
 
@@ -133,7 +133,7 @@ const MiniMatrixLegendOutline = styled.span<{ $dashed?: boolean }>`
 	display: inline-block;
 	width: 8px;
 	height: 8px;
-	border-radius: 2px;
+	border-radius: 0;
 	border: 1.5px ${({ $dashed }) => $dashed ? "dashed" : "solid"} ${theme.colors.text};
 `;
 
@@ -181,7 +181,7 @@ export const OcsgeDiffSidePanel: React.FC<OcsgeDiffSidePanelProps> = ({
 	if (!feature) {
 		return (
 			<SidePanelPlaceholder>
-				<PlaceholderIcon><i className="bi bi-hand-index" /></PlaceholderIcon>
+				<PlaceholderIcon><i className="fr-icon-cursor-line fr-icon--sm" aria-hidden="true" /></PlaceholderIcon>
 				Survolez ou cliquez sur un objet pour afficher ses informations
 			</SidePanelPlaceholder>
 		);
@@ -219,9 +219,7 @@ export const OcsgeDiffSidePanel: React.FC<OcsgeDiffSidePanelProps> = ({
 			<SidePanelHeader>
 				<SidePanelTitle>{title}</SidePanelTitle>
 				{isLocked && (
-					<CloseButton title="Désélectionner l'objet" onClick={onClose}>
-						✕
-					</CloseButton>
+					<CloseButton title="Désélectionner l'objet" onClick={onClose} />
 				)}
 			</SidePanelHeader>
 			<SidePanelContent>
@@ -257,7 +255,7 @@ export const OcsgeDiffSidePanel: React.FC<OcsgeDiffSidePanelProps> = ({
 						<p className="fr-text--xs fr-mb-0">
 							{seuilText(oldByMatrix, isPositive)}
 							{" "}
-							<a target="_blank" rel="noopener noreferrer" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048465959#:~:text=Enfin%2C%20sont%20int%C3%A9gr%C3%A9s,agronomique%20du%20sol.">seuils d&apos;interprétation</a>.
+							<a target="_blank" rel="noopener noreferrer" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048465959#:~:text=Enfin%2C%20sont%20int%C3%A9gr%C3%A9s,agronomique%20du%20sol." title="seuils d'interprétation - nouvelle fenêtre">seuils d&apos;interprétation</a>.
 						</p>
 					</div>
 				)}
@@ -267,8 +265,12 @@ export const OcsgeDiffSidePanel: React.FC<OcsgeDiffSidePanelProps> = ({
 						<Separator />
 						<Section>
 							<MiniMatrixWrapper ref={wrapperRef}>
-								<MiniMatrixLabel>Couverture</MiniMatrixLabel>
-								<MiniMatrixOuter>
+								<MiniMatrixLabel aria-hidden="true">Couverture</MiniMatrixLabel>
+								{/* matrice illustrative : une image nommée par le passage avant → après (les infobulles au survol ne sont pas atteignables au clavier) */}
+								<MiniMatrixOuter
+									role="img"
+									aria-label={`Matrice de passage : avant, couverture « ${getCouvertureLabel(csOld)} » et usage « ${getUsageLabel(usOld)} » ; après, couverture « ${getCouvertureLabel(csNew)} » et usage « ${getUsageLabel(usNew)} »`}
+								>
 									<MiniMatrixRowLabel>Usage</MiniMatrixRowLabel>
 									<MiniMatrixGrid>
 										<div />
@@ -301,7 +303,7 @@ export const OcsgeDiffSidePanel: React.FC<OcsgeDiffSidePanelProps> = ({
 															$positive={inMatrix}
 															$variant={variant}
 															data-tooltip-id={tooltipId}
-															data-tooltip-html={`<span style="display:inline-block;width:8px;height:8px;background:${(COUVERTURE_COLORS as Record<string, string>)[cs] || '#ccc'};margin-right:4px;vertical-align:middle;border-radius:2px"></span>${getCouvertureLabel(cs)}<br/><span style="display:inline-block;width:8px;height:8px;background:${(USAGE_COLORS as Record<string, string>)[us] || '#ccc'};margin-right:4px;vertical-align:middle;border-radius:2px"></span>${getUsageLabel(us)}<br/><b>${inMatrix ? matrixPositiveLabel : matrixNegativeLabel}</b>${isBefore ? "<br/><i>Avant</i>" : ""}${isAfter ? "<br/><i>Après</i>" : ""}`}
+															data-tooltip-html={`<span style="display:inline-block;width:8px;height:8px;background:${(COUVERTURE_COLORS as Record<string, string>)[cs] || '#ccc'};margin-right:4px;vertical-align:middle"></span>${getCouvertureLabel(cs)}<br/><span style="display:inline-block;width:8px;height:8px;background:${(USAGE_COLORS as Record<string, string>)[us] || '#ccc'};margin-right:4px;vertical-align:middle"></span>${getUsageLabel(us)}<br/><b>${inMatrix ? matrixPositiveLabel : matrixNegativeLabel}</b>${isBefore ? "<br/><i>Avant</i>" : ""}${isAfter ? "<br/><i>Après</i>" : ""}`}
 														/>
 													);
 												})}
@@ -310,7 +312,7 @@ export const OcsgeDiffSidePanel: React.FC<OcsgeDiffSidePanelProps> = ({
 									</MiniMatrixGrid>
 								</MiniMatrixOuter>
 								{!isSameCell && (
-									<ArrowSvg>
+									<ArrowSvg aria-hidden="true">
 										<defs>
 											<marker id={arrowheadId} markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto">
 												<polygon points="0 0, 6 2.5, 0 5" fill={theme.colors.text} />

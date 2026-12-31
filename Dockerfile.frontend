@@ -2,8 +2,9 @@ FROM node:24-alpine
 
 WORKDIR /app
 
-# Copier les fichiers de dépendances
-COPY package.json package-lock.json ./
+# Copier les fichiers de dépendances, et l'acceptation des modalités
+# d'utilisation du DSFR que son script preinstall exige depuis la 1.15.0
+COPY package.json package-lock.json .dsfr.yml ./
 
 # Installer les dépendances
 RUN npm ci --ignore-scripts

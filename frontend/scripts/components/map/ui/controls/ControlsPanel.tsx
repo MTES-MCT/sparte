@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId, useRef } from "react";
 import styled from "styled-components";
 import { Button } from "@codegouvfr/react-dsfr/Button";
 import { ControlsGroup } from "./ControlsGroup";
@@ -7,37 +7,39 @@ import type { ControlsManager } from "../../controls/ControlsManager";
 
 const ToggleButton = styled(Button)`
     position: absolute;
-    bottom: 28px;
+    bottom: 1.75rem;
     left: 1vw;
     z-index: 3;
 `;
 
 const ControlPanel = styled.div<{ $isOpen: boolean }>`
     position: absolute;
-    bottom: 28px;
+    bottom: 1.75rem;
     left: 1vw;
 	top: 1vw;
-	width: 25vw;
+	/* largeur bornée par la carte (25vw rognait le panneau dans une carte étroite) */
+	width: min(22.5rem, calc(100% - 2vw));
     z-index: 2;
-    background: #ffffff;
+    background: var(--background-default-grey);
     overflow: hidden;
 	opacity: ${props => props.$isOpen ? 1 : 0};
 	visibility: ${props => props.$isOpen ? 'visible' : 'hidden'};
 	transition: opacity 0.1s ease, visibility 0.1s ease;
-	padding-bottom: 32px;
-	border-radius: 7px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+	padding-bottom: 2rem;
+	box-shadow: var(--overlap-shadow);
 `;
 
 const SlidingContainer = styled.div<{ $showDetails: boolean }>`
     width: 200%;
 	height: 100%;
 	display: flex;
+    /* passage liste / détail sans glissade, comme les panneaux du DSFR */
     transform: translateX(${props => props.$showDetails ? '-50%' : '0'});
-    transition: transform 0.3s ease;
 `;
 
-const SlidingContainerSection = styled.div`
+const SlidingContainerSection = styled.div<{ $isShown: boolean }>`
+    /* volet hors champ : retiré aussi du clavier et des lecteurs d'écran */
+    visibility: ${props => props.$isShown ? 'inherit' : 'hidden'};
     display: flex;
 	flex-direction: column;
     width: 50%;
@@ -45,9 +47,9 @@ const SlidingContainerSection = styled.div`
 `;
 
 const SectionHeader = styled.div`
-	padding: 1em 1.2em;
-	border-bottom: 1px solid #EBEBEC;
-	background: #f8f9ff;
+	padding: 1rem 1.25rem;
+	border-bottom: 1px solid var(--border-default-grey);
+	background: var(--background-alt-blue-france);
 `;
 
 const SectionContent = styled.div`
@@ -55,28 +57,34 @@ const SectionContent = styled.div`
 	overflow-y: auto;
 `;
 
-const SectionTitle = styled.div`
-	margin: 0.5em 0 0.2em 0;
-	font-size: 0.95em;
-	font-weight: 500;
-	color: #161616;
+const SectionTitle = styled.p`
+	margin: 0.5rem 0 0.25rem;
+	font-weight: 700;
+	color: var(--text-title-grey);
 `;
 
 const SectionSubtitle = styled.p`
-	font-size: 0.75em;
-	color: #666;
+	font-size: 0.75rem;
+	line-height: 1.25rem;
+	color: var(--text-mention-grey);
 	margin-bottom: 0;
 `;
 
-const GroupItem = styled.div`
+/* Groupe de calques : vrai bouton (atteignable au clavier), à l'habillage d'une liste DSFR */
+const GroupItem = styled.button`
+    width: 100%;
     padding: 0.75rem 1.25rem;
-    border-bottom: 1px solid #EBEBEC;
+    border-bottom: 1px solid var(--border-default-grey);
     cursor: pointer;
 	display: flex;
 	align-items: center;
+	text-align: left;
+	font: inherit;
+	color: inherit;
     
+    /* survol des éléments de liste du DSFR (menus, menu latéral) */
     &:hover {
-        background: #f8f9ff;
+        background: var(--background-default-grey-hover);
     }
     
     &:last-child {
@@ -84,27 +92,21 @@ const GroupItem = styled.div`
     }
 `;
 
-const GroupName = styled.div`
+const GroupName = styled.span`
 	flex: 1;
 `;
 
-const GroupVisibilityIcons = styled.div`
+const GroupVisibilityIcons = styled.span`
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: #666;
+    color: var(--text-mention-grey);
 `;
 
-const GroupLabel = styled.div`
-	margin: 0 0 2px 0;
-	font-size: 14px;
+const GroupLabel = styled.span`
+	font-size: 0.875rem;
 	font-weight: 500;
-	color: #161616;
-`;
-
-const ChevronIcon = styled.svg`
-    width: 1rem;
-    height: 1rem;
+	color: var(--text-title-grey);
 `;
 
 const ControlsContainer = styled.div`
@@ -123,6 +125,21 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 	const [isOpen, setIsOpen] = useState(false);
 	const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
 	const [, setForceUpdate] = useState(0);
+	const panelId = useId();
+	const listRef = useRef<HTMLDivElement>(null);
+	const detailsRef = useRef<HTMLDivElement>(null);
+	const lastGroupId = useRef<string | null>(null);
+
+	// Passage liste / détail : le focus suit le volet affiché (RGAA 12.8)
+	useEffect(() => {
+		if (selectedGroupId) {
+			lastGroupId.current = selectedGroupId;
+			detailsRef.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+		} else if (lastGroupId.current) {
+			listRef.current?.querySelector<HTMLElement>(`[data-group-id="${lastGroupId.current}"]`)?.focus({ preventScroll: true });
+			lastGroupId.current = null;
+		}
+	}, [selectedGroupId]);
 
 	useEffect(() => {
 		const unsubscribe = manager.subscribe(() => {
@@ -142,16 +159,17 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 	return (
 		<>
 			<ToggleButton
-				iconId={isOpen ? "fr-icon-arrow-down-s-fill" : "fr-icon-arrow-up-s-fill"}
-				iconPosition="right"
+				iconId="fr-icon-stack-fill"
+				iconPosition="left"
 				onClick={() => setIsOpen(!isOpen)}
 				size="small"
+				nativeButtonProps={{ "aria-expanded": isOpen, "aria-controls": panelId }}
 			>
-				<i className="bi bi-layers-fill fr-mr-1w"></i> Calques
+				Calques
 			</ToggleButton>
-			<ControlPanel $isOpen={isOpen}>
+			<ControlPanel $isOpen={isOpen} id={panelId} role="group" aria-label="Paramètres de la carte">
 				<SlidingContainer $showDetails={!!selectedGroupId}>
-					<SlidingContainerSection>
+					<SlidingContainerSection ref={listRef} $isShown={!selectedGroupId}>
 						<SectionHeader>
 							<SectionTitle>Paramètres de la carte</SectionTitle>
 							<SectionSubtitle>Sélectionnez un groupe pour configurer ses paramètres.</SectionSubtitle>
@@ -164,16 +182,22 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 								return (
 									<GroupItem
 										key={group.id}
+										type="button"
+										data-group-id={group.id}
 										onClick={() => setSelectedGroupId(group.id)}
 									>
 										<GroupName>
-											<GroupLabel>{group.label}</GroupLabel>
+											<GroupLabel>
+												{group.label}
+												<span className="fr-sr-only">{isGroupActive ? ' (affiché)' : ' (masqué)'}</span>
+											</GroupLabel>
 										</GroupName>
 										<GroupVisibilityIcons>
-											<i className={isGroupActive ? 'bi bi-eye' : 'bi bi-eye-slash'}></i>
-											<ChevronIcon viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-												<path d="M9 18l6-6-6-6" />
-											</ChevronIcon>
+											<span
+												className={isGroupActive ? 'fr-icon-eye-line fr-icon--sm' : 'fr-icon-eye-off-line fr-icon--sm'}
+												aria-hidden="true"
+											/>
+											<span className="fr-icon-arrow-right-s-line fr-icon--sm" aria-hidden="true" />
 										</GroupVisibilityIcons>
 									</GroupItem>
 								);
@@ -181,11 +205,11 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 						</SectionContent>
 					</SlidingContainerSection>
 
-					<SlidingContainerSection>
+					<SlidingContainerSection ref={detailsRef} $isShown={!!selectedGroupId}>
 						{selectedGroup && (
 							<>
 								<SectionHeader>
-									<div className="fr-flex fr-flex-align-center fr-flex-gap-8">
+									<div>
 										<Button
 											iconId="fr-icon-arrow-left-line"
 											priority="tertiary no outline"

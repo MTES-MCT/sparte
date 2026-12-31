@@ -8,12 +8,13 @@ import Navbar from './Navbar';
 
 const navbar = {
     menuItems: [
-        { label: 'Synthèse', url: '/epci/200000172', icon: 'bi-house' },
+        { label: 'Synthèse', url: '/epci/200000172', icon: 'fr-icon-home-4-line' },
         {
             label: 'Indicateurs',
             subMenu: [
                 { label: 'Consommation', url: '/epci/200000172/consommation' },
                 { label: 'Friches', soon: true },
+                { label: 'Suivi interne', url: '/epci/200000172/dgaln', dgaln_only: true, new: true },
             ],
         },
     ],
@@ -46,14 +47,42 @@ describe('Navbar', () => {
 
         expect(screen.queryByRole('link', { name: /Friches/ })).toBeNull();
         expect(screen.getByText('Friches')).toBeInTheDocument();
-        expect(screen.getByText('Bientôt')).toBeInTheDocument();
+    });
+
+    it("n'affiche pas de badge dans les entrées et signale une page DGALN par une mention textuelle", () => {
+        const { container } = renderNavbar('/epci/200000172');
+
+        expect(container.querySelector('.fr-sidemenu .fr-badge')).toBeNull();
+        expect(screen.queryByText('Bientôt')).toBeNull();
+        expect(screen.queryByText('Nouveau')).toBeNull();
+        expect(screen.getByRole('link', { name: 'Suivi interne (DGALN)' })).toHaveAttribute('href', '/epci/200000172/dgaln');
+        expect(screen.getByTitle('Page réservée aux membres du groupe DGALN')).toHaveTextContent('(DGALN)');
+    });
+
+    it("n'affiche que du texte dans les entrées, sans icône, comme le menu latéral du DSFR", () => {
+        const { container } = renderNavbar('/epci/200000172');
+
+        expect(container.querySelector('.fr-sidemenu__list [class*="fr-icon-"]')).toBeNull();
+        expect(screen.getByRole('button', { name: 'Indicateurs' })).toBeInTheDocument();
     });
 
     it('highlights the entry matching the current location', () => {
         renderNavbar('/epci/200000172/consommation');
 
-        expect(screen.getByRole('link', { name: 'Consommation' })).toHaveStyle({ borderColor: '#6a6af4' });
-        expect(screen.getByRole('link', { name: 'Synthèse' })).toHaveStyle({ borderColor: 'transparent' });
+        // menu latéral DSFR : page courante signalée par aria-current
+        expect(screen.getByRole('link', { name: 'Consommation' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'Synthèse' })).not.toHaveAttribute('aria-current');
+        // bouton du groupe qui contient la page courante (modèle du menu latéral DSFR)
+        expect(screen.getByRole('button', { name: 'Indicateurs' })).toHaveAttribute('aria-current', 'true');
+    });
+
+    it('prend la variante collante pleine hauteur du menu latéral DSFR, liste défilante comprise', () => {
+        renderNavbar('/epci/200000172');
+
+        const nav = screen.getByRole('navigation', { name: 'Menu du diagnostic' });
+        expect(nav).toHaveClass('fr-sidemenu', 'fr-sidemenu--sticky-full-height');
+        expect(nav.querySelector('.fr-sidemenu__inner .fr-sidemenu__list')).not.toBeNull();
+        expect(nav).toContainElement(screen.getByRole('link', { name: 'Générer un rapport' }));
     });
 
     it('hides the report download button when the land has no consumption data', () => {

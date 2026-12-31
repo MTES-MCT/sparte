@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import Button from "@components/ui/Button";
 
 interface DepartmentSelectorProps {
@@ -10,9 +10,13 @@ export const DepartmentSelector: React.FC<DepartmentSelectorProps> = ({
 	byDepartement,
 	setByDepartement,
 }) => {
+	const tooltipId = `tooltip-multi-dpt-${useId().replace(/:/g, "")}`;
+
 	return (
-		<div className="d-flex gap-2" style={{ flexWrap: "wrap", background: "white", borderRadius: "0.5rem", padding: "0.5rem 0.75rem", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", width: "fit-content" }}>
+		<div>
+			{/* infobulle du DSFR portée par le bouton : affichée au survol et au focus, masquée par Échap (RGAA 10.13) */}
 			<Button
+				aria-describedby={tooltipId}
 				onClick={() => setByDepartement(!byDepartement)}
 				type="button"
 				variant="secondary"
@@ -24,23 +28,14 @@ export const DepartmentSelector: React.FC<DepartmentSelectorProps> = ({
 						: "Afficher par département"}
 				</span>
 				&nbsp;
-				<i
-					className="bi bi-info-circle"
-					aria-describedby="tooltip-multi-dpt"
-					data-fr-js-tooltip-referent="true"
-				/>
-				<span
-					id="tooltip-multi-dpt"
-					className="fr-tooltip fr-placement"
-					role="tooltip"
-					aria-hidden="true"
-				>
-					{byDepartement
-						? "Ce mode rassemble les données par groupe d'années, ce qui permet d'afficher une vue d'ensemble"
-						: "Ce mode distingue les données par département, ce qui permet de ne pas mélanger les données issues d'années différentes"
-					}
-				</span>
+				<i className="fr-icon-info-line fr-icon--sm" aria-hidden="true" />
 			</Button>
+			<span id={tooltipId} className="fr-tooltip fr-placement" role="tooltip">
+				{byDepartement
+					? "Ce mode rassemble les données par groupe d'années, ce qui permet d'afficher une vue d'ensemble"
+					: "Ce mode distingue les données par département, ce qui permet de ne pas mélanger les données issues d'années différentes"
+				}
+			</span>
 		</div>
 	);
 };

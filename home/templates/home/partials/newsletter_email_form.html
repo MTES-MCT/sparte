@@ -1,0 +1,20 @@
+<form hx-post="{% url 'home:nwl-confirmation' %}" hx-target="this" hx-swap="outerHTML">
+  {% csrf_token %}
+  <div style="position:absolute;left:-9999px" aria-hidden="true">
+    <label for="newsletter-website">Ne pas remplir</label>
+    <input type="text" id="newsletter-website" name="website" autocomplete="off" tabindex="-1">
+  </div>
+  <div class="fr-input-group{% if email_error %} fr-input-group--error{% endif %}">
+    <label class="fr-label" for="newsletter-email">
+      Votre adresse électronique (ex. : nom@domaine.fr)
+    </label>
+    <div class="fr-input-wrap fr-input-wrap--addon">
+      <input class="fr-input" title="Votre adresse électronique (ex. : nom@domaine.fr)" autocomplete="email" aria-describedby="newsletter-email-hint-text newsletter-email-messages" placeholder="Votre adresse électronique (ex. : nom@domaine.fr)" id="newsletter-email" type="email" name="email" value="{{ email_value|default:'' }}" required{% if email_error %} aria-invalid="true" autofocus{% endif %}>
+      <button class="fr-btn" id="newsletter-button" title="S'abonner à notre lettre d'information" type="submit">
+        S'abonner
+      </button>
+    </div>
+    <div class="fr-messages-group" id="newsletter-email-messages" aria-live="assertive">{% if email_error %}<p class="fr-message fr-message--error">{{ email_error }}</p>{% endif %}</div>
+  </div>
+  <p id="newsletter-email-hint-text" class="fr-hint-text">En renseignant votre adresse électronique, vous acceptez de recevoir nos actualités par courriel. Vous pouvez vous désinscrire à tout moment à l'aide des liens de désinscription ou en nous contactant.</p>
+</form>

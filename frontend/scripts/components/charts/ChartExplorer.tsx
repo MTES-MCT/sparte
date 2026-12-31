@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useMemo } from 'react';
+import React, { useRef, useEffect, useMemo, useId } from 'react';
 import styled from 'styled-components';
 import HighchartsReact from 'highcharts-react-official';
 import * as Highcharts from 'highcharts';
@@ -12,11 +12,12 @@ import { downloadChartPng } from './downloadChartPng';
 const Overlay = styled.div<{ $isOpen: boolean }>`
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: rgba(22, 22, 22, 0.64);
     opacity: ${({ $isOpen }) => ($isOpen ? '1' : '0')};
     visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
     pointer-events: ${({ $isOpen }) => ($isOpen ? 'auto' : 'none')};
-    transition: opacity 0.25s ease, visibility 0.25s ease;
+    /* visible dès l'ouverture (le focus peut y entrer), masquée à la fin du fondu de fermeture */
+    transition: opacity 0.25s ease, visibility 0s linear ${({ $isOpen }) => ($isOpen ? '0s' : '0.25s')};
     z-index: 1000;
 `;
 
@@ -28,16 +29,17 @@ const Panel = styled.div<{ $isOpen: boolean }>`
     width: 90vw;
     max-width: 1200px;
     max-height: 90vh;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    background-color: var(--background-default-grey);
+    border-radius: 0;
+    box-shadow: var(--lifted-shadow);
     display: flex;
     flex-direction: column;
     z-index: 1001;
     opacity: ${({ $isOpen }) => ($isOpen ? '1' : '0')};
     visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
     pointer-events: ${({ $isOpen }) => ($isOpen ? 'auto' : 'none')};
-    transition: opacity 0.25s ease, visibility 0.25s ease;
+    /* visible dès l'ouverture (le focus peut y entrer), masquée à la fin du fondu de fermeture */
+    transition: opacity 0.25s ease, visibility 0s linear ${({ $isOpen }) => ($isOpen ? '0s' : '0.25s')};
 `;
 
 /* ── Header ──────────────────────────────────────── */
@@ -47,7 +49,7 @@ const Header = styled.div`
     justify-content: space-between;
     align-items: center;
     padding: 1.25rem 2rem;
-    border-bottom: 1px solid #e5e5e5;
+    border-bottom: 1px solid var(--border-default-grey);
     flex-shrink: 0;
 `;
 
@@ -83,7 +85,7 @@ const ChartContainer = styled.div`
 const Separator = styled.div`
     margin-top: 1.5rem;
     padding-top: 1.25rem;
-    border-top: 1px solid #e5e5e5;
+    border-top: 1px solid var(--border-default-grey);
 `;
 
 /* ── Types ────────────────────────────────────────── */
@@ -140,6 +142,45 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
         return () => document.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, onClose]);
 
+    // Focus comme dans la modale du DSFR : à l'ouverture sur le bouton « Fermer », piégé dans la fenêtre
+    // à la tabulation, rendu à l'élément déclencheur à la fermeture (RGAA 7.1, 12.8)
+    const titleId = useId();
+    const panelRef = useRef<HTMLDivElement>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+    const triggerRef = useRef<HTMLElement | null>(null);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        triggerRef.current = document.activeElement as HTMLElement | null;
+        closeButtonRef.current?.focus();
+        return () => {
+            triggerRef.current?.focus?.();
+        };
+    }, [isOpen]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const handleTab = (e: KeyboardEvent) => {
+            if (e.key !== 'Tab' || !panelRef.current) return;
+            const focusables = Array.from(panelRef.current.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )).filter((el) => el.getClientRects().length > 0);
+            if (focusables.length === 0) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const active = document.activeElement;
+            if (e.shiftKey && (active === first || !panelRef.current.contains(active))) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && (active === last || !panelRef.current.contains(active))) {
+                e.preventDefault();
+                first.focus();
+            }
+        };
+        document.addEventListener('keydown', handleTab);
+        return () => document.removeEventListener('keydown', handleTab);
+    }, [isOpen]);
+
     // Clone chart options for the modal (Highcharts mutates them)
     const modalChartOptions = useMemo(() => {
         if (!chartOptions) return {};
@@ -147,8 +188,16 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
         if (cloned.chart) {
             cloned.chart.height = 500;
         }
+        cloned.lang = {
+            ...cloned.lang,
+            accessibility: {
+                ...cloned.lang?.accessibility,
+                chartContainerLabel: isMap ? '{title}. Carte interactive.' : '{title}. Graphique interactif.',
+                svgContainerLabel: isMap ? 'Carte : {chartTitle}' : 'Graphique : {chartTitle}',
+            },
+        };
         return cloned;
-    }, [chartOptions]);
+    }, [chartOptions, isMap]);
 
     const handleDownloadPNG = () => downloadChartPng(modalChartRef.current?.chart);
 
@@ -158,22 +207,23 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
         <>
             <Overlay $isOpen={isOpen} onClick={onClose} />
             <Panel
+                ref={panelRef}
                 $isOpen={isOpen}
                 role="dialog"
                 aria-modal="true"
-                aria-label={chartTitle || 'Explorer les données'}
+                aria-labelledby={titleId}
             >
                 <Header>
-                    <Title>{chartTitle || 'Explorer les données'}</Title>
-                    <Button
+                    <Title id={titleId}>{chartTitle || 'Explorer les données'}</Title>
+                    <button
+                        ref={closeButtonRef}
                         type="button"
-                        variant="tertiary"
-                        icon="bi bi-x"
+                        className="fr-btn--close fr-btn"
                         onClick={onClose}
-                        title="Fermer"
+                        title="Fermer la fenêtre modale"
                     >
                         Fermer
-                    </Button>
+                    </button>
                 </Header>
 
                 <Body>
@@ -181,10 +231,10 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
                         <Button
                             variant="secondary"
                             size="sm"
-                            icon="bi bi-download"
+                            icon="fr-icon-download-line"
                             onClick={handleDownloadPNG}
                         >
-                            PNG
+                            Télécharger en PNG
                         </Button>
                     </Toolbar>
 
@@ -199,7 +249,7 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
 
                     {hasTable && (
                         <Separator>
-                            <h6>Données du graphique</h6>
+                            <h3 className="fr-h6">Données du graphique</h3>
                             <ChartDataTable
                                 data={dataTable}
                                 title={chartTitle || ''}
@@ -209,14 +259,14 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
 
                     {sources.length > 0 && (
                         <Separator>
-                            <h6>Sources</h6>
+                            <h3 className="fr-h6">Sources</h3>
                             <ChartDataSource sources={sources} displayMode="text" />
                         </Separator>
                     )}
 
                     {children && (
                         <Separator>
-                            <h6>Détails du calcul</h6>
+                            <h3 className="fr-h6">Détails du calcul</h3>
                             {children}
                         </Separator>
                     )}

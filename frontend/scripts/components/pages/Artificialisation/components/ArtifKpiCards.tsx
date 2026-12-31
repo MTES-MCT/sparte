@@ -12,8 +12,8 @@ export const ArtifKpiCards: React.FC = () => {
   } = useArtificialisationContext();
 
   const artifNetteFooterMetrics: [{ icon: string; label: string; value: string; iconVariant?: "default" | "success" | "error" }, { icon: string; label: string; value: string; iconVariant?: "default" | "success" | "error" }] = [
-    { icon: "bi bi-plus-lg", label: "Artificialisation", value: landArtifFluxIndex != null ? `${formatNumber({ number: landArtifFluxIndex.flux_artif })} ha` : "–", iconVariant: "error" },
-    { icon: "bi bi-dash-lg", label: "Désartificialisation", value: landArtifFluxIndex != null ? `${formatNumber({ number: landArtifFluxIndex.flux_desartif })} ha` : "–", iconVariant: "success" },
+    { icon: "fr-icon-add-line", label: "Artificialisation", value: landArtifFluxIndex != null ? `${formatNumber({ number: landArtifFluxIndex.flux_artif })} ha` : "–", iconVariant: "error" },
+    { icon: "fr-icon-subtract-line", label: "Désartificialisation", value: landArtifFluxIndex != null ? `${formatNumber({ number: landArtifFluxIndex.flux_desartif })} ha` : "–", iconVariant: "success" },
   ];
 
   const millesimeLabel = isInterdepartemental
@@ -21,16 +21,17 @@ export const ArtifKpiCards: React.FC = () => {
     : String(landArtifStockIndex.years?.[0] ?? "–");
 
   const surfacesArtifFooterMetrics: [{ icon: string; label: string; value: string }, { icon: string; label: string; value: string }] = [
-    { icon: "bi bi-percent", label: "Part du territoire", value: `${formatNumber({ number: landArtifStockIndex.percent })} %` },
-    { icon: "bi bi-calendar3", label: "Millésime", value: millesimeLabel },
+    { icon: "fr-icon-pie-chart-2-line", label: "Part du territoire", value: `${formatNumber({ number: landArtifStockIndex.percent })} %` },
+    { icon: "fr-icon-calendar-line", label: "Millésime", value: millesimeLabel },
   ];
 
   return (
     <div className="fr-mb-5w">
+      <h2 className="fr-sr-only">Chiffres clés de l'artificialisation</h2>
       <div className="fr-grid-row fr-grid-row--gutters">
         <div className="fr-col-12 fr-col-md-6">
           <Kpi
-            icon="bi bi-buildings"
+            icon="fr-icon-building-line"
             label="Artificialisation nette"
             description={
               <MillesimeDisplay
@@ -51,7 +52,7 @@ export const ArtifKpiCards: React.FC = () => {
         </div>
         <div className="fr-col-12 fr-col-md-6">
           <Kpi
-            icon="bi bi-buildings"
+            icon="fr-icon-building-line"
             label="Surfaces artificialisées"
             value={<>{formatNumber({ number: landArtifStockIndex.surface })} <span>ha</span></>}
             variant="default"

@@ -20,19 +20,18 @@ const FrichesContent: React.FC = () => {
       <Triptych
         className="fr-mb-5w"
         definition={{
-          preview: "La loi Climat et Résilience du 22 août 2021 définit ce qu'est une friche au sens du code de l'urbanisme : «tout bien ou droit immobilier, bâti ou non bâti, inutilisé et dont l'état, la configuration ou l'occupation totale ou partielle ne permet pas un réemploi sans un aménagement ou des travaux préalables».",
+          preview: <>La loi Climat et Résilience du 22 août 2021 définit ce qu'est une friche au sens du code de l'urbanisme : <q>tout bien ou droit immobilier, bâti ou non bâti, inutilisé et dont l'état, la configuration ou l'occupation totale ou partielle ne permet pas un réemploi sans un aménagement ou des travaux préalables</q>.</>,
           content: (
             <>
               <p>
                 La loi Climat et Résilience du 22 août 2021 définit ce qu'est
-                une friche au sens du code de l'urbanisme : "
-                <strong>
+                une friche au sens du code de l'urbanisme :{" "}
+                <q><strong>
                   tout bien ou droit immobilier, bâti ou non bâti, inutilisé et
                   dont l'état, la configuration ou l'occupation totale ou
                   partielle ne permet pas un réemploi sans un aménagement ou des
                   travaux préalables
-                </strong>
-                ".
+                </strong></q>.
               </p>
               <p>
                 Une friche est donc une zone désaffectée après avoir connu une
@@ -40,7 +39,7 @@ const FrichesContent: React.FC = () => {
                 résidentiels ou des équipements. On estime que ces sites
                 pourraient représenter en France entre 90 000 et 150 000
                 hectares d'espaces inemployés.
-                Le site <a href="https://cartofriches.cerema.fr/cartofriches/" target="_blank" rel="noopener noreferrer">Cartofriches</a> recense plus de 20 500 friches représentant 61 000 hectares en 2026.
+                Le site <a href="https://cartofriches.cerema.fr/cartofriches/" target="_blank" rel="noopener noreferrer" title="Cartofriches - nouvelle fenêtre">Cartofriches</a> recense plus de 20 500 friches représentant 61 000 hectares en 2026.
               </p>
             </>
           ),
@@ -65,7 +64,7 @@ const FrichesContent: React.FC = () => {
                 <a
                   href="https://artificialisation.biodiversitetousvivants.fr/cartofriches/observatoires-locaux"
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer" title="observatoires locaux - nouvelle fenêtre"
                 >
                   observatoires locaux
                 </a>
@@ -73,7 +72,7 @@ const FrichesContent: React.FC = () => {
                 <a
                   href="https://cartofriches.cerema.fr/cartofriches/"
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer" title="Contribuer à la donnée sur les friches - nouvelle fenêtre"
                 >
                   Contribuer à la donnée sur les friches
                 </a>

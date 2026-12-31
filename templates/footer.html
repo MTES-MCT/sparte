@@ -1,35 +1,38 @@
+{% load static %}
 <footer role="contentinfo" class="fr-footer" id="footer">
   <div class="fr-container">
     <div class="fr-footer__body">
       <div class="fr-footer__brand fr-enlarge-link">
-        <a href="/" title="Retour à l'accueil">
-          {% block brand %}
-            <p class="fr-logo" title="{{ SITE_CONFIG.footer_brand|default:'république française' }}">
-              {{ SITE_CONFIG.footer_brand_html| default_if_none:'république<br />française' | safe }}
-            </p>
-          {% endblock brand %}
-        </a>
+        {% block brand %}
+          <p class="fr-logo">
+            République<br>Française
+          </p>
+          <a class="fr-footer__brand-link" href="/" title="Retour à l’accueil du site - Mon Diagnostic Artificialisation - République Française">
+            <img class="fr-footer__logo" style="width:10rem;" src="{% static 'img/logo-mon-diagnostic-artificialisation.svg' %}" alt="Mon Diagnostic Artificialisation">
+          </a>
+        {% endblock brand %}
       </div>
       <div class="fr-footer__content">
+        {% if SITE_CONFIG.footer_description %}
+        <p class="fr-footer__content-desc">{{ SITE_CONFIG.footer_description | safe }}</p>
+        {% endif %}
         <p class="fr-footer__content-desc">
           {% block footer_content %}
-            {{ SITE_CONFIG.footer_description | safe }}
-            <br><br>
             Le code source est ouvert et les contributions sont bienvenues.
             <a href="https://github.com/MTES-MCT/sparte" target="_blank" rel="noopener" title="Voir le code source - nouvelle fenêtre">Voir le code source</a>
           {% endblock footer_content %}</p>
         <ul class="fr-footer__content-list">
           <li class="fr-footer__content-item">
-            <a class="fr-footer__content-link" href="https://legifrance.gouv.fr">legifrance.gouv.fr</a>
+            <a class="fr-footer__content-link" title="info.gouv.fr - nouvelle fenêtre" href="https://info.gouv.fr" target="_blank" rel="noopener external">info.gouv.fr</a>
           </li>
           <li class="fr-footer__content-item">
-            <a class="fr-footer__content-link" href="https://gouvernement.fr">gouvernement.fr</a>
+            <a class="fr-footer__content-link" title="service-public.gouv.fr - nouvelle fenêtre" href="https://service-public.gouv.fr" target="_blank" rel="noopener external">service-public.gouv.fr</a>
           </li>
           <li class="fr-footer__content-item">
-            <a class="fr-footer__content-link" href="https://service-public.fr">service-public.fr</a>
+            <a class="fr-footer__content-link" title="legifrance.gouv.fr - nouvelle fenêtre" href="https://legifrance.gouv.fr" target="_blank" rel="noopener external">legifrance.gouv.fr</a>
           </li>
           <li class="fr-footer__content-item">
-            <a class="fr-footer__content-link" href="https://data.gouv.fr">data.gouv.fr</a>
+            <a class="fr-footer__content-link" title="data.gouv.fr - nouvelle fenêtre" href="https://data.gouv.fr" target="_blank" rel="noopener external">data.gouv.fr</a>
           </li>
         </ul>
       </div>
@@ -38,7 +41,10 @@
       <ul class="fr-footer__bottom-list">
         {% block footer_links %}
           <li class="fr-footer__bottom-item">
-            <a class="fr-footer__bottom-link" href="{% url 'home:accessibilite' %}">Accessibilité: {{ SITE_CONFIG.get_accessibility_status_display|default:'non' }} conforme</a>
+            <a class="fr-footer__bottom-link" href="{% url 'home:site_map' %}">Plan du site</a>
+          </li>
+          <li class="fr-footer__bottom-item">
+            <a class="fr-footer__bottom-link" href="{% url 'home:accessibilite' %}">Accessibilité : {{ SITE_CONFIG.get_accessibility_status_display|default:'non' }} conforme</a>
           </li>
           <li class="fr-footer__bottom-item">
             <a class="fr-footer__bottom-link" href="{% url 'home:cgv' %}">Mentions légales</a>
@@ -62,7 +68,7 @@
       </ul>
       <div class="fr-footer__bottom-copy">
         <p>
-          Sauf mention contraire, tous les textes de ce site sont sous <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener noreferrer">licence etalab-2.0</a>
+          Sauf mention explicite de propriété intellectuelle détenue par des tiers, les contenus de ce site sont proposés sous <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener external" title="licence etalab-2.0 - nouvelle fenêtre">licence etalab-2.0</a>
         </p>
       </div>
     </div>

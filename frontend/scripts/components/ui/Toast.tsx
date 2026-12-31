@@ -2,7 +2,6 @@ import React from "react";
 import { toast, ToastOptions, ToastContainer as ReactToastifyContainer } from "react-toastify";
 import styled from "styled-components";
 import Button from "@components/ui/Button";
-import { theme } from "@theme";
 
 type ToastType = "info" | "warning" | "error" | "success";
 
@@ -11,78 +10,21 @@ interface ToastAction {
     onClick: () => void;
 }
 
-const ICON_MAP: Record<ToastType, string> = {
-    info: "fr-icon-info-fill",
-    warning: "fr-icon-warning-fill",
-    error: "fr-icon-error-fill",
-    success: "fr-icon-success-fill",
+/*
+Le DSFR n'a pas de notification éphémère (toast) : react-toastify gère l'apparition,
+le contenu est le composant Alerte du DSFR (fr-alert, titre, description, lien d'action).
+*/
+const SEVERITY: Record<ToastType, string> = {
+    info: "fr-alert--info",
+    warning: "fr-alert--warning",
+    error: "fr-alert--error",
+    success: "fr-alert--success",
 };
 
-const COLOR_MAP: Record<ToastType, { background: string; border: string; icon: string }> = {
-    info: {
-        background: "var(--background-contrast-info)",
-        border: "var(--border-plain-info)",
-        icon: "var(--text-default-info)",
-    },
-    warning: {
-        background: "var(--background-contrast-warning)",
-        border: "var(--border-plain-warning)",
-        icon: "var(--text-default-warning)",
-    },
-    error: {
-        background: "var(--background-contrast-error)",
-        border: "var(--border-plain-error)",
-        icon: "var(--text-default-error)",
-    },
-    success: {
-        background: "var(--background-contrast-success)",
-        border: "var(--border-plain-success)",
-        icon: "var(--text-default-success)",
-    },
-};
-
-const Container = styled.div<{ $type: ToastType }>`
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
-    background: ${({ $type }) => COLOR_MAP[$type].background};
-    border-left: 4px solid ${({ $type }) => COLOR_MAP[$type].border};
-    border-radius: 4px;
-    min-width: 300px;
-    max-width: 400px;
-`;
-
-const Icon = styled.span<{ $type: ToastType }>`
-    color: ${({ $type }) => COLOR_MAP[$type].icon};
-    flex-shrink: 0;
-    
-    &::before {
-        --icon-size: 1.25rem;
-    }
-`;
-
-const Content = styled.div`
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-`;
-
-const Title = styled.span`
-    font-weight: 700;
-    font-size: ${theme.fontSize.md};
-    color: var(--text-title-grey);
-`;
-
-const Description = styled.span`
-    font-size: ${theme.fontSize.sm};
-    color: var(--text-mention-grey);
-`;
-
-const ActionWrapper = styled.div`
-    margin-top: 0.5rem;
-    font-size: ${theme.fontSize.md};
+const Alert = styled.div`
+    width: 25rem;
+    max-width: calc(100vw - 2rem);
+    background-color: var(--background-default-grey);
 `;
 
 const ToastContent: React.FC<{
@@ -90,21 +32,23 @@ const ToastContent: React.FC<{
     title: string;
     description?: string;
     action?: ToastAction;
-}> = ({ type, title, description, action }) => (
-    <Container $type={type}>
-        <Icon $type={type} className={ICON_MAP[type]} aria-hidden="true" />
-        <Content>
-            <Title>{title}</Title>
-            {description && <Description>{description}</Description>}
-            {action && (
-                <ActionWrapper>
-                    <Button variant="tertiary" noBackground noPadding onClick={action.onClick}>
-                        {action.label}
-                    </Button>
-                </ActionWrapper>
-            )}
-        </Content>
-    </Container>
+    closeToast?: () => void;
+}> = ({ type, title, description, action, closeToast }) => (
+    <Alert className={`fr-alert ${SEVERITY[type]}`} role={type === "error" ? "alert" : "status"}>
+        <p className="fr-alert__title">{title}</p>
+        {description && <p>{description}</p>}
+        {action && (
+            <p className="fr-mt-1w">
+                <Button variant="tertiary" noBackground noPadding onClick={action.onClick}>
+                    {action.label}
+                </Button>
+            </p>
+        )}
+        {/* Bouton de fermeture de l'alerte DSFR */}
+        <button className="fr-btn--close fr-btn" type="button" title="Masquer le message" onClick={closeToast}>
+            Masquer le message
+        </button>
+    </Alert>
 );
 
 const StyledContainer = styled.div`
@@ -116,8 +60,8 @@ const StyledContainer = styled.div`
         padding: 0;
         margin-bottom: 0.5rem;
         background: transparent;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        border-radius: 4px;
+        box-shadow: var(--overlap-shadow);
+        border-radius: 0;
         min-height: auto;
     }
 
@@ -162,8 +106,16 @@ function showToast(
     options?: ToastOptions
 ) {
     toast(
-        <ToastContent type={type} title={title} description={description} action={action} />,
-        { ...DEFAULT_OPTIONS, ...options }
+        ({ closeToast }) => (
+            <ToastContent type={type} title={title} description={description} action={action} closeToast={closeToast} />
+        ),
+        {
+            ...DEFAULT_OPTIONS,
+            // Pas de fermeture automatique pour un message qui propose une action (RGAA 13.1) :
+            // l'usager le ferme avec « Masquer le message »
+            ...(action ? { autoClose: false as const, closeOnClick: false } : {}),
+            ...options,
+        }
     );
 }
 
@@ -175,23 +127,3 @@ export const showSuccessToast = (title: string, description?: string) =>
 
 export const showErrorToast = (title: string, description?: string) => 
     showToast("error", title, description);
-
-export const showAuthRequiredToast = (
-    message = "Connectez-vous pour effectuer cette action",
-    redirectUrl?: string
-) => {
-    const loginUrl = redirectUrl 
-        ? `/users/signin/?next=${encodeURIComponent(redirectUrl)}`
-        : `/users/signin/?next=${encodeURIComponent(window.location.pathname)}`;
-
-    showToast(
-        "warning",
-        "Connexion requise",
-        message,
-        {
-            label: "Se connecter",
-            onClick: () => { window.location.href = loginUrl; },
-        },
-        { autoClose: 8000 }
-    );
-};

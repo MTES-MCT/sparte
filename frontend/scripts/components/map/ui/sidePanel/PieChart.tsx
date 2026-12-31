@@ -46,7 +46,7 @@ const LegendColor = styled.span<{ $color: string }>`
 	display: inline-block;
 	width: 10px;
 	height: 10px;
-	border-radius: 2px;
+	border-radius: 0;
 	background-color: ${({ $color }) => $color};
 	flex-shrink: 0;
 	margin-top: 2px;
@@ -113,7 +113,8 @@ function PieChart({
 	});
 
 	return (
-		<svg viewBox={`0 0 ${viewBox} ${viewBox}`} style={{ width: "100%", height: "100%", maxWidth: "100%" }}>
+		// les valeurs sont données en texte dans la légende voisine
+		<svg aria-hidden="true" viewBox={`0 0 ${viewBox} ${viewBox}`} style={{ width: "100%", height: "100%", maxWidth: "100%" }}>
 			{slices}
 		</svg>
 	);

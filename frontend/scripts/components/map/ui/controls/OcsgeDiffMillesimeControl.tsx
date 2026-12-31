@@ -32,7 +32,7 @@ export const OcsgeDiffMillesimeControl: React.FC<ControlUIProps> = (props) => {
     return (
         <Select
             label="Période"
-            className={"fr-label--sm"}
+            className={"label-sm"}
             nativeSelectProps={{
                 value: props.value as string,
                 onChange: (e: React.ChangeEvent<HTMLSelectElement>) =>

@@ -91,7 +91,10 @@ export function createDonutChart(
     const innerRadius = Math.round(radius * 0.75);
     const width = radius * 2;
 
-    let html = `<div><svg width="${width}" height="${width}" viewBox="0 0 ${width} ${width}" text-anchor="middle" style="font: ${fontSize}px sans-serif; font-weight: bold; display: block">`;
+    // image nommée par sa valeur (RGAA 1.1.5)
+    const { value: labelValue, unit: labelUnit } = formatDisplayValue(absoluteTotal);
+    const accessibleName = `Solde : ${algebraicTotal < 0 ? '-' : ''}${labelValue.replace('.', ',')} ${labelUnit}`;
+    let html = `<div><svg role="img" aria-label="${accessibleName}" width="${width}" height="${width}" viewBox="0 0 ${width} ${width}" text-anchor="middle" style="font: ${fontSize}px sans-serif; font-weight: bold; display: block">`;
 
     // Créer les segments visuels
     for (let i = 0; i < validSegments.length; i++) {

@@ -1,9 +1,11 @@
 from project.charts.base_project_chart import DiagnosticChart
 from project.charts.constants import (
     CONSOMMATION_HABITAT_COLOR,
+    CONSOMMATION_HABITAT_TEXT_COLOR,
     CONSOMMATION_TOTALE_COLOR,
     LOGEMENT_VACANT_COLOR_PRIVE,
     LOGEMENT_VACANT_COLOR_SOCIAL,
+    LOGEMENT_VACANT_TEXT_COLOR,
 )
 from project.charts.periods import chart_subtitle, year_span
 from public_data.domain.containers import PublicDataContainer
@@ -119,6 +121,8 @@ class LogementVacantConsoProgressionChart(DiagnosticChart):
         edge_point = {
             "custom": {"skipTooltip": True},
             "marker": {"enabled": False, "states": {"hover": {"enabled": False}}},
+            # point sans année propre : ni arrêt au clavier ni lecture vocale
+            "accessibility": {"enabled": False},
         }
         data = [{"x": -0.5, "y": values[0], **edge_point}]
         # Points normaux aux positions entières
@@ -248,14 +252,14 @@ class LogementVacantConsoProgressionChart(DiagnosticChart):
                 {
                     "title": {
                         "text": "Nombre de logements vacants",
-                        "style": {"color": LOGEMENT_VACANT_COLOR_PRIVE},
+                        "style": {"color": LOGEMENT_VACANT_TEXT_COLOR},
                     },
-                    "labels": {"style": {"color": LOGEMENT_VACANT_COLOR_PRIVE}},
+                    "labels": {"style": {"color": LOGEMENT_VACANT_TEXT_COLOR}},
                     "opposite": True,
                 },
                 {
-                    "labels": {"style": {"color": "#6a6af4"}},
-                    "title": {"text": "Consommation d'ENAF (ha)", "style": {"color": "#6a6af4"}},
+                    "labels": {"style": {"color": CONSOMMATION_HABITAT_TEXT_COLOR}},
+                    "title": {"text": "Consommation d'ENAF (ha)", "style": {"color": CONSOMMATION_HABITAT_TEXT_COLOR}},
                 },
             ],
             "tooltip": {"headerFormat": "<b>{point.key}</b><br/>", "shared": True},

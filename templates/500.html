@@ -1,0 +1,68 @@
+{% load static %}{% load render_bundle from webpack_loader %}<!DOCTYPE html>
+{% comment %}
+Modèle de page « Erreur 500 » du DSFR (layout/page/response/unexpected, variante avec contact).
+Page autonome : Django la rend sans contexte de requête, elle ne doit dépendre d'aucun processeur de contexte.
+{% endcomment %}
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <title>Erreur inattendue - Mon Diagnostic Artificialisation</title>
+        <link rel="icon" href="{% static 'favicon/favicon.svg' %}">
+        {% render_bundle 'main' 'css' %}
+    </head>
+    <body>
+        <div class="fr-skiplinks">
+            <nav role="navigation" aria-label="Accès rapide" class="fr-container">
+                <ul class="fr-skiplinks__list">
+                    <li><a class="fr-link" href="#contenu">Contenu</a></li>
+                    <li><a class="fr-link" href="#footer">Pied de page</a></li>
+                </ul>
+            </nav>
+        </div>
+        <header role="banner" class="fr-header">
+            <div class="fr-header__body">
+                <div class="fr-container">
+                    <div class="fr-header__body-row">
+                        <div class="fr-header__brand fr-enlarge-link">
+                            <div class="fr-header__brand-top">
+                                <div class="fr-header__logo">
+                                    <p class="fr-logo">République<br>Française</p>
+                                </div>
+                                <div class="fr-header__operator">
+                                    <a href="/" title="Retour à l’accueil du site - Mon Diagnostic Artificialisation - République Française">
+                                        <img class="fr-responsive-img" style="max-width:10rem;" src="{% static 'img/logo-mon-diagnostic-artificialisation.svg' %}" alt="Mon Diagnostic Artificialisation">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main role="main" id="contenu">
+            <div class="fr-container">
+                <div class="fr-my-7w fr-mt-md-12w fr-mb-md-10w fr-grid-row fr-grid-row--gutters fr-grid-row--middle fr-grid-row--center">
+                    <div class="fr-py-0 fr-col-12 fr-col-md-6">
+                        <h1>Erreur inattendue</h1>
+                        <p class="fr-text--sm fr-mb-3w">Erreur 500</p>
+                        <p class="fr-text--lead fr-mb-3w">Désolé, le service rencontre un problème, nous travaillons pour le résoudre le plus rapidement possible.</p>
+                        <p class="fr-text--sm fr-mb-5w">Essayez de rafraîchir la page ou bien réessayez plus tard.</p>
+                        <ul class="fr-btns-group fr-btns-group--inline-md">
+                            <li>
+                                <a class="fr-btn" href="/">Page d'accueil</a>
+                            </li>
+                            <li>
+                                <a class="fr-btn fr-btn--secondary" href="{% url 'home:contact' %}">Contactez-nous</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="fr-col-12 fr-col-md-3 fr-col-offset-md-1 fr-px-6w fr-px-md-0 fr-py-0">
+                        {% include "partials/error_artwork.html" %}
+                    </div>
+                </div>
+            </div>
+        </main>
+        {% include "footer.html" %}
+    </body>
+</html>

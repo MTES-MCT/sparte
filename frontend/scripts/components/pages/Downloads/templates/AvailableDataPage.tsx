@@ -27,7 +27,7 @@ const Title = styled.div`
     align-items: center;
 
     .fr-h2 {
-        color: #000091;
+        color: var(--text-action-high-blue-france);
         font-size: 15pt !important;
         margin: 0;
     }
@@ -52,9 +52,9 @@ const PeriodItem = styled.div<{ $available?: boolean }>`
     display: flex;
     flex-direction: column;
     padding: 1.5rem 2rem;
-    background: ${props => props.$available ? 'white' : '#f8f8f8'};
-    border: 1px solid ${props => props.$available ? '#e5e5e5' : '#ddd'};
-    border-radius: 4px;
+    background: ${props => props.$available ? 'var(--background-default-grey)' : 'var(--background-alt-grey)'};
+    border: 1px solid var(--border-default-grey);
+    border-radius: 0;
     flex-wrap: nowrap;
     gap: 1rem;
     opacity: ${props => props.$available ? '1' : '0.6'};
@@ -67,7 +67,7 @@ const PeriodItem = styled.div<{ $available?: boolean }>`
 const EditableInfo = styled.div`
     margin-top: 0.75rem;
     padding-top: 0.75rem;
-    border-top: 1px dashed #ddd;
+    border-top: 1px dashed var(--border-default-grey);
     display: flex;
     align-items: center;
     justify-content: space-between;

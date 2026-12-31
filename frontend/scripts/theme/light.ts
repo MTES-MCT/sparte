@@ -1,46 +1,45 @@
 // Theme Light
-// Adaptation du dsfr pour le dashboard
+// Jetons du DSFR pour les composants stylés du tableau de bord
 
 // ─── Palette de base ───
+// Uniquement des jetons de couleur du DSFR (variables CSS), pour suivre aussi le thème sombre.
 const palette = {
-  // DSFR Core
-  primary: "var(--background-active-blue-france)",
-  primaryHover: "#292aa4",
-  primaryBg: "#e8ecfe",
-  primaryBorder: "#c5c5f7",
-
-  // Interactions
-  accent: "#0000d6",
-  accentBg: "#e8edff",
+  // Bleu France
+  primary: "var(--background-action-high-blue-france)",
+  primaryHover: "var(--background-action-high-blue-france-hover)",
+  primaryText: "var(--text-action-high-blue-france)",
+  primaryBg: "var(--background-alt-blue-france)",
+  primaryBgStrong: "var(--background-action-low-blue-france)",
+  primaryBorder: "var(--border-default-blue-france)",
 
   // Neutres
-  white: "#ffffff",
-  grey100: "#f9fafb",
-  grey200: "#f6f6f6",
-  grey300: "#eeeeee",
-  grey400: "#dddddd",
-  grey600: "#666666",
-  grey800: "#3a3a3a",
-  purple: "#4318FF",
+  white: "var(--background-default-grey)",
+  textOnPrimary: "var(--text-inverted-grey)",
+  grey100: "var(--background-alt-grey)",
+  grey200: "var(--background-alt-grey)",
+  grey300: "var(--background-contrast-grey)",
+  grey400: "var(--background-contrast-grey-hover)",
+  grey600: "var(--text-mention-grey)",
+  border: "var(--border-default-grey)",
 
   // Sémantiques
-  success: "#059669",
-  successHover: "#047857",
-  successBg: "#ecfdf5",
-  successBorder: "#bce3d5",
+  success: "var(--text-default-success)",
+  successHover: "var(--background-action-high-success-hover)",
+  successBg: "var(--background-contrast-success)",
+  successBorder: "var(--border-plain-success)",
 
-  warning: "#b34000",
-  warningHover: "#9a3700",
-  warningBg: "#fff4f3",
-  warningBorder: "#f5d0c5",
+  warning: "var(--text-default-warning)",
+  warningHover: "var(--background-action-high-warning-hover)",
+  warningBg: "var(--background-contrast-warning)",
+  warningBorder: "var(--border-plain-warning)",
 
-  error: "#dc2626",
-  errorHover: "#b91c1c",
-  errorBg: "#fef2f2",
-  errorBorder: "#f0d4d4",
+  error: "var(--text-default-error)",
+  errorHover: "var(--background-action-high-error-hover)",
+  errorBg: "var(--background-contrast-error)",
+  errorBorder: "var(--border-plain-error)",
 
   // Autres
-  yellow: "#fbbf24",
+  yellow: "var(--yellow-tournesol-main-731)",
 } as const;
 
 export const theme = {
@@ -53,11 +52,12 @@ export const theme = {
     primaryBorder: palette.primaryBorder,
 
     // Accent
-    accent: palette.accent,
-    accentBg: palette.accentBg,
-    purple: palette.purple,
-    purpleBg: "#f3f0ff",
-    purpleBorder: "#d8ccff",
+    // L'ancien accent violet (#4318FF) n'existe pas dans le DSFR : il devient le bleu France.
+    accent: palette.primaryText,
+    accentBg: palette.primaryBg,
+    purple: palette.primaryText,
+    purpleBg: palette.primaryBgStrong,
+    purpleBorder: palette.primaryBorder,
 
     // Texte
     text: "var(--text-title-grey)",
@@ -72,7 +72,7 @@ export const theme = {
     backgroundMutedHover: palette.grey400,
 
     // Bordures
-    border: palette.grey400,
+    border: palette.border,
 
     // Success
     success: palette.success,
@@ -101,43 +101,45 @@ export const theme = {
     primary: {
       background: palette.primary,
       backgroundHover: palette.primaryHover,
-      color: palette.white,
+      color: palette.textOnPrimary,
     },
     secondary: {
       backgroundHover: palette.grey100,
-      border: palette.grey300,
-      borderHover: palette.grey400,
+      border: palette.primaryBorder,
+      borderHover: palette.primaryBorder,
     },
     tertiary: {
       background: "transparent",
       backgroundHover: palette.grey200,
-      color: palette.primary,
+      color: palette.primaryText,
     },
   },
 
   // ─── Liens ───
   link: {
-    color: palette.primary,
+    color: palette.primaryText,
   },
 
   // ─── Typographie ───
+  // Échelle typographique du DSFR (fr-text--xs, --sm, --md, fr-h6, fr-h4, fr-h3)
   fontSize: {
     xs: "0.75rem",
-    sm: "0.82rem",
-    md: "0.92rem",
-    lg: "1.15rem",
-    xl: "1.35rem",
+    sm: "0.875rem",
+    md: "1rem",
+    lg: "1.125rem",
+    xl: "1.375rem",
     xxl: "1.75rem",
   },
 
   fontWeight: {
     normal: 400,
     medium: 500,
-    semibold: 600,
+    // Marianne n'existe qu'en 300, 400, 500 et 700 : le demi-gras est rendu en gras.
+    semibold: 700,
     bold: 700,
   },
 
-  // ─── Espacements ───
+  // ─── Espacements (multiples de l'unité DSFR de 0,25rem : 1v, 2v, 4v, 6v, 8v, 12v) ───
   spacing: {
     xs: "0.25rem",
     sm: "0.5rem",
@@ -148,16 +150,19 @@ export const theme = {
   },
 
   // ─── Radius ───
+  // Le DSFR n'arrondit pas les blocs ; seuls tags (1rem) et badges (0,25rem) le sont.
   radius: {
-    default: "6px",
-    tag: "100px",
+    default: "0",
+    badge: "0.25rem",
+    tag: "1rem",
     round: "50%",
   },
 
   // ─── Ombres ───
+  // Élévations du DSFR
   shadow: {
-    md: "0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03)",
-    lg: "0 4px 6px rgba(0, 0, 0, 0.03), 0 12px 24px rgba(0, 0, 0, 0.06)",
+    md: "var(--raised-shadow)",
+    lg: "var(--overlap-shadow)",
   },
 } as const;
 

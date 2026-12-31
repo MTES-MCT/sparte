@@ -22,14 +22,25 @@ const ANIMATED_PLACEHOLDER_TEXTS = [
 
 const GPU_URL = 'https://www.geoportail-urbanisme.gouv.fr/';
 
+const DEFAULT_LABEL = 'Rechercher un territoire';
+/** Durée maximale du texte d'aide animé, en millisecondes. */
+export const MAX_ANIMATION_DURATION = 5000;
+
 interface SearchBarProps {
     onTerritorySelect?: (territory: LandDetailResultType) => void;
     excludeTerritories?: LandDetailResultType[];
-    disableOverlay?: boolean;
+    // Plan d'empilement bas, pour une barre placée dans un panneau ou une modale
+    useLowZIndex?: boolean;
     label?: string;
+    // Étiquette déjà présente dans la page (label for=inputId) : le champ n'en reçoit pas d'autre
+    hasExternalLabel?: boolean;
+    describedBy?: string;
+    isInvalid?: boolean;
     dropdownPosition?: "below" | "above";
     animatedPlaceholder?: boolean;
     inputId?: string;
+    // Barre de recherche du DSFR (fr-search-bar, taille md ou lg) avec bouton « Rechercher », au lieu du champ compact
+    searchBarSize?: "md" | "lg";
 }
 
 const defaultBehavior = (territory: LandDetailResultType) => {
@@ -37,19 +48,21 @@ const defaultBehavior = (territory: LandDetailResultType) => {
 }
 
 
-const primaryColor = '#313178';
-const activeColor = '#4318FF';
-const secondaryColor = '#a1a1f8';
+// Jetons DSFR : texte, texte actif (bleu France), mention, couleur de focus
+const primaryColor = 'var(--text-default-grey)';
+const activeColor = 'var(--text-action-high-blue-france)';
+const secondaryColor = 'var(--text-mention-grey)';
 const focusColor = '#0a76f6';
 
 const SearchContainer = styled.div<{ $useHighZIndex: boolean }>`
     display: flex;
     align-items: center;
     width: 100%;
-    border: 1px solid #d5d9de;
-    border-radius: 6px;
+    /* habillage du champ de saisie DSFR (fr-input) */
+    border-radius: 0.25rem 0.25rem 0 0;
     padding: 0.5rem;
-    background: #fff;
+    background: var(--background-contrast-grey);
+    box-shadow: inset 0 -2px 0 0 var(--border-plain-grey);
     position: relative;
     z-index: ${({ $useHighZIndex }) => ($useHighZIndex ? '1001' : '10')};
 
@@ -59,7 +72,7 @@ const SearchContainer = styled.div<{ $useHighZIndex: boolean }>`
     }
 `;
 
-const Icon = styled.i`
+const Icon = styled.span`
     color: ${primaryColor};
     margin: 0 0.5rem;
 `;
@@ -74,7 +87,7 @@ const InputWrapper = styled.div`
 const Input = styled.input`
     flex-grow: 1;
     border: none;
-    font-size: 0.9em;
+    font-size: 1rem;
     color: ${primaryColor};
     background: transparent;
     width: 100%;
@@ -83,8 +96,11 @@ const Input = styled.input`
         outline: none;
     }
 
+    /* Texte d'aide plus long que le champ de recherche de l'en-tête DSFR (24rem) : points de suspension */
+    text-overflow: ellipsis;
+
     &::placeholder {
-        color: #9ca3af;
+        color: var(--text-mention-grey);
     }
 `;
 
@@ -93,8 +109,8 @@ const AnimatedPlaceholder = styled.span<{ $visible: boolean }>`
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 0.9em;
-    color: #9ca3af;
+    font-size: 1rem;
+    color: var(--text-mention-grey);
     pointer-events: none;
     white-space: nowrap;
     overflow: hidden;
@@ -121,69 +137,51 @@ const ResultsContainer = styled.div<{ $useHighZIndex: boolean; $position: "below
     ${({ $position }) => $position === "above" ? "bottom: 120%;" : "top: 120%;"}
     left: 0;
     right: 0;
-    background: white;
-    border: 1px solid #d5d9de;
-    border-radius: 6px;
+    background: var(--background-default-grey);
+    border: 1px solid var(--border-default-grey);
+    border-radius: 0;
     max-height: 30vh;
     overflow-y: auto;
     z-index: ${({ $useHighZIndex }) => ($useHighZIndex ? '1002' : '11')};
 `;
 
-const Overlay = styled.div<{ $visible: boolean }>`
-    display: ${({ $visible }) => ($visible ? 'block' : 'none')};
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.2);
-    z-index: 1000;
-`;
-
 const ResultItem = styled.div<{ $disabled: boolean; $active: boolean }>`
-    padding: 0.5rem;
-    font-size: 0.9em;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
     cursor: ${({ $disabled }) => ($disabled ? 'not-allowed' : 'pointer')};
     transition: background 0.3s ease, color 0.3s ease;
     color: ${({ $active }) => ($active ? activeColor : primaryColor)};
-    background: ${({ $active }) => ($active ? '#f4f7fe' : 'transparent')};
+    background: ${({ $active }) => ($active ? 'var(--background-alt-blue-france)' : 'transparent')};
 
     &:not(:last-child) {
-        border-bottom: 1px solid #EBEBEC;
+        border-bottom: 1px solid var(--border-default-grey);
     }
 
     &:hover {
-        background: #f4f7fe;
+        background: var(--background-alt-blue-france);
         color: ${activeColor};
     }
 `;
 
 const TerritoryTitle = styled.div`
     display: flex;
-    align-otems: center;
+    align-items: center;
     justify-content: space-between;
+    gap: 0.5rem;
     font-weight: 500;
 `;
 
 const TerritoryDetails = styled.div`
-    font-size: 0.8em;
+    font-size: 0.75rem;
     color: ${secondaryColor};
     display: flex;
     justify-content: space-between;
     width: 100%;
 `;
 
-const Badge = styled.p`
-    font-size:  0.8em;
-    font-weight: 400;
-    background: #e3e3fd;
-    color: ${primaryColor};
-    text-transform: none;
-`;
-
 const NoResultsMessage = styled.div`
     padding: 0.5rem;
-    font-size: 0.9em;
+    font-size: 0.875rem;
     color: ${secondaryColor};
     text-align: center;
 `;
@@ -191,24 +189,56 @@ const NoResultsMessage = styled.div`
 const ScotHint = styled.p`
     margin: 0;
     padding: 0.5rem;
-    font-size: 0.8em;
-    line-height: 1.4;
-    color: #666;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--text-mention-grey);
+`;
+
+// Barre de recherche DSFR : la liste de résultats s'ouvre sous le champ, sans déplacer la page
+const DsfrSearchWrapper = styled.div`
+    position: relative;
+`;
+
+const DsfrInputWrapper = styled.div`
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+
+    .fr-input {
+        text-overflow: ellipsis;
+    }
+`;
+
+const DsfrAnimatedPlaceholder = styled(AnimatedPlaceholder)`
+    left: 1rem;
+    right: 1rem;
+    font-style: italic;
+`;
+
+const DsfrLoader = styled.span`
+    position: absolute;
+    right: 0.5rem;
+    top: 50%;
+    transform: translateY(-50%);
 `;
 
 const Label = styled.label`
-    font-size: 0.85em;
     margin-bottom: 0.5rem;
 `;
 
 const SearchBar: React.FC<SearchBarProps> = ({
     onTerritorySelect,
     excludeTerritories = [],
-    disableOverlay = false,
+    useLowZIndex = false,
     label = "",
+    hasExternalLabel = false,
+    describedBy,
+    isInvalid = false,
     dropdownPosition = "below",
     animatedPlaceholder = false,
     inputId,
+    searchBarSize,
 }) => {
     const searchContainerRef = useRef<HTMLDivElement>(null);
     const listboxRef = useRef<HTMLDivElement>(null);
@@ -240,7 +270,21 @@ const SearchBar: React.FC<SearchBarProps> = ({
     const hasResults = results !== undefined && results.length > 0;
     const activeOptionId = hasResults && activeIndex >= 0 ? getOptionId(activeIndex) : undefined;
 
-    const shouldShowAnimatedPlaceholder = animatedPlaceholder && !isFocused && query === '';
+    // Texte d'aide animé (machine à écrire) désactivé si l'usager réduit les animations (RGAA 13.8)
+    const prefersReducedMotion = useMemo(
+        () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+        []
+    );
+    // Mouvement limité à 5 secondes, puis texte d'aide fixe (RGAA 13.8)
+    const [isAnimationOver, setIsAnimationOver] = useState<boolean>(false);
+    useEffect(() => {
+        if (!animatedPlaceholder || prefersReducedMotion) {
+            return;
+        }
+        const timeout = setTimeout(() => setIsAnimationOver(true), MAX_ANIMATION_DURATION);
+        return () => clearTimeout(timeout);
+    }, [animatedPlaceholder, prefersReducedMotion]);
+    const shouldShowAnimatedPlaceholder = animatedPlaceholder && !prefersReducedMotion && !isAnimationOver && !isFocused && query === '';
     const { displayText, isTyping } = useTypewriterAnimation({
         texts: ANIMATED_PLACEHOLDER_TEXTS,
         enabled: shouldShowAnimatedPlaceholder,
@@ -368,86 +412,152 @@ const SearchBar: React.FC<SearchBarProps> = ({
         }
     };
 
+    // Bouton « Rechercher » de la barre DSFR : ouvre le résultat actif, ou le premier résultat ; sinon garde le focus sur le champ
+    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const options = (data ?? []).filter((territory) => territory.surface !== 0);
+        const target = hasResults && activeIndex >= 0 ? data?.[activeIndex] : options[0];
+        if (target) {
+            handleTerritoryClick(target);
+            return;
+        }
+        document.getElementById(resolvedInputId)?.focus();
+    };
+
+    // Message d'état lu par les lecteurs d'écran : la région est toujours présente, seul son texte change (RGAA 7.5)
+    let searchStatus = '';
+    if (results !== undefined && !isSearching) {
+        if (results.length === 0) searchStatus = 'Aucun résultat trouvé pour votre recherche.';
+        else searchStatus = results.length === 1 ? '1 résultat trouvé.' : `${results.length} résultats trouvés.`;
+    }
+    const renderStatus = () => <div role="status" className="fr-sr-only">{searchStatus}</div>;
+
+    const renderResults = () => results && (
+        <ResultsContainer $useHighZIndex={!useLowZIndex} $position={dropdownPosition}>
+            {results.length > 0 ? (
+                <div ref={listboxRef} role="listbox" id={listboxId} aria-label="Résultats de la recherche">
+                    {results.map((territory: LandDetailResultType, index: number) => {
+                        const isDisabled = territory.surface === 0;
+                        const isActive = index === activeIndex;
+                        return (
+                            <ResultItem
+                                key={territory.land_id}
+                                id={getOptionId(index)}
+                                role="option"
+                                aria-selected={isActive}
+                                $disabled={isDisabled}
+                                $active={isActive}
+                                onMouseDown={(e) => e.preventDefault()}
+                                onMouseMove={() => setActiveIndex(index)}
+                                onClick={() => handleTerritoryClick(territory)}
+                            >
+                                <div>
+                                    <TerritoryTitle>
+                                        <div>{territory.name}</div>
+                                        <p className="fr-badge fr-badge--sm fr-mb-0">{territory.land_type_label}</p>
+                                    </TerritoryTitle>
+                                    <TerritoryDetails>
+                                        <div>Code INSEE : {territory.land_id}</div>
+                                        {isDisabled && 
+                                            <div><i className="fr-icon-info-line fr-icon--sm fr-mr-1w" aria-hidden="true"></i>Données indisponibles : territoire supprimé en 2024</div>
+                                        }
+                                    </TerritoryDetails>
+                                </div>
+                            </ResultItem>
+                        );
+                    })}
+                </div>
+            ) : (
+                <NoResultsMessage aria-hidden="true">
+                    Aucun résultat trouvé pour votre recherche.
+                </NoResultsMessage>
+            )}
+            {shouldShowScotHint && (
+                <ScotHint onMouseDown={(e) => e.preventDefault()}>
+                    Vous ne trouvez pas un SCoT ? Les SCoT sont intégrés automatiquement à partir des documents
+                    publiés sur le{' '}
+                    <a href={GPU_URL} target="_blank" rel="noopener noreferrer" title="Géoportail de l’urbanisme - nouvelle fenêtre">Géoportail de l’urbanisme</a>.
+                    Si un SCoT n’y est pas encore publié, rapprochez-vous de sa structure porteuse : il sera ajouté
+                    à Mon Diag Artif lors de la prochaine mise à jour des données.
+                </ScotHint>
+            )}
+        </ResultsContainer>
+    );
+
+    const comboboxProps = {
+        id: resolvedInputId,
+        role: 'combobox',
+        autoComplete: 'off',
+        'aria-autocomplete': 'list' as const,
+        'aria-expanded': hasResults,
+        'aria-controls': hasResults ? listboxId : undefined,
+        'aria-activedescendant': activeOptionId,
+        'aria-describedby': describedBy,
+        'aria-invalid': isInvalid || undefined,
+        value: query,
+        onChange: handleInputChange,
+        onKeyDown: handleKeyDown,
+        onFocus: () => setIsFocused(true),
+    };
+
+    if (searchBarSize) {
+        return (
+            <DsfrSearchWrapper ref={searchContainerRef} onBlur={handleBlur}>
+                <form onSubmit={handleSubmit}>
+                    <div
+                        className={`fr-search-bar${searchBarSize === 'lg' ? ' fr-search-bar--lg' : ''}${label ? ' fr-search-bar--labelled' : ''}`}
+                        role="search"
+                        aria-label={DEFAULT_LABEL}
+                    >
+                        <label className="fr-label" htmlFor={resolvedInputId}>{label || DEFAULT_LABEL}</label>
+                        <DsfrInputWrapper>
+                            <input
+                                {...comboboxProps}
+                                className="fr-input"
+                                type="search"
+                                // étiquette masquée dans la barre de recherche du DSFR : même texte en title (RGAA 11.1.3)
+                                title={label ? undefined : DEFAULT_LABEL}
+                                placeholder={shouldShowAnimatedPlaceholder ? '' : 'Rechercher un territoire (Commune, EPCI, Département, Région...)'}
+                            />
+                            <DsfrAnimatedPlaceholder $visible={shouldShowAnimatedPlaceholder} aria-hidden="true">
+                                {displayText}
+                                <Cursor $blinking={!isTyping} />
+                            </DsfrAnimatedPlaceholder>
+                            {isSearching && <DsfrLoader><Loader size={25} wrap={false} /></DsfrLoader>}
+                        </DsfrInputWrapper>
+                        <button className="fr-btn" title="Rechercher" type="submit">
+                            Rechercher
+                        </button>
+                    </div>
+                </form>
+                {renderStatus()}
+                {renderResults()}
+            </DsfrSearchWrapper>
+        );
+    }
+
     return (
         <>
-            {!disableOverlay && <Overlay $visible={isFocused} />}
-            {label && <Label htmlFor={resolvedInputId}>{label}</Label>}
-            <SearchContainer ref={searchContainerRef} $useHighZIndex={!disableOverlay} onBlur={handleBlur}>
-                <Icon className="bi bi-search" aria-hidden="true" />
+            {label && <Label className="fr-label" htmlFor={resolvedInputId}>{label}</Label>}
+            <SearchContainer ref={searchContainerRef} $useHighZIndex={!useLowZIndex} onBlur={handleBlur}>
+                <Icon className="fr-icon-search-line" aria-hidden="true" />
                 <InputWrapper>
                     <Input
-                        id={resolvedInputId}
+                        {...comboboxProps}
                         type="text"
-                        role="combobox"
-                        autoComplete="off"
-                        aria-autocomplete="list"
-                        aria-expanded={hasResults}
-                        aria-controls={hasResults ? listboxId : undefined}
-                        aria-activedescendant={activeOptionId}
-                        value={query}
-                        onChange={handleInputChange}
-                        onKeyDown={handleKeyDown}
-                        onFocus={() => setIsFocused(true)}
                         placeholder={shouldShowAnimatedPlaceholder ? '' : 'Rechercher un territoire (Commune, EPCI, Département, Région...)'}
-                        aria-label="Rechercher un territoire"
+                        // avec une étiquette visible, c'est elle qui nomme le champ
+                        aria-label={label || hasExternalLabel ? undefined : DEFAULT_LABEL}
+                        title={label || hasExternalLabel ? undefined : DEFAULT_LABEL}
                     />
-                    <AnimatedPlaceholder $visible={shouldShowAnimatedPlaceholder}>
+                    <AnimatedPlaceholder $visible={shouldShowAnimatedPlaceholder} aria-hidden="true">
                         {displayText}
                         <Cursor $blinking={!isTyping} />
                     </AnimatedPlaceholder>
                 </InputWrapper>
                 {isSearching && <Loader size={25} wrap={false} />}
-                {results && (
-                    <ResultsContainer $useHighZIndex={!disableOverlay} $position={dropdownPosition}>
-                        {results.length > 0 ? (
-                            <div ref={listboxRef} role="listbox" id={listboxId} aria-label="Résultats de la recherche">
-                                {results.map((territory: LandDetailResultType, index: number) => {
-                                    const isDisabled = territory.surface === 0;
-                                    const isActive = index === activeIndex;
-                                    return (
-                                        <ResultItem
-                                            key={territory.land_id}
-                                            id={getOptionId(index)}
-                                            role="option"
-                                            aria-selected={isActive}
-                                            $disabled={isDisabled}
-                                            $active={isActive}
-                                            onMouseDown={(e) => e.preventDefault()}
-                                            onMouseMove={() => setActiveIndex(index)}
-                                            onClick={() => handleTerritoryClick(territory)}
-                                        >
-                                            <div>
-                                                <TerritoryTitle>
-                                                    <div>{territory.name}</div>
-                                                    <Badge className="fr-badge">{territory.land_type_label}</Badge>
-                                                </TerritoryTitle>
-                                                <TerritoryDetails>
-                                                    <div>Code INSEE: {territory.land_id}</div>
-                                                    {isDisabled && 
-                                                        <div><i className="bi bi-info-circle fr-mr-1w" aria-hidden="true"></i>Données indisponibles: Territoire supprimé en 2024</div>
-                                                    }
-                                                </TerritoryDetails>
-                                            </div>
-                                        </ResultItem>
-                                    );
-                                })}
-                            </div>
-                        ) : (
-                            <NoResultsMessage role="status">
-                                Aucun résultat trouvé pour votre recherche.
-                            </NoResultsMessage>
-                        )}
-                        {shouldShowScotHint && (
-                            <ScotHint onMouseDown={(e) => e.preventDefault()}>
-                                Vous ne trouvez pas un SCoT ? Les SCoT sont intégrés automatiquement à partir des documents
-                                publiés sur le{' '}
-                                <a href={GPU_URL} target="_blank" rel="noopener noreferrer">Géoportail de l’urbanisme</a>.
-                                Si un SCoT n’y est pas encore publié, rapprochez-vous de sa structure porteuse : il sera ajouté
-                                à Mon Diag Artif lors de la prochaine mise à jour des données.
-                            </ScotHint>
-                        )}
-                    </ResultsContainer>
-                )}
+                {renderStatus()}
+                {renderResults()}
             </SearchContainer>
         </>
     );

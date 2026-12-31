@@ -88,6 +88,8 @@ export const FrichesProvider: React.FC<FrichesProviderProps> = ({
         top: scrollPosition,
         behavior: "smooth",
       });
+      // « Voir sur la carte » : le focus suit l'affichage, sinon il reste dans le tableau (RGAA 12.8)
+      mapsContainerRef.current.focus({ preventScroll: true });
     }
   }, [selectedFriche]);
 

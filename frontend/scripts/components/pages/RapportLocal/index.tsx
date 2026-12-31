@@ -19,7 +19,13 @@ const ExternalLink: React.FC<{ href: string; children: React.ReactNode }> = ({
   href,
   children,
 }) => (
-  <a rel="noopener noreferrer" target="_blank" href={href}>
+  <a
+    rel="noopener noreferrer"
+    target="_blank"
+    href={href}
+    // Lien en nouvelle fenêtre signalé : « [intitulé] - nouvelle fenêtre » (RGAA 13.2)
+    title={`${React.Children.toArray(children).filter((c) => typeof c === "string" || typeof c === "number").join("").replace(/\s+/g, " ").trim()} - nouvelle fenêtre`}
+  >
     {children}
   </a>
 );
@@ -30,7 +36,7 @@ const EntityTile: React.FC<{
   icon: string;
 }> = ({ title, description, icon }) => (
   <div className="fr-col-12 fr-col-md-4">
-    <div className="fr-tile fr-tile--sm">
+    <div className="fr-tile fr-tile--sm fr-tile--no-icon">
       <div className="fr-tile__body">
         <div className="fr-tile__content">
           <h3 className="fr-tile__title">{title}</h3>
@@ -39,7 +45,7 @@ const EntityTile: React.FC<{
       </div>
       <div className="fr-tile__header">
         <div className="fr-tile__pictogram">
-          <img src={icon} className="w-100" alt="" />
+          <img src={icon} className="fr-responsive-img" alt="" />
         </div>
       </div>
     </div>
@@ -61,24 +67,29 @@ const IndicatorTile: React.FC<IndicatorTileProps> = ({
   isAvailable,
   availabilityText,
 }) => (
-  <div className="fr-tile fr-tile--sm fr-tile--horizontal fr-mt-3w">
-    <div className="fr-tile__body d-flex justify-content-between">
+  <div className="fr-tile fr-tile--sm fr-tile--horizontal fr-tile--no-icon fr-mt-3w">
+    <div className="fr-tile__body">
       <div className="fr-tile__content">
         <h3 className="fr-tile__title">{title}</h3>
         <p className="fr-tile__desc">{description}</p>
-        <p className="fr-tile__detail d-flex flex-column">
-          <span className="fw-bold fr-text--sm">
-            Indicateur {isRequired ? "obligatoire" : "non obligatoire"}.
-          </span>
-          <span className={isAvailable ? "text-default-success" : "text-muted"}>
-            {availabilityText}
+        <p className="fr-tile__detail">
+          <span>
+            <span className="fr-text--bold">
+              Indicateur {isRequired ? "obligatoire" : "non obligatoire"}.
+            </span>
+            <br />
+            <span className={isAvailable ? "fr-text-default--success" : "fr-text-mention--grey"}>
+              {availabilityText}
+            </span>
           </span>
         </p>
       </div>
-      <div className="d-flex align-items-center fr-tile__icon fr-ml-7w">
+    </div>
+    <div className="fr-tile__header">
+      <div className="fr-tile__pictogram">
         <img
           src={isAvailable ? successIcon : successIconDisabled}
-          className="w-100"
+          className="fr-responsive-img"
           alt=""
         />
       </div>
@@ -93,7 +104,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
     <div className="fr-container--fluid fr-p-3w">
       <CallToAction
         className="fr-mb-7w"
-        title="Besoin d'aide pour réaliser un rapport triennal d’artificialisation des sols ?"
+        title="Besoin d'aide pour réaliser un rapport triennal d’artificialisation des sols ?"
         text="Notre équipe travaille en partenariat avec la DGALN à la production automatique d'une trame pré-remplie du rapport triennal de suivi de l'artificialisation des sols de votre territoire."
         actions={[
           {
@@ -104,12 +115,12 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
       />
 
       <div className="fr-mb-5w">
-        <h4>
+        <h2 className="fr-h4">
           Objet du rapport triennal local de suivi de l'artificialisation
           des sols
-        </h4>
+        </h2>
         <BaseCard className="fr-p-3w fr-mb-5w">
-          <div className="fr-highlight fr-highlight--no-margin">
+          <div className="fr-highlight">
             <p className="fr-text--sm">
               Du 1<sup>er</sup> janvier 2011 au 1<sup>er</sup> janvier 2021, 24 000 ha d'espaces naturels,
               agricoles et forestiers ont été consommés chaque année en
@@ -140,8 +151,8 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
             </p>
             <p className="fr-text--sm fr-mb-2w">
               Cette trajectoire est mesurée, pour la période du 1<sup>er</sup> janvier 2021 au 1<sup>er</sup> janvier 2031, en
-              consommation d'ENAF, définie comme « la création ou l'extension effective d'espaces
-              urbanisés sur le territoire concerné » (
+              consommation d'ENAF, définie comme <q>la création ou l'extension effective d'espaces
+              urbanisés sur le territoire concerné</q> (
               <ExternalLink href="https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000043957223">
                 article 194, III, 5° de la loi Climat et résilience
               </ExternalLink>
@@ -150,9 +161,9 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
             </p>
             <p className="fr-text--sm fr-mb-0">
               À partir du 1<sup>er</sup> janvier 2031, cette trajectoire est également mesurée en
-              artificialisation nette des sols, définie comme « le solde de
+              artificialisation nette des sols, définie comme <q>le solde de
               l'artificialisation et de la renaturation des sols
-              constatées sur un périmètre et sur une période donnés » (
+              constatées sur un périmètre et sur une période donnés</q> (
               <ExternalLink href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043967077/2023-09-04">
                 article L.101-2-1 du code de l'urbanisme
               </ExternalLink>
@@ -164,7 +175,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
       </div>
 
       <BaseCard className="fr-p-3w fr-mb-5w">
-        <h4>Qui doit établir ce rapport ?</h4>
+        <h2 className="fr-h4">Qui doit établir ce rapport ?</h2>
         <div className="fr-container--fluid">
           <div className="fr-grid-row fr-grid-row--gutters">
             <EntityTile
@@ -200,7 +211,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
       </BaseCard>
 
       <BaseCard className="fr-p-3w fr-mb-5w">
-        <h4>Quand doit être établi ce rapport et sur quelle période ?</h4>
+        <h2 className="fr-h4">Quand doit être établi ce rapport et sur quelle période ?</h2>
         <p className="fr-text--sm fr-mb-2w">
           Le premier rapport devait être réalisé 3 ans après l'entrée en
           vigueur de la loi, soit en 2024. Le deuxième rapport doit être réalisé en 2027.
@@ -231,7 +242,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
       </BaseCard>
 
       <BaseCard className="fr-p-3w fr-mb-5w">
-        <h4>Que doit contenir ce rapport ?</h4>
+        <h2 className="fr-h4">Que doit contenir ce rapport ?</h2>
         <p className="fr-text--sm fr-mb-2w">
           Le contenu minimal obligatoire est détaillé à l'
           <ExternalLink href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048470630">
@@ -297,7 +308,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
           availabilityText="Non prévu dans Mon Diag Artif."
         />
 
-        <div className="fr-highlight fr-highlight--no-margin fr-mt-3w">
+        <div className="fr-highlight fr-mt-3w">
           <p className="fr-text--sm fr-mb-0">
             Avant le 1<sup>er</sup> janvier 2031, il n'est pas obligatoire de renseigner les
             indicateurs 2°, 3° et 4° tant que les documents d'urbanisme
@@ -307,7 +318,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
       </BaseCard>
 
       <BaseCard className="fr-p-3w">
-        <h4>Quelles sont les sources d'informations disponibles pour ce rapport ?</h4>
+        <h2 className="fr-h4">Quelles sont les sources d'informations disponibles pour ce rapport ?</h2>
         <p className="fr-text--sm fr-mb-2w">
           Les données produites par l'
           <ExternalLink href="https://artificialisation.developpement-durable.gouv.fr/">

@@ -6,8 +6,8 @@ import { ReportType } from '@services/types/reportDraft';
 import { LandDetailResultType } from '@services/types/land';
 
 const REPORT_TYPE_LABELS: Record<ReportType, string> = {
-    'rapport-complet': 'Rapport Complet',
-    'rapport-local': 'Rapport Triennal Local',
+    'rapport-complet': 'Rapport complet',
+    'rapport-local': 'Rapport triennal local',
 };
 
 interface CreateReportFormProps {
@@ -45,7 +45,7 @@ const CreateReportForm: React.FC<CreateReportFormProps> = ({
     return (
         <form onSubmit={handleSubmit}>
             <div className="fr-input-group fr-mb-3w">
-                <label className="fr-label fr-mb-1w">Type de rapport</label>
+                <p className="fr-label fr-mb-1w">Type de rapport</p>
                 <Badge small>{REPORT_TYPE_LABELS[reportType]}</Badge>
             </div>
 

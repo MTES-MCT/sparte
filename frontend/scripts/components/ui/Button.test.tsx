@@ -22,7 +22,7 @@ describe('Button', () => {
     it('renders a link to the given route when `to` is given', () => {
         render(
             <MemoryRouter>
-                <Button to="/territoire/consommation" icon="bi bi-download" iconPosition="right">
+                <Button to="/territoire/consommation" icon="fr-icon-download-line" iconPosition="right">
                     Télécharger
                 </Button>
             </MemoryRouter>,
@@ -30,7 +30,7 @@ describe('Button', () => {
 
         const link = screen.getByRole('link', { name: 'Télécharger' });
         expect(link).toHaveAttribute('href', '/territoire/consommation');
-        expect(link.querySelector('i.bi-download')).not.toBeNull();
+        expect(link).toHaveClass('fr-btn', 'fr-icon-download-line', 'fr-btn--icon-right');
     });
 
     it('navigates to the target route when the link is clicked', async () => {

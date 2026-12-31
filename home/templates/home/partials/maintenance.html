@@ -1,12 +1,14 @@
 {% load static %}
 
-<div class="d-flex justify-content-center fr-pb-2w" hx-get="{% url 'home:maintenance_mode' %}?next={{ next }}" hx-trigger="load delay:120s" hx-swap="outerHTML">
-    <div class="home-container">
+<div class="fr-container fr-pb-2w" hx-get="{% url 'home:maintenance_mode' %}?next={{ next }}" hx-trigger="load delay:120s" hx-swap="outerHTML">
+    <div class="fr-grid-row fr-grid-row--center">
+    <div class="fr-col-12 fr-col-lg-8">
         <img class="fr-responsive-img" src="{% static 'home/img/maintenance.svg' %}" alt="">
         <h1 class="text-center fr-display--lg">Maintenance</h1>
-        <p class="text-center text-mute">
+        <p class="text-center fr-text-mention--grey">
             L'application est en cours de maintenance. Nous nous efforçons d'écourter son indisponibilité. Merci pour votre
             compréhension.
         </p>
     </div>
+</div>
 </div>

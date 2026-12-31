@@ -91,7 +91,7 @@ export const FRENCH_LOCALE = {
 	'FullscreenControl.Exit': 'Quitter le plein écran',
 	'GeolocateControl.FindMyLocation': 'Trouver ma position',
 	'GeolocateControl.LocationNotAvailable': 'Localisation non disponible',
-	'LogoControl.Title': 'MapLibre logo',
+	'LogoControl.Title': 'Logo MapLibre',
 	'Map.Title': 'Carte',
 	'Marker.Title': 'Marqueur',
 	'NavigationControl.ResetBearing': 'Réinitialiser l\'orientation',

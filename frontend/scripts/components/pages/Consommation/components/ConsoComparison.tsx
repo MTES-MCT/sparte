@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from "react";
+import SegmentedButtons from "@components/ui/SegmentedButtons";
 import { LandDetailResultType } from "@services/types/land";
 import TerritorySelector from "@components/features/TerritorySelector";
 import GenericChart from "@components/charts/GenericChart";
@@ -92,7 +93,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
   return (
     <div className="fr-mt-7w">
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }} className="fr-mb-2w">
-        <h3 id="conso-comparaison" className="fr-mb-0">Comparaison avec d'autres territoires</h3>
+        <h2 id="conso-comparaison" className="fr-h3 fr-mb-0">Comparaison avec d'autres territoires</h2>
         <Badge variant="highlight">
           {territories.length} territoire{territories.length > 1 ? "s" : ""} sélectionné{territories.length > 1 ? "s" : ""}
         </Badge>
@@ -137,9 +138,9 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
             showDataTable={true}
           >
             <div>
-              <h6 className="fr-mb-0">À propos</h6>
+              <h4 className="fr-h6 fr-mb-0">À propos</h4>
               <p className="fr-text--xs fr-mb-0">
-                Cette carte affiche votre territoire (surligné en bleu) et les
+                Cette carte affiche votre territoire (entouré d'un trait bleu plus épais) et les
                 territoires de comparaison. La couleur indique la consommation
                 d'ENAF relative à la surface du territoire, et la taille
                 des bulles représente la consommation d'ENAF totale.
@@ -151,7 +152,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
         <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
           {selectedTerritory && (
             <nav className="fr-mb-1w" style={{ display: "flex", alignItems: "center", gap: "0.25rem" }} aria-label="Fil d'ariane du graphique">
-              <i className="bi bi-geo-alt" aria-hidden="true" style={{ opacity: 0.4, fontSize: "0.85rem" }} />
+              <i className="fr-icon-map-pin-2-line fr-icon--sm" aria-hidden="true" style={{ opacity: 0.4, fontSize: "0.85rem" }} />
               <Button variant="tertiary" noBackground noPadding size="sm" onClick={() => setSelectedTerritory(null)}>
                 Tous les territoires
               </Button>
@@ -170,7 +171,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
               showDataTable={true}
             >
               <div>
-                <h6 className="fr-mb-0">À propos</h6>
+                <h4 className="fr-h6 fr-mb-0">À propos</h4>
                 <p className="fr-text--xs fr-mb-0">
                   Ce graphique détaille la consommation d'ENAF année par
                   année de {selectedTerritory.name}, ventilée par destination.
@@ -188,7 +189,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
               onPointClick={handlePointClick}
             >
               <div>
-                <h6 className="fr-mb-0">À propos</h6>
+                <h4 className="fr-h6 fr-mb-0">À propos</h4>
                 <p className="fr-text--xs fr-mb-0">
                   Ce graphique compare la consommation d'ENAF de votre
                   territoire avec celle de d'autres territoires, sélectionnés en
@@ -215,7 +216,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
             showDataTable={true}
           >
             <div>
-              <h6 className="fr-mb-0">À propos</h6>
+              <h4 className="fr-h6 fr-mb-0">À propos</h4>
               <p className="fr-text--xs fr-mb-0">
                 Ce graphique compare la consommation d'ENAF
                 proportionnelle à la surface totale du territoire. Les
@@ -246,19 +247,18 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
       </div>
 
       <div className="fr-mt-5w">
-        <div className="fr-mb-2w d-flex gap-2" style={{ flexWrap: "wrap", background: "white", borderRadius: "0.5rem", padding: "0.5rem 0.75rem", boxShadow: "0 1px 4px rgba(0,0,0,0.08)", width: "fit-content" }}>
-          {BUBBLE_CHARTS.map((chart) => (
-            <Button
-              key={chart.chartId}
-              variant={activeBubbleChartId === chart.chartId ? "primary" : "secondary"}
-              size="sm"
-              onClick={() => setActiveBubbleChartId(chart.chartId)}
-              onMouseEnter={() => prefetchBubbleChart(chart.chartId)}
-            >
-              {chart.label}
-            </Button>
-          ))}
-        </div>
+        <SegmentedButtons
+          className="fr-mb-2w"
+          legend="Indicateur comparé"
+          hideLegend
+          value={activeBubbleChartId}
+          onChange={(chartId) => setActiveBubbleChartId(String(chartId))}
+          options={BUBBLE_CHARTS.map((chart) => ({
+            value: chart.chartId,
+            label: chart.label,
+            onMouseEnter: () => prefetchBubbleChart(chart.chartId),
+          }))}
+        />
 
         <div className="fr-grid-row fr-grid-row--gutters">
           <div className="fr-col-12 fr-col-xl-8 fr-grid-row">
@@ -272,7 +272,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
               showDataTable={true}
             >
               <div>
-                <h6 className="fr-mb-0">À propos</h6>
+                <h4 className="fr-h6 fr-mb-0">À propos</h4>
                 <p className="fr-text--xs fr-mb-0">
                   {activeBubbleChart.description} La taille des bulles représente la population totale de chaque territoire.
                 </p>

@@ -31,7 +31,7 @@ const SyntheseFriche: React.FC<SyntheseFricheProps> = ({
     <div className="fr-grid-row fr-grid-row--gutters">
       <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
         <Kpi
-          icon="bi bi-building-x"
+          icon="fr-icon-building-line"
           label="Friches sans projet"
           variant="default"
           badge={friche_sans_projet_count > 0 ? "Actionnable" : undefined}
@@ -41,12 +41,12 @@ const SyntheseFriche: React.FC<SyntheseFricheProps> = ({
             type: "metric",
             items: [
               {
-                icon: "bi bi-bricks",
+                icon: "fr-icon-building-line",
                 label: "Surfaces artificialisées",
                 value: `${formatNumber({ number: friche_sans_projet_surface_artif })} ha`,
               },
               {
-                icon: "bi bi-droplet-fill",
+                icon: "fr-icon-drop-fill",
                 label: "Surfaces imperméabilisées",
                 value: `${formatNumber({ number: friche_sans_projet_surface_imper })} ha`,
               },
@@ -59,7 +59,7 @@ const SyntheseFriche: React.FC<SyntheseFricheProps> = ({
         />
       </div>
       <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
-        <GuideContent title="Les friches : un levier pour la sobriété foncière">
+        <GuideContent titleAs="h4" title="Les friches : un levier pour la sobriété foncière">
           <FricheAbstract
             friche_status={landData.friche_status}
             friche_status_details={landData.friche_status_details}

@@ -53,7 +53,7 @@ const MiniMatrixGrid = styled.div`
 const MiniMatrixHeaderCell = styled.div<{ $color: string; $highlight?: boolean }>`
 	width: 100%;
 	height: clamp(8px, 2vw, 14px);
-	border-radius: 2px;
+	border-radius: 0;
 	background-color: ${({ $color }) => $color};
 	${({ $highlight }) => $highlight && `outline: 2px solid ${theme.colors.text}; z-index: 1;`}
 	transition: outline 0.15s ease;
@@ -67,7 +67,7 @@ const MiniMatrixRowHeaderCell = styled(MiniMatrixHeaderCell)`
 const MiniMatrixCell = styled.div<{ $artif: boolean; $active: boolean }>`
 	width: 100%;
 	height: clamp(8px, 2vw, 14px);
-	border-radius: 2px;
+	border-radius: 0;
 	background-color: ${({ $artif }) => $artif ? "#FA4B42" : "#2A9D8F"};
 	opacity: ${({ $active }) => $active ? 1 : 0.2};
 	${({ $active }) => $active && `outline: 2px solid ${theme.colors.text}; z-index: 1;`}
@@ -93,7 +93,7 @@ const MiniMatrixLegendDot = styled.span<{ $color: string }>`
 	display: inline-block;
 	width: 8px;
 	height: 8px;
-	border-radius: 2px;
+	border-radius: 0;
 	background-color: ${({ $color }) => $color};
 `;
 
@@ -118,7 +118,7 @@ export const OcsgeObjectSidePanel: React.FC<OcsgeObjectSidePanelProps> = ({
 	if (!feature) {
 		return (
 			<SidePanelPlaceholder>
-				<PlaceholderIcon><i className="bi bi-hand-index" /></PlaceholderIcon>
+				<PlaceholderIcon><i className="fr-icon-cursor-line fr-icon--sm" aria-hidden="true" /></PlaceholderIcon>
 				Survolez ou cliquez sur un objet pour afficher ses informations
 			</SidePanelPlaceholder>
 		);
@@ -154,9 +154,7 @@ export const OcsgeObjectSidePanel: React.FC<OcsgeObjectSidePanelProps> = ({
 			<SidePanelHeader>
 				<SidePanelTitle>{title}</SidePanelTitle>
 				{isLocked && (
-					<CloseButton title="Désélectionner l'objet" onClick={onClose}>
-						✕
-					</CloseButton>
+					<CloseButton title="Désélectionner l'objet" onClick={onClose} />
 				)}
 			</SidePanelHeader>
 			<SidePanelContent>
@@ -190,7 +188,7 @@ export const OcsgeObjectSidePanel: React.FC<OcsgeObjectSidePanelProps> = ({
 				{mode === "artif" && isArtifBySeuil && (
 					<div className="fr-alert fr-alert--warning fr-alert--sm">
 						<p className="fr-text--xs fr-mb-0">
-							Classé artificialisé par les <a target="_blank" rel="noopener noreferrer" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048465959#:~:text=Enfin%2C%20sont%20int%C3%A9gr%C3%A9s,agronomique%20du%20sol.">seuils d'interprétation</a>, et non par la matrice OCS GE.
+							Classé artificialisé par les <a target="_blank" rel="noopener noreferrer" href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048465959#:~:text=Enfin%2C%20sont%20int%C3%A9gr%C3%A9s,agronomique%20du%20sol." title="seuils d'interprétation - nouvelle fenêtre">seuils d'interprétation</a>, et non par la matrice OCS GE.
 						</p>
 					</div>
 				)}
@@ -201,8 +199,12 @@ export const OcsgeObjectSidePanel: React.FC<OcsgeObjectSidePanelProps> = ({
 						<Section>
 							<SectionTitle>Matrice de passage</SectionTitle>
 							<MiniMatrixWrapper>
-								<MiniMatrixLabel>Couverture</MiniMatrixLabel>
-								<MiniMatrixOuter>
+								<MiniMatrixLabel aria-hidden="true">Couverture</MiniMatrixLabel>
+								{/* matrice illustrative : une image nommée par sa conclusion (les infobulles au survol ne sont pas atteignables au clavier) */}
+								<MiniMatrixOuter
+									role="img"
+									aria-label={`Matrice de passage : couverture « ${getCouvertureLabel(codeCs)} » et usage « ${getUsageLabel(codeUs)} » : ${((matrix as Record<string, string[]>)[codeCs]?.includes(codeUs) ?? false) ? matrixLabelPositif : matrixLabelNegatif}`}
+								>
 									<MiniMatrixRowLabel>Usage</MiniMatrixRowLabel>
 									<MiniMatrixGrid>
 										<div />
@@ -232,7 +234,7 @@ export const OcsgeObjectSidePanel: React.FC<OcsgeObjectSidePanelProps> = ({
 															$artif={positif}
 															$active={isActive}
 															{...(isActive ? { id: "matrix-active-cell", "data-tooltip-id": "matrix-active-tooltip" } : { "data-tooltip-id": "matrix-tooltip" })}
-															data-tooltip-html={`<span style="display:inline-block;width:8px;height:8px;background:${(COUVERTURE_COLORS as Record<string, string>)[cs] || '#ccc'};margin-right:4px;vertical-align:middle;border-radius:2px"></span>${getCouvertureLabel(cs)}<br/><span style="display:inline-block;width:8px;height:8px;background:${(USAGE_COLORS as Record<string, string>)[us] || '#ccc'};margin-right:4px;vertical-align:middle;border-radius:2px"></span>${getUsageLabel(us)}<br/><b>${positif ? matrixLabelPositif : matrixLabelNegatif}</b>`}
+															data-tooltip-html={`<span style="display:inline-block;width:8px;height:8px;background:${(COUVERTURE_COLORS as Record<string, string>)[cs] || '#ccc'};margin-right:4px;vertical-align:middle"></span>${getCouvertureLabel(cs)}<br/><span style="display:inline-block;width:8px;height:8px;background:${(USAGE_COLORS as Record<string, string>)[us] || '#ccc'};margin-right:4px;vertical-align:middle"></span>${getUsageLabel(us)}<br/><b>${positif ? matrixLabelPositif : matrixLabelNegatif}</b>`}
 														/>
 													);
 												})}

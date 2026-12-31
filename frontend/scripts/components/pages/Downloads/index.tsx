@@ -11,13 +11,13 @@ import { CreateReportModal } from './modals';
 import { ReportEditor, LoadingState } from './editor';
 import { useReportDrafts } from '@hooks/useReportDrafts';
 
-const MainContent = styled.main`
+const MainContent = styled.div`
     width: 100%;
 `;
 
 const CardsGrid = styled.div`
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
     gap: 1rem;
     width: 100%;
 
@@ -40,7 +40,7 @@ const SectionHeader = styled.div`
 const SectionTitle = styled.h2`
     margin: 0;
     font-size: 1.125rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-title-grey);
     display: flex;
     align-items: center;
@@ -59,7 +59,6 @@ const EmptyDrafts = styled.div`
     color: var(--text-mention-grey);
     font-size: 0.875rem;
     background: var(--background-alt-grey);
-    border-radius: 0.5rem;
 `;
 
 interface DownloadsProps {
@@ -120,7 +119,7 @@ const Downloads: React.FC<DownloadsProps> = ({ landData }) => {
                         <CardsGrid>
                             <ActionCard
                                 icon="fr-icon-bar-chart-box-line"
-                                title="Rapport Complet"
+                                title="Rapport complet"
                                 description="Analyse détaillée de l'évolution de la consommation d'espaces naturels, agricoles et forestiers (ENAF) et de l'artificialisation des sols."
                                 onClick={() => guardedAction(() => handleCreateReportOfType('rapport-complet'))}
                                 disabled={isCreating}
@@ -128,7 +127,7 @@ const Downloads: React.FC<DownloadsProps> = ({ landData }) => {
 
                             <ActionCard
                                 icon="fr-icon-calendar-event-line"
-                                title="Rapport Triennal Local"
+                                title="Rapport triennal local"
                                 description="Trame pré-remplie du rapport triennal local de suivi de l'artificialisation des sols réalisée en partenariat avec la DGALN."
                                 onClick={() => guardedAction(() => handleCreateReportOfType('rapport-local'))}
                                 disabled={isCreating}
@@ -149,7 +148,7 @@ const Downloads: React.FC<DownloadsProps> = ({ landData }) => {
                                     <Loader size={32} />
                                 </EmptyDrafts>
                             ) : drafts.length === 0 ? (
-                                <EmptyDrafts>
+                                <EmptyDrafts as="p">
                                     Aucun rapport enregistré. Créez votre premier rapport ci-dessus.
                                 </EmptyDrafts>
                             ) : (

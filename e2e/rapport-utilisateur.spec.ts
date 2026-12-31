@@ -38,14 +38,13 @@ const DELAI_ANTISPAM_MS = 3500;
 // abandonne après 200 s, on attend donc un peu plus longtemps que lui.
 const DELAI_GENERATION_PDF_MS = 240 * 1000;
 
-const barreDeRecherche = (page: Page, conteneur?: string) => {
-    const racine = conteneur ? page.locator(conteneur) : page;
-    return racine.getByRole('combobox', { name: 'Rechercher un territoire' });
-};
+const barreDeRecherche = (page: Page, conteneur: string) => (
+    page.locator(conteneur).getByRole('combobox', { name: 'Rechercher un territoire' })
+);
 
 const resultatDeRecherche = (page: Page, conteneur?: string) => {
     const racine = conteneur ? page.locator(conteneur) : page;
-    return racine.getByText(`Code INSEE: ${territoire.codeInsee}`, { exact: true });
+    return racine.getByText(`Code INSEE : ${territoire.codeInsee}`, { exact: true });
 };
 
 test.describe('Parcours utilisateur : du compte au rapport téléchargeable', () => {
@@ -59,7 +58,8 @@ test.describe('Parcours utilisateur : du compte au rapport téléchargeable', ()
             await page.locator('input[name="email"]').fill(utilisateur.email);
             await page.locator('input[name="password1"]').fill(utilisateur.motDePasse);
             await page.locator('input[name="password2"]').fill(utilisateur.motDePasse);
-            await page.locator('input[name="accept_privacy"]').check();
+            // Au DSFR, le libellé recouvre la case : le clic passe par lui
+            await page.locator('input[name="accept_privacy"]').check({ force: true });
 
             // Le jeton anti-spam porte son horodatage de génération : on attend qu'il
             // ait l'âge minimal exigé par le serveur avant de soumettre.
@@ -78,7 +78,10 @@ test.describe('Parcours utilisateur : du compte au rapport téléchargeable', ()
         await test.step('Compléter le profil (organisme et territoire principal)', async () => {
             await page.locator('select[name="organism"]').selectOption('ACTEURS_CITOYENS');
 
-            await barreDeRecherche(page).fill(territoire.recherche);
+            // Dans ce formulaire, la barre de recherche porte l'étiquette du champ
+            await page
+                .getByRole('combobox', { name: "Sélectionnez votre territoire principal d'intérêt" })
+                .fill(territoire.recherche);
             await resultatDeRecherche(page).click();
             await expect(page.getByText(`Code : ${territoire.codeInsee}`)).toBeVisible();
 
@@ -122,7 +125,7 @@ test.describe('Parcours utilisateur : du compte au rapport téléchargeable', ()
             await page.getByRole('link', { name: 'Générer un rapport' }).click();
             await expect(page).toHaveURL(new RegExp(`${territoire.urlDiagnostic}/telechargements$`));
 
-            await page.getByRole('button', { name: 'Rapport Complet' }).click();
+            await page.getByRole('button', { name: 'Rapport complet' }).click();
 
             const modale = page.getByRole('dialog', { name: 'Créer un nouveau rapport' });
             await expect(modale).toBeVisible();
@@ -181,7 +184,7 @@ test.describe('Parcours utilisateur : du compte au rapport téléchargeable', ()
         });
 
         await test.step('Supprimer le rapport de test (nettoyage)', async () => {
-            await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+            await page.getByRole('button', { name: 'Supprimer le rapport', exact: true }).click();
             const modale = page.getByRole('dialog', { name: 'Supprimer ce rapport ?' });
             await expect(modale).toBeVisible();
             await modale.getByRole('button', { name: 'Supprimer', exact: true }).click();

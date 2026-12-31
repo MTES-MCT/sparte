@@ -9,7 +9,7 @@ import { InfoLabel } from "./InfoLabel";
 import { InfoValue } from "./InfoValue";
 
 const IconZoneActivite = styled.i`
-    font-size: 0.9rem;
+    font-size: 0.875rem;
 `;
 
 interface FrichesInfoProps {
@@ -46,7 +46,7 @@ export const FrichesInfo: React.FC<FrichesInfoProps> = ({ feature }) => {
         {
             label: "Statut",
             value: properties.friche_statut ? (
-                <span className={`fr-badge fr-badge--no-icon text-lowercase fr-text--xs ${getBadgeClass(properties.friche_statut)}`}>
+                <span className={`fr-badge fr-badge--no-icon fr-text--xs ${getBadgeClass(properties.friche_statut)}`}>
                     {properties.friche_statut}
                 </span>
             ) : 'Non renseigné'

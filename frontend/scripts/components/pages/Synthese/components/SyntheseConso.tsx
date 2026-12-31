@@ -32,7 +32,7 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
       <div className="fr-grid-row fr-grid-row--gutters">
         <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
           <Kpi
-            icon="bi bi-archive"
+            icon="fr-icon-archive-line"
             label="Consommation d'ENAF mesurée"
             value={
               <>
@@ -53,7 +53,7 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
           />
         </div>
         <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
-          <GuideContent title="Comprendre la période de référence">
+          <GuideContent titleAs="h4" title="Comprendre la période de référence">
             <p className="fr-text--sm">
               La consommation d'ENAF entre le 1<sup>er</sup> janvier 2011 et le 1<sup>er</sup> janvier 2021 constitue
               la base de calcul pour définir la trajectoire de réduction fixée
@@ -74,9 +74,9 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
 
   return (
     <div className="fr-grid-row fr-grid-row--gutters">
-      <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
+      <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
         <Kpi
-          icon="bi bi-check"
+          icon="fr-icon-check-line"
           label="Consommation d'ENAF mesurée"
           value={
             <>
@@ -96,9 +96,9 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
           }}
         />
       </div>
-      <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
+      <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
         <Kpi
-          icon="bi bi-bullseye"
+          icon="fr-icon-focus-3-line"
           label="Consommation d'ENAF maximale"
           value={
             <>
@@ -119,8 +119,9 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
           }}
         />
       </div>
-      <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
-        <GuideContent title="Comprendre l'objectif de réduction">
+      {/* encart pleine largeur sous les deux chiffres clés : en colonne de 4 sur 12, 1 à 3 mots par ligne */}
+      <div className="fr-col-12 fr-grid-row">
+        <GuideContent titleAs="h4" title="Comprendre l'objectif de réduction">
           <p className="fr-text--sm">
             L'objectif national de réduction de 50% se traduit, pour le territoire de <strong>{name}</strong>,
             par une consommation maximale de <strong>{formatNumber({ number: allowed_conso_2021_2030 })} ha entre le 1<sup>er</sup> janvier 2021 et le 1<sup>er</sup> janvier 2031</strong>.

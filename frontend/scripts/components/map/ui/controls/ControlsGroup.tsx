@@ -10,7 +10,7 @@ const GroupContainer = styled.div`
 
 const ControlContainer = styled.div`
     padding: 1.3rem;
-    border-bottom: 1px solid #EBEBEC;
+    border-bottom: 1px solid var(--border-default-grey);
 
     &:last-child {
         border-bottom: none;

@@ -3,20 +3,20 @@ import styled from "styled-components";
 /** Container principal du rapport (mode édition) */
 export const ReportContainer = styled.div`
     width: 100%;
-    background: white;
+    background: var(--background-default-grey);
     min-height: 100%;
 `;
 
 /** Layout pour le mode print/PDF */
 export const PrintLayout = styled.div`
     min-height: 100vh;
-    background-color: #f6f6f6;
+    background-color: var(--background-alt-grey);
 `;
 
 /** Contenu principal en mode print */
 export const PrintContent = styled.main`
     margin: 4rem auto;
-    background: white;
+    background: var(--background-default-grey);
 
     @media print {
         border: none !important;
@@ -60,14 +60,14 @@ export const ReportTypography = styled.div`
     font-family: 'Marianne', system-ui, sans-serif;
     font-size: 10pt;
     line-height: 1.5;
-    color: #1e1e1e;
+    color: var(--text-title-grey);
 
     @media print {
         font-size: 9pt;
     }
 
-    .fr-text--muted {
-        color: #6c757d;
+    .text-muted {
+        color: var(--text-mention-grey);
     }
 
     section {
@@ -92,25 +92,25 @@ export const ReportTypography = styled.div`
     h2 {
         font-size: 15pt !important;
         font-weight: 700;
-        color: #000091;
+        color: var(--text-action-high-blue-france);
         margin: 0 0 2rem 0;
         padding-bottom: 0.6rem;
-        border-bottom: 2px solid #EBEBEC;
+        border-bottom: 2px solid var(--border-default-grey);
         line-height: 1.3;
     }
 
     h3 {
         font-size: 13pt !important;
-        font-weight: 600;
-        color: #000091;
+        font-weight: 700;
+        color: var(--text-action-high-blue-france);
         margin: 3rem 0 2rem 0;
         line-height: 1.3;
     }
 
     h4 {
         font-size: 12pt !important;
-        font-weight: 600;
-        color: #000091;
+        font-weight: 700;
+        color: var(--text-action-high-blue-france);
         margin: 3rem 0 2rem 0;
         line-height: 1.3;
     }
@@ -140,8 +140,8 @@ export const ReportTypography = styled.div`
     }
 
     .fr-callout__title {
-        font-weight: 600;
-        color: #000091;
+        font-weight: 700;
+        color: var(--text-action-high-blue-france);
         margin: 0 0 0.4rem 0;
     }
 
@@ -170,7 +170,7 @@ export const ReportTypography = styled.div`
     }
 
     a {
-        color: #000091;
+        color: var(--text-action-high-blue-france);
     }
 
     .highcharts-title {
@@ -204,7 +204,7 @@ export const ReportTypography = styled.div`
 export const CalloutEditInfo = styled.div`
     margin-top: 1rem;
     padding-top: 1rem;
-    border-top: 1px dashed #ddd;
+    border-top: 1px dashed var(--border-default-grey);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -212,6 +212,20 @@ export const CalloutEditInfo = styled.div`
     
     @media print {
         display: none !important;
+    }
+`;
+
+/** Extrait de loi sur plusieurs paragraphes : bloc de citation, guillemets ajoutés par la feuille de style */
+export const LawExtract = styled.blockquote`
+    margin: 0;
+    padding: 0;
+
+    & > p:first-child::before {
+        content: "«\\00a0";
+    }
+
+    & > p:last-child::after {
+        content: "\\00a0»";
     }
 `;
 

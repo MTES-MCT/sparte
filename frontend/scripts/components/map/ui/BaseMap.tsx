@@ -8,7 +8,7 @@ import { ControlsPanel } from "./controls/ControlsPanel";
 import { ControlsManager } from "../controls/ControlsManager";
 import { InfoPanelManager } from "../infoPanel/InfoPanelManager";
 import { InfoPanel } from "./infoPanel/InfoPanel";
-import { StatsBar } from "./stats/StatsBar";
+import { StatsBar, StatsLegend } from "./stats/StatsBar";
 import { StatsManager } from "../stats/StatsManager";
 import type { MapConfig } from "../types/builder";
 import type { InfoPanelState } from "../types/infoPanel";
@@ -23,7 +23,7 @@ import { SidePanel, MapWithSidePanel } from "./sidePanel";
 
 const MapWrapper = styled.div`
 	position: relative;
-	border-radius: 3px;
+	border-radius: 0;
 	overflow: hidden;
     z-index: 0;
 	
@@ -61,6 +61,18 @@ const MapContainer = styled.div<{ $isLoaded: boolean; $height: string }>`
         height: 100vh !important;
     }
 `;
+
+/** Titre (h2 à h4) qui précède l'élément dans le document : celui de sa section. */
+const findPrecedingHeading = (element: HTMLElement | null): string | null => {
+    if (!element) return null;
+    const headings = Array.from(document.querySelectorAll<HTMLElement>('#contenu h2, #contenu h3, #contenu h4'));
+    let found: HTMLElement | null = null;
+    for (const heading of headings) {
+        if (heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) found = heading;
+        else break;
+    }
+    return found?.textContent?.trim().replace(/\s+/g, ' ') || null;
+};
 
 interface BaseMapProps {
     id?: string;
@@ -205,6 +217,14 @@ export const BaseMap: React.FC<BaseMapProps> = React.memo(({
             setInfoPanelManager(infoPanelMgr);
         }
 
+        // Nom accessible propre à chaque carte (MapLibre nomme toutes ses régions « Carte ») :
+        // titre de la section qui la précède et territoire (RGAA 12.6)
+        const sectionTitle = findPrecedingHeading(mapDiv.current);
+        map.getCanvas().setAttribute(
+            'aria-label',
+            sectionTitle ? `Carte : ${sectionTitle} (${landData.name})` : `Carte (${landData.name})`
+        );
+
         isInitialized.current = true;
         onMapLoad?.(map);
     }, [memoizedConfig, landData, environment, onMapLoad, id, initializeStatsManager, initializeControlsManager, initializeInfoPanelManager]);
@@ -302,6 +322,7 @@ export const BaseMap: React.FC<BaseMapProps> = React.memo(({
                 />
             )}
         </MapWrapper>
+        {statsState.isVisible && <StatsLegend categories={statsState.categories} />}
         </Wrapper>
     );
 });

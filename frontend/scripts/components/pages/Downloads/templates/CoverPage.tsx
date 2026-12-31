@@ -27,11 +27,8 @@ const CoverHeader = styled.div`
 const LogosContainer = styled.div`
     display: flex;
     justify-content: space-between;
-`;
-
-const RepubliqueLogo = styled.img`
-    height: 70px;
-    width: auto;
+    align-items: flex-start;
+    text-align: left;
 `;
 
 const MDALogo = styled(LogoMDA)`
@@ -42,16 +39,15 @@ const MDALogo = styled(LogoMDA)`
 const CoverTitle = styled.h1`
     font-size: 2.5rem !important;
     font-weight: 700;
-    color: #000091;
+    color: var(--text-action-high-blue-france);
     margin: 5rem 0 1rem 0;
     line-height: 1.2;
-    letter-spacing: -0.02em;
     text-align: center;
 `;
 
 const CoverSubtitle = styled.p`
     font-size: 1rem;
-    color: #666;
+    color: var(--text-mention-grey);
     font-weight: 400;
     margin-bottom: 3rem;
 `;
@@ -68,10 +64,9 @@ const CoverTerritory = styled.div`
 const TerritoryName = styled.h2`
     font-size: 2.5rem;
     font-weight: 700;
-    color: #000091;
+    color: var(--text-action-high-blue-france);
     margin: 1rem 0;
     line-height: 1.2;
-    letter-spacing: -0.02em;
     text-align: center;
 `;
 
@@ -90,13 +85,13 @@ const CoverFooter = styled.div`
 
 const FooterLine = styled.div`
     height: 2px;
-    background: #EBEBEC;
+    background: var(--background-contrast-grey);
     margin-bottom: 1.5rem;
 `;
 
 const GenerationDate = styled.p`
     font-size: 0.875rem;
-    color: #666;
+    color: var(--text-mention-grey);
     margin: 0 0 0.5rem 0;
 `;
 
@@ -112,7 +107,11 @@ const CoverPage: React.FC<CoverPageProps> = ({ landData, reportTitle, reportSubt
             <CoverContent>
                 <CoverHeader>
                     <LogosContainer>
-                        <RepubliqueLogo src="/static/img/republique-francaise-logo.svg" alt="République Française" />
+                        <p className="fr-logo fr-mb-0">
+                            République
+                            <br />
+                            Française
+                        </p>
                         <MDALogo />
                     </LogosContainer>
                 </CoverHeader>
@@ -124,8 +123,8 @@ const CoverPage: React.FC<CoverPageProps> = ({ landData, reportTitle, reportSubt
                         {landData.name}{landData.land_type !== "REGION" && ` (${landData.land_id})`}
                     </TerritoryName>
                     <TerritoryMeta>
-                        <span className="fr-tag fr-tag--blue fr-tag--sm">{landData.land_type_label}</span>
-                        <span className="fr-tag fr-tag--blue fr-tag--sm">{Math.round(landData.surface).toLocaleString('fr-FR')} ha</span>
+                        <span className="fr-tag fr-tag--sm">{landData.land_type_label}</span>
+                        <span className="fr-tag fr-tag--sm">{Math.round(landData.surface).toLocaleString('fr-FR')} ha</span>
                     </TerritoryMeta>
                 </CoverTerritory>
 

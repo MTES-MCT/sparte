@@ -11,6 +11,7 @@ import MainTerritorySearchBar from '@components/features/MainTerritorySearchBar'
 import CookieConsentManager from '@components/ui/CookieConsent'
 import { FooterConsentManagementItem } from './hooks/useConsentManagement';
 import { ToastContainer } from '@components/ui/Toast';
+import AuthRequiredModal from '@components/ui/AuthRequiredModal';
 import 'react-toastify/dist/ReactToastify.css';
 
 // Gestionnaire de consentement des cookies
@@ -27,7 +28,12 @@ createRoot(cookieConsentRoot).render(
 const toastRoot = document.createElement('div');
 toastRoot.id = 'toast-root';
 document.body.appendChild(toastRoot);
-createRoot(toastRoot).render(<ToastContainer />);
+createRoot(toastRoot).render(
+  <>
+    <ToastContainer />
+    <AuthRequiredModal />
+  </>,
+);
 
 const footerConsent = document.getElementById('react-footer-consent');
 if (footerConsent) {
@@ -42,19 +48,11 @@ const searchBar = document.getElementById('react-search-bar')
 if (searchBar)
 {
   const isHomePage = searchBar.dataset.origin === 'home';
+  // grande barre de recherche dans les bandeaux d'accueil ; taille par défaut (md) dans la recherche de l'en-tête DSFR
+  const isHeroSearch = Boolean(searchBar.dataset.origin);
   createRoot(searchBar).render(
     <Provider store={store}>
-      <SearchBar animatedPlaceholder={isHomePage} />
-    </Provider>,
-  )
-}
-
-const searchBarSticky = document.getElementById('react-search-bar-sticky')
-if (searchBarSticky)
-{
-  createRoot(searchBarSticky).render(
-    <Provider store={store}>
-      <SearchBar />
+      <SearchBar animatedPlaceholder={isHomePage} searchBarSize={isHeroSearch ? "lg" : "md"} />
     </Provider>,
   )
 }
@@ -64,7 +62,10 @@ if (searchBarProfile)
 {  
   createRoot(searchBarProfile).render(
     <Provider store={store}>
-      <MainTerritorySearchBar />
+      <MainTerritorySearchBar
+        describedBy={searchBarProfile.dataset.describedby}
+        isInvalid={searchBarProfile.dataset.invalid === 'true'}
+      />
     </Provider>,
   )
 }

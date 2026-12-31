@@ -28,7 +28,7 @@ const Section = styled.div`
     }
 `;
 
-const SectionTitle = styled.h4`
+const SectionTitle = styled.h3`
     font-size: ${theme.fontSize.md};
     font-weight: ${theme.fontWeight.semibold};
     color: ${theme.colors.text};
@@ -82,7 +82,7 @@ export const OcsgeDrawerProvider: React.FC<OcsgeDrawerProviderProps> = ({
             >
                 <Section>
                     <SectionTitle>
-                        <i className="bi bi-database" />
+                        <i className="fr-icon-database-line fr-icon--sm" aria-hidden="true" />
                         Source des données
                     </SectionTitle>
                     <Paragraph>
@@ -92,13 +92,13 @@ export const OcsgeDrawerProvider: React.FC<OcsgeDrawerProviderProps> = ({
                         Cette donnée est produite par l'IGN tous les 3 ans pour chaque département. Chaque production est appelée un <strong>millésime</strong>.
                     </Paragraph>
                     <Paragraph>
-                        Ces données sont disponibles en téléchargement sur le site de l'IGN : <a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_OCS-GE-ARTIFICIALISATION" target="_blank" rel="noopener noreferrer">cartes.gouv.fr</a>
+                        Ces données sont disponibles en téléchargement sur le site de l'IGN : <a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_OCS-GE-ARTIFICIALISATION" target="_blank" rel="noopener noreferrer" title="cartes.gouv.fr - nouvelle fenêtre">cartes.gouv.fr</a>
                     </Paragraph>
                 </Section>
 
                 <Section>
                     <SectionTitle>
-                        <i className="bi bi-calendar3" />
+                        <i className="fr-icon-calendar-line fr-icon--sm" aria-hidden="true" />
                         Millésimes disponibles
                     </SectionTitle>
                     <LandMillesimeTable

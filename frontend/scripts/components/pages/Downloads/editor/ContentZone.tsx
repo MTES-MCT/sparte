@@ -18,7 +18,7 @@ import { sanitizeContent } from './sanitizeContent';
 const ZoneWrapper = styled.div`
     position: relative;
     border: 1px solid var(--border-default-grey);
-    border-radius: 4px;
+    border-radius: 0;
     overflow: hidden;
     margin-bottom: 2rem;
 `;
@@ -36,8 +36,8 @@ const Toolbar = styled.div`
     display: flex;
     gap: 0.7rem;
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid #e0e0e0;
-    background: white;
+    border-bottom: 1px solid var(--border-default-grey);
+    background: var(--background-default-grey);
     flex-wrap: wrap;
 `;
 
@@ -45,16 +45,38 @@ const Icon = styled.i`
     font-size: 1.4em;
 `;
 
-const Label = styled.label`
-    font-size: 0.8rem;
+const Label = styled.p`
+    font-size: 0.75rem;
 `;
+
+/** Bouton de mise en forme : utilisable à la souris et au clavier, état annoncé (RGAA 7.1, 7.3). */
+const FormatButton: React.FC<{
+    icon: string;
+    label: string;
+    title?: string;
+    isActive: boolean;
+    onToggle: () => void;
+}> = ({ icon, label, title, isActive, onToggle }) => (
+    <Button
+        size="sm"
+        variant={isActive ? 'primary' : 'tertiary'}
+        type="button"
+        title={title ?? label}
+        aria-pressed={isActive}
+        // garde la sélection de l'éditeur pendant le clic
+        onMouseDown={(e: React.MouseEvent) => e.preventDefault()}
+        onClick={onToggle}
+    >
+        <Icon className={icon} aria-hidden="true" />
+        <span className="fr-sr-only">{label}</span>
+    </Button>
+);
 
 const EditorArea = styled.div`
     padding: 1rem;
     min-height: 6.25rem;
 
     .ProseMirror {
-        outline: none;
         min-height: 5rem;
         font-size: 0.875rem;
         line-height: 1.5rem;
@@ -93,16 +115,16 @@ const EditorArea = styled.div`
 `;
 
 const PrintContentBox = styled.div`
-    background: #f0f7ff;
-    border-left: 4px solid #000091;
+    background: var(--background-alt-blue-france);
+    border-left: 4px solid var(--border-plain-blue-france);
     padding: 1rem;
     margin: 2rem 0;
 
     p {
         margin: 0 0 0.5rem 0;
-        font-size: 0.9rem;
+        font-size: 0.875rem;
         line-height: 1.7;
-        color: #333;
+        color: var(--text-default-grey);
     }
 
     p:last-child {
@@ -116,7 +138,7 @@ const PrintContentBox = styled.div`
 
     li {
         margin: 0.25rem 0;
-        font-size: 0.9rem;
+        font-size: 0.875rem;
         line-height: 1.6;
     }
 `;
@@ -173,6 +195,13 @@ const EditableContent: React.FC<{
             }),
         ],
         content: content || '',
+        editorProps: {
+            attributes: {
+                role: 'textbox',
+                'aria-multiline': 'true',
+                'aria-label': 'Commentaire',
+            },
+        },
         // Tiptap v3 ne re-rend plus à chaque transaction : nécessaire pour l'état actif des boutons
         shouldRerenderOnTransaction: true,
         onUpdate: ({ editor }) => {
@@ -220,7 +249,7 @@ const EditableContent: React.FC<{
         return (
             <ZoneWrapper>
                 <ZoneHeader>
-                    <Label className="fr-label">Commentaire</Label>
+                    <Label className="fr-label fr-mb-0">Commentaire</Label>
                 </ZoneHeader>
                 <EditorArea>
                     <Loader size={32} />
@@ -232,57 +261,35 @@ const EditableContent: React.FC<{
     return (
         <ZoneWrapper onClick={focusEditor}>
             <ZoneHeader>
-                <Label className="fr-label">Commentaire</Label>
+                <Label className="fr-label fr-mb-0">Commentaire</Label>
             </ZoneHeader>
-            <Toolbar onClick={(e) => e.stopPropagation()}>
-                <Button
-                    size="sm"
-                    variant={editor.isActive('bold') ? 'primary' : 'tertiary'}
-                    type="button"
+            <Toolbar role="group" aria-label="Mise en forme du commentaire" onClick={(e) => e.stopPropagation()}>
+                <FormatButton
+                    icon="fr-icon-bold"
+                    label="Gras"
                     title="Gras (Ctrl+B)"
-                    onMouseDown={(e: React.MouseEvent) => {
-                        e.preventDefault();
-                        editor.chain().focus().toggleBold().run();
-                    }}
-                >
-                    <Icon className="bi bi-type-bold" aria-hidden="true"></Icon>
-                </Button>
-                <Button
-                    size="sm"
-                    variant={editor.isActive('italic') ? 'primary' : 'tertiary'}
-                    type="button"
+                    isActive={editor.isActive('bold')}
+                    onToggle={() => editor.chain().focus().toggleBold().run()}
+                />
+                <FormatButton
+                    icon="fr-icon-italic"
+                    label="Italique"
                     title="Italique (Ctrl+I)"
-                    onMouseDown={(e: React.MouseEvent) => {
-                        e.preventDefault();
-                        editor.chain().focus().toggleItalic().run();
-                    }}
-                >
-                    <Icon className="bi bi-type-italic" aria-hidden="true"></Icon>
-                </Button>
-                <Button
-                    size="sm"
-                    variant={editor.isActive('bulletList') ? 'primary' : 'tertiary'}
-                    type="button"
-                    title="Liste à puces"
-                    onMouseDown={(e: React.MouseEvent) => {
-                        e.preventDefault();
-                        editor.chain().focus().toggleBulletList().run();
-                    }}
-                >
-                    <Icon className="bi bi-list-ul" aria-hidden="true"></Icon>
-                </Button>
-                <Button
-                    size="sm"
-                    variant={editor.isActive('orderedList') ? 'primary' : 'tertiary'}
-                    type="button"
-                    title="Liste numérotée"
-                    onMouseDown={(e: React.MouseEvent) => {
-                        e.preventDefault();
-                        editor.chain().focus().toggleOrderedList().run();
-                    }}
-                >
-                    <Icon className="bi bi-list-ol" aria-hidden="true"></Icon>
-                </Button>
+                    isActive={editor.isActive('italic')}
+                    onToggle={() => editor.chain().focus().toggleItalic().run()}
+                />
+                <FormatButton
+                    icon="fr-icon-list-unordered"
+                    label="Liste à puces"
+                    isActive={editor.isActive('bulletList')}
+                    onToggle={() => editor.chain().focus().toggleBulletList().run()}
+                />
+                <FormatButton
+                    icon="fr-icon-list-ordered"
+                    label="Liste numérotée"
+                    isActive={editor.isActive('orderedList')}
+                    onToggle={() => editor.chain().focus().toggleOrderedList().run()}
+                />
             </Toolbar>
             <EditorArea onClick={(e) => e.stopPropagation()}>
                 <EditorContent editor={editor} />

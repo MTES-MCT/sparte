@@ -27,7 +27,7 @@
         <meta name="twitter:description" content="Analysez et maitrisez la consommation d'espaces et l'artificialisation des sols de votre territoire.">
         <meta name="twitter:image" content="{% static 'img/og-image.png' %}">
 
-        <title>{% block pagetitle %}{{ page_title }}{% endblock %}</title>
+        <title>{% block pagetitle %}{{ page_title }}{% endblock %} - Mon Diagnostic Artificialisation</title>
 
         <link crossorigin="anonymous" rel="icon" href="{% static 'favicon/favicon.svg' %}" integrity="sha256-9XtIvlxcpnXef29DOD0o+agM++e/ZB8xYC5vGqDiTLI=">
         <link crossorigin="anonymous" rel="apple-touch-icon" sizes="180x180" href="{% static 'favicon/apple-touch-icon.png' %}" integrity="sha256-U4nRN5qiI5h+9kMtFZh/GkuJqlklIU4HLH999+7seYc=">
@@ -52,6 +52,15 @@
     </head>
     <body class="{% block body_class %}{% endblock %}">
         <!-- Page content wrapper-->
+        <div class="fr-skiplinks">
+            <nav role="navigation" aria-label="Accès rapide" class="fr-container">
+                <ul class="fr-skiplinks__list">
+                    <li><a class="fr-link" href="#contenu">Contenu</a></li>
+                    {% block skiplinks_supplementaires %}{% endblock %}
+                    <li><a class="fr-link" href="#footer">Pied de page</a></li>
+                </ul>
+            </nav>
+        </div>
         <div id="page-content-wrapper" class="d-flex flex-column h-100">
             <!-- Top navigation-->
             {% block top_navigation %}
@@ -63,7 +72,7 @@
                 {% if messages %}
                 <div class="fr-container fr-mt-2w fr-mb-5w">
                     <div class="fr-grid-row fr-grid-row--center">
-                        <div class="col-12 col-md-8 col-lg-6">
+                        <div class="fr-col-12 fr-col-md-8 fr-col-lg-6">
                             {% for message in messages %}
                             <div class="fr-alert fr-alert--{{ message.tags }}">
                                 <p>{{ message }}</p>

@@ -1,43 +1,21 @@
-import React from "react";
+import React, { useEffect } from "react";
 import styled from "styled-components";
-import Button from "@components/ui/Button";
+import { createModal } from "@codegouvfr/react-dsfr/Modal";
+import { useIsModalOpen } from "@codegouvfr/react-dsfr/Modal/useIsModalOpen";
 import { useTrajectoiresContext } from "../context/TrajectoiresContext";
+import { openModalWithFocusReturn } from "@utils/dsfrModal";
 
-const ModalOverlay = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-`;
-
-const ModalContent = styled.div`
-  background: white;
-  border-radius: 8px;
-  padding: 2rem;
-  max-width: 400px;
-  width: 90%;
-`;
-
-const ModalTitle = styled.h4`
-  margin: 0 0 1.5rem 0;
-  font-size: 1.25rem;
-`;
-
-const ModalActions = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 1.5rem;
-`;
+/*
+Composant Modale du DSFR (react-dsfr) : piège du focus, fermeture par Échap, bouton « Fermer »,
+boutons d'action en pied de modale. L'état d'ouverture reste piloté par le contexte de la page.
+*/
+const modal = createModal({
+  id: "trajectoires-objectif-personnalise",
+  isOpenedByDefault: false,
+});
 
 const CustomTargetInput = styled.input`
-  width: 120px;
+  width: 7.5rem;
   text-align: center;
 `;
 
@@ -51,17 +29,49 @@ export const TrajectoiresCustomTargetModal: React.FC = () => {
     isUpdating,
   } = useTrajectoiresContext();
 
-  if (!showCustomTargetModal) return null;
+  const isOpen = useIsModalOpen(modal, {
+    onConceal: () => setShowCustomTargetModal(false),
+  });
+
+  // La modale DSFR n'existe dans le DOM qu'après le premier rendu : on ne la pilote que sur changement réel
+  useEffect(() => {
+    if (showCustomTargetModal && !isOpen) {
+      // focus rendu au bouton « Définir un objectif personnalisé » à la fermeture
+      openModalWithFocusReturn(modal);
+    } else if (!showCustomTargetModal && isOpen) {
+      modal.close();
+    }
+  }, [showCustomTargetModal, isOpen]);
 
   return (
-    <ModalOverlay onClick={() => setShowCustomTargetModal(false)}>
-      <ModalContent onClick={(e) => e.stopPropagation()}>
-        <ModalTitle>Définir un objectif personnalisé</ModalTitle>
+    <modal.Component
+      title="Définir un objectif personnalisé"
+      size="small"
+      buttons={[
+        {
+          children: "Annuler",
+          priority: "tertiary",
+          doClosesModal: true,
+          type: "button",
+        },
+        {
+          children: "Enregistrer",
+          doClosesModal: false,
+          onClick: handleSaveCustomTarget,
+          disabled: isUpdating,
+          type: "button",
+        },
+      ]}
+    >
         <div className="fr-input-group">
           <label className="fr-label" htmlFor="custom-target-modal">
-            Taux de réduction
+            Taux de réduction (en %)
+            <span className="fr-hint-text">
+              Entrez un taux entre 0 et 100 pour simuler un objectif de réduction
+              personnalisé.
+            </span>
           </label>
-          <div className="d-flex align-items-center gap-2">
+          <div className="d-flex align-items-center gap-2 fr-mt-1w">
             <CustomTargetInput
               id="custom-target-modal"
               type="number"
@@ -73,31 +83,9 @@ export const TrajectoiresCustomTargetModal: React.FC = () => {
               disabled={isUpdating}
               className="fr-input"
             />
-            <span>%</span>
+            <span aria-hidden="true">%</span>
           </div>
-          <p className="fr-hint-text">
-            Entrez un taux entre 0 et 100 pour simuler un objectif de réduction
-            personnalisé.
-          </p>
         </div>
-        <ModalActions>
-          <Button
-            type="button"
-            variant="tertiary"
-            onClick={() => setShowCustomTargetModal(false)}
-          >
-            Annuler
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            onClick={handleSaveCustomTarget}
-            disabled={isUpdating}
-          >
-            Enregistrer
-          </Button>
-        </ModalActions>
-      </ModalContent>
-    </ModalOverlay>
+    </modal.Component>
   );
 };

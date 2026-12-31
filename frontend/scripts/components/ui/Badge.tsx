@@ -1,6 +1,4 @@
 import React, { ReactNode } from "react";
-import styled from "styled-components";
-import { theme } from "@theme";
 
 type BadgeVariant = "neutral" | "primary" | "highlight" | "success";
 type BadgeSize = "sm" | "md";
@@ -12,33 +10,17 @@ interface BadgeProps {
   className?: string;
 }
 
-const sizeConfig: Record<BadgeSize, { padding: string; fontSize: string }> = {
-  sm: { padding: "0.13rem 0.6rem", fontSize: theme.fontSize.xs },
-  md: { padding: "0.4rem 0.75rem", fontSize: theme.fontSize.sm },
+/**
+ * Valeur ou période mise en exergue (« 0,741 ha / an », « 1er janv. 2011 – 1er janv. 2021 »).
+ * Le badge du DSFR est réservé aux statuts et le tag aux mots-clés ou filtres : une valeur est
+ * un texte de mention (gris, ou vert « succès » pour une valeur conforme à l'objectif).
+ */
+const VARIANT_CLASS: Record<BadgeVariant, string> = {
+  neutral: "fr-text-mention--grey",
+  primary: "fr-text-mention--grey",
+  highlight: "fr-text-mention--grey",
+  success: "fr-text-default--success",
 };
-
-const variantConfig: Record<BadgeVariant, { background: string; color: string }> = {
-  neutral: { background: theme.colors.backgroundMuted, color: theme.colors.text },
-  primary: { background: theme.colors.primaryBg, color: theme.colors.primaryHover },
-  highlight: { background: theme.colors.purpleBg, color: theme.colors.purple },
-  success: { background: theme.colors.successBg, color: theme.colors.success },
-};
-
-const StyledBadge = styled.span<{ $variant: BadgeVariant; $size: BadgeSize }>`
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: ${({ $size }) => sizeConfig[$size].padding};
-  font-size: ${({ $size }) => sizeConfig[$size].fontSize};
-  font-weight: ${theme.fontWeight.medium};
-  border-radius: ${theme.radius.default};
-  background: ${({ $variant }) => variantConfig[$variant].background};
-  color: ${({ $variant }) => variantConfig[$variant].color};
-
-  i {
-    font-size: inherit;
-  }
-`;
 
 const Badge: React.FC<BadgeProps> = ({
   variant = "neutral",
@@ -46,9 +28,9 @@ const Badge: React.FC<BadgeProps> = ({
   children,
   className,
 }) => (
-  <StyledBadge $variant={variant} $size={size} className={className}>
+  <span className={[size === "sm" ? "fr-text--xs" : "fr-text--sm", "fr-mb-0", VARIANT_CLASS[variant], className ?? ""].filter(Boolean).join(" ")}>
     {children}
-  </StyledBadge>
+  </span>
 );
 
 export default Badge;

@@ -17,6 +17,7 @@ import OfflineExporting from 'highcharts/modules/offline-exporting';
 import Fullscreen from 'highcharts/modules/full-screen';
 import NoDataToDisplay from 'highcharts/modules/no-data-to-display';
 import SeriesOnPoint from 'highcharts/modules/series-on-point';
+import Accessibility from 'highcharts/modules/accessibility';
 
 import { theme } from '@theme';
 import Loader from '@components/ui/Loader';
@@ -28,6 +29,7 @@ import { downloadChartPng } from './downloadChartPng';
 import { applyFrenchColorAxisLabels } from './colorAxisLabels';
 import MailleIndicator from '@components/ui/MailleIndicator';
 import { useGetChartConfigQuery } from '@services/api';
+import { applyDsfrChartTheme, toPlainText } from './highchartsTheme';
 
 // Initialize the modules
 HighchartsMore(Highcharts);
@@ -39,9 +41,12 @@ Drilldown(Highcharts)
 Exporting(Highcharts)
 OfflineExporting(Highcharts)
 Fullscreen(Highcharts)
+// Module d'accessibilité : rôles et noms ARIA, navigation au clavier dans les graphiques (RGAA 1.x, 7.x)
+Accessibility(Highcharts)
 NoDataToDisplay(Highcharts)
 HCSoldGauge(Highcharts)
 SeriesOnPoint(Highcharts)
+applyDsfrChartTheme(Highcharts)
 
 export type DataSource =
   | 'insee'
@@ -79,8 +84,8 @@ const ChartCard = styled.div`
   display: flex;
   flex-direction: column;
   background: ${theme.colors.background};
-  border-radius: ${theme.radius.default};
-  box-shadow: ${theme.shadow.md};
+  /* habillage de la carte DSFR par défaut (filet gris, sans ombre), comme les chiffres clés voisins */
+  border: 1px solid ${theme.colors.border};
   overflow: hidden;
   width: 100%;
 `;
@@ -98,11 +103,17 @@ const ChartBody = styled.div`
   padding: ${theme.spacing.lg};
 `;
 
+/* dans une carte étroite, les boutons passent à la ligne entiers au lieu de couper leur libellé */
 const Toolbar = styled.div`
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: ${theme.spacing.sm};
   margin-bottom: ${theme.spacing.md};
+
+  .fr-btn {
+    white-space: nowrap;
+  }
 `;
 
 const ChartFooter = styled.div`
@@ -169,8 +180,8 @@ const GenericChart = ({
   if (error || !chartOptions?.highcharts_options) {
     return (
       <ChartCard style={cardStyle}>
-        <ChartBody className="fr-text--sm fr-text-mention--grey fr-py-4w">
-          <i className="bi bi-exclamation-triangle fr-mr-1w" />
+        <ChartBody className="fr-text--sm fr-text-mention--grey fr-py-4w" role="alert">
+          <span className="fr-icon-warning-line fr-icon--sm fr-mr-1w" aria-hidden="true" />
           Erreur lors du chargement des données
         </ChartBody>
       </ChartCard>
@@ -178,6 +189,22 @@ const GenericChart = ({
   }
 
   const mutableChartOptions = JSON.parse(JSON.stringify(chartOptions.highcharts_options || {}))
+
+  // Textes pour les lecteurs d'écran : nature du graphique et accès à son tableau de données (RGAA 1.6)
+  mutableChartOptions.lang = {
+    ...mutableChartOptions.lang,
+    accessibility: {
+      ...mutableChartOptions.lang?.accessibility,
+      chartContainerLabel: isMap ? '{title}. Carte interactive.' : '{title}. Graphique interactif.',
+      svgContainerLabel: isMap ? 'Carte : {chartTitle}' : 'Graphique : {chartTitle}',
+    },
+  }
+  if (effectiveShowDataTable && !hideDetails) {
+    mutableChartOptions.accessibility = {
+      description: 'Les données sont présentées en tableau par le bouton « Voir les données et calculs ».',
+      ...mutableChartOptions.accessibility,
+    }
+  }
 
   const pieSeries = mutableChartOptions._pieSeries
   delete mutableChartOptions._pieSeries
@@ -281,6 +308,15 @@ const GenericChart = ({
     formatFirstColumn: chartOptions.data_table?.formatFirstColumn,
   } : undefined
 
+  // Titre du graphique dans l'intitulé de ses boutons : plusieurs graphiques se suivent dans une page (RGAA 6.1, 11.9)
+  const chartTitle = toPlainText(mutableChartOptions.title?.text)
+  const { departement } = (params ?? {}) as { departement?: string }
+  const buttonContext = chartTitle ? (
+    <span className="fr-sr-only">
+      {` : ${chartTitle}${isMap ? ' (carte)' : ''}${departement ? `, département ${departement}` : ''}`}
+    </span>
+  ) : null
+
   const showFooter = !dataTableOnly && !hideDetails && (sources.length > 0 || effectiveShowDataTable);
 
   if (dataTableOnly && effectiveShowDataTable && dataTable) {
@@ -288,7 +324,7 @@ const GenericChart = ({
       <ChartCard style={cardStyle}>
         <ChartBody>
           {dataTableHeader}
-          <ChartDataTable data={dataTable} title={mutableChartOptions.title?.text} compact={compactDataTable} />
+          <ChartDataTable data={dataTable} title={toPlainText(mutableChartOptions.title?.text)} compact={compactDataTable} />
           {children}
         </ChartBody>
       </ChartCard>
@@ -300,11 +336,11 @@ const GenericChart = ({
       <ChartBody>
         {showToolbar && (
           <Toolbar>
-            <Button variant="secondary" size="sm" icon="bi bi-download" onClick={handleDownloadPNG} title="Télécharger en PNG">
-              PNG
+            <Button variant="secondary" size="sm" icon="fr-icon-download-line" onClick={handleDownloadPNG}>
+              Télécharger en PNG{buttonContext}
             </Button>
-            <Button variant="secondary" size="sm" icon="bi bi-fullscreen" onClick={handleFullscreen} title="Plein écran">
-              Plein écran
+            <Button variant="secondary" size="sm" icon="fr-icon-fullscreen-line" onClick={handleFullscreen}>
+              Afficher en plein écran{buttonContext}
             </Button>
           </Toolbar>
         )}
@@ -328,14 +364,14 @@ const GenericChart = ({
               )}
               {showMailleIndicator && <MailleIndicator />}
             </div>
-            <Button variant="tertiary" size="sm" icon="bi bi-chevron-right" iconPosition="right" onClick={() => setIsExplorerOpen(true)} type="button">
-              Détails données et calculs
+            <Button variant="tertiary" size="sm" icon="fr-icon-arrow-right-s-line" iconPosition="right" onClick={() => setIsExplorerOpen(true)} type="button">
+              Voir les données et calculs{buttonContext}
             </Button>
           </ChartFooter>
           <ChartExplorer
             isOpen={isExplorerOpen}
             onClose={() => setIsExplorerOpen(false)}
-            chartTitle={mutableChartOptions.title?.text}
+            chartTitle={chartTitle}
             chartOptions={chartOptions.highcharts_options}
             sources={sources}
             dataTable={dataTable}

@@ -12,37 +12,37 @@ interface DiagnosticsHubProps {
 const DIAGNOSTICS = [
   {
     key: "consommation" as const,
-    icon: "bi bi-graph-up",
+    icon: "fr-icon-line-chart-line",
     title: "Consommation d'ENAF",
     description: "Analyse détaillée à la maille communale",
   },
   {
     key: "trajectoires" as const,
-    icon: "bi bi-sliders",
+    icon: "fr-icon-equalizer-line",
     title: "Trajectoire de sobriété foncière",
     description: "Analyse du rythme de consommation et projection d'objectifs de réduction",
   },
   {
     key: "artificialisation" as const,
-    icon: "bi bi-layers",
+    icon: "fr-icon-stack-line",
     title: "Artificialisation des sols",
     description: "Analyse détaillée des stocks et des flux (OCS GE)",
   },
   {
     key: "impermeabilisation" as const,
-    icon: "bi bi-droplet",
+    icon: "fr-icon-drop-line",
     title: "Imperméabilisation des sols",
     description: "Analyse détaillée des surfaces imperméabilisées (OCS GE)",
   },
   {
     key: "logementVacant" as const,
-    icon: "bi bi-house",
+    icon: "fr-icon-home-4-line",
     title: "Logements vacants",
     description: "Potentiel de mobilisation des logements du parc privé et du parc social",
   },
   {
     key: "friches" as const,
-    icon: "bi bi-building-x",
+    icon: "fr-icon-building-line",
     title: "Friches",
     description: "Analyse du potentiel de friches à réhabiliter",
   },
@@ -52,7 +52,7 @@ const Container = styled(BaseCard)`
   background: ${theme.colors.primaryBg};
 `;
 
-const Title = styled.h4`
+const Title = styled.h2.attrs({ className: 'fr-h4' })`
   color: ${theme.colors.primary};
   margin: 0 0 ${theme.spacing.xs} 0;
   display: flex;
@@ -73,14 +73,14 @@ const Subtitle = styled.p`
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: ${theme.spacing.md};
 `;
 
 const DiagnosticsHub: React.FC<DiagnosticsHubProps> = ({ urls }) => (
   <Container className="fr-p-3w">
     <Title>
-      <i className="bi bi-compass" />
+      <i className="fr-icon-compass-3-line fr-icon--sm" aria-hidden="true" />
       Explorer les diagnostics détaillés
     </Title>
     <Subtitle>

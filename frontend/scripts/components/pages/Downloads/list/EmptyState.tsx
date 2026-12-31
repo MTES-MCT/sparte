@@ -26,14 +26,14 @@ const Icon = styled.div`
 
 const Title = styled.h2`
     margin: 0 0 8px 0;
-    font-size: 24px;
-    font-weight: 600;
-    color: #333;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-default-grey);
 `;
 
 const Description = styled.p`
     margin: 0 0 24px 0;
-    color: #666;
+    color: var(--text-mention-grey);
     max-width: 400px;
 `;
 
@@ -45,7 +45,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
     return (
         <Container>
-            <Icon>{icon}</Icon>
+            <Icon aria-hidden="true">{icon}</Icon>
             <Title>{title}</Title>
             {description && <Description>{description}</Description>}
             {children}

@@ -48,25 +48,12 @@ export const SidePanelSubtitle = styled.div`
 	margin-top: 2px;
 `;
 
-export const CloseButton = styled.button`
-	background: none;
-	border: none;
-	cursor: pointer;
-	font-size: ${theme.fontSize.sm};
-	color: ${theme.colors.textMuted};
-	width: 24px;
-	height: 24px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border-radius: ${theme.radius.default};
+/** Bouton icône seule du DSFR ; son intitulé est porté par title. */
+export const CloseButton = styled.button.attrs({
+	type: "button",
+	className: "fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-close-line",
+})`
 	flex-shrink: 0;
-	transition: all 0.15s ease;
-
-	&:hover {
-		color: ${theme.colors.text};
-		background: ${theme.colors.backgroundMuted};
-	}
 `;
 
 export const SectionTitle = styled.div`
@@ -112,9 +99,8 @@ export const InfoValue = styled.span`
 
 export const ColorDot = styled.span<{ $color: string }>`
 	display: inline-block;
-	width: 10px;
-	height: 10px;
-	border-radius: 3px;
+	width: 0.625rem;
+	height: 0.625rem;
 	background-color: ${({ $color }) => $color};
 	flex-shrink: 0;
 `;

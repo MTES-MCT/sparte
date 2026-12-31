@@ -38,7 +38,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
     <div className="fr-grid-row fr-grid-row--gutters">
       <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
         <Kpi
-          icon="bi bi-clock-history"
+          icon="fr-icon-time-line"
           label="Consommation d'ENAF mesurée"
           value={
             <>
@@ -55,7 +55,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
         />
       </div>
       <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
-          <GuideContent title="Comprendre la période de référence">
+          <GuideContent titleAs="h4" title="Comprendre la période de référence">
             <p className="fr-text--sm">
               La consommation d'ENAF entre le 1<sup>er</sup> janvier 2011 et le 1<sup>er</sup> janvier 2021 constitue
               la base de calcul pour définir la trajectoire de réduction fixée
@@ -75,12 +75,14 @@ export const TrajectoiresObjectifs: React.FC = () => {
 
   const reductionContent = (
     <>
+      {/* encart pleine largeur sous les chiffres clés : en colonne de 4 sur 12 dans la frise, il ne
+          laissait que 2 ou 3 mots par ligne */}
       <div className="fr-grid-row fr-grid-row--gutters">
-        <div className="fr-col-12 fr-col-xl-8">
+        <div className="fr-col-12">
           <div className="fr-grid-row fr-grid-row--gutters">
             <div className="fr-col-12 fr-col-md-6 fr-grid-row">
               <Kpi
-                icon="bi bi-bullseye"
+                icon="fr-icon-focus-3-line"
                 label="Consommation d'ENAF maximale"
                 value={
                   <>
@@ -99,7 +101,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
             </div>
             <div className="fr-col-12 fr-col-md-6 fr-grid-row">
               <Kpi
-                icon="bi bi-sliders"
+                icon="fr-icon-equalizer-line"
                 label="Consommation d'ENAF maximale"
                 value={
                   <>
@@ -140,8 +142,8 @@ export const TrajectoiresObjectifs: React.FC = () => {
             />
           </div>
         </div>
-        <div className="fr-col-12 fr-col-xl-4 fr-grid-row">
-          <GuideContent title="Comprendre l'objectif de réduction">
+        <div className="fr-col-12 fr-grid-row">
+          <GuideContent titleAs="h4" title="Comprendre l'objectif de réduction">
             <p>
               <strong>{objectifLabel}</strong> : c'est la superficie maximale d'ENAF que le
               territoire peut consommer entre le 1<sup>er</sup> janvier 2021 et le 1<sup>er</sup> janvier 2031. Elle est calculée en
@@ -157,6 +159,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
                       href={parentDocument.document_url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      title={`${sourceDocument.nom_document} - nouvelle fenêtre`}
                     >
                       {sourceDocument.nom_document}
                     </a>
@@ -169,6 +172,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
                       href={currentDocument.document_url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      title={`${currentDocument.nom_document} - nouvelle fenêtre`}
                     >
                       {currentDocument.nom_document}
                     </a>
@@ -206,7 +210,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
               objectif de réduction pour simuler différents scénarios et anticiper
               les besoins du territoire.
             </p>
-            <Button variant="primary" onClick={openModal} icon="bi bi-sliders">
+            <Button variant="primary" onClick={openModal} icon="fr-icon-equalizer-line">
               Définir un objectif personnalisé
             </Button>
           </GuideContent>
@@ -218,6 +222,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
   return (
     <div className="fr-grid-row fr-grid-row--gutters fr-mb-3w">
       <div className="fr-col-12">
+        <h2 className="fr-sr-only">Périodes de référence et de réduction</h2>
         <Timeline phases={[
             {
               badge: <Badge variant="primary">1er janv. 2011 – 1er janv. 2021</Badge>,

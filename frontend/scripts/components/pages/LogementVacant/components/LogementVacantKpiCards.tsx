@@ -27,14 +27,14 @@ export const LogementVacantKpiCards: React.FC = () => {
     { icon: string; label: string; value: string }
   ] = [
     {
-      icon: "bi bi-percent",
+      icon: "fr-icon-pie-chart-2-line",
       label: "Part du parc privé",
       value: hasPriveData
         ? `${formatNumber({ number: logements_vacants_parc_prive_percent })} %`
         : "–",
     },
     {
-      icon: "bi bi-calendar3",
+      icon: "fr-icon-calendar-line",
       label: "Année",
       value: String(endYear),
     },
@@ -45,14 +45,14 @@ export const LogementVacantKpiCards: React.FC = () => {
     { icon: string; label: string; value: string }
   ] = [
     {
-      icon: "bi bi-percent",
+      icon: "fr-icon-pie-chart-2-line",
       label: "Part du parc social",
       value: hasSocialData
         ? `${formatNumber({ number: logements_vacants_parc_social_percent })} %`
         : "–",
     },
     {
-      icon: "bi bi-calendar3",
+      icon: "fr-icon-calendar-line",
       label: "Année",
       value: String(endYear),
     },
@@ -60,10 +60,11 @@ export const LogementVacantKpiCards: React.FC = () => {
 
   return (
     <div className="fr-mb-5w">
+      <h2 className="fr-sr-only">Chiffres clés de la vacance des logements</h2>
       <div className="fr-grid-row fr-grid-row--gutters fr-mb-3w">
         <div className="fr-col-12 fr-col-lg-6">
           <Kpi
-            icon="bi bi-house"
+            icon="fr-icon-home-4-line"
             label="Logements vacants dans le parc privé (vacance structurelle)"
             value={
               hasPriveData
@@ -80,7 +81,7 @@ export const LogementVacantKpiCards: React.FC = () => {
         </div>
         <div className="fr-col-12 fr-col-lg-6">
           <Kpi
-            icon="bi bi-houses"
+            icon="fr-icon-community-line"
             label="Logements vacants dans le parc des bailleurs sociaux (vacance structurelle)"
             value={
               hasSocialData

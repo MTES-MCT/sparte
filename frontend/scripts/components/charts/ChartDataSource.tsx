@@ -33,7 +33,7 @@ export const SOURCES_DETAILS: Record<string, { label: string; html: string }> = 
   },
   gpu: {
     label: 'GPU',
-    html: `Zonages d'Urbanisme issus du Géoportail de l'Urbanisme (GPU) en date de juin 2023 : <a href='https://www.geoportail-urbanisme.gouv.fr/' target='_blank' rel='noopener'>https://www.geoportail-urbanisme.gouv.fr/</a>`
+    html: `Zonages d'Urbanisme issus du Géoportail de l'Urbanisme (GPU) en date de juin 2023 : <a href='https://www.geoportail-urbanisme.gouv.fr/' target='_blank' rel='noopener' title='https://www.geoportail-urbanisme.gouv.fr/ - nouvelle fenêtre'>https://www.geoportail-urbanisme.gouv.fr/</a>`
   },
   lovac: {
     label: 'LOVAC',
@@ -53,7 +53,7 @@ export const SOURCES_DETAILS: Record<string, { label: string; html: string }> = 
   },
   cartofriches: {
     label: 'Cartofriches',
-    html: `Cartofriches utilise des données nationales (BASIAS et BASOL1, appels à projets...) pour assurer une pré-identification des friches sur tout le territoire. Il a vocation à consolider ce recensement avec la participation des acteurs locaux au plus près du terrain, en intégrant les données des observatoires locaux et des études de recensement portées par des acteurs de l'aménagement. <a href='https://cartofriches.cerema.fr/cartofriches/' target='_blank' rel='noopener'>En savoir plus</a>`
+    html: `Cartofriches utilise des données nationales (BASIAS et BASOL1, appels à projets...) pour assurer une pré-identification des friches sur tout le territoire. Il a vocation à consolider ce recensement avec la participation des acteurs locaux au plus près du terrain, en intégrant les données des observatoires locaux et des études de recensement portées par des acteurs de l'aménagement. <a href='https://cartofriches.cerema.fr/cartofriches/' target='_blank' rel='noopener' title='En savoir plus sur Cartofriches - nouvelle fenêtre'>En savoir plus</a>`
   }
 };
 
@@ -83,7 +83,7 @@ const ChartDataSource: React.FC<ChartDataSourceProps> = ({ sources, displayMode 
             const source = SOURCES_DETAILS[src];
             if (!source) return null;
             return (
-              <Tag key={src} size="sm" icon="bi bi-database">
+              <Tag key={src} size="sm" icon="fr-icon-database-line">
                 {source.label}
               </Tag>
             );

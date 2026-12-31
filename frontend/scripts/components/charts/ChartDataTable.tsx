@@ -55,12 +55,12 @@ const ChartDataTable: React.FC<ChartDataTableProps> = ({ data, title, compact = 
 
     const { headers, rows, boldFirstColumn = false, boldLastColumn = false, boldLastRow = false, formatFirstColumn = false } = data;
 
-    const shrinkClass = shrinkLevel > 0 ? ` fr-table--shrink-${shrinkLevel}` : '';
+    const shrinkClass = shrinkLevel > 0 ? ` chart-table--shrink-${shrinkLevel}` : '';
 
     return (
-        <div ref={containerRef} className={`fr-table fr-table--bordered fr-table--no-caption fr-mb-0 fr-mt-0${compact ? ' fr-table--compact' : ''}${shrinkClass}`}>
+        <div ref={containerRef} className={`fr-table fr-table--bordered fr-table--no-caption fr-mb-0 fr-mt-0${compact ? ' chart-table--compact' : ''}${shrinkClass}`}>
             <div className="fr-table__wrapper">
-                <div className="fr-table__container">
+                <div className="fr-table__container" tabIndex={0} role="group" aria-label={title ? `Tableau : ${title}` : 'Tableau de données'}>
                     <div className="fr-table__content">
                         <table>
                             <caption>{title}</caption>
@@ -92,12 +92,21 @@ const ChartDataTable: React.FC<ChartDataTableProps> = ({ data, title, compact = 
 
                                                 const isNumeric = typeof cell === 'number' || (typeof cell === 'string' && !Number.isNaN(Number(cell)));
 
+                                                const className = isNumeric && shouldFormatAsNumber ? 'fr-cell--right' : '';
+                                                const content = shouldBold ? <strong>{cellContent}</strong> : cellContent;
+
+                                                // Première colonne : en-tête de sa ligne (RGAA 5.6, 5.7)
+                                                if (isFirstColumn && row.data.length > 1) {
+                                                    return (
+                                                        <th key={`${row.name}-${rowIndex}-${cellIndex}`} scope="row" className={className}>
+                                                            {content}
+                                                        </th>
+                                                    );
+                                                }
+
                                                 return (
-                                                    <td
-                                                        key={`${row.name}-${rowIndex}-${cellIndex}`}
-                                                        className={isNumeric && shouldFormatAsNumber ? 'fr-cell--right' : ''}
-                                                    >
-                                                        {shouldBold ? <strong>{cellContent}</strong> : cellContent}
+                                                    <td key={`${row.name}-${rowIndex}-${cellIndex}`} className={className}>
+                                                        {content}
                                                     </td>
                                                 );
                                             })}
@@ -137,39 +146,39 @@ const ChartDataTable: React.FC<ChartDataTableProps> = ({ data, title, compact = 
                     max-width: 100%;
                 }
 
-                .fr-table--compact th,
-                .fr-table--compact td {
+                .chart-table--compact th,
+                .chart-table--compact td {
                     font-size: 0.75rem;
                     padding: 0.2rem !important;
                     text-align: center !important;
                 }
 
-                .fr-table--shrink-1 th,
-                .fr-table--shrink-1 td {
+                .chart-table--shrink-1 th,
+                .chart-table--shrink-1 td {
                     font-size: 0.7rem !important;
                     padding: 0.18rem !important;
                 }
 
-                .fr-table--shrink-2 th,
-                .fr-table--shrink-2 td {
+                .chart-table--shrink-2 th,
+                .chart-table--shrink-2 td {
                     font-size: 0.65rem !important;
                     padding: 0.16rem !important;
                 }
 
-                .fr-table--shrink-3 th,
-                .fr-table--shrink-3 td {
+                .chart-table--shrink-3 th,
+                .chart-table--shrink-3 td {
                     font-size: 0.6rem !important;
                     padding: 0.14rem !important;
                 }
 
-                .fr-table--shrink-4 th,
-                .fr-table--shrink-4 td {
+                .chart-table--shrink-4 th,
+                .chart-table--shrink-4 td {
                     font-size: 0.55rem !important;
                     padding: 0.12rem !important;
                 }
 
-                .fr-table--shrink-5 th,
-                .fr-table--shrink-5 td {
+                .chart-table--shrink-5 th,
+                .chart-table--shrink-5 td {
                     font-size: 0.5rem !important;
                     padding: 0.1rem !important;
                 }

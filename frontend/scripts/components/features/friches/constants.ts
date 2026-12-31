@@ -1,7 +1,7 @@
 export const FRICHE_STATUS_CONFIG = {
-    'friche avec projet': { icon: 'bi bi-building' },
-    'friche sans projet': { icon: 'bi bi-building-x' },
-    'friche reconvertie': { icon: 'bi bi-building-check' },
+    'friche avec projet': { icon: 'fr-icon-pencil-ruler-line' },
+    'friche sans projet': { icon: 'fr-icon-building-line' },
+    'friche reconvertie': { icon: 'fr-icon-checkbox-circle-line' },
 } as const;
 
 export const STATUT_BADGE_CONFIG = {

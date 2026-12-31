@@ -5,8 +5,8 @@ const StyledInfoValue = styled.span`
     font-weight: 400;
     text-align: right;
     word-wrap: break-word;
-    font-size: 0.65rem;
-    color: #1e1e1e;
+    font-size: 0.75rem;
+    color: var(--text-title-grey);
     flex: 1;
 `;
 
