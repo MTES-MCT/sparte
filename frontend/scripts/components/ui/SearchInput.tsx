@@ -37,6 +37,8 @@ export const SearchInput: React.FC<SearchInputProps> = ({
                     type={type}
                     className={className}
                     placeholder={placeholder}
+                    // l'étiquette n'est pas visible : même texte en title (RGAA 11.1.3)
+                    title={label}
                     value={inputValue}
                     onChange={(e) => handleInputChange(e.target.value)}
                 />
@@ -45,4 +47,4 @@ export const SearchInput: React.FC<SearchInputProps> = ({
             clearInputOnSearch={false}
         />
     );
-}; 
+};

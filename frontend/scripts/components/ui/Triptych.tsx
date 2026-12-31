@@ -7,7 +7,7 @@ type SectionKey = "definition" | "donnees" | "reglementation";
 
 export interface TriptychSection {
   content: ReactNode;
-  preview?: string;
+  preview?: ReactNode;
 }
 
 interface TriptychProps {
@@ -112,7 +112,7 @@ const Triptych: React.FC<TriptychProps> = ({
                             setOpenSection(config.key);
                           }
                         }}
-                        aria-label={`Ouvrir ${config.title}`}
+                        aria-haspopup="dialog"
                       >
                         {config.title}
                       </TileButton>

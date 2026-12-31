@@ -63,6 +63,7 @@ export const ConsoAnnuelle: React.FC<ConsoAnnuelleProps> = ({
 
   return (
     <div>
+      <h2 className="fr-sr-only">Consommation d'ENAF du territoire</h2>
       <div className="fr-grid-row fr-grid-row--gutters fr-mb-5w">
         <div className="fr-col-12 fr-col-xl-4 fr-grid-row" ref={consoCardRef}>
           <Kpi
@@ -100,7 +101,7 @@ export const ConsoAnnuelle: React.FC<ConsoAnnuelleProps> = ({
             showDataTable={true}
           >
             <div>
-              <h6 className="fr-mb-0">Calcul</h6>
+              <h4 className="fr-h6 fr-mb-0">Calcul</h4>
               <p className="fr-text--xs fr-mb-0">Données brutes, sans calcul</p>
             </div>
           </GenericChart>
@@ -121,7 +122,7 @@ export const ConsoAnnuelle: React.FC<ConsoAnnuelleProps> = ({
             showDataTable={true}
           >
             <div>
-              <h6 className="fr-mb-0">Calcul</h6>
+              <h4 className="fr-h6 fr-mb-0">Calcul</h4>
               <p className="fr-text--xs fr-mb-0">Données brutes, sans calcul</p>
             </div>
           </GenericChart>
@@ -166,7 +167,7 @@ export const ConsoAnnuelle: React.FC<ConsoAnnuelleProps> = ({
               onPointClick={CHILD_LAND_TYPE_MAP[mapChildLandType || ""] ? handleMapPointClick : undefined}
             >
               <div>
-                <h6 className="fr-mb-0">Comprendre la carte</h6>
+                <h4 className="fr-h6 fr-mb-0">Comprendre la carte</h4>
                 <p className="fr-text--xs fr-mb-0">
                   Cette carte permet de visualiser la consommation d'ENAF
                   relative à la surface de chaque territoire, représentée par

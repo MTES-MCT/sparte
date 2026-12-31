@@ -37,18 +37,20 @@ const MoreLinkWrapper = styled.div`
 
 interface GuideContentProps {
     title: string;
+    /** Niveau du titre selon la place de l'encadré dans la page (RGAA 9.1) */
+    titleAs?: 'h3' | 'h4';
     children: ReactNode;
     DrawerTitle?: string;
     drawerChildren?: ReactNode;
 }
 
-const GuideContent: React.FC<GuideContentProps> = ({ title, children, DrawerTitle, drawerChildren }) => {
+const GuideContent: React.FC<GuideContentProps> = ({ title, titleAs: TitleTag = 'h3', children, DrawerTitle, drawerChildren }) => {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const toggleDrawer = () => setIsDrawerOpen(!isDrawerOpen);
 
     return (
         <Callout className="fr-callout fr-icon-lightbulb-line">
-            <p className="fr-callout__title fr-h6">{title}</p>
+            <TitleTag className="fr-callout__title fr-h6">{title}</TitleTag>
             <Content className="fr-text--sm">
                 {children}
             </Content>
@@ -65,7 +67,7 @@ const GuideContent: React.FC<GuideContentProps> = ({ title, children, DrawerTitl
                             onClick={toggleDrawer}
                             type="button"
                         >
-                            En savoir plus
+                            En savoir plus<span className="fr-sr-only"> : {title}</span>
                         </Button>
                     </MoreLinkWrapper>
                     <Drawer

@@ -113,7 +113,8 @@ function PieChart({
 	});
 
 	return (
-		<svg viewBox={`0 0 ${viewBox} ${viewBox}`} style={{ width: "100%", height: "100%", maxWidth: "100%" }}>
+		// les valeurs sont données en texte dans la légende voisine
+		<svg aria-hidden="true" viewBox={`0 0 ${viewBox} ${viewBox}`} style={{ width: "100%", height: "100%", maxWidth: "100%" }}>
 			{slices}
 		</svg>
 	);

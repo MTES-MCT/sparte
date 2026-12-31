@@ -30,6 +30,16 @@ const Tile = styled.div<{ $disabled: boolean }>`
       color: var(--text-disabled-grey);
     }
   `}
+
+  /* écran étroit (320 px) : les mots longs se coupent au lieu de sortir de la tuile */
+  @media (max-width: 36em) {
+    hyphens: auto;
+    overflow-wrap: break-word;
+
+    .fr-tile__body {
+      min-width: 0;
+    }
+  }
 `;
 
 const TitleButton = styled.button`

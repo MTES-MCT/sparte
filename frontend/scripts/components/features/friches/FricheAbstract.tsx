@@ -95,7 +95,7 @@ const FricheAbstract: React.FC<FricheAbstractProps> = ({
             <div className="fr-grid-row fr-grid-row--gutters">
                 <div className="fr-col-12">
                     <h3 className="fr-text--lg fr-mb-2w">
-                        <i className="fr-icon-flashlight-line fr-icon--sm fr-text-title--blue-france fr-mr-1w" />
+                        <i className="fr-icon-flashlight-line fr-icon--sm fr-text-title--blue-france fr-mr-1w" aria-hidden="true" />
                         Les friches sans projet : un gisement à mobiliser pour la sobriété foncière
                     </h3>
                     {contentMap[friche_status]}

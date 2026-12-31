@@ -9,7 +9,9 @@ const Bar = styled.div`
 	left: 0.5rem;
 	z-index: 2;
 	display: flex;
-	flex-wrap: nowrap;
+	flex-wrap: wrap;
+	/* laisse la place des boutons de navigation de la carte sur écran étroit (320 px) */
+	max-width: calc(100% - 4rem);
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.25rem 0.75rem;
@@ -25,6 +27,16 @@ const Bar = styled.div`
 		flex-direction: row;
 		align-items: baseline;
 		gap: 0.5rem;
+		min-width: 0;
+		max-width: 100%;
+
+		/* écran étroit : intitulé au-dessus de la liste, qui garde assez de largeur pour sa valeur */
+		@media (max-width: 36em) {
+			flex: 1 1 100%;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0;
+		}
 
 		label {
 			margin-bottom: 0;
@@ -34,6 +46,7 @@ const Bar = styled.div`
 
 		select {
 			width: auto;
+			min-width: 0;
 			padding-top: 0.25rem;
 			padding-bottom: 0.25rem;
 		}

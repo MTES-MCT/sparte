@@ -28,7 +28,7 @@ const Section = styled.div`
     }
 `;
 
-const SectionTitle = styled.h4`
+const SectionTitle = styled.h3`
     font-size: ${theme.fontSize.md};
     font-weight: ${theme.fontWeight.semibold};
     color: ${theme.colors.text};
@@ -82,7 +82,7 @@ export const OcsgeDrawerProvider: React.FC<OcsgeDrawerProviderProps> = ({
             >
                 <Section>
                     <SectionTitle>
-                        <i className="fr-icon-database-line fr-icon--sm" />
+                        <i className="fr-icon-database-line fr-icon--sm" aria-hidden="true" />
                         Source des données
                     </SectionTitle>
                     <Paragraph>
@@ -98,7 +98,7 @@ export const OcsgeDrawerProvider: React.FC<OcsgeDrawerProviderProps> = ({
 
                 <Section>
                     <SectionTitle>
-                        <i className="fr-icon-calendar-line fr-icon--sm" />
+                        <i className="fr-icon-calendar-line fr-icon--sm" aria-hidden="true" />
                         Millésimes disponibles
                     </SectionTitle>
                     <LandMillesimeTable

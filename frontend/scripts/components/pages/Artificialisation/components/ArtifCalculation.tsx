@@ -2,7 +2,7 @@ import React from "react";
 import BaseCard from "@components/ui/BaseCard";
 import Notice from "@components/ui/Notice";
 import { SeuilsSchemas } from "./SeuilsSchemas";
-import OcsgeMatricePNG from "@images/ocsge_matrice_passage.png";
+import { OcsgeMatriceTable } from "./OcsgeMatriceTable";
 
 export const ArtifCalculation: React.FC = () => {
   return (
@@ -29,11 +29,7 @@ export const ArtifCalculation: React.FC = () => {
             </button>
           </h3>
           <div className="fr-collapse" id="accordion-106">
-            <img
-              width="100%"
-              src={OcsgeMatricePNG}
-              alt="Matrice de croisements d'usage et de couverture d'après la nomenclature OCS GE qui détermine l'artificialisation"
-            />
+            <OcsgeMatriceTable />
           </div>
         </section>
         <h3 id="seuils-interpretation" className="fr-mt-5w">Les seuils d'interprétation</h3>
@@ -58,22 +54,24 @@ export const ArtifCalculation: React.FC = () => {
             permet de densifier en zone construite sans augmenter la mesure de
             l'artificialisation du territoire
           </strong>
-          .<br /><br />
+          .
+        </p>
+        <p className="fr-text--sm">
           Ci-dessous les trois cas de figure possibles&nbsp;:
         </p>
         <SeuilsSchemas />
         <p className="fr-text--sm">
           Le détail de la méthode de calcul de l'artificialisation avec les seuils
-          d'interprétation est disponible sur le portail de l'artificialisation des sols
-          :&nbsp;{" "}
+          d'interprétation est disponible sur le{" "}
           <a
-            className="fr-link fr-text--sm"
             target="_blank"
             rel="noopener noreferrer"
-            href="https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/analyse-lartificialisation-des-sols-et-autres-indicateurs" title="https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/analyse-lartificialisation-des-sols-et-autres-indicateurs - nouvelle fenêtre"
+            href="https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/analyse-lartificialisation-des-sols-et-autres-indicateurs"
+            title="portail de l'artificialisation des sols - nouvelle fenêtre"
           >
-            https://artificialisation.developpement-durable.gouv.fr/mesurer-lartificialisation-avec-locsge/analyse-lartificialisation-des-sols-et-autres-indicateurs
+            portail de l'artificialisation des sols
           </a>
+          .
         </p>
         <h3 className="fr-mt-5w">Les exemptions facultatives</h3>
         <p className="fr-text--sm">

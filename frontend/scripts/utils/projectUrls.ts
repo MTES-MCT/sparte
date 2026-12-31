@@ -74,6 +74,7 @@ export function buildNavbar(landType: string, landSlug: string, isDGALNMember: b
 
 export function buildFooter() {
     const menuItems: MenuItem[] = [
+        { label: "Plan du site", url: "/plan-du-site" },
         { label: "Accessibilité : non conforme", url: "/accessibilite" },
         { label: "Mentions légales", url: "/mentions-legales" },
         { label: "Données personnelles", url: "/confidentialit%C3%A9" },

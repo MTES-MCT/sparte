@@ -61,7 +61,7 @@ const SyntheseLogementVacant: React.FC<SyntheseLogementVacantProps> = ({
         />
       </div>
       <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
-        <GuideContent title="Les logements vacants : un levier pour la sobriété foncière">
+        <GuideContent titleAs="h4" title="Les logements vacants : un levier pour la sobriété foncière">
           <LogementVacantAbstract
             logements_vacants_status={landData.logements_vacants_status}
             logements_vacants_status_details={landData.logements_vacants_status_details}

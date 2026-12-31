@@ -55,7 +55,7 @@ export const FrichesMaps: React.FC = () => {
   } = useFrichesContext();
 
   return (
-    <MapsContainer ref={mapsContainerRef} className="fr-mb-5w">
+    <MapsContainer ref={mapsContainerRef} className="fr-mb-5w" tabIndex={-1} role="group" aria-label="Cartes des friches">
       <StickyMapColumn $isMobile={isMobile}>
         <h2 className="fr-mb-3w">Friches</h2>
         <FrichesMap

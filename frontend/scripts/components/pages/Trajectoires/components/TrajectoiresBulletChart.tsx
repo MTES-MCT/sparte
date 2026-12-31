@@ -44,7 +44,7 @@ const Card = styled(BaseCard)`
   padding: 1.25rem 1.5rem;
 `;
 
-const Title = styled.div`
+const Title = styled.h4`
   font-size: ${theme.fontSize.md};
   font-weight: ${theme.fontWeight.semibold};
   color: ${theme.colors.text};
@@ -126,13 +126,17 @@ const Marker = styled.div<{ $position: number; $color: string }>`
   transform: translateX(-50%);
 `;
 
-const Legend = styled.div`
+const Legend = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
 `;
 
-const LegendItem = styled.div`
+const LegendItem = styled.li`
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -197,7 +201,8 @@ export const TrajectoiresBulletChart: React.FC<TrajectoiresBulletChartProps> = (
   return (
     <Card className={className}>
       <Title>Comparaison des rythmes de consommation annuelle</Title>
-      <ChartContainer>
+      {/* barres et axe décoratifs : la légende placée dessous donne chaque intitulé et sa valeur en texte */}
+      <ChartContainer aria-hidden="true">
         <ReferenceBar $width={referenceWidth} />
         <CurrentBar $width={currentWidth} />
         {markers.map((marker, index) => {
@@ -212,7 +217,7 @@ export const TrajectoiresBulletChart: React.FC<TrajectoiresBulletChartProps> = (
           );
         })}
       </ChartContainer>
-      <AxisWrapper>
+      <AxisWrapper aria-hidden="true">
         {ticks.map((value, index) => (
           <AxisTickWrapper key={index} $position={(value / maxValue) * 100}>
             <AxisTickLabel>

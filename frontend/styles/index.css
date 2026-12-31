@@ -13,6 +13,13 @@ Libellés réduits des contrôles de carte (listes déroulantes du panneau « Ca
 }
 
 /*
+Citations courtes (<q>) : guillemets français avec espace insécable
+*/
+q {
+    quotes: "«\00a0" "\00a0»" "“" "”";
+}
+
+/*
 Menu « Mon compte » des accès rapides de l'en-tête (l'en-tête connectée du DSFR est en bêta, sans code)
 */
 .fr-header__tools-links .fr-menu {
@@ -23,6 +30,14 @@ Menu « Mon compte » des accès rapides de l'en-tête (l'en-tête connectée du
 
 .fr-header__tools-links .fr-nav__list {
     margin: 0;
+}
+
+/*
+Tableaux défilants : repère de position pour les textes masqués (fr-sr-only, en position absolue) des cellules.
+Sans lui, ceux des colonnes hors champ élargissent la page entière au lieu de défiler avec le tableau.
+*/
+.fr-table__container {
+    position: relative;
 }
 
 /*
@@ -129,12 +144,4 @@ fond par défaut, icônes DSFR en bleu France (aussi en thème sombre), focus DS
 
 .maplibregl-ctrl button.maplibregl-ctrl-compass {
     --map-ctrl-icon: url('../../node_modules/@gouvfr/dsfr/dist/icons/map/compass-3-line.svg');
-}
-
-/*
-Ancres du tableau de bord (#millesimes-table, #seuils-interpretation…) : la cible s'arrête sous la barre
-du territoire collante au lieu de passer dessous.
-*/
-#contenu [id] {
-    scroll-margin-top: 6rem;
 }

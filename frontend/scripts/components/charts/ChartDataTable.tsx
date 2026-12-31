@@ -60,7 +60,7 @@ const ChartDataTable: React.FC<ChartDataTableProps> = ({ data, title, compact = 
     return (
         <div ref={containerRef} className={`fr-table fr-table--bordered fr-table--no-caption fr-mb-0 fr-mt-0${compact ? ' chart-table--compact' : ''}${shrinkClass}`}>
             <div className="fr-table__wrapper">
-                <div className="fr-table__container" tabIndex={0}>
+                <div className="fr-table__container" tabIndex={0} role="group" aria-label={title ? `Tableau : ${title}` : 'Tableau de données'}>
                     <div className="fr-table__content">
                         <table>
                             <caption>{title}</caption>
@@ -92,12 +92,21 @@ const ChartDataTable: React.FC<ChartDataTableProps> = ({ data, title, compact = 
 
                                                 const isNumeric = typeof cell === 'number' || (typeof cell === 'string' && !Number.isNaN(Number(cell)));
 
+                                                const className = isNumeric && shouldFormatAsNumber ? 'fr-cell--right' : '';
+                                                const content = shouldBold ? <strong>{cellContent}</strong> : cellContent;
+
+                                                // Première colonne : en-tête de sa ligne (RGAA 5.6, 5.7)
+                                                if (isFirstColumn && row.data.length > 1) {
+                                                    return (
+                                                        <th key={`${row.name}-${rowIndex}-${cellIndex}`} scope="row" className={className}>
+                                                            {content}
+                                                        </th>
+                                                    );
+                                                }
+
                                                 return (
-                                                    <td
-                                                        key={`${row.name}-${rowIndex}-${cellIndex}`}
-                                                        className={isNumeric && shouldFormatAsNumber ? 'fr-cell--right' : ''}
-                                                    >
-                                                        {shouldBold ? <strong>{cellContent}</strong> : cellContent}
+                                                    <td key={`${row.name}-${rowIndex}-${cellIndex}`} className={className}>
+                                                        {content}
                                                     </td>
                                                 );
                                             })}

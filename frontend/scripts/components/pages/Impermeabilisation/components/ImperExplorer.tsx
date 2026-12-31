@@ -17,10 +17,11 @@ export const ImperExplorer: React.FC = () => {
         croisement couverture / usage qui détermine s'il est imperméabilisé ou
         non. Sélectionnez un objet sur la carte pour consulter sa couverture,
         son usage et son statut d'imperméabilisation.
-        <br />
-        <br />
+      </p>
+      <p className="fr-text--sm fr-mb-2w">
         Exemple : un objet de couverture{" "}
         <span
+          aria-hidden="true"
           style={{
             display: "inline-block",
             width: 10,
@@ -34,6 +35,7 @@ export const ImperExplorer: React.FC = () => {
         <strong className="fr-text-default--error">imperméabilisé</strong>. À
         l'inverse, un objet de couverture{" "}
         <span
+          aria-hidden="true"
           style={{
             display: "inline-block",
             width: 10,

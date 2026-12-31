@@ -83,7 +83,7 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
 
   return (
     <div className="fr-mt-7w">
-      <h3 id="conso-demographie">Consommation d'ENAF et dynamiques socio-économiques</h3>
+      <h2 id="conso-demographie" className="fr-h3">Consommation d'ENAF et dynamiques socio-économiques</h2>
       <p className="fr-text--sm fr-mb-3w">
         Cette section croise la consommation d'ENAF avec les principales dynamiques socio-économiques du territoire :
         population, ménages, emplois. Ces indicateurs permettent de mettre en perspective la consommation d'ENAF
@@ -160,7 +160,7 @@ export const ConsoDemography: React.FC<ConsoDemographyProps> = ({
           showDataTable={true}
         >
           <div>
-            <h6 className="fr-mb-0">Calcul</h6>
+            <h4 className="fr-h6 fr-mb-0">Calcul</h4>
             <p className="fr-text--xs fr-mb-0">Données brutes, sans calcul</p>
             <p className="fr-text--xs fr-mb-0">
               Évolution estimée = (somme des évolutions annuelles de la population) / (nombre d'années)

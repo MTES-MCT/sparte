@@ -121,7 +121,7 @@ export const ImperChildLands: React.FC = () => {
           <GuideContent title="Comprendre les données">
             <p>
               La couleur de fond indique le <strong>taux d'imperméabilisation des sols</strong> à la date du dernier millésime sur chaque
-              territoire (surfaces imperméabilisées/surface communale totale) : plus la teinte <strong style={{ color: "#6a6af4" }}>violette</strong> est
+              territoire (surfaces imperméabilisées/surface communale totale) : plus la teinte <strong style={{ color: "#4a4ad0" }}>violette</strong> est
               intense, plus la part imperméabilisée est élevée.
             </p>
             <p>

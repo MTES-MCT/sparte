@@ -144,7 +144,7 @@ export const CarroyageLeaSidePanel: React.FC<CarroyageLeaSidePanelProps> = ({
 	if (!sidePanelData && !hoveredChildName) {
 		return (
 			<SidePanelPlaceholder>
-				<PlaceholderIcon><i className="fr-icon-cursor-line fr-icon--sm" /></PlaceholderIcon>
+				<PlaceholderIcon><i className="fr-icon-cursor-line fr-icon--sm" aria-hidden="true" /></PlaceholderIcon>
 				Survolez une cellule sur la carte pour afficher le détail de la consommation
 			</SidePanelPlaceholder>
 		);

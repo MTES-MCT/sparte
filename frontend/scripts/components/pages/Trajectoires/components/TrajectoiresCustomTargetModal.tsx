@@ -65,7 +65,11 @@ export const TrajectoiresCustomTargetModal: React.FC = () => {
     >
         <div className="fr-input-group">
           <label className="fr-label" htmlFor="custom-target-modal">
-            Taux de réduction
+            Taux de réduction (en %)
+            <span className="fr-hint-text">
+              Entrez un taux entre 0 et 100 pour simuler un objectif de réduction
+              personnalisé.
+            </span>
           </label>
           <div className="d-flex align-items-center gap-2 fr-mt-1w">
             <CustomTargetInput
@@ -79,12 +83,8 @@ export const TrajectoiresCustomTargetModal: React.FC = () => {
               disabled={isUpdating}
               className="fr-input"
             />
-            <span>%</span>
+            <span aria-hidden="true">%</span>
           </div>
-          <p className="fr-hint-text">
-            Entrez un taux entre 0 et 100 pour simuler un objectif de réduction
-            personnalisé.
-          </p>
         </div>
     </modal.Component>
   );

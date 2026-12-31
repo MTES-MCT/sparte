@@ -215,6 +215,20 @@ export const CalloutEditInfo = styled.div`
     }
 `;
 
+/** Extrait de loi sur plusieurs paragraphes : bloc de citation, guillemets ajoutés par la feuille de style */
+export const LawExtract = styled.blockquote`
+    margin: 0;
+    padding: 0;
+
+    & > p:first-child::before {
+        content: "«\\00a0";
+    }
+
+    & > p:last-child::after {
+        content: "\\00a0»";
+    }
+`;
+
 export const TwoColumnLayout = styled.div<{ $columns?: number }>`
     column-count: ${props => props.$columns || 2};
     -webkit-column-count: ${props => props.$columns || 2};

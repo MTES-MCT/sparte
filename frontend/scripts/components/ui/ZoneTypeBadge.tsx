@@ -13,8 +13,8 @@ const Badge = styled.span<{ $color: string }>`
 	padding: 0 0.5rem;
 	border-radius: 0.25rem;
 	background-color: ${({ $color }) => $color};
-	/* texte foncé fixe : contraste suffisant (RGAA) sur les quatre couleurs de zones, en thème clair comme sombre */
-	color: #161616;
+	/* texte noir fixe : contraste d'au moins 5 (RGAA) sur les quatre couleurs de zones, en thème clair comme sombre */
+	color: #000;
 	font-weight: 700;
 	font-size: 0.75rem;
 `;

@@ -31,7 +31,7 @@ const ReportCard: React.FC<ReportCardProps> = ({
             buttonProps={{ onClick }}
             orientation="vertical"
             small
-            titleAs='h4'
+            titleAs='h3'
         />
     );
 };

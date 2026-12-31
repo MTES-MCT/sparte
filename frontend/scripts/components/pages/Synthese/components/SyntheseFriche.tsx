@@ -59,7 +59,7 @@ const SyntheseFriche: React.FC<SyntheseFricheProps> = ({
         />
       </div>
       <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
-        <GuideContent title="Les friches : un levier pour la sobriété foncière">
+        <GuideContent titleAs="h4" title="Les friches : un levier pour la sobriété foncière">
           <FricheAbstract
             friche_status={landData.friche_status}
             friche_status_details={landData.friche_status_details}

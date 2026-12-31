@@ -8,7 +8,7 @@ import Notice from "@components/ui/Notice";
 import { formatNumber } from "@utils/formatUtils";
 import { useTrajectoiresContext } from "../context/TrajectoiresContext";
 
-const SectionTitle = styled.h3`
+const SectionTitle = styled.h2`
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0 0 0.5rem 0;
@@ -20,8 +20,16 @@ const MutedText = styled.p`
   margin: 0;
 `;
 
+/* couleur de la légende en pastille : appliquée au texte, elle n'atteint pas le contraste de 4,5:1 (RGAA 3.2) */
 const ColoredStrong = styled.strong<{ $color: string }>`
-  color: ${({ $color }) => $color};
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.375rem;
+    background: ${({ $color }) => $color};
+  }
 `;
 
 export const TrajectoiresChildrenStats: React.FC = () => {
@@ -125,7 +133,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
           </BaseCard>
         </div>
         <div className="fr-col-12 fr-col-lg-4">
-          <GuideContent title="Lecture de la carte">
+          <GuideContent title="Lecture de la carte de progression">
             <p>
               <ColoredStrong $color="#34D399">
                 {children_stats.en_bonne_voie}
@@ -174,7 +182,7 @@ export const TrajectoiresChildrenStats: React.FC = () => {
           </BaseCard>
         </div>
         <div className="fr-col-12 fr-col-lg-4">
-          <GuideContent title="Lecture de la carte">
+          <GuideContent title="Lecture de la carte des rythmes">
             <p>
               Compare la consommation annuelle actuelle à la consommation
               annualisée autorisée pour atteindre l'objectif de réduction.
@@ -182,7 +190,8 @@ export const TrajectoiresChildrenStats: React.FC = () => {
             <p>
               <ColoredStrong $color="#34D399">Vert</ColoredStrong> : consomme
               moins que le rythme autorisé.
-              <br />
+            </p>
+            <p>
               <ColoredStrong $color="#B71C1C">Rouge</ColoredStrong> : consomme
               plus que le rythme autorisé.
             </p>

@@ -45,7 +45,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
     return (
         <Container>
-            <Icon>{icon}</Icon>
+            <Icon aria-hidden="true">{icon}</Icon>
             <Title>{title}</Title>
             {description && <Description>{description}</Description>}
             {children}

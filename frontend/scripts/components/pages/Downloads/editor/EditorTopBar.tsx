@@ -107,6 +107,8 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
     const [isEditing, setIsEditing] = useState(false);
     const [editedName, setEditedName] = useState(name);
     const inputRef = useRef<HTMLInputElement>(null);
+    const nameButtonRef = useRef<HTMLButtonElement>(null);
+    const shouldRestoreFocus = useRef(false);
 
     useEffect(() => {
         setEditedName(name);
@@ -116,6 +118,10 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
         if (isEditing && inputRef.current) {
             inputRef.current.focus();
             inputRef.current.select();
+        } else if (shouldRestoreFocus.current) {
+            // fin de saisie au clavier : le champ disparaît, le focus revient au bouton (RGAA 12.8)
+            shouldRestoreFocus.current = false;
+            nameButtonRef.current?.focus();
         }
     }, [isEditing]);
 
@@ -128,15 +134,19 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
     };
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter') handleSave();
+        if (e.key === 'Enter') {
+            shouldRestoreFocus.current = true;
+            handleSave();
+        }
         if (e.key === 'Escape') {
+            shouldRestoreFocus.current = true;
             setEditedName(name);
             setIsEditing(false);
         }
     };
 
     const statusLabel = saveStatus === 'saving' ? 'Enregistrement...' :
-        saveStatus === 'error' ? 'Erreur' :
+        saveStatus === 'error' ? "Erreur : enregistrement impossible" :
         lastSavedTime ? lastSavedTime.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
 
     return (
@@ -155,24 +165,29 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                     <NameInput
                         ref={inputRef}
                         type="text"
+                        aria-label="Nom du rapport"
+                        title="Nom du rapport"
                         value={editedName}
                         onChange={(e) => setEditedName(e.target.value)}
                         onBlur={handleSave}
                         onKeyDown={handleKeyDown}
                     />
                 ) : (
-                    <NameButton variant="tertiary" onClick={() => setIsEditing(true)} title="Modifier le nom">
+                    <NameButton ref={nameButtonRef} variant="tertiary" onClick={() => setIsEditing(true)} title={`${name} - modifier le nom`}>
                         <span>{name}</span>
                         <i className="fr-icon-pencil-line fr-icon--sm" aria-hidden="true" />
                     </NameButton>
                 )}
                 <Badge small noIcon>{typeLabel}</Badge>
-                {statusLabel && (
-                    <StatusText $status={saveStatus}>
-                        <i className="fr-icon-checkbox-circle-line fr-icon--sm" aria-hidden="true" />
-                        {statusLabel}
-                    </StatusText>
-                )}
+                <StatusText $status={saveStatus} role="status">
+                    {statusLabel && (
+                        <>
+                            <i className={`${saveStatus === 'error' ? 'fr-icon-error-warning-line' : 'fr-icon-checkbox-circle-line'} fr-icon--sm`} aria-hidden="true" />
+                            {saveStatus === 'saved' && <span className="fr-sr-only">Enregistré à </span>}
+                            {statusLabel}
+                        </>
+                    )}
+                </StatusText>
             </NameSection>
 
             <Actions>
@@ -183,7 +198,9 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                         icon="fr-icon-settings-5-line"
                         onClick={onSettingsClick}
                         title="Paramètres du rapport"
-                    />
+                    >
+                        <span className="fr-sr-only">Paramètres du rapport</span>
+                    </Button>
                 )}
                 <Button
                     size="sm"
@@ -203,8 +220,10 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                     size="sm"
                     icon="fr-icon-delete-line"
                     onClick={onDelete}
-                    title="Supprimer"
-                />
+                    title="Supprimer le rapport"
+                >
+                    <span className="fr-sr-only">Supprimer le rapport</span>
+                </Button>
             </Actions>
         </TopBar>
     );

@@ -8,7 +8,7 @@ import { ControlsPanel } from "./controls/ControlsPanel";
 import { ControlsManager } from "../controls/ControlsManager";
 import { InfoPanelManager } from "../infoPanel/InfoPanelManager";
 import { InfoPanel } from "./infoPanel/InfoPanel";
-import { StatsBar } from "./stats/StatsBar";
+import { StatsBar, StatsLegend } from "./stats/StatsBar";
 import { StatsManager } from "../stats/StatsManager";
 import type { MapConfig } from "../types/builder";
 import type { InfoPanelState } from "../types/infoPanel";
@@ -322,6 +322,7 @@ export const BaseMap: React.FC<BaseMapProps> = React.memo(({
                 />
             )}
         </MapWrapper>
+        {statsState.isVisible && <StatsLegend categories={statsState.categories} />}
         </Wrapper>
     );
 });

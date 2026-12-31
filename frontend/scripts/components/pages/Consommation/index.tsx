@@ -74,10 +74,10 @@ const ConsommationContent: React.FC<ConsommationProps> = ({ landData, preference
         <Triptych
           className="fr-mb-5w"
           definition={{
-            preview: "La consommation d'ENAF est entendue comme « la création ou l'extension effective d'espaces urbanisés sur le territoire concerné » (article 194 de la loi Climat et résilience).",
+            preview: <>La consommation d'ENAF est entendue comme <q>la création ou l'extension effective d'espaces urbanisés sur le territoire concerné</q> (article 194 de la loi Climat et résilience).</>,
             content: (
               <>
-                <p>La consommation d'espaces naturels, agricoles et forestiers (ENAF) est entendue comme <strong>« la création ou l'extension effective d'espaces urbanisés sur le territoire concerné »</strong> (article 194 de la loi Climat et résilience).</p>
+                <p>La consommation d'espaces naturels, agricoles et forestiers (ENAF) est entendue comme <strong><q>la création ou l'extension effective d'espaces urbanisés sur le territoire concerné</q></strong> (article 194 de la loi Climat et résilience).</p>
                 <p>Cet article exprime le fait que le caractère urbanisé d'un espace est la traduction de l'usage qui en est fait.</p>
                 <p>Si l'artificialisation des sols traduit globalement un changement de couverture physique, la consommation traduit un changement d'usage. À titre d'exemple, un bâtiment agricole artificialise mais ne consomme pas.</p>
               </>

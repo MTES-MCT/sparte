@@ -15,7 +15,7 @@ const FRICHES_ANALYSIS_CHARTS: Array<{ id: string; sources: DataSource[] }> = [
 
 const DetailsFricheZonageEnvironnemental: React.FC = () => (
   <div>
-    <h6 className="fr-mb-1w">Informations complémentaires</h6>
+    <h4 className="fr-h6 fr-mb-1w">Informations complémentaires</h4>
     <p className="fr-text--xs">
       <strong>
         La zone naturelle d'intérêt écologique, faunistique et floristique (en
@@ -48,7 +48,7 @@ const DetailsFricheBySize: React.FC = () => (
 
 const DetailsFricheByZonageType: React.FC = () => (
   <div>
-    <h6 className="fr-mb-1w">Informations complémentaires</h6>
+    <h4 className="fr-h6 fr-mb-1w">Informations complémentaires</h4>
     <p className="fr-text--xs">
       N : Naturelle et Forestière, U : Urbaine, A : Agricole, AU : A Urbaniser,
       ZC : Zone Constructible, Zca : Zone Construstible d'activité, ZnC : Zone

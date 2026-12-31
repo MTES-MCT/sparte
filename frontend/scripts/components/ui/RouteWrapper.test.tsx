@@ -75,5 +75,23 @@ describe('RouteWrapper', () => {
         expect(scrollTo).toHaveBeenCalledTimes(2);
         expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
         expect(document.title).toBe('Consommation | Mon Diagnostic Artificialisation');
+        // le focus suit la navigation : il va au titre de la nouvelle page (RGAA 12.8)
+        expect(screen.getByRole('heading', { level: 1, name: 'Consommation' })).toHaveFocus();
+    });
+
+    it('names the territory in the document title', () => {
+        render(
+            <MemoryRouter>
+                <RouteWrapper
+                    title="Friches"
+                    showFeedback={false}
+                    landData={{ land_type: 'COMM', land_id: '69123', name: 'Lyon' }}
+                >
+                    <p>Contenu</p>
+                </RouteWrapper>
+            </MemoryRouter>,
+        );
+
+        expect(document.title).toBe('Friches - Lyon | Mon Diagnostic Artificialisation');
     });
 });

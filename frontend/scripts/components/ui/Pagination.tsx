@@ -25,7 +25,6 @@ export const Pagination: React.FC<PaginationProps> = ({
                     onPageChange(pageNumber);
                 },
                 href: '#',
-                'aria-label': `Page ${pageNumber}`
             })}
             className="fr-mb-0"
         />

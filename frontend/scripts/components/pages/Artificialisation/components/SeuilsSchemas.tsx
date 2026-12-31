@@ -13,7 +13,7 @@ export const SquareBase = styled.div`
 	aspect-ratio: 1;
 	position: relative;
 
-	/* clignotement des schémas arrêté si l'usager réduit les animations (RGAA 13.8) */
+	/* clignotement des schémas limité à 5 secondes, et supprimé si l'usager réduit les animations (RGAA 13.8) */
 	@media (prefers-reduced-motion: reduce) {
 		&::after {
 			animation: none !important;
@@ -69,7 +69,7 @@ export const ArtificializedSquare = styled(SquareBase)`
 	}
 
 	&.with-threshold::after {
-		animation: blinkRed 1s infinite;
+		animation: blinkRed 1s 5;
 	}
 `;
 
@@ -97,7 +97,7 @@ export const NonArtificializedSquare = styled(SquareBase)`
 	}
 
 	&.with-threshold::after {
-		animation: blinkGreen 1s infinite;
+		animation: blinkGreen 1s 5;
 	}
 `;
 
@@ -125,7 +125,7 @@ export const ConstructionSquare = styled(SquareBase)`
 	}
 
 	&.with-threshold::after {
-		animation: blinkRed 1s infinite;
+		animation: blinkRed 1s 5;
 	}
 `;
 
@@ -154,7 +154,7 @@ export const SeuilsSchemas = () => {
 		<div className="fr-grid-row fr-grid-row--gutters">
 			<SchemaPair className="fr-col-12 fr-col-lg-4">
 				<span className="fr-badge">1</span>
-				<div className="d-flex align-items-center justify-content-center gap-2 w-100">
+				<div className="d-flex align-items-center justify-content-center gap-2 w-100" aria-hidden="true">
 					<ArtificializedSquare className="without-threshold" />
 					<Arrow />
 					<ArtificializedSquare className="with-threshold" />
@@ -167,7 +167,7 @@ export const SeuilsSchemas = () => {
 
 			<SchemaPair className="fr-col-12 fr-col-lg-4">
 				<span className="fr-badge">2</span>
-				<div className="d-flex align-items-center justify-content-center gap-2 w-100">
+				<div className="d-flex align-items-center justify-content-center gap-2 w-100" aria-hidden="true">
 					<NonArtificializedSquare className="without-threshold" />
 					<Arrow />
 					<NonArtificializedSquare className="with-threshold" />
@@ -180,7 +180,7 @@ export const SeuilsSchemas = () => {
 
 			<SchemaPair className="fr-col-12 fr-col-lg-4">
 				<span className="fr-badge">3</span>
-				<div className="d-flex align-items-center justify-content-center gap-2 w-100">
+				<div className="d-flex align-items-center justify-content-center gap-2 w-100" aria-hidden="true">
 					<ConstructionSquare className="without-threshold" />
 					<Arrow />
 					<ConstructionSquare className="with-threshold" />

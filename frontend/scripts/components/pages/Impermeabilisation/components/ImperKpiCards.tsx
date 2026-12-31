@@ -51,6 +51,7 @@ export const ImperKpiCards: React.FC = () => {
 
   return (
     <div className="fr-mb-5w">
+      <h2 className="fr-sr-only">Chiffres clés de l'imperméabilisation</h2>
       <div className="fr-grid-row fr-grid-row--gutters">
         <div className="fr-col-12 fr-col-md-6">
           <Kpi

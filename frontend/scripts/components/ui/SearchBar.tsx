@@ -22,12 +22,20 @@ const ANIMATED_PLACEHOLDER_TEXTS = [
 
 const GPU_URL = 'https://www.geoportail-urbanisme.gouv.fr/';
 
+const DEFAULT_LABEL = 'Rechercher un territoire';
+/** Durée maximale du texte d'aide animé, en millisecondes. */
+export const MAX_ANIMATION_DURATION = 5000;
+
 interface SearchBarProps {
     onTerritorySelect?: (territory: LandDetailResultType) => void;
     excludeTerritories?: LandDetailResultType[];
     // Plan d'empilement bas, pour une barre placée dans un panneau ou une modale
     useLowZIndex?: boolean;
     label?: string;
+    // Étiquette déjà présente dans la page (label for=inputId) : le champ n'en reçoit pas d'autre
+    hasExternalLabel?: boolean;
+    describedBy?: string;
+    isInvalid?: boolean;
     dropdownPosition?: "below" | "above";
     animatedPlaceholder?: boolean;
     inputId?: string;
@@ -224,6 +232,9 @@ const SearchBar: React.FC<SearchBarProps> = ({
     excludeTerritories = [],
     useLowZIndex = false,
     label = "",
+    hasExternalLabel = false,
+    describedBy,
+    isInvalid = false,
     dropdownPosition = "below",
     animatedPlaceholder = false,
     inputId,
@@ -264,7 +275,16 @@ const SearchBar: React.FC<SearchBarProps> = ({
         () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
         []
     );
-    const shouldShowAnimatedPlaceholder = animatedPlaceholder && !prefersReducedMotion && !isFocused && query === '';
+    // Mouvement limité à 5 secondes, puis texte d'aide fixe (RGAA 13.8)
+    const [isAnimationOver, setIsAnimationOver] = useState<boolean>(false);
+    useEffect(() => {
+        if (!animatedPlaceholder || prefersReducedMotion) {
+            return;
+        }
+        const timeout = setTimeout(() => setIsAnimationOver(true), MAX_ANIMATION_DURATION);
+        return () => clearTimeout(timeout);
+    }, [animatedPlaceholder, prefersReducedMotion]);
+    const shouldShowAnimatedPlaceholder = animatedPlaceholder && !prefersReducedMotion && !isAnimationOver && !isFocused && query === '';
     const { displayText, isTyping } = useTypewriterAnimation({
         texts: ANIMATED_PLACEHOLDER_TEXTS,
         enabled: shouldShowAnimatedPlaceholder,
@@ -404,6 +424,14 @@ const SearchBar: React.FC<SearchBarProps> = ({
         document.getElementById(resolvedInputId)?.focus();
     };
 
+    // Message d'état lu par les lecteurs d'écran : la région est toujours présente, seul son texte change (RGAA 7.5)
+    let searchStatus = '';
+    if (results !== undefined && !isSearching) {
+        if (results.length === 0) searchStatus = 'Aucun résultat trouvé pour votre recherche.';
+        else searchStatus = results.length === 1 ? '1 résultat trouvé.' : `${results.length} résultats trouvés.`;
+    }
+    const renderStatus = () => <div role="status" className="fr-sr-only">{searchStatus}</div>;
+
     const renderResults = () => results && (
         <ResultsContainer $useHighZIndex={!useLowZIndex} $position={dropdownPosition}>
             {results.length > 0 ? (
@@ -429,9 +457,9 @@ const SearchBar: React.FC<SearchBarProps> = ({
                                         <p className="fr-badge fr-badge--sm fr-mb-0">{territory.land_type_label}</p>
                                     </TerritoryTitle>
                                     <TerritoryDetails>
-                                        <div>Code INSEE: {territory.land_id}</div>
+                                        <div>Code INSEE : {territory.land_id}</div>
                                         {isDisabled && 
-                                            <div><i className="fr-icon-info-line fr-icon--sm fr-mr-1w" aria-hidden="true"></i>Données indisponibles: Territoire supprimé en 2024</div>
+                                            <div><i className="fr-icon-info-line fr-icon--sm fr-mr-1w" aria-hidden="true"></i>Données indisponibles : territoire supprimé en 2024</div>
                                         }
                                     </TerritoryDetails>
                                 </div>
@@ -440,7 +468,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                     })}
                 </div>
             ) : (
-                <NoResultsMessage role="status">
+                <NoResultsMessage aria-hidden="true">
                     Aucun résultat trouvé pour votre recherche.
                 </NoResultsMessage>
             )}
@@ -464,6 +492,8 @@ const SearchBar: React.FC<SearchBarProps> = ({
         'aria-expanded': hasResults,
         'aria-controls': hasResults ? listboxId : undefined,
         'aria-activedescendant': activeOptionId,
+        'aria-describedby': describedBy,
+        'aria-invalid': isInvalid || undefined,
         value: query,
         onChange: handleInputChange,
         onKeyDown: handleKeyDown,
@@ -477,14 +507,16 @@ const SearchBar: React.FC<SearchBarProps> = ({
                     <div
                         className={`fr-search-bar${searchBarSize === 'lg' ? ' fr-search-bar--lg' : ''}${label ? ' fr-search-bar--labelled' : ''}`}
                         role="search"
-                        aria-label="Rechercher un territoire"
+                        aria-label={DEFAULT_LABEL}
                     >
-                        <label className="fr-label" htmlFor={resolvedInputId}>{label || 'Rechercher un territoire'}</label>
+                        <label className="fr-label" htmlFor={resolvedInputId}>{label || DEFAULT_LABEL}</label>
                         <DsfrInputWrapper>
                             <input
                                 {...comboboxProps}
                                 className="fr-input"
                                 type="search"
+                                // étiquette masquée dans la barre de recherche du DSFR : même texte en title (RGAA 11.1.3)
+                                title={label ? undefined : DEFAULT_LABEL}
                                 placeholder={shouldShowAnimatedPlaceholder ? '' : 'Rechercher un territoire (Commune, EPCI, Département, Région...)'}
                             />
                             <DsfrAnimatedPlaceholder $visible={shouldShowAnimatedPlaceholder} aria-hidden="true">
@@ -498,6 +530,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                         </button>
                     </div>
                 </form>
+                {renderStatus()}
                 {renderResults()}
             </DsfrSearchWrapper>
         );
@@ -513,14 +546,17 @@ const SearchBar: React.FC<SearchBarProps> = ({
                         {...comboboxProps}
                         type="text"
                         placeholder={shouldShowAnimatedPlaceholder ? '' : 'Rechercher un territoire (Commune, EPCI, Département, Région...)'}
-                        aria-label="Rechercher un territoire"
+                        // avec une étiquette visible, c'est elle qui nomme le champ
+                        aria-label={label || hasExternalLabel ? undefined : DEFAULT_LABEL}
+                        title={label || hasExternalLabel ? undefined : DEFAULT_LABEL}
                     />
-                    <AnimatedPlaceholder $visible={shouldShowAnimatedPlaceholder}>
+                    <AnimatedPlaceholder $visible={shouldShowAnimatedPlaceholder} aria-hidden="true">
                         {displayText}
                         <Cursor $blinking={!isTyping} />
                     </AnimatedPlaceholder>
                 </InputWrapper>
                 {isSearching && <Loader size={25} wrap={false} />}
+                {renderStatus()}
                 {renderResults()}
             </SearchContainer>
         </>

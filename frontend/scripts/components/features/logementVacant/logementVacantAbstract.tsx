@@ -155,7 +155,7 @@ const LogementVacantAbstract: React.FC<LogementVacantAbstractProps> = ({
             <div className="fr-grid-row fr-grid-row--gutters">
                 <div className="fr-col-12">
                     <h3 className="fr-text--lg fr-mb-2w">
-                        <i className="fr-icon-flashlight-line fr-icon--sm fr-text-title--blue-france fr-mr-1w" />
+                        <i className="fr-icon-flashlight-line fr-icon--sm fr-text-title--blue-france fr-mr-1w" aria-hidden="true" />
                         Les logements vacants : un levier actionnable pour la sobriété foncière
                     </h3>
                     {contentMap[logements_vacants_status]}

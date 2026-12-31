@@ -25,9 +25,10 @@ const TerritoryHeader = styled.div`
     align-items: center;
 `;
 
-const TerritoryName = styled.h3`
+const TerritoryName = styled.p`
     margin: 0;
     font-size: 1.125rem;
+    font-weight: 700;
     color: var(--text-action-high-blue-france);
 `;
 
@@ -52,7 +53,13 @@ interface SelectedTerritory {
     landTypeLabel: string;
 }
 
-const MainTerritorySearchBar: React.FC = () => {
+interface MainTerritorySearchBarProps {
+    /** Identifiants de la consigne et du message d'erreur du formulaire */
+    describedBy?: string;
+    isInvalid?: boolean;
+}
+
+const MainTerritorySearchBar: React.FC<MainTerritorySearchBarProps> = ({ describedBy, isInvalid = false }) => {
     const [selected, setSelected] = useState<SelectedTerritory | null>(null);
     const [initialLandType, setInitialLandType] = useState<string | null>(null);
     const [initialLandId, setInitialLandId] = useState<string | null>(null);
@@ -96,9 +103,18 @@ const MainTerritorySearchBar: React.FC = () => {
 
     return (
         <Container>
-            <SearchBar onTerritorySelect={handleTerritorySelect} inputId="search-bar-territory" />
+            {/* l'étiquette du champ est dans le gabarit du formulaire (label for="search-bar-territory") */}
+            <SearchBar
+                onTerritorySelect={handleTerritorySelect}
+                inputId="search-bar-territory"
+                hasExternalLabel
+                describedBy={describedBy}
+                isInvalid={isInvalid && !selected}
+            />
+            <div role="status">
             {selected && (
                 <SelectedTerritoryCard>
+                    <span className="fr-sr-only">Territoire sélectionné :</span>
                     <TerritoryHeader>
                         <TerritoryName>{selected.name}</TerritoryName>
                         <Badge className="fr-badge">{selected.landTypeLabel}</Badge>
@@ -106,6 +122,7 @@ const MainTerritorySearchBar: React.FC = () => {
                     <TerritoryInfo>Code : {selected.landId}</TerritoryInfo>
                 </SelectedTerritoryCard>
             )}
+            </div>
         </Container>
     );
 };

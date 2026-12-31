@@ -93,7 +93,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
   return (
     <div className="fr-mt-7w">
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }} className="fr-mb-2w">
-        <h3 id="conso-comparaison" className="fr-mb-0">Comparaison avec d'autres territoires</h3>
+        <h2 id="conso-comparaison" className="fr-h3 fr-mb-0">Comparaison avec d'autres territoires</h2>
         <Badge variant="highlight">
           {territories.length} territoire{territories.length > 1 ? "s" : ""} sélectionné{territories.length > 1 ? "s" : ""}
         </Badge>
@@ -138,9 +138,9 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
             showDataTable={true}
           >
             <div>
-              <h6 className="fr-mb-0">À propos</h6>
+              <h4 className="fr-h6 fr-mb-0">À propos</h4>
               <p className="fr-text--xs fr-mb-0">
-                Cette carte affiche votre territoire (surligné en bleu) et les
+                Cette carte affiche votre territoire (entouré d'un trait bleu plus épais) et les
                 territoires de comparaison. La couleur indique la consommation
                 d'ENAF relative à la surface du territoire, et la taille
                 des bulles représente la consommation d'ENAF totale.
@@ -171,7 +171,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
               showDataTable={true}
             >
               <div>
-                <h6 className="fr-mb-0">À propos</h6>
+                <h4 className="fr-h6 fr-mb-0">À propos</h4>
                 <p className="fr-text--xs fr-mb-0">
                   Ce graphique détaille la consommation d'ENAF année par
                   année de {selectedTerritory.name}, ventilée par destination.
@@ -189,7 +189,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
               onPointClick={handlePointClick}
             >
               <div>
-                <h6 className="fr-mb-0">À propos</h6>
+                <h4 className="fr-h6 fr-mb-0">À propos</h4>
                 <p className="fr-text--xs fr-mb-0">
                   Ce graphique compare la consommation d'ENAF de votre
                   territoire avec celle de d'autres territoires, sélectionnés en
@@ -216,7 +216,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
             showDataTable={true}
           >
             <div>
-              <h6 className="fr-mb-0">À propos</h6>
+              <h4 className="fr-h6 fr-mb-0">À propos</h4>
               <p className="fr-text--xs fr-mb-0">
                 Ce graphique compare la consommation d'ENAF
                 proportionnelle à la surface totale du territoire. Les
@@ -272,7 +272,7 @@ export const ConsoComparison: React.FC<ConsoComparisonProps> = ({
               showDataTable={true}
             >
               <div>
-                <h6 className="fr-mb-0">À propos</h6>
+                <h4 className="fr-h6 fr-mb-0">À propos</h4>
                 <p className="fr-text--xs fr-mb-0">
                   {activeBubbleChart.description} La taille des bulles représente la population totale de chaque territoire.
                 </p>

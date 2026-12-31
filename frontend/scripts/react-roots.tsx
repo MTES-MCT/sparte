@@ -62,7 +62,10 @@ if (searchBarProfile)
 {  
   createRoot(searchBarProfile).render(
     <Provider store={store}>
-      <MainTerritorySearchBar />
+      <MainTerritorySearchBar
+        describedBy={searchBarProfile.dataset.describedby}
+        isInvalid={searchBarProfile.dataset.invalid === 'true'}
+      />
     </Provider>,
   )
 }

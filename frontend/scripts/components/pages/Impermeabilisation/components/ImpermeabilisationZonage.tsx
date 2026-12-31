@@ -44,9 +44,15 @@ export const ImpermeabilisationZonage: React.FC<ImpermeabilisationZonageProps> =
 	return (
 		<div className="fr-table fr-mb-0">
 			<div className="fr-table__wrapper">
-				<div className="fr-table__container" tabIndex={0}>
+				<div
+					className="fr-table__container"
+					tabIndex={0}
+					role="group"
+					aria-label="Tableau : imperméabilisation par type de zonage d'urbanisme"
+				>
 					<div className="fr-table__content">
 						<table>
+							<caption className="fr-sr-only">Imperméabilisation par type de zonage d'urbanisme</caption>
 							<thead>
 								<tr>
 									<th scope="col">Type de zonage</th>
@@ -64,10 +70,10 @@ export const ImpermeabilisationZonage: React.FC<ImpermeabilisationZonageProps> =
 									)
 									.map((a: ImperZonageData) => (
 										<tr key={`${a.zonage_type}_${a.millesime_index}`}>
-											<td>
+											<th scope="row">
 												<ZoneTypeBadge type={a.zonage_type} />{" "}
 												<b>{ZonageType[a.zonage_type]}</b>
-											</td>
+											</th>
 											<td>
 												{formatNumber({ number: a.zonage_surface })}
 											</td>

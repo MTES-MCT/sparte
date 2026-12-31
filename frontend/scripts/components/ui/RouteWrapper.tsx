@@ -1,4 +1,4 @@
-import React, { ReactNode, useEffect } from 'react';
+import React, { ReactNode, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import usePageTitle from '@hooks/usePageTitle';
@@ -14,6 +14,16 @@ const PageContent = styled.div`
     flex: 1;
     min-height: calc(100vh - 280px);
 `;
+
+/* titre focalisé par programme au changement de page : pas de cadre de focus, il n'est pas atteignable à la tabulation */
+const PageTitle = styled.h1`
+    &:focus {
+        outline: none;
+    }
+`;
+
+/** Dernière page affichée : distingue une navigation interne du premier chargement. */
+let lastPathname: string | null = null;
 
 export interface FeedbackLandData {
     land_type: string;
@@ -44,10 +54,18 @@ const RouteWrapper: React.FC<RouteWrapperProps> = ({
 }) => {
     const location = useLocation();
 
-    usePageTitle(title);
+    const titleRef = useRef<HTMLHeadingElement>(null);
+
+    usePageTitle(title, landData?.name);
 
     useEffect(() => {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        // Changement de page sans rechargement : le focus va au titre de la nouvelle page, comme après un
+        // chargement classique ; sinon il reste sur le lien du menu sans que rien ne soit annoncé (RGAA 12.8)
+        if (lastPathname !== null && lastPathname !== location.pathname) {
+            titleRef.current?.focus({ preventScroll: true });
+        }
+        lastPathname = location.pathname;
     }, [location.pathname]);
 
     const feedbackContext: FeedbackContext = {
@@ -71,7 +89,7 @@ const RouteWrapper: React.FC<RouteWrapperProps> = ({
             <div className="fr-container--fluid fr-pt-3w fr-pl-3w fr-pr-3w fr-pb-1w">
                 <div className="fr-grid-row">
                     <div className="fr-col-12">
-                        {showTitle && <h1 className="fr-mb-1w">{title}</h1>}
+                        {showTitle && <PageTitle ref={titleRef} tabIndex={-1} className="fr-mb-1w">{title}</PageTitle>}
                         {showStatus && <div className="fr-mt-5w fr-mb-2w">{status}</div>}
                     </div>
                 </div>

@@ -181,7 +181,7 @@ export const OcsgeDiffSidePanel: React.FC<OcsgeDiffSidePanelProps> = ({
 	if (!feature) {
 		return (
 			<SidePanelPlaceholder>
-				<PlaceholderIcon><i className="fr-icon-cursor-line fr-icon--sm" /></PlaceholderIcon>
+				<PlaceholderIcon><i className="fr-icon-cursor-line fr-icon--sm" aria-hidden="true" /></PlaceholderIcon>
 				Survolez ou cliquez sur un objet pour afficher ses informations
 			</SidePanelPlaceholder>
 		);
@@ -219,9 +219,7 @@ export const OcsgeDiffSidePanel: React.FC<OcsgeDiffSidePanelProps> = ({
 			<SidePanelHeader>
 				<SidePanelTitle>{title}</SidePanelTitle>
 				{isLocked && (
-					<CloseButton title="Désélectionner l'objet" onClick={onClose}>
-						✕
-					</CloseButton>
+					<CloseButton title="Désélectionner l'objet" onClick={onClose} />
 				)}
 			</SidePanelHeader>
 			<SidePanelContent>
@@ -314,7 +312,7 @@ export const OcsgeDiffSidePanel: React.FC<OcsgeDiffSidePanelProps> = ({
 									</MiniMatrixGrid>
 								</MiniMatrixOuter>
 								{!isSameCell && (
-									<ArrowSvg>
+									<ArrowSvg aria-hidden="true">
 										<defs>
 											<marker id={arrowheadId} markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto">
 												<polygon points="0 0, 6 2.5, 0 5" fill={theme.colors.text} />

@@ -44,7 +44,7 @@ export const ConsommationControls: React.FC = () => {
 				Période d'analyse
 			</ControlLabel>
 
-			<div className="d-flex align-items-center gap-2" style={{ flexWrap: "wrap" }}>
+			<div className="d-flex align-items-center gap-2" style={{ flexWrap: "wrap" }} role="group" aria-label="Période et maille d'analyse">
 				<PeriodSelector
 					startYear={startYear}
 					endYear={endYear}
@@ -64,7 +64,9 @@ export const ConsommationControls: React.FC = () => {
 						size="sm"
 						icon="fr-icon-refresh-line"
 						title={`Réinitialiser à la période ${formatConsoPeriodLong(defaultStartYear, defaultEndYear)}`}
-					/>
+					>
+						<span className="fr-sr-only">Réinitialiser à la période {formatConsoPeriodLong(defaultStartYear, defaultEndYear)}</span>
+					</Button>
 				)}
 
 				{childLandTypes && childLandTypes.length > 1 && (

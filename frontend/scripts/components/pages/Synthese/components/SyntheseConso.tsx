@@ -53,7 +53,7 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
           />
         </div>
         <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
-          <GuideContent title="Comprendre la période de référence">
+          <GuideContent titleAs="h4" title="Comprendre la période de référence">
             <p className="fr-text--sm">
               La consommation d'ENAF entre le 1<sup>er</sup> janvier 2011 et le 1<sup>er</sup> janvier 2021 constitue
               la base de calcul pour définir la trajectoire de réduction fixée
@@ -121,7 +121,7 @@ const SyntheseConso: React.FC<SyntheseConsoProps> = ({
       </div>
       {/* encart pleine largeur sous les deux chiffres clés : en colonne de 4 sur 12, 1 à 3 mots par ligne */}
       <div className="fr-col-12 fr-grid-row">
-        <GuideContent title="Comprendre l'objectif de réduction">
+        <GuideContent titleAs="h4" title="Comprendre l'objectif de réduction">
           <p className="fr-text--sm">
             L'objectif national de réduction de 50% se traduit, pour le territoire de <strong>{name}</strong>,
             par une consommation maximale de <strong>{formatNumber({ number: allowed_conso_2021_2030 })} ha entre le 1<sup>er</sup> janvier 2021 et le 1<sup>er</sup> janvier 2031</strong>.

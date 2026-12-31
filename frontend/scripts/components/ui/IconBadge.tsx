@@ -48,7 +48,7 @@ const IconBadge: React.FC<IconBadgeProps> = ({
   className,
 }) => (
   <Wrapper $size={size} $variant={variant} className={className}>
-    <i className={icon} />
+    <i className={icon} aria-hidden="true" />
   </Wrapper>
 );
 

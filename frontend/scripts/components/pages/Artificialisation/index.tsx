@@ -33,10 +33,10 @@ const ArtificialisationPageContent: React.FC = () => {
       <Triptych
         className="fr-mb-5w"
         definition={{
-          preview: "L'artificialisation est définie dans l'article 192 de la loi Climat et Résilience comme «l'altération durable de tout ou partie des fonctions écologiques d'un sol, en particulier de ses fonctions biologiques, hydriques et climatiques, ainsi que de son potentiel agronomique par son occupation ou son usage.»",
+          preview: <>L'artificialisation est définie dans l'article 192 de la loi Climat et Résilience comme <q>l'altération durable de tout ou partie des fonctions écologiques d'un sol, en particulier de ses fonctions biologiques, hydriques et climatiques, ainsi que de son potentiel agronomique par son occupation ou son usage.</q></>,
           content: (
             <>
-              <p>L'artificialisation est définie dans l'<a href="https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000043957221" target="_blank" rel="noopener noreferrer" title="article 192 de la loi Climat et Résilience - nouvelle fenêtre">article 192 de la loi Climat et Résilience</a> comme «<strong>l'altération durable de tout ou partie des fonctions écologiques d'un sol</strong>, en particulier de ses fonctions biologiques, hydriques et climatiques, ainsi que de son potentiel agronomique par son occupation ou son usage.»</p>
+              <p>L'artificialisation est définie dans l'<a href="https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000043957221" target="_blank" rel="noopener noreferrer" title="article 192 de la loi Climat et Résilience - nouvelle fenêtre">article 192 de la loi Climat et Résilience</a> comme <q><strong>l'altération durable de tout ou partie des fonctions écologiques d'un sol</strong>, en particulier de ses fonctions biologiques, hydriques et climatiques, ainsi que de son potentiel agronomique par son occupation ou son usage.</q></p>
               <p>Les effets de l’artificialisation sont nombreux : perte de biodiversité, réduction de la capacité des sols à absorber l'eau, contribution au réchauffement climatique ...</p>
             </>
           ),

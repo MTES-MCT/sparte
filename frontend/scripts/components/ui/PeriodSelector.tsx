@@ -65,6 +65,7 @@ const PeriodSelector: React.FC<PeriodSelectorProps> = ({
         <select
           className="fr-select"
           id={`${id}-debut`}
+          title="Début de la période"
           value={startYear}
           onChange={(e) => onStartYearChange(Number(e.target.value))}
         >
@@ -83,6 +84,7 @@ const PeriodSelector: React.FC<PeriodSelectorProps> = ({
         <select
           className="fr-select"
           id={`${id}-fin`}
+          title="Fin de la période"
           value={endYear}
           onChange={(e) => onEndYearChange(Number(e.target.value))}
         >

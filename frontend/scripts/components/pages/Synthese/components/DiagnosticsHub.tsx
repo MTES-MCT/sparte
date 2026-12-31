@@ -52,7 +52,7 @@ const Container = styled(BaseCard)`
   background: ${theme.colors.primaryBg};
 `;
 
-const Title = styled.h4`
+const Title = styled.h2.attrs({ className: 'fr-h4' })`
   color: ${theme.colors.primary};
   margin: 0 0 ${theme.spacing.xs} 0;
   display: flex;
@@ -73,14 +73,14 @@ const Subtitle = styled.p`
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: ${theme.spacing.md};
 `;
 
 const DiagnosticsHub: React.FC<DiagnosticsHubProps> = ({ urls }) => (
   <Container className="fr-p-3w">
     <Title>
-      <i className="fr-icon-compass-3-line fr-icon--sm" />
+      <i className="fr-icon-compass-3-line fr-icon--sm" aria-hidden="true" />
       Explorer les diagnostics détaillés
     </Title>
     <Subtitle>

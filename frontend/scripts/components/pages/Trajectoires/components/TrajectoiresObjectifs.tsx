@@ -55,7 +55,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
         />
       </div>
       <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
-          <GuideContent title="Comprendre la période de référence">
+          <GuideContent titleAs="h4" title="Comprendre la période de référence">
             <p className="fr-text--sm">
               La consommation d'ENAF entre le 1<sup>er</sup> janvier 2011 et le 1<sup>er</sup> janvier 2021 constitue
               la base de calcul pour définir la trajectoire de réduction fixée
@@ -143,7 +143,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
           </div>
         </div>
         <div className="fr-col-12 fr-grid-row">
-          <GuideContent title="Comprendre l'objectif de réduction">
+          <GuideContent titleAs="h4" title="Comprendre l'objectif de réduction">
             <p>
               <strong>{objectifLabel}</strong> : c'est la superficie maximale d'ENAF que le
               territoire peut consommer entre le 1<sup>er</sup> janvier 2021 et le 1<sup>er</sup> janvier 2031. Elle est calculée en
@@ -222,6 +222,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
   return (
     <div className="fr-grid-row fr-grid-row--gutters fr-mb-3w">
       <div className="fr-col-12">
+        <h2 className="fr-sr-only">Périodes de référence et de réduction</h2>
         <Timeline phases={[
             {
               badge: <Badge variant="primary">1er janv. 2011 – 1er janv. 2021</Badge>,

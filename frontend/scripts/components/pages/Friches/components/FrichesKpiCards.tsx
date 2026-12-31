@@ -24,6 +24,7 @@ export const FrichesKpiCards: React.FC = () => {
 
   return (
     <div className="fr-mb-5w">
+      <h2 className="fr-sr-only">Chiffres clés des friches</h2>
       <div className="fr-grid-row fr-grid-row--gutters fr-mb-3w">
         <div className="fr-col-12 fr-col-xl-4">
           <Kpi

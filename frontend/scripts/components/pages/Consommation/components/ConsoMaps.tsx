@@ -25,7 +25,7 @@ export const ConsoMaps: React.FC<ConsoMapsProps> = ({
 
   return (
     <div className="fr-mb-7w fr-mt-5w">
-      <h3 id="conso-map">Cartes de consommation d'espaces</h3>
+      <h2 id="conso-map" className="fr-h3">Cartes de consommation d'espaces</h2>
 
       <div className="fr-grid-row fr-grid-row--gutters">
         <div className="fr-col-12 fr-col-xl-6 fr-grid-row">
@@ -45,7 +45,7 @@ export const ConsoMaps: React.FC<ConsoMapsProps> = ({
             isMap={true}
           >
             <div>
-              <h6 className="fr-mb-0">Comprendre la carte</h6>
+              <h4 className="fr-h6 fr-mb-0">Comprendre la carte</h4>
               <p className="fr-text--xs fr-mb-0">
                 Cette carte permet de visualiser la consommation d'ENAF
                 relative à la surface de chaque territoire, représentée par
@@ -53,7 +53,7 @@ export const ConsoMaps: React.FC<ConsoMapsProps> = ({
                 consommation d'espaces est importante par rapport à la surface
                 du territoire.
               </p>
-              <h6 className="fr-mb-0 fr-mt-2w">Source</h6>
+              <h4 className="fr-h6 fr-mb-0 fr-mt-2w">Source</h4>
               <p className="fr-text--xs fr-mb-0">
                 Les données proviennent des{" "}
                 <strong>fichiers fonciers</strong> (Cerema, d'après DGFiP).
@@ -79,14 +79,14 @@ export const ConsoMaps: React.FC<ConsoMapsProps> = ({
             isMap={true}
           >
             <div>
-              <h6 className="fr-mb-0">Comprendre la carte</h6>
+              <h4 className="fr-h6 fr-mb-0">Comprendre la carte</h4>
               <p className="fr-text--xs fr-mb-0">
                 Cette carte permet de visualiser les flux de consommation
                 d'ENAF par territoire : la taille des cercles est
                 proportionnelle à la consommation totale d'espaces sur la
                 période sélectionnée.
               </p>
-              <h6 className="fr-mb-0 fr-mt-2w">Source</h6>
+              <h4 className="fr-h6 fr-mb-0 fr-mt-2w">Source</h4>
               <p className="fr-text--xs fr-mb-0">
                 Les données proviennent des{" "}
                 <strong>fichiers fonciers</strong> (Cerema, d'après DGFiP).

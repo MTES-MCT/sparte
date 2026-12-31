@@ -29,8 +29,13 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     if (this.state.hasError) {
       return (
         <div className="vw-100 vh-100 d-flex flex-column justify-content-center align-items-center">
-          <h3>Une erreur s'est produite.</h3>
-          {this.state.error && <p>{this.state.error.message}</p>}
+          <div role="alert">
+            <h1 className="fr-h3">Une erreur s'est produite.</h1>
+            <p>
+              La page n'a pas pu s'afficher. Rechargez-la ; si l'erreur persiste,{" "}
+              <a href="/contact">contactez-nous</a>.
+            </p>
+          </div>
         </div>
       );
     }

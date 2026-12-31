@@ -17,6 +17,10 @@ application **déjà lancée** : Playwright ne démarre aucun serveur.
    (`/diagnostic/export/status/<job>/`) aboutit à `completed`, le fichier téléchargé commence par `%PDF-`.
 8. Suppression du rapport de test, puis du compte de test (`/users/unsubscribe/`).
 
+`accessibilite.spec.ts` vérifie au clavier, sans compte ni écriture, les composants communs du site :
+lien d'évitement, panneaux d'explication, tri d'un tableau, changement de page, menu de l'en-tête à
+320 px, et l'absence de défilement horizontal à cette largeur.
+
 ## Pré-requis
 
 - L'application tourne en local : `make start` (Django sur <http://localhost:8080>, serveur

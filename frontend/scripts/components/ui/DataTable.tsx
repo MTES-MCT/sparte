@@ -1,11 +1,12 @@
 import React from 'react';
 import styled from 'styled-components';
-import { Tooltip } from "@codegouvfr/react-dsfr/Tooltip";
 
 interface Column<T> {
     key: keyof T;
     label: string;
     sortable?: boolean;
+    /** Colonne qui nomme la ligne : ses cellules sont des en-têtes de ligne (RGAA 5.6, 5.7) */
+    rowHeader?: boolean;
     render?: (value: any, item: T) => React.ReactNode;
 }
 
@@ -18,7 +19,6 @@ interface DataTableProps<T> {
     caption?: string;
     className?: string;
     keyField?: keyof T;
-    tooltipFields?: (keyof T)[];
 }
 
 const HeaderCell = styled.th`
@@ -47,12 +47,11 @@ export function DataTable<T>({
     caption,
     className = "",
     keyField,
-    tooltipFields
 }: DataTableProps<T>) {
     const renderTableStructure = (children: React.ReactNode) => (
         <div className={`fr-table fr-table--sm fr-table--bordered fr-table--no-caption ${className}`}>
             <div className="fr-table__wrapper">
-                <div className="fr-table__container" tabIndex={0}>
+                <div className="fr-table__container" tabIndex={0} role="group" aria-label={caption ? `Tableau : ${caption}` : 'Tableau de données'}>
                     <div className="fr-table__content">
                         <table>
                             {caption && <caption>{caption}</caption>}
@@ -75,7 +74,7 @@ export function DataTable<T>({
                                                             className={`${direction ? `fr-btn--sort-${direction}` : 'fr-btn--sort'} fr-btn fr-btn--sm`}
                                                             onClick={() => onSort?.(column.key)}
                                                         >
-                                                            Trier
+                                                            Trier<span className="fr-sr-only"> par {column.label.toLowerCase()}</span>
                                                         </button>
                                                     </div>
                                                 ) : (
@@ -113,28 +112,14 @@ export function DataTable<T>({
         data.map((item) => (
             <tr key={String(item[keyField])}>
                 {columns.map((column) => (
-                    <TableCell 
+                    <TableCell
                         key={String(column.key)}
+                        {...(column.rowHeader ? { as: 'th', scope: 'row' } : {})}
                         className={column.key === 'actions' ? 'fr-cell--fixed' : undefined}
                     >
-                        {tooltipFields?.includes(column.key) ? (
-                            <>
-                                <Tooltip
-                                    kind="hover"
-                                    title={String(item[column.key])}
-                                />
-                                <span className="fr-ml-1w">
-                                    {column.render 
-                                        ? column.render(item[column.key], item)
-                                        : String(item[column.key])
-                                    }
-                                </span>
-                            </>
-                        ) : (
-                            column.render 
-                                ? column.render(item[column.key], item)
-                                : String(item[column.key])
-                        )}
+                        {column.render
+                            ? column.render(item[column.key], item)
+                            : String(item[column.key])}
                     </TableCell>
                 ))}
             </tr>

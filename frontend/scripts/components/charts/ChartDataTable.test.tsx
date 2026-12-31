@@ -1,4 +1,6 @@
-import { formatCellContent } from './ChartDataTable';
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import ChartDataTable, { formatCellContent } from './ChartDataTable';
 
 /**
  * Tests for formatCellContent function
@@ -113,5 +115,21 @@ describe('formatCellContent', () => {
             const result = formatCellContent(0.000001);
             expect(typeof result).toBe('string');
         });
+    });
+});
+
+describe('ChartDataTable', () => {
+    it('titre le tableau et fait de la première colonne l\'en-tête de chaque ligne (RGAA 5.4, 5.6, 5.7)', () => {
+        render(
+            <ChartDataTable
+                title="Consommation d'espaces par destination"
+                data={{ headers: ['Destination', '2023'], rows: [{ name: '', data: ['Habitat', 12.5] }, { name: '', data: ['Activité', 3] }] }}
+            />,
+        );
+
+        expect(screen.getByRole('table', { name: "Consommation d'espaces par destination" })).toBeInTheDocument();
+        expect(screen.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Habitat', 'Activité']);
+        expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Destination', '2023']);
+        expect(screen.getAllByRole('cell')).toHaveLength(2);
     });
 });

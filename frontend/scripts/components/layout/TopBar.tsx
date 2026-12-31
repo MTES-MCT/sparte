@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import styled from 'styled-components';
+import styled, { createGlobalStyle } from 'styled-components';
 import { selectIsNavbarOpen } from "@store/navbarSlice";
 import ButtonToggleNavbar from "@components/ui/ButtonToggleNavbar";
 import Button from "@components/ui/Button";
@@ -8,6 +8,20 @@ import { useGetUserLandPreferenceQuery, useToggleFavoriteMutation } from '@servi
 import { theme } from '@theme';
 import { useAuthGuard } from '@hooks/useAuthGuard';
 import { showSuccessToast } from '@components/ui/Toast';
+
+/*
+La barre collante ne doit cacher ni l'élément qui reçoit le focus au clavier ni la cible d'une ancre
+(#millesimes-table, #seuils-interpretation…) : le navigateur les arrête sous elle (RGAA 10.7).
+*/
+const ScrollOffset = createGlobalStyle`
+    html {
+        scroll-padding-top: 6rem;
+
+        @media (max-width: 768px) {
+            scroll-padding-top: 11rem;
+        }
+    }
+`;
 
 const Container = styled.div`
     position: sticky;
@@ -121,8 +135,9 @@ const TopBar: React.FC<TopBarProps> = ({ name, landType, landTypeLabel, landId }
 
     return (
         <Container>
+            <ScrollOffset />
             <LeftSection>
-                { !isOpen && <ButtonToggleNavbar /> }
+                { !isOpen && <ButtonToggleNavbar placement="topbar" /> }
                 <Title className="fr-h4">{ name }</Title>
                 {landType && landId && (
                     <Button
@@ -132,7 +147,6 @@ const TopBar: React.FC<TopBarProps> = ({ name, landType, landTypeLabel, landId }
                         icon={isFavorited ? 'fr-icon-star-fill' : 'fr-icon-star-line'}
                         onClick={isMain ? undefined : handleToggleFavorite}
                         disabled={isToggling}
-                        aria-pressed={isFavorited}
                         title={favoriteLabel}
                         aria-label={favoriteLabel}
                     />

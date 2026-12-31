@@ -287,7 +287,7 @@ describe('SearchBar : message sur l\'ajout des SCoT via le GPU', () => {
         await user.type(input, 'scot zzz');
         advanceTimers(DEBOUNCE_DELAY);
 
-        expect(screen.getByText('Aucun résultat trouvé pour votre recherche.')).toBeInTheDocument();
+        expect(screen.getByRole('status')).toHaveTextContent('Aucun résultat trouvé pour votre recherche.');
         expect(screen.getByText(SCOT_HINT_TEXT)).toBeInTheDocument();
     });
 

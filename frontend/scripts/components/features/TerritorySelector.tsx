@@ -52,9 +52,9 @@ const TerritorySelector: React.FC<TerritorySelectorProps> = ({
     return (
         <>
             {showCount && (
-                <h5 className="fr-mb-1w">
+                <h3 className="fr-h5 fr-mb-1w">
                     Territoires de comparaison sélectionnés ({territories.length})
-                </h5>
+                </h3>
             )}
 
             <TerritoryList>

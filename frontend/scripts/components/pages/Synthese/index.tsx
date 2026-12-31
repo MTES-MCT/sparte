@@ -62,11 +62,11 @@ const Synthese: React.FC<SyntheseProps> = ({ landData }) => {
 
       <div className="fr-mb-7w">
         <h2 className="fr-mb-1w">Agir : Leviers de sobriété foncière</h2>
-        <div className="fr-text--sm fr-mb-4w">
+        <p className="fr-text--sm fr-mb-4w">
           Pour atteindre ces objectifs, plusieurs leviers d'action peuvent être
           identifiés sur votre territoire. Leur activation permet de réduire
           concrètement la consommation d'ENAF et l'artificialisation des sols.
-        </div>
+        </p>
 
         <h3>Vacance des logements</h3>
         <SyntheseLogementVacant

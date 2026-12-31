@@ -45,7 +45,7 @@ const barreDeRecherche = (page: Page, conteneur?: string) => {
 
 const resultatDeRecherche = (page: Page, conteneur?: string) => {
     const racine = conteneur ? page.locator(conteneur) : page;
-    return racine.getByText(`Code INSEE: ${territoire.codeInsee}`, { exact: true });
+    return racine.getByText(`Code INSEE : ${territoire.codeInsee}`, { exact: true });
 };
 
 test.describe('Parcours utilisateur : du compte au rapport téléchargeable', () => {

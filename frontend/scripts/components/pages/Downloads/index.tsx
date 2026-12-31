@@ -17,7 +17,7 @@ const MainContent = styled.div`
 
 const CardsGrid = styled.div`
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
     gap: 1rem;
     width: 100%;
 
@@ -148,7 +148,7 @@ const Downloads: React.FC<DownloadsProps> = ({ landData }) => {
                                     <Loader size={32} />
                                 </EmptyDrafts>
                             ) : drafts.length === 0 ? (
-                                <EmptyDrafts>
+                                <EmptyDrafts as="p">
                                     Aucun rapport enregistré. Créez votre premier rapport ci-dessus.
                                 </EmptyDrafts>
                             ) : (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useId, useRef } from "react";
 import styled from "styled-components";
 import { Button } from "@codegouvfr/react-dsfr/Button";
 import { ControlsGroup } from "./ControlsGroup";
@@ -37,7 +37,9 @@ const SlidingContainer = styled.div<{ $showDetails: boolean }>`
     transform: translateX(${props => props.$showDetails ? '-50%' : '0'});
 `;
 
-const SlidingContainerSection = styled.div`
+const SlidingContainerSection = styled.div<{ $isShown: boolean }>`
+    /* volet hors champ : retiré aussi du clavier et des lecteurs d'écran */
+    visibility: ${props => props.$isShown ? 'inherit' : 'hidden'};
     display: flex;
 	flex-direction: column;
     width: 50%;
@@ -90,11 +92,11 @@ const GroupItem = styled.button`
     }
 `;
 
-const GroupName = styled.div`
+const GroupName = styled.span`
 	flex: 1;
 `;
 
-const GroupVisibilityIcons = styled.div`
+const GroupVisibilityIcons = styled.span`
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -123,6 +125,21 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 	const [isOpen, setIsOpen] = useState(false);
 	const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
 	const [, setForceUpdate] = useState(0);
+	const panelId = useId();
+	const listRef = useRef<HTMLDivElement>(null);
+	const detailsRef = useRef<HTMLDivElement>(null);
+	const lastGroupId = useRef<string | null>(null);
+
+	// Passage liste / détail : le focus suit le volet affiché (RGAA 12.8)
+	useEffect(() => {
+		if (selectedGroupId) {
+			lastGroupId.current = selectedGroupId;
+			detailsRef.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+		} else if (lastGroupId.current) {
+			listRef.current?.querySelector<HTMLElement>(`[data-group-id="${lastGroupId.current}"]`)?.focus({ preventScroll: true });
+			lastGroupId.current = null;
+		}
+	}, [selectedGroupId]);
 
 	useEffect(() => {
 		const unsubscribe = manager.subscribe(() => {
@@ -146,13 +163,13 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 				iconPosition="left"
 				onClick={() => setIsOpen(!isOpen)}
 				size="small"
-				nativeButtonProps={{ "aria-expanded": isOpen }}
+				nativeButtonProps={{ "aria-expanded": isOpen, "aria-controls": panelId }}
 			>
 				Calques
 			</ToggleButton>
-			<ControlPanel $isOpen={isOpen}>
+			<ControlPanel $isOpen={isOpen} id={panelId} role="group" aria-label="Paramètres de la carte">
 				<SlidingContainer $showDetails={!!selectedGroupId}>
-					<SlidingContainerSection>
+					<SlidingContainerSection ref={listRef} $isShown={!selectedGroupId}>
 						<SectionHeader>
 							<SectionTitle>Paramètres de la carte</SectionTitle>
 							<SectionSubtitle>Sélectionnez un groupe pour configurer ses paramètres.</SectionSubtitle>
@@ -166,10 +183,14 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 									<GroupItem
 										key={group.id}
 										type="button"
+										data-group-id={group.id}
 										onClick={() => setSelectedGroupId(group.id)}
 									>
 										<GroupName>
-											<GroupLabel>{group.label}</GroupLabel>
+											<GroupLabel>
+												{group.label}
+												<span className="fr-sr-only">{isGroupActive ? ' (affiché)' : ' (masqué)'}</span>
+											</GroupLabel>
 										</GroupName>
 										<GroupVisibilityIcons>
 											<span
@@ -184,7 +205,7 @@ export const ControlsPanel: React.FC<ControlsPanelProps> = ({
 						</SectionContent>
 					</SlidingContainerSection>
 
-					<SlidingContainerSection>
+					<SlidingContainerSection ref={detailsRef} $isShown={!!selectedGroupId}>
 						{selectedGroup && (
 							<>
 								<SectionHeader>

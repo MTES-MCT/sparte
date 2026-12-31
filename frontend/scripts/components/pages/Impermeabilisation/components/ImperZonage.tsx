@@ -18,13 +18,13 @@ export const ImperZonage: React.FC = () => {
         d'imperméabilisation de chaque zone.
       </p>
       <ImpermeabilisationZonage imperZonageIndex={imperZonageIndex} />
-      <div className="fr-mt-4w" />
-      <p className="fr-text--sm fr-mb-2w">
+      <p className="fr-text--sm fr-mt-4w fr-mb-2w">
         La carte superpose les zones d'urbanisme et l'imperméabilisation du sol. Les
         zones sont colorées par type&nbsp;: <ZoneTypeBadge type="U" />{" "}
         <ZoneTypeBadge type="AU" /> <ZoneTypeBadge type="N" />{" "}
         <ZoneTypeBadge type="A" />.
-        <br />
+      </p>
+      <p className="fr-text--sm fr-mb-2w">
         Cliquez sur une zone pour révéler l'imperméabilisation du sol en dessous et
         survolez les objets OCS GE pour identifier leur caractéristique d'imperméabilisation.
       </p>

@@ -188,8 +188,16 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
         if (cloned.chart) {
             cloned.chart.height = 500;
         }
+        cloned.lang = {
+            ...cloned.lang,
+            accessibility: {
+                ...cloned.lang?.accessibility,
+                chartContainerLabel: isMap ? '{title}. Carte interactive.' : '{title}. Graphique interactif.',
+                svgContainerLabel: isMap ? 'Carte : {chartTitle}' : 'Graphique : {chartTitle}',
+            },
+        };
         return cloned;
-    }, [chartOptions]);
+    }, [chartOptions, isMap]);
 
     const handleDownloadPNG = () => downloadChartPng(modalChartRef.current?.chart);
 
@@ -226,7 +234,7 @@ const ChartExplorer: React.FC<ChartExplorerProps> = ({
                             icon="fr-icon-download-line"
                             onClick={handleDownloadPNG}
                         >
-                            PNG
+                            Télécharger en PNG
                         </Button>
                     </Toolbar>
 

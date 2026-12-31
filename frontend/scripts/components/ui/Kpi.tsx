@@ -120,7 +120,7 @@ const ActionWrapper = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 2.75rem;
+  min-height: 2.75rem;
   padding: 0.75rem 1rem;
   border-top: 1px solid ${theme.colors.border};
   background: ${theme.colors.backgroundSubtle};
@@ -180,6 +180,7 @@ const MetricContent = styled.div`
 
 const MetricLabel = styled.span`
   overflow-wrap: anywhere;
+  hyphens: auto;
   font-size: ${theme.fontSize.sm};
   color: ${theme.colors.textLight};
   font-weight: ${theme.fontWeight.medium};
@@ -193,6 +194,8 @@ const MetricValueText = styled.span`
 
 const PeriodRow = styled.div`
   display: flex;
+  /* carte trop étroite pour les deux dates (écran de 320 px) : elles passent l'une sous l'autre */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 `;
@@ -316,10 +319,12 @@ const PeriodFooter: React.FC<{
   return (
     <PeriodRow>
       <PeriodLabel>{from}</PeriodLabel>
+      {/* la flèche est décorative : la liaison entre les deux bornes est donnée en texte */}
+      <span className="fr-sr-only">{to.startsWith("1er") ? " au " : " à "}</span>
       <ConnectorWrapper>
         <ConnectorLine $border={border} />
         <ConnectorBadge $color={color}>
-          <i className="fr-icon-arrow-right-s-line fr-icon--sm" />
+          <i className="fr-icon-arrow-right-s-line fr-icon--sm" aria-hidden="true" />
         </ConnectorBadge>
       </ConnectorWrapper>
       <PeriodLabel>{to}</PeriodLabel>

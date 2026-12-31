@@ -23,6 +23,10 @@ const SearchContainer = styled.div`
   margin-left: auto;
 `;
 
+/** Nom d'une friche dans les intitulés répétés à chaque ligne du tableau (RGAA 6.1, 11.9). */
+const fricheLabel = (friche: LandFriche): string =>
+  friche.site_nom ? `${friche.site_nom} (${friche.site_id})` : `friche ${friche.site_id}`;
+
 export const FrichesDataTable: React.FC = () => {
   const { frichesData, handleFricheClick } = useFrichesContext();
 
@@ -91,7 +95,7 @@ export const FrichesDataTable: React.FC = () => {
           size="sm"
           icon="fr-icon-map-pin-2-line"
           onClick={() => handleFricheClick(friche.point_on_surface)}
-          title="Voir sur la carte"
+          title={`Voir sur la carte : ${fricheLabel(friche)}`}
         />
       ),
     },
@@ -99,6 +103,7 @@ export const FrichesDataTable: React.FC = () => {
       key: "site_nom" as keyof LandFriche,
       label: "Nom",
       sortable: true,
+      rowHeader: true,
     },
     {
       key: "site_id" as keyof LandFriche,
@@ -179,9 +184,10 @@ export const FrichesDataTable: React.FC = () => {
           href={`https://cartofriches.cerema.fr/cartofriches/?site=${friche.site_id}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="fr-text--xs" title="Plus de détails sur cette friche - nouvelle fenêtre"
+          className="fr-text--xs"
+          title={`Plus de détails sur cette friche : ${fricheLabel(friche)} - nouvelle fenêtre`}
         >
-          Plus de détails sur cette friche
+          Plus de détails sur cette friche<span className="fr-sr-only"> : {fricheLabel(friche)}</span>
         </a>
       ),
     },
@@ -195,6 +201,7 @@ export const FrichesDataTable: React.FC = () => {
           <SearchContainer>
             <SearchInput
               id="search-friches"
+              label="Rechercher une friche par nom, identifiant, type, statut, pollution ou zonage"
               placeholder="Recherchez par identifiant, type, statut, pollution, zonage..."
               value={searchTerm}
               onChange={setSearchTerm}
@@ -209,7 +216,6 @@ export const FrichesDataTable: React.FC = () => {
             caption="Liste détaillée des friches du territoire"
             className="fr-mb-2w"
             keyField="site_id"
-            tooltipFields={["site_nom"]}
           />
           <div className="d-flex justify-content-start align-items-center gap-2">
             {totalPages > 1 && (
@@ -219,8 +225,11 @@ export const FrichesDataTable: React.FC = () => {
                 onPageChange={setPage}
               />
             )}
-            <DisplayPaginationInfo className="fr-text--xs">
-              {displayInfo.start}-{displayInfo.end} sur {displayInfo.total}
+            {/* message d'état : nombre de résultats restitué après une recherche ou un changement de page (RGAA 7.5) */}
+            <DisplayPaginationInfo className="fr-text--xs" role="status">
+              {displayInfo.total > 0
+                ? <>{displayInfo.start}-{displayInfo.end} sur {displayInfo.total}<span className="fr-sr-only"> friches</span></>
+                : "Aucune friche trouvée"}
             </DisplayPaginationInfo>
           </div>
         </div>

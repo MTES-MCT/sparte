@@ -86,7 +86,7 @@ const Footer = ({ footer }: { footer: { menuItems: MenuItem[] } }) => (
                             href="https://github.com/etalab/licence-ouverte/blob/master/LO.md"
                             target="_blank"
                             rel="noopener external"
-                            title="Licence etalab - nouvelle fenêtre"
+                            title="licence etalab-2.0 - nouvelle fenêtre"
                         >
                             licence etalab-2.0
                         </a>

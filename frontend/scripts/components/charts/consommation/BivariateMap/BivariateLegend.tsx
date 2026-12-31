@@ -33,7 +33,7 @@ const Header = styled.div`
   flex-shrink: 0;
 `;
 
-const Title = styled.h4`
+const Title = styled.p`
   margin: 0;
   font-size: ${theme.fontSize.sm};
   font-weight: ${theme.fontWeight.semibold};
@@ -128,12 +128,18 @@ const GridRow = styled.div`
   gap: 3px;
 `;
 
-const Cell = styled.div<{ $color: string; $highlighted?: boolean }>`
+const Cell = styled.button<{ $color: string; $highlighted?: boolean }>`
+  display: block;
+  padding: 0;
   width: 100%;
   height: clamp(32px, 8vw, 55px);
   border-radius: 0;
-  background: ${({ $color }) => $color};
-  border: none;
+  /* && : le DSFR rend le fond des boutons transparent */
+  && {
+    background: ${({ $color }) => $color};
+  }
+  /* contour foncé : les cases les plus pâles restent repérables sur fond blanc (RGAA 3.3) */
+  border: 1px solid var(--border-plain-grey);
   transition: filter 0.15s ease, transform 0.2s ease;
   transform: ${({ $highlighted }) => $highlighted ? 'scale(.95)' : 'scale(1)'};
   filter: ${({ $highlighted }) => $highlighted ? 'brightness(1.1)' : 'none'};
@@ -305,8 +311,8 @@ export const BivariateLegend: React.FC<BivariateLegendProps> = ({
     if (!activeCell) {
       return (
         <EmptyState>
-          <EmptyIcon><i className="fr-icon-cursor-line fr-icon--sm" /></EmptyIcon>
-          Survolez une case pour voir le détail
+          <EmptyIcon><i className="fr-icon-cursor-line fr-icon--sm" aria-hidden="true" /></EmptyIcon>
+          Survolez ou sélectionnez une case pour voir le détail
         </EmptyState>
       );
     }
@@ -376,10 +382,15 @@ export const BivariateLegend: React.FC<BivariateLegendProps> = ({
                     {colors.map((color, colIndex) => (
                       <Cell
                         key={`${rowIndex}-${colIndex}`}
+                        type="button"
+                        aria-label={`${consoLabel} ${CONSO_QUALIF[rowIndex]}, ${indicQualif[colIndex].toLowerCase()}`}
                         $color={color}
                         $highlighted={activeCell?.row === rowIndex && activeCell?.col === colIndex}
                         onMouseEnter={() => setHoveredCell({ row: rowIndex, col: colIndex })}
                         onMouseLeave={() => setHoveredCell(null)}
+                        onFocus={() => setHoveredCell({ row: rowIndex, col: colIndex })}
+                        onBlur={() => setHoveredCell(null)}
+                        onClick={() => setHoveredCell({ row: rowIndex, col: colIndex })}
                       />
                     ))}
                   </GridRow>
@@ -397,7 +408,7 @@ export const BivariateLegend: React.FC<BivariateLegendProps> = ({
           </MainContainer>
         </GridSection>
 
-        <DetailPanel $bgColor={getDetailBgColor()}>
+        <DetailPanel $bgColor={getDetailBgColor()} aria-live="polite">
           {renderDetail()}
         </DetailPanel>
       </CardContent>

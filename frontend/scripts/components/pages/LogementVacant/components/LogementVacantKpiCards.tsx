@@ -60,6 +60,7 @@ export const LogementVacantKpiCards: React.FC = () => {
 
   return (
     <div className="fr-mb-5w">
+      <h2 className="fr-sr-only">Chiffres clés de la vacance des logements</h2>
       <div className="fr-grid-row fr-grid-row--gutters fr-mb-3w">
         <div className="fr-col-12 fr-col-lg-6">
           <Kpi

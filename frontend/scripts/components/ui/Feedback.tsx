@@ -53,6 +53,7 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
   const [submitFeedback, { isLoading }] = useSubmitFeedbackMutation();
   const { data: tokenData, refetch: refetchToken } = useGetAntispamTokenQuery();
   const ratingGroupRef = useRef<HTMLFieldSetElement>(null);
+  const confirmationRef = useRef<HTMLHeadingElement>(null);
 
   const id = useId();
   const legendId = `${id}-note-legende`;
@@ -65,6 +66,11 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
     setSubmitted(false);
     setShowRatingError(false);
   }, [context?.pageName, context?.landId]);
+
+  // Le bouton « Envoyer » disparaît avec le formulaire : le focus va au message de confirmation (RGAA 12.8)
+  useEffect(() => {
+    if (submitted) confirmationRef.current?.focus();
+  }, [submitted]);
 
   const handleRatingChange = (value: number) => {
     setRating(value);
@@ -109,7 +115,7 @@ const Feedback: React.FC<FeedbackProps> = ({ context }) => {
     <Wrapper className="fr-p-3w">
       {submitted ? (
         <div role="status">
-          <h2 className="fr-h4 fr-mb-1w">Votre avis a bien été envoyé !</h2>
+          <h2 ref={confirmationRef} tabIndex={-1} className="fr-h4 fr-mb-1w">Votre avis a bien été envoyé !</h2>
           <p className="fr-text--sm fr-text-mention--grey fr-mb-0">Merci de contribuer à l'amélioration de l'outil.</p>
         </div>
       ) : (

@@ -151,8 +151,8 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
             </p>
             <p className="fr-text--sm fr-mb-2w">
               Cette trajectoire est mesurée, pour la période du 1<sup>er</sup> janvier 2021 au 1<sup>er</sup> janvier 2031, en
-              consommation d'ENAF, définie comme « la création ou l'extension effective d'espaces
-              urbanisés sur le territoire concerné » (
+              consommation d'ENAF, définie comme <q>la création ou l'extension effective d'espaces
+              urbanisés sur le territoire concerné</q> (
               <ExternalLink href="https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000043957223">
                 article 194, III, 5° de la loi Climat et résilience
               </ExternalLink>
@@ -161,9 +161,9 @@ const RapportLocal: React.FC<RapportLocalProps> = ({ landData }) => {
             </p>
             <p className="fr-text--sm fr-mb-0">
               À partir du 1<sup>er</sup> janvier 2031, cette trajectoire est également mesurée en
-              artificialisation nette des sols, définie comme « le solde de
+              artificialisation nette des sols, définie comme <q>le solde de
               l'artificialisation et de la renaturation des sols
-              constatées sur un périmètre et sur une période donnés » (
+              constatées sur un périmètre et sur une période donnés</q> (
               <ExternalLink href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043967077/2023-09-04">
                 article L.101-2-1 du code de l'urbanisme
               </ExternalLink>

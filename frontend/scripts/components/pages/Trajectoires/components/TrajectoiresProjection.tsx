@@ -5,7 +5,7 @@ import GuideContent from "@components/ui/GuideContent";
 import BaseCard from "@components/ui/BaseCard";
 import { useTrajectoiresContext } from "../context/TrajectoiresContext";
 
-const SectionTitle = styled.h3`
+const SectionTitle = styled.h2`
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0 0 0.5rem 0;
@@ -46,13 +46,13 @@ export const TrajectoiresProjection: React.FC = () => {
               permettant d'atteindre l'objectif de réduction au 1<sup>er</sup> janvier 2031.
             </p>
             <p>
-              Les <strong>barres grises</strong> montrent la consommation annuelle d’ENAF selon les Fichiers Fonciers.
-              Les <strong>barres vertes</strong> symbolisent le rythme annuel moyen de consommation d’ENAF pour atteindre l’objectif de réduction de {objectifReduction}%.
+              À gauche pour chaque année, les <strong>barres grises</strong> montrent la consommation annuelle d’ENAF selon les Fichiers Fonciers.
+              À droite, les <strong>barres vertes</strong> symbolisent le rythme annuel moyen de consommation d’ENAF pour atteindre l’objectif de réduction de {objectifReduction}%.
             </p>
             <p>
               Les lignes montrent le cumul : si la{" "}
-              <strong>ligne grise</strong> reste en-dessous de la{" "}
-              <strong>ligne pointillée</strong>, le territoire est en bonne voie
+              <strong>ligne grise continue</strong> reste en-dessous de la{" "}
+              <strong>ligne verte pointillée</strong>, le territoire est en bonne voie
               pour respecter son objectif de réduction.
             </p>
           </GuideContent>

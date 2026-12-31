@@ -5,7 +5,7 @@ import { useLocation, Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { toggleNavbar, selectIsNavbarOpen, handleResponsiveNavbar } from '@store/navbarSlice';
 import useWindowSize from '@hooks/useWindowSize';
-import ButtonToggleNavbar from "@components/ui/ButtonToggleNavbar";
+import ButtonToggleNavbar, { focusNavbarToggle } from "@components/ui/ButtonToggleNavbar";
 import Button from "@components/ui/Button";
 import { MenuItem } from '@services/types/project';
 import { LandDetailResultType } from '@services/types/land';
@@ -32,7 +32,8 @@ const Container = styled.aside<{ $isOpen: boolean; $isMobile: boolean }>`
     /* plan d'empilement propre au tiroir mobile : sur grand écran, le menu ne recouvre pas l'ombre de l'en-tête */
     z-index: ${({ $isMobile }) => ($isMobile ? 999 : 'auto')};
     overflow: clip;
-    visibility: ${({ $isOpen, $isMobile }) => ($isMobile && !$isOpen ? 'hidden' : 'visible')};
+    /* replié, le menu sort aussi du clavier et des lecteurs d'écran, sur mobile comme sur grand écran (RGAA 10.7, 12.8) */
+    visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
     transform: ${({ $isMobile, $isOpen }) => ($isMobile && !$isOpen ? 'translate3d(-17.5rem, 0, 0)' : 'translate3d(0, 0, 0)')};
     /* visible dès l'ouverture (le focus peut y entrer), masqué à la fin de la fermeture */
     transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear ${({ $isOpen }) => ($isOpen ? '0s' : '0.25s')};
@@ -169,7 +170,10 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
     // l'ouverture, piège du focus, Échap, retour du focus au bouton d'ouverture
     const containerRef = useRef<HTMLElement>(null);
     const isMobileDrawerOpen = isMobile && isOpen;
-    const closeDrawer = useCallback(() => dispatch(toggleNavbar()), [dispatch]);
+    const closeDrawer = useCallback(() => {
+        dispatch(toggleNavbar());
+        focusNavbarToggle(false);
+    }, [dispatch]);
     useDialogFocus(isMobileDrawerOpen, containerRef, closeDrawer);
 
     // Lien d'évitement « Menu du diagnostic » sur mobile : le menu est dans le tiroir fermé, le lien
@@ -189,9 +193,11 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
 
     return (
         <>
-            {isMobile && <Overlay $isOpen={isOpen} onClick={() => dispatch(toggleNavbar())} />}
+            {isMobile && <Overlay $isOpen={isOpen} onClick={closeDrawer} />}
             <Container
                 ref={containerRef}
+                /* un aside ne peut pas porter le rôle dialog : div sur mobile */
+                as={isMobile ? 'div' : 'aside'}
                 $isOpen={isOpen}
                 $isMobile={isMobile}
                 role={isMobileDrawerOpen ? 'dialog' : undefined}
@@ -200,7 +206,7 @@ const Navbar: React.FC<NavbarProps> = ({ navbar, urls, landData }) => {
             >
                 <nav className="fr-sidemenu fr-sidemenu--sticky-full-height" aria-label="Menu du diagnostic" id="menu-diagnostic" tabIndex={-1}>
                     <NavbarHeader>
-                        <ButtonToggleNavbar />
+                        <ButtonToggleNavbar placement="menu" />
                     </NavbarHeader>
                     <div className="fr-sidemenu__inner">
                         {/* data-fr-group="false" : les groupes restent ouverts ensemble, comme avant */}

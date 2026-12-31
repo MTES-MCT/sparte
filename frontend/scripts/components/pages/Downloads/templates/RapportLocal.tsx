@@ -1,7 +1,6 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import styled from 'styled-components';
 import { LandDetailResultType } from '@services/types/land';
-import AnnexeArticleR101Image from '@images/annexe-article-r-101-1-code-urbanisme.png';
 import { useGetLandArtifStockIndexQuery } from '@services/api';
 import { ReportOwnerPreference } from '@services/types/reportDraft';
 import { useMillesime } from '@hooks/useMillesime';
@@ -17,12 +16,13 @@ import {
     MainContent,
     ReportTypography,
     TwoColumnLayout,
+    LawExtract,
 } from '../styles';
 import ChartWithTable from '@components/charts/ChartWithTable';
 import CoverPage from './CoverPage';
 import Drawer from '@components/ui/Drawer';
 import { useReportComparisonTerritories, useReportPreference } from '../hooks';
-import { ComparisonTerritoriesSettings, ComparisonTerritoriesCallout } from '../components';
+import { ComparisonTerritoriesSettings, ComparisonTerritoriesCallout, NomenclatureR101Table } from '../components';
 
 export interface RapportLocalContent {
     comparison_territories?: string;
@@ -48,18 +48,6 @@ interface RapportLocalProps {
 
 const CONSO_START_YEAR = 2011;
 const CONSO_END_YEAR = 2024;
-
-const AnnexeImage = styled.img`
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    margin: 1.5rem 0;
-    display: block;
-    
-    @media print {
-        page-break-inside: avoid;
-    }
-`;
 
 const SettingsSection = styled.div`
     margin-bottom: 1.5rem;
@@ -170,12 +158,12 @@ const RapportLocal: React.FC<RapportLocalProps> = ({
                     </p>
                     <p>
                         Cette trajectoire est mesurée, pour la période du 1<sup>er</sup> janvier 2021 au 1<sup>er</sup> janvier 2031, en consommation d'espaces naturels, agricoles et forestiers (ENAF), 
-                        définie comme « la création ou l'extension effective d'espaces urbanisés sur le territoire concerné » 
+                        définie comme <q>la création ou l'extension effective d'espaces urbanisés sur le territoire concerné</q> 
                         (<a href="https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000043957223" target="_blank" rel="noopener noreferrer" title="article 194, III, 5° de la loi Climat et résilience - nouvelle fenêtre">article 194, III, 5° de la loi Climat et résilience</a>).
                     </p>
                     <p>
                         À partir du 1<sup>er</sup> janvier 2031, cette trajectoire est également mesurée en artificialisation nette des sols, définie comme 
-                        « le solde de l'artificialisation et de la désartificialisation des sols constatées sur un périmètre et sur une période donnés » 
+                        <q>le solde de l'artificialisation et de la désartificialisation des sols constatées sur un périmètre et sur une période donnés</q> 
                         (<a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043967077/2023-09-04" target="_blank" rel="noopener noreferrer" title="article L.101-2-1 du code de l'urbanisme - nouvelle fenêtre">article L.101-2-1 du code de l'urbanisme</a>).
                     </p>
                 </TwoColumnLayout>
@@ -488,10 +476,7 @@ const RapportLocal: React.FC<RapportLocalProps> = ({
                             </p>
                         </TwoColumnLayout>
                         
-                        <AnnexeImage 
-                            src={AnnexeArticleR101Image} 
-                            alt="Annexe de l'article R. 101-1 du code de l'urbanisme - Nomenclature des surfaces artificialisées et non-artificialisées"
-                        />
+                        <NomenclatureR101Table />
 
                         <h3>2.1 Définitions</h3>
 
@@ -499,8 +484,9 @@ const RapportLocal: React.FC<RapportLocalProps> = ({
                             <p>
                                 L'article 192 modifie le code de l'urbanisme et donne une <strong>définition de l'artificialisation</strong> telle qu'elle doit être considérée et évaluée dans les documents d'urbanisme et de planification :
                             </p>
+                            <LawExtract>
                             <p>
-                                « Au sein des documents de planification et d'urbanisme, lorsque la loi ou le règlement prévoit des objectifs de réduction de l'artificialisation des sols ou de son rythme, ces objectifs sont fixés et évalués en considérant comme :
+                                Au sein des documents de planification et d'urbanisme, lorsque la loi ou le règlement prévoit des objectifs de réduction de l'artificialisation des sols ou de son rythme, ces objectifs sont fixés et évalués en considérant comme :
                             </p>
                             <p>
                                 a) Artificialisée une surface dont les sols sont soit imperméabilisés en raison du bâti ou d'un revêtement, soit stabilisés et compactés, soit constitués de matériaux composites ; 
@@ -509,8 +495,9 @@ const RapportLocal: React.FC<RapportLocalProps> = ({
                                 b) Non artificialisée une surface soit naturelle, nue ou couverte d'eau, soit végétalisée, constituant un habitat naturel ou utilisée à usage de cultures. 
                             </p>
                             <p>
-                                Un décret en Conseil d'État fixe les conditions d'application du présent article. Il établit notamment une nomenclature des sols artificialisés ainsi que l'échelle à laquelle l'artificialisation des sols doit être appréciée dans les documents de planification et d'urbanisme. »
+                                Un décret en Conseil d'État fixe les conditions d'application du présent article. Il établit notamment une nomenclature des sols artificialisés ainsi que l'échelle à laquelle l'artificialisation des sols doit être appréciée dans les documents de planification et d'urbanisme.
                             </p>
+                            </LawExtract>
                             <p>
                                 Cet article est le premier à définir textuellement ce qui doit être considéré comme artificialisé et non artificialisé. Les composantes des espaces artificialisés sont explicitement d'une grande finesse de définition, tant géographique que descriptive.
                             </p>

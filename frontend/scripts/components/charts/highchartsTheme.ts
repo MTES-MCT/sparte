@@ -17,7 +17,77 @@ const DSFR = {
 
 const FONT = 'Marianne, arial, sans-serif';
 
+/** Texte brut d'une bulle ou d'un titre Highcharts : sans balises, espaces resserrées, sans puce de couleur. */
+export const toPlainText = (html: unknown): string => String(html ?? '')
+  .replace(/<br\s*\/?>/gi, '. ')
+  .replace(/<[^>]*>/g, '')
+  .replace(/&nbsp;/g, ' ')
+  .replace(/[●\u200b]/g, '')
+  .replace(/\s+/g, ' ')
+  .replace(/(\s*\.)+(\s|$)/g, '.$2')
+  .trim();
+
+/*
+Nom accessible d'un point des cartes, bulles et aires : contenu de sa bulle d'aide. Le libellé par défaut de
+Highcharts ne donne que le nom du territoire, la valeur étant portée par un champ propre au graphique.
+*/
+const TYPES_DECRITS_PAR_LA_BULLE = new Set(['map', 'mapbubble', 'treemap', 'bubble', 'pie']);
+
+const describePoint = (point: any): string => {
+  const series = point?.series;
+  if (!series || !TYPES_DECRITS_PAR_LA_BULLE.has(series.type) || typeof point.tooltipFormatter !== 'function') return '';
+  try {
+    const pointFormat = series.tooltipOptions?.pointFormat;
+    const texte = pointFormat ? toPlainText(point.tooltipFormatter(pointFormat)) : '';
+    if (!texte) return '';
+    return point.name && !texte.includes(point.name) ? `${point.name}. ${texte}` : texte;
+  } catch {
+    return '';
+  }
+};
+
+/*
+Le module d'accessibilité nomme la racine SVG sans lui donner de rôle : un SVG porteur d'information doit être
+une image pour les technologies d'assistance (RGAA 1.1.5). Les points restent atteignables au clavier et nommés.
+Une carte zoomable contient de vrais boutons, qu'un rôle image ferait disparaître : c'est un groupe.
+*/
+const exposeSvgRole = (chart: any): void => {
+  const svg: SVGElement | undefined = chart?.renderer?.box;
+  svg?.setAttribute('role', svg.querySelector('.highcharts-map-navigation') ? 'group' : 'img');
+  // description lue par les lecteurs d'écran, écrite en anglais par Highcharts (RGAA 8.7)
+  const description = svg?.querySelector(':scope > desc');
+  if (description?.textContent?.startsWith('Created with')) {
+    description.textContent = description.textContent.replace('Created with', 'Créé avec');
+  }
+};
+
+/*
+Highcharts superpose à chaque légende un bouton invisible, atteignable au clavier. La version 11.4.9 calcule sa
+place en mélangeant une position dans la fenêtre et une position dans la page : si la page est défilée au moment
+du rendu, le bouton part à des milliers de pixels de sa légende et le focus devient invisible (RGAA 10.7).
+On refait le calcul avec les deux positions prises dans la fenêtre.
+*/
+const placeKeyboardProxies = (chart: any): void => {
+  const { pointer, container, accessibility } = chart;
+  if (!pointer || !container || !accessibility?.proxyProvider) return;
+  const { scaleX, scaleY } = pointer.getChartPosition();
+  const { left, top } = container.getBoundingClientRect();
+  pointer.chartPosition = { left, top, scaleX, scaleY };
+  accessibility.proxyProvider.updateProxyElementPositions();
+  // position dans la page, recalculée par Highcharts au prochain survol
+  pointer.chartPosition = undefined;
+};
+
 export const applyDsfrChartTheme = (Highcharts: typeof HighchartsNS): void => {
+  Highcharts.addEvent(Highcharts.Chart, 'load', function onLoad(this: any) {
+    // le défilement d'une légende paginée déplace aussi ses boutons
+    Highcharts.addEvent(this.renderTo, 'focusin', () => placeKeyboardProxies(this));
+  });
+  // au rendu : à la création du graphique, Highcharts retire un role="img" posé plus tôt
+  Highcharts.addEvent(Highcharts.Chart, 'render', function onRender(this: any) {
+    exposeSvgRole(this);
+    placeKeyboardProxies(this);
+  });
   Highcharts.setOptions({
     // Format français des nombres (virgule décimale, espace des milliers) et boutons de zoom traduits
     lang: {
@@ -27,9 +97,10 @@ export const applyDsfrChartTheme = (Highcharts: typeof HighchartsNS): void => {
       zoomOut: 'Dézoomer',
       // Principaux textes du module d'accessibilité, en français
       accessibility: {
+        thousandsSep: '\u202f',
         defaultChartTitle: 'Graphique',
         chartContainerLabel: '{title}. Graphique interactif.',
-        svgContainerLabel: 'Graphique interactif',
+        svgContainerLabel: 'Graphique : {chartTitle}',
         credits: 'Crédits : {creditsStr}',
         graphicContainerLabel: '',
         screenReaderSection: {
@@ -88,6 +159,11 @@ export const applyDsfrChartTheme = (Highcharts: typeof HighchartsNS): void => {
     // une seule région ARIA par graphique (légende et séries ne créent plus de régions homonymes)
     accessibility: {
       landmarkVerbosity: 'one',
+      // titre, période et accès au tableau ; les descriptions automatiques de Highcharts sont en anglais
+      screenReaderSection: {
+        beforeChartFormat: '<p>{chartTitle}</p><p>{chartSubtitle}</p><p>{chartLongdesc}</p>',
+      },
+      point: { descriptionFormatter: describePoint },
     },
     chart: {
       style: { fontFamily: FONT },
@@ -121,6 +197,8 @@ export const applyDsfrChartTheme = (Highcharts: typeof HighchartsNS): void => {
       backgroundColor: DSFR.backgroundDefault,
       borderColor: DSFR.borderGrey,
       borderRadius: 0,
+      // la bulle reste affichée quand le pointeur passe dessus (RGAA 10.13) ; Échap la masque
+      stickOnContact: true,
       style: { color: DSFR.defaultGrey, fontSize: '0.75rem' },
     },
   });

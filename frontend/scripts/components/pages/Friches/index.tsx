@@ -20,19 +20,18 @@ const FrichesContent: React.FC = () => {
       <Triptych
         className="fr-mb-5w"
         definition={{
-          preview: "La loi Climat et Résilience du 22 août 2021 définit ce qu'est une friche au sens du code de l'urbanisme : «tout bien ou droit immobilier, bâti ou non bâti, inutilisé et dont l'état, la configuration ou l'occupation totale ou partielle ne permet pas un réemploi sans un aménagement ou des travaux préalables».",
+          preview: <>La loi Climat et Résilience du 22 août 2021 définit ce qu'est une friche au sens du code de l'urbanisme : <q>tout bien ou droit immobilier, bâti ou non bâti, inutilisé et dont l'état, la configuration ou l'occupation totale ou partielle ne permet pas un réemploi sans un aménagement ou des travaux préalables</q>.</>,
           content: (
             <>
               <p>
                 La loi Climat et Résilience du 22 août 2021 définit ce qu'est
-                une friche au sens du code de l'urbanisme : "
-                <strong>
+                une friche au sens du code de l'urbanisme :{" "}
+                <q><strong>
                   tout bien ou droit immobilier, bâti ou non bâti, inutilisé et
                   dont l'état, la configuration ou l'occupation totale ou
                   partielle ne permet pas un réemploi sans un aménagement ou des
                   travaux préalables
-                </strong>
-                ".
+                </strong></q>.
               </p>
               <p>
                 Une friche est donc une zone désaffectée après avoir connu une
