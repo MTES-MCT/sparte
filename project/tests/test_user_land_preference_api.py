@@ -45,6 +45,7 @@ class TestGetPreference:
         data = resp.json()
         assert data["is_favorited"] is False
         assert data["target_2031"] is None
+        assert data["target_2031_hectares"] is None
         assert data["comparison_lands"] == []
         assert data["is_main"] is False
 
@@ -54,6 +55,7 @@ class TestGetPreference:
         data = resp.json()
         assert data["is_favorited"] is False
         assert data["target_2031"] is None
+        assert data["target_2031_hectares"] is None
         assert data["comparison_lands"] == []
 
     def test_authenticated_with_preference(self, auth_client, user):
@@ -63,7 +65,16 @@ class TestGetPreference:
         data = resp.json()
         assert data["is_favorited"] is True
         assert data["target_2031"] == pytest.approx(50.0)
+        assert data["target_2031_hectares"] is None
         assert data["is_main"] is True
+
+    def test_authenticated_with_hectares_preference(self, auth_client, user):
+        UserLandPreference.objects.create(
+            user=user, land_type="COMM", land_id="12345", target_2031=73.0, target_2031_hectares=123.0
+        )
+        data = auth_client.get(url("user-land-preference")).json()
+        assert data["target_2031"] == pytest.approx(73.0)
+        assert data["target_2031_hectares"] == pytest.approx(123.0)
 
     def test_is_main_false_for_different_land(self, auth_client, user):
         UserLandPreference.objects.create(user=user, land_type="DEPART", land_id="99")
@@ -97,6 +108,44 @@ class TestUpdateTarget2031:
         assert data["target_2031"] == pytest.approx(42.5)
         pref = UserLandPreference.objects.get(user=user, land_type="COMM", land_id="12345")
         assert float(pref.target_2031) == pytest.approx(42.5)
+
+    def test_update_with_hectares(self, auth_client, user):
+        resp = auth_client.post(
+            url("update-preference-target-2031"),
+            data=json.dumps({"target_2031": 73.0, "target_2031_hectares": 123}),
+            content_type="application/json",
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["target_2031"] == pytest.approx(73.0)
+        assert data["target_2031_hectares"] == pytest.approx(123.0)
+        pref = UserLandPreference.objects.get(user=user, land_type="COMM", land_id="12345")
+        assert float(pref.target_2031) == pytest.approx(73.0)
+        assert pref.target_2031_hectares == pytest.approx(123.0)
+
+    def test_update_in_percent_clears_hectares(self, auth_client, user):
+        UserLandPreference.objects.create(
+            user=user, land_type="COMM", land_id="12345", target_2031=73.0, target_2031_hectares=123.0
+        )
+        resp = auth_client.post(
+            url("update-preference-target-2031"),
+            data=json.dumps({"target_2031": 60}),
+            content_type="application/json",
+        )
+        assert resp.status_code == 200
+        assert resp.json()["target_2031_hectares"] is None
+        pref = UserLandPreference.objects.get(user=user, land_type="COMM", land_id="12345")
+        assert float(pref.target_2031) == pytest.approx(60.0)
+        assert pref.target_2031_hectares is None
+
+    @pytest.mark.parametrize("hectares", [-1, "abc", "inf", "nan"])
+    def test_invalid_hectares(self, auth_client, hectares):
+        resp = auth_client.post(
+            url("update-preference-target-2031"),
+            data=json.dumps({"target_2031": 50, "target_2031_hectares": hectares}),
+            content_type="application/json",
+        )
+        assert resp.status_code == 400
 
     def test_missing_target_2031(self, auth_client):
         resp = auth_client.post(

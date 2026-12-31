@@ -85,6 +85,7 @@ La territorialisation est gérée par le modèle `TerritorialisationObjectif` (`
 - **Backend** : `TerritorialisationObjectif` (modèle), `TerritorialisationObjectifAdmin` (admin Django), fixture `territorialisation_objectif.json`
 - **Frontend** : page Trajectoires (`frontend/scripts/components/pages/Trajectoires/`), contexte `TrajectoiresContext.tsx` qui calcule la consommation autorisée et les projections
 - **API** : `UpdatePreferenceTarget2031APIView` pour l'objectif personnalisé, données de territorialisation incluses dans la réponse `landData`
+- **Objectif personnalisé** : `UserLandPreference.target_2031` (taux de réduction en %) ; s'il a été saisi en hectares, `target_2031_hectares` est renseigné et fait foi, `target_2031` n'en est que l'équivalent en % au moment de la saisie
 - **Graphiques** : `TerritorialisationMap`, `TerritorialisationProgressMap`, `ObjectiveChart` et variantes
 
 **Accès restreint** : la fonctionnalité est conditionnée par l'appartenance au groupe Django `DGALN` (`currentUser.groups.includes("DGALN")`). Le booléen `hasTerritorialisation` dans `TrajectoiresContext.tsx` combine cette condition avec la présence d'un objectif (`territorialisation?.has_objectif`).

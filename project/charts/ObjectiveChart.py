@@ -144,6 +144,8 @@ class ObjectiveChart(DiagnosticChart):
         target_reference = self.target_territorialise if self.has_territorialisation else 50
         target_custom = self.target_2031_custom
         has_custom_target = target_custom is not None and target_custom != target_reference
+        # Le taux peut venir d'hectares saisis : exact pour les calculs, arrondi pour les libellés.
+        custom_percent = round(target_custom, 1) if has_custom_target else None
 
         # Couleurs et labels selon le type d'objectif
         if self.has_territorialisation:
@@ -193,14 +195,14 @@ class ObjectiveChart(DiagnosticChart):
             series.extend(
                 [
                     {
-                        "name": f"Consommation d'ENAF annualisée selon objectif personnalisé ({target_custom}%)",
+                        "name": f"Consommation d'ENAF annualisée selon objectif personnalisé ({custom_percent}%)",
                         "yAxis": 1,
                         "data": list(),
                         "color": "#d8ccff",  # Violet clair (purpleBorder)
                         "zIndex": 1,
                     },
                     {
-                        "name": f"Consommation d'ENAF cumulée selon objectif personnalisé ({target_custom}%)",
+                        "name": f"Consommation d'ENAF cumulée selon objectif personnalisé ({custom_percent}%)",
                         "data": list(),
                         "type": "line",
                         "dashStyle": "Dash",
@@ -277,6 +279,8 @@ class ObjectiveChart(DiagnosticChart):
         target_reference = self.target_territorialise if self.has_territorialisation else 50
         target_custom = self.target_2031_custom
         has_custom_target = target_custom is not None and target_custom != target_reference
+        # Le taux peut venir d'hectares saisis : exact pour les calculs, arrondi pour les libellés.
+        custom_percent = round(target_custom, 1) if has_custom_target else None
 
         if self.has_territorialisation:
             if self.is_from_parent:
@@ -297,8 +301,8 @@ class ObjectiveChart(DiagnosticChart):
         if has_custom_target:
             headers.extend(
                 [
-                    f"Consommation d'ENAF annualisée selon objectif personnalisé ({target_custom}%) (ha)",
-                    f"Consommation d'ENAF cumulée selon objectif personnalisé ({target_custom}%) (ha)",
+                    f"Consommation d'ENAF annualisée selon objectif personnalisé ({custom_percent}%) (ha)",
+                    f"Consommation d'ENAF cumulée selon objectif personnalisé ({custom_percent}%) (ha)",
                 ]
             )
 

@@ -34,7 +34,11 @@ Mes territoires
                             <li>
                                 <p class="fr-badge fr-badge--sm fr-badge--green-emeraude">
                                     <span class="bi bi-bullseye fr-mr-1v" aria-hidden="true"></span>
+                                    {% if main_pref.target_2031_hectares != None %}
+                                    Objectif personnalisé : {{ main_pref.target_2031_hectares|floatformat:"-2" }} ha
+                                    {% else %}
                                     Objectif personnalisé : -{{ main_pref.target_2031 }}%
+                                    {% endif %}
                                 </p>
                             </li>
                             {% endif %}
@@ -97,7 +101,11 @@ Mes territoires
                                 <li>
                                     <p class="fr-badge fr-badge--sm fr-badge--green-emeraude">
                                         <span class="bi bi-bullseye fr-mr-1v" aria-hidden="true"></span>
+                                        {% if pref.target_2031_hectares != None %}
+                                        Objectif personnalisé : {{ pref.target_2031_hectares|floatformat:"-2" }} ha
+                                        {% else %}
                                         Objectif personnalisé : -{{ pref.target_2031 }}%
+                                        {% endif %}
                                     </p>
                                 </li>
                                 {% endif %}

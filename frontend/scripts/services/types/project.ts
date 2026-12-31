@@ -69,6 +69,7 @@ export type ProjectDetailResultType = {
 export type UserLandPreferenceResultType = {
   is_favorited: boolean;
   target_2031: number | null;
+  target_2031_hectares: number | null;
   comparison_lands: ComparisonLand[];
   is_main: boolean;
 };

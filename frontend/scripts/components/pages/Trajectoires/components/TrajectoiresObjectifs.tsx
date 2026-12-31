@@ -7,6 +7,7 @@ import Button from "@components/ui/Button";
 import { TrajectoiresBulletChart } from "./TrajectoiresBulletChart";
 import { formatNumber } from "@utils/formatUtils";
 import { useTrajectoiresContext } from "../context/TrajectoiresContext";
+import { roundOneDecimal } from "../context/targetConversion";
 
 export const TrajectoiresObjectifs: React.FC = () => {
   const {
@@ -33,6 +34,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
   } = useTrajectoiresContext();
 
   const annualConsoReference = conso2011_2020 / 10;
+  const targetCustomLabel = targetCustom != null ? roundOneDecimal(targetCustom) : null;
 
   const referenceContent = (
     <div className="fr-grid-row fr-grid-row--gutters">
@@ -116,7 +118,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
                   </>
                 }
                 variant="highlight"
-                badge={hasCustomTarget ? `Objectif personnalisé (-${targetCustom}%)` : "Objectif personnalisé (non défini)"}
+                badge={hasCustomTarget ? `Objectif personnalisé (-${targetCustomLabel}%)` : "Objectif personnalisé (non défini)"}
                 footer={{
                   type: "period",
                   from: "1er janv. 2021",
@@ -134,7 +136,7 @@ export const TrajectoiresObjectifs: React.FC = () => {
               markers={[
                 { value: allowedConso2021_2030PerYear, label: "Objectif national (-50%)", variant: "target" },
                 ...(hasCustomTarget
-                  ? [{ value: allowedConsoCustomPerYear, label: `Objectif personnalisé (-${targetCustom}%)`, variant: "custom" as const }]
+                  ? [{ value: allowedConsoCustomPerYear, label: `Objectif personnalisé (-${targetCustomLabel}%)`, variant: "custom" as const }]
                   : []),
               ]}
             />
